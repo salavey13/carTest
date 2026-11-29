@@ -380,7 +380,7 @@ const FRANCHIZE_INCLUDES = [
 ];
 
 // Стек разработчика (карточка «автор»).
-const STACK_CHIPS = ["Next.js", "Supabase", "Telegram Mini App", "лендинги", "каталоги", "тексты"];
+const STACK_CHIPS = ["TypeScript", "React", "Next.js", "Supabase / PostgreSQL", "REST API", "Telegram Mini App", "GitHub", "AI-assisted development"];
 
 // 2026-11-29: блок «студиям» внутри «автор». Не замена брифа и дизайна —
 // сборка и доработка, которую студия может отдать в производство.
