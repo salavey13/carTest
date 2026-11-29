@@ -48,12 +48,10 @@
 // «мне хватает Google-таблицы». Дословного копирования нет —
 // структура аргументации адаптирована под франшизу.
 
-// task196 2026-11-21 (boss: artmebius.com — конкурент-студия из лид-листа,
-// лендинг от 30к / каталог от 50к): новая секция «06 · метод» — roast
-// старого метода (бриф → ТЗ → PSD → вёрстка → счёт vs форма
-// /franchize/create → готовая витрина за вечер, 0 ₽); «партнёры» стали
-// «07 · портфолио» (живые витрины на платформе), автор → 08, FAQ → 09,
-// NAV: + «Метод», «Партнёры» → «Портфолио».
+// task196 2026-11-21, reframed 2026-11-29: секция «06 · метод» сравнивает
+// длинный цикл «бриф → макет → живая страница в конце» с формой, которая
+// отдаёт витрину за вечер. Без названий студий и без чужих прайсов —
+// страницу читает и заказчик проката, и веб-студия.
 //
 // task197 2026-11-21 (boss: №15 лид-листа — Motoclub, франшиза эндуро с
 // сайтом от той же студии, motoclub-buisness.ru): секция «08 · франшиза» —
@@ -301,18 +299,16 @@ const PROCESS = [
   { n: "04", title: "Рост", text: "Обучение админов, новые фичи, сверка денег — софт растёт вместе с прокатом." },
 ];
 
-// task196: roast-секция «метод» (boss: лид-лист завален сайтами от
-// artmebius.com — студия с 2008-го, лендинг от 30 000 ₽, каталог от
-// 50 000 ₽, бриф = имя/телефон/e-mail, в ответ счёт). Две колонки:
-// классический процесс студии против формы /franchize/create, которая
-// возвращает готовую витрину, а не счёт. Команду из семи специальностей
-// здесь заменяют бот-клерк и ИИ-агент.
+// task196, reframed 2026-11-29: две колонки цикла. Слева — обычный путь
+// до живой страницы, без чужого прайса. Справа — форма /franchize/create.
+// Вкус и договор остаются у студии, узкое место — срок до страницы,
+// по которой уже можно кликать.
 const OLD_METHOD = [
-  { n: "01", title: "Бриф", text: "Созвон, анализ конкурентов, ТЗ на десяток страниц." },
-  { n: "02", title: "Дизайн", text: "Дизайнер рисует макет вручную — правки по почте." },
-  { n: "03", title: "Вёрстка и код", text: "Верстальщик, затем программист привязывает CMS." },
-  { n: "04", title: "Наполнение", text: "Контент вносит заказчик — вручную, по инструкции." },
-  { n: "05", title: "Счёт", text: "Тестирование, перенос на хостинг, договор на поддержку." },
+  { n: "01", title: "Бриф", text: "Задача, конкуренты, объём. Фиксируем, что клиенту реально нужно." },
+  { n: "02", title: "Концепция", text: "Визуальный язык и структура. Здесь решает вкус, не скорость." },
+  { n: "03", title: "Сборка", text: "Вёрстка, CMS, каталог, формы. Обычно именно этот шаг растягивает срок." },
+  { n: "04", title: "Наполнение", text: "Тексты, фото, товары. Чем раньше есть живая страница, тем точнее правки." },
+  { n: "05", title: "Запуск", text: "Проверка, хостинг, договор. Клиент получает сайт, а не папку с макетами." },
 ];
 const NEW_METHOD = [
   { n: "01", title: "Форма", text: "franchize/create: название, слоган, контакты, каталог." },
@@ -383,8 +379,17 @@ const FRANCHIZE_INCLUDES = [
   "аналитика",
 ];
 
-// Стек разработчика (карточка «автор», слито из статичного HTML).
-const STACK_CHIPS = ["Next.js", "Supabase", "Telegram Mini App", "OCR документов", "Боты заказов"];
+// Стек разработчика (карточка «автор»).
+const STACK_CHIPS = ["Next.js", "Supabase", "Telegram Mini App", "лендинги", "каталоги", "тексты"];
+
+// 2026-11-29: блок «студиям» внутри «автор». Не замена брифа и дизайна —
+// сборка и доработка, которую студия может отдать в производство.
+const STUDIO_OFFER = [
+  { title: "Лендинг и визитка", text: "Один экран с задачей и текстом. Копирайт пишу сам, не жду отдельного человека." },
+  { title: "Каталог и магазин", text: "Карточки, заявка или корзина. Наполнение можно отдать клиенту, когда каркас уже живой." },
+  { title: "Бот и Mini App", text: "Telegram, где клиент уже сидит: каталог, заявка, напоминание — рядом с сайтом, не вместо него." },
+  { title: "Чужой код", text: "Читаю то, что уже стоит. Новый стек, включая MODX Revolution, разбираю на тестовом — не на боевом сайте." },
+];
 
 // task 141: href — куда ведёт карточка (лендинг, если он есть, иначе
 // каталог экипажа /franchize/{slug}; djorudjov теперь настоящий экипаж
@@ -1014,6 +1019,14 @@ export default function Sly13LandingClient({ palette: p }: { palette: Palette })
                   Написать в Telegram
                 </a>
               </div>
+            </Reveal>
+            <Reveal delay={0.5}>
+              <p className="mt-5 text-sm" style={{ color: p.textSecondary }}>
+                Студия или команда?{" "}
+                <a href="#author" className="underline decoration-dotted underline-offset-4" style={{ color: p.accentMain }}>
+                  Кто собирает и что умеет
+                </a>
+              </p>
             </Reveal>
 
             <Reveal delay={0.55}>
@@ -1717,14 +1730,9 @@ export default function Sly13LandingClient({ palette: p }: { palette: Palette })
             </Reveal>
           </section>
 
-          {/* ── 06 · МЕТОД (task196: roast старого метода. Лид-лист завален
-              сайтами от artmebius.com — студия с 2008-го: бриф → ТЗ → PSD →
-              вёрстка → программист → наполнение → тест → счёт; лендинг от
-              30 000 ₽, сайт-каталог от 50 000 ₽; бриф = имя/телефон/e-mail.
-              Здесь: форма /franchize/create спрашивает то же, что нужно
-              сайту (название, слоган, контакты, каталог), и возвращает
-              готовую витрину с лого, описанием и каталогом — а не счёт.
-              Команда из семи специальностей = бот-клерк + ИИ-агент. ──────── */}
+          {/* ── 06 · МЕТОД (task196, reframed 2026-11-29). Сравнение циклов
+              без названия студии и без чужого прайса: слева обычный путь
+              до живой страницы, справа форма, которая отдаёт витрину. */}
           <section id="method" className="relative isolate scroll-mt-20 overflow-hidden">
             <SlyGhostWord word="метод" />
             <Reveal>
@@ -1732,12 +1740,12 @@ export default function Sly13LandingClient({ palette: p }: { palette: Palette })
                 06 · метод
               </p>
               <h2 className="mt-3 max-w-3xl text-3xl font-black leading-tight tracking-tight sm:text-4xl">
-                Веб-студия продаёт <span style={{ color: p.accentMain }}>процесс</span>. Здесь процесс — это форма.
+                Долгий цикл кончается макетом. Короткий — <span style={{ color: p.accentMain }}>рабочей страницей</span>.
               </h2>
               <p className="mt-4 max-w-3xl text-base leading-relaxed md:text-lg" style={{ color: p.textSecondary }}>
-                Классический путь: бриф, ТЗ, дизайн-макет, вёрстка, программист, наполнение,
-                тестирование — и счёт в конце. Наш путь: заполняешь форму — бот собирает витрину.
-                Обсуждать почти нечего, и это не упрощение, а весь смысл.
+                Классический путь честный: бриф, концепция, сборка, наполнение, запуск.
+                Он нужен, когда у проекта есть вкус и договор. Ломается он на сроке:
+                пока макет едет по почте, клиент ещё не видит, как страница берёт заявку.
               </p>
               {/* task225: панч по скрипту Base44 — таблица как «способ думать»,
                   который ломается о ручное обновление. Прямая параллель боли:
@@ -1758,10 +1766,10 @@ export default function Sly13LandingClient({ palette: p }: { palette: Palette })
                   style={{ background: p.bgCard, borderColor: p.borderSoft }}
                 >
                   <p className="font-jb text-[11px] font-bold uppercase tracking-[0.24em]" style={{ color: p.textSecondary }}>
-                    старый метод · веб-студия с 2008-го
+                    классический цикл
                   </p>
                   <h3 className="mt-3 text-xl font-black uppercase tracking-tight sm:text-2xl">
-                    Шесть недель до счёта
+                    Сначала макет, потом сайт
                   </h3>
                   <div className="mt-5 space-y-2.5">
                     {OLD_METHOD.map((s) => (
@@ -1787,21 +1795,21 @@ export default function Sly13LandingClient({ palette: p }: { palette: Palette })
                   </div>
                   <div className="mt-5 grid gap-2 text-sm">
                     <p className="flex justify-between gap-3">
-                      <span style={{ color: p.textSecondary }}>лендинг</span>
-                      <span className="font-black">от 30 000 ₽</span>
+                      <span style={{ color: p.textSecondary }}>сильная сторона</span>
+                      <span className="font-black">вкус и договор</span>
                     </p>
                     <p className="flex justify-between gap-3">
-                      <span style={{ color: p.textSecondary }}>сайт-каталог</span>
-                      <span className="font-black">от 50 000 ₽</span>
+                      <span style={{ color: p.textSecondary }}>узкое место</span>
+                      <span className="font-black">срок до живой страницы</span>
                     </p>
                     <p className="flex justify-between gap-3">
-                      <span style={{ color: p.textSecondary }}>поддержка и доработки</span>
-                      <span className="font-black">по договору</span>
+                      <span style={{ color: p.textSecondary }}>правки</span>
+                      <span className="font-black">по почте, на макете</span>
                     </p>
                   </div>
                   <p className="mt-5 text-xs leading-relaxed" style={{ color: p.textSecondary }}>
-                    В ответ на бриф ты получаешь счёт. Команда: маркетологи, дизайнеры, верстальщики,
-                    программисты, менеджеры, SEO — семь специальностей на один сайт.
+                    Студия держит задачу, визуальное направление и поиск. Без этого сайт не продаёт.
+                    Сборка при этом не обязана занимать недели.
                   </p>
                 </div>
               </Reveal>
@@ -1862,8 +1870,8 @@ export default function Sly13LandingClient({ palette: p }: { palette: Palette })
                     <ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
                   </Link>
                   <p className="mt-3 text-xs leading-relaxed" style={{ color: p.textSecondary }}>
-                    Форма спрашивает то же, что нужно сайту: название, слоган, контакты, каталог.
-                    У студии в ответ придёт счёт — здесь готовый сайт с лого, описанием и каталогом.
+                    Форма спрашивает то, без чего сайт не собрать: название, слоган, контакты, каталог.
+                    На выходе — живая витрина, которую можно править дальше, а не папка с макетами.
                   </p>
                 </SpotlightCard>
               </Reveal>
@@ -1885,9 +1893,9 @@ export default function Sly13LandingClient({ palette: p }: { palette: Palette })
                 Витрина приезжает <span style={{ color: p.accentMain }}>со всем встроенным</span>
               </h2>
               <p className="mt-4 max-w-3xl text-base leading-relaxed md:text-lg" style={{ color: p.textSecondary }}>
-                У студии хостинг, база и бэкенд — отдельные строки в смете. Здесь они не опция,
-                а корпус системы: ты не собираешь витрину из плагинов и не платишь отдельный
-                счёт за каждый кусок. И клиенты не приходят «потом, с рекламой» — они уже там,
+                Хостинг, база и бэкенд обычно живут отдельными шагами. Здесь они уже в корпусе
+                системы: витрина не собирается из плагинов и не ждёт, пока каждый кусок
+                подключат по очереди. И клиенты не приходят «потом, с рекламой» — они уже там,
                 где живёт прокат.
               </p>
             </Reveal>
@@ -2085,7 +2093,7 @@ export default function Sly13LandingClient({ palette: p }: { palette: Palette })
               </h2>
               <p className="mt-4 max-w-3xl text-base leading-relaxed md:text-lg" style={{ color: p.textSecondary }}>
                 Классическая франшиза продаёт бренд и регламенты: паёк 3–5 млн ₽, окупаемость
-                12–18 месяцев, сайт филиала — отдельно у студии. Цифровую половину франшизы мы
+                12–18 месяцев, сайт филиала обычно заказывают отдельно. Цифровую половину франшизы мы
                 отдаём бесплатно: витрина под бренд, каталог, договоры и бот уже обкатаны на
                 живом прокате VIP BIKE.
               </p>
@@ -2181,11 +2189,9 @@ export default function Sly13LandingClient({ palette: p }: { palette: Palette })
             </Reveal>
           </section>
 
-          {/* ── 09 · АВТОР (task167: слито из /public/salavey13.html) ────────
-              Две карточки в одну историю: платформу строит конкретный человек
-              и обкатывает её на собственном боевом экипаже. Без приватных
-              цифр сезона (task138) и без формы — заявка уже живёт в
-              финальном CTA (FeedbackModal). Фото — флагман каталога vip-bike. */}
+          {/* ── 09 · АВТОР. Карточка человека + что он отдаёт студии.
+              Две карточки ниже — кто строит и где это уже в бою (VIP BIKE).
+              Без приватных цифр сезона. */}
           <section id="author" className="relative isolate scroll-mt-20 overflow-hidden">
             <SlyGhostWord word="автор" />
             <Reveal>
@@ -2193,14 +2199,38 @@ export default function Sly13LandingClient({ palette: p }: { palette: Palette })
                 09 · автор
               </p>
               <h2 className="mt-3 max-w-3xl text-3xl font-black leading-tight tracking-tight sm:text-4xl">
-                Один за экраном. <span style={{ color: p.accentMain }}>Вся система на месте.</span>
+                Павел. Один человек, <span style={{ color: p.accentMain }}>живые сайты.</span>
               </h2>
               <p className="mt-4 max-w-3xl text-base leading-relaxed md:text-lg" style={{ color: p.textSecondary }}>
-                Платформу строит и обкатывает один человек — на собственном прокате, а не в
-                презентации. Всё, что показано на этой витрине, прямо сейчас работает в бою.
+                Нижний Новгород. Самоучка: постановку, логику и качество держу сам, рутину сборки
+                закрываю с ИИ. Это не пет-проект. Платформу, которая ниже, я веду каждый день —
+                витрины принимают заявки, я дописываю их по ходу бизнеса.
+              </p>
+              <p className="mt-4 max-w-3xl border-l-2 pl-5 text-base font-medium leading-relaxed" style={{ borderColor: p.accentMain, color: p.textPrimary }}>
+                Студии я не замена брифу и дизайну. Я закрываю срок от «задача понятна» до страницы,
+                по которой уже можно кликать: лендинг, каталог, магазин, бот. Вкус, договор и поиск
+                остаются у команды.
               </p>
             </Reveal>
-            <div className="mt-9 grid gap-4 lg:grid-cols-2 lg:gap-6">
+            <div className="mt-9 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {STUDIO_OFFER.map((item, i) => (
+                <Reveal key={item.title} delay={0.04 + i * 0.05}>
+                  <SpotlightCard
+                    className="h-full rounded-2xl border p-5"
+                    style={{ background: p.bgCard, borderColor: p.borderSoft }}
+                  >
+                    <p className="font-jb text-[10px] font-bold uppercase tracking-[0.2em]" style={{ color: p.accentMain }}>
+                      студии · {String(i + 1).padStart(2, "0")}
+                    </p>
+                    <h3 className="mt-2 text-base font-black tracking-tight">{item.title}</h3>
+                    <p className="mt-2 text-xs leading-relaxed sm:text-sm" style={{ color: p.textSecondary }}>
+                      {item.text}
+                    </p>
+                  </SpotlightCard>
+                </Reveal>
+              ))}
+            </div>
+            <div className="mt-6 grid gap-4 lg:grid-cols-2 lg:gap-6">
               {/* разработчик: кто и на чём это делает */}
               <Reveal>
                 <SpotlightCard
@@ -2224,17 +2254,17 @@ export default function Sly13LandingClient({ palette: p }: { palette: Palette })
                       className="font-jb rounded-full border px-3 py-1 text-[11px] uppercase tracking-[0.18em]"
                       style={{ borderColor: p.borderSoft, color: p.textSecondary }}
                     >
-                      Dev · Founder
+                      Нижний Новгород
                     </span>
                   </div>
                   <p className="font-jb mt-6 text-[11px] uppercase tracking-[0.2em]" style={{ color: p.textSecondary }}>
                     разработчик · основатель SLY13
                   </p>
-                  <h3 className="mt-1 text-2xl font-black tracking-tight">salavey13</h3>
+                  <h3 className="mt-1 text-2xl font-black tracking-tight">Павел · salavey13</h3>
                   <p className="mt-3 text-sm leading-relaxed" style={{ color: p.textSecondary }}>
-                    Строю платформу франшиз проката изнутри живого бизнеса: один контур — от заказа
-                    в каталоге до зарплаты оператора. Люблю, когда цифры сходятся до копейки:
-                    сверка, комиссии и депозиты считаются автоматически, а не в тетрадке.
+                    Строю платформу франшиз проката изнутри живого бизнеса: каталог, заказ, договор,
+                    касса. Люблю, когда страница уже работает, а не лежит макетом. Готов к тестовому —
+                    лендинг, раздел каталога или текст.
                   </p>
                   <div className="mt-4 flex flex-wrap gap-2">
                     {STACK_CHIPS.map((chip) => (
@@ -2534,6 +2564,11 @@ export default function Sly13LandingClient({ palette: p }: { palette: Palette })
                   <Link href="/moto-selection" className="transition hover:text-[var(--sly-accent)]" style={{ color: p.textSecondary }}>
                     Партнёр · Moto.selection
                   </Link>
+                </li>
+                <li>
+                  <a href="https://github.com/salavey13" target="_blank" rel="noopener noreferrer" className="transition hover:text-[var(--sly-accent)]" style={{ color: p.textSecondary }}>
+                    GitHub · salavey13
+                  </a>
                 </li>
                 <li>
                   <a href="https://t.me/SALAVEY13" target="_blank" rel="noopener noreferrer" className="transition hover:text-[var(--sly-accent)]" style={{ color: p.textSecondary }}>
