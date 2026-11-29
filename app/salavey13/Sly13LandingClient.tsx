@@ -2468,6 +2468,38 @@ export default function Sly13LandingClient({ palette: p }: { palette: Palette })
               >
                 пл. Комсомольская, 2 · Нижний Новгород →
               </a>
+              {/* djorudjov — телефон из визитки /interview (guest card, низ страницы):
+                  bold-номер + мелкая uppercase-подпись, как vc-item там */}
+              <div className="mt-4 flex flex-col gap-1.5 text-xs">
+                <a href="tel:+79877453737" className="group flex items-baseline gap-2">
+                  <span
+                    className="font-bold tracking-wide transition group-hover:text-[var(--sly-accent)]"
+                    style={{ color: p.textPrimary }}
+                  >
+                    +7 987 745-37-37
+                  </span>
+                  <span
+                    className="text-[10px] uppercase tracking-[0.14em]"
+                    style={{ color: p.textSecondary }}
+                  >
+                    телефон · можно звонить
+                  </span>
+                </a>
+                <a href="https://t.me/DJORUDJOV" target="_blank" rel="noopener noreferrer" className="group flex items-baseline gap-2">
+                  <span
+                    className="font-bold tracking-wide transition group-hover:text-[var(--sly-accent)]"
+                    style={{ color: p.textPrimary }}
+                  >
+                    t.me/DJORUDJOV
+                  </span>
+                  <span
+                    className="text-[10px] uppercase tracking-[0.14em]"
+                    style={{ color: p.textSecondary }}
+                  >
+                    телеграм · отвечает лично
+                  </span>
+                </a>
+              </div>
             </div>
             <div>
               <p className="font-jb text-[11px] font-bold uppercase tracking-[0.2em]" style={{ color: p.textSecondary }}>
@@ -2506,14 +2538,6 @@ export default function Sly13LandingClient({ palette: p }: { palette: Palette })
                 <li>
                   <a href="https://t.me/SALAVEY13" target="_blank" rel="noopener noreferrer" className="transition hover:text-[var(--sly-accent)]" style={{ color: p.textSecondary }}>
                     Telegram · @SALAVEY13
-                  </a>
-                </li>
-                {/* task227b: телефон djorudjov (Rustam) — тот, что в контактах
-                    внизу interview.html (блок vc-item с t.me/DJORUDJOV):
-                    «+7 987 745-37-37 · можно звонить» */}
-                <li>
-                  <a href="tel:+79877453737" className="transition hover:text-[var(--sly-accent)]" style={{ color: p.textSecondary }}>
-                    Телефон · +7 987 745-37-37
                   </a>
                 </li>
                 <li>
