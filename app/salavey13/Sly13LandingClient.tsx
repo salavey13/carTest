@@ -380,7 +380,7 @@ const FRANCHIZE_INCLUDES = [
 ];
 
 // Стек разработчика (карточка «автор»).
-const STACK_CHIPS = ["Next.js", "Supabase", "Telegram Mini App", "лендинги", "каталоги", "тексты"];
+const STACK_CHIPS = ["TypeScript", "React", "Next.js", "Supabase / PostgreSQL", "REST API", "Telegram Mini App", "GitHub", "AI-assisted development"];
 
 // 2026-11-29: блок «студиям» внутри «автор». Не замена брифа и дизайна —
 // сборка и доработка, которую студия может отдать в производство.
@@ -2198,18 +2198,24 @@ export default function Sly13LandingClient({ palette: p }: { palette: Palette })
               <p className="font-jb text-[11px] font-bold uppercase tracking-[0.3em]" style={{ color: p.accentMain }}>
                 09 · автор
               </p>
+              <p className="font-jb mt-3 text-[11px] font-bold uppercase tracking-[0.22em]" style={{ color: p.accentMain }}>
+                открыт к работе в команде · Нижний Новгород / удалённо
+              </p>
               <h2 className="mt-3 max-w-3xl text-3xl font-black leading-tight tracking-tight sm:text-4xl">
-                Павел. Один человек, <span style={{ color: p.accentMain }}>живые сайты.</span>
+                Павел. Самоучка, который <span style={{ color: p.accentMain }}>строит работающие продукты.</span>
               </h2>
               <p className="mt-4 max-w-3xl text-base leading-relaxed md:text-lg" style={{ color: p.textSecondary }}>
-                Нижний Новгород. Самоучка: постановку, логику и качество держу сам, рутину сборки
-                закрываю с ИИ. Это не пет-проект. Платформу, которая ниже, я веду каждый день —
-                витрины принимают заявки, я дописываю их по ходу бизнеса.
+                Я самостоятельно освоил веб-разработку и каждый день развиваю SLY13 — действующую
+                платформу для бизнеса по аренде техники. Сам проектирую пользовательские сценарии,
+                бизнес-логику и структуру данных, работаю с API и базой, проверяю результат.
+                ИИ ускоряет сборку и помогает исследовать незнакомый код, но решения и ответственность
+                за качество остаются на мне.
               </p>
               <p className="mt-4 max-w-3xl border-l-2 pl-5 text-base font-medium leading-relaxed" style={{ borderColor: p.accentMain, color: p.textPrimary }}>
-                Студии я не замена брифу и дизайну. Я закрываю срок от «задача понятна» до страницы,
-                по которой уже можно кликать: лендинг, каталог, магазин, бот. Вкус, договор и поиск
-                остаются у команды.
+                Сейчас хочу присоединиться к команде, где смогу приносить пользу на реальных проектах,
+                перенимать инженерные практики и расти рядом с опытными разработчиками.
+                Готов начать с небольшого участка, разобраться в вашем стеке и подтвердить навыки
+                практическим тестовым заданием.
               </p>
             </Reveal>
             <div className="mt-9 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -2262,9 +2268,9 @@ export default function Sly13LandingClient({ palette: p }: { palette: Palette })
                   </p>
                   <h3 className="mt-1 text-2xl font-black tracking-tight">Павел · salavey13</h3>
                   <p className="mt-3 text-sm leading-relaxed" style={{ color: p.textSecondary }}>
-                    Строю платформу франшиз проката изнутри живого бизнеса: каталог, заказ, договор,
-                    касса. Люблю, когда страница уже работает, а не лежит макетом. Готов к тестовому —
-                    лендинг, раздел каталога или текст.
+                    Развиваю продукт от интерфейса до серверной логики: каталог, заявки, аренды,
+                    документы, роли и финансовые сценарии. Не выдаю себя за senior — хочу расти
+                    в команде и готов показать конкретный код и рабочие пользовательские сценарии.
                   </p>
                   <div className="mt-4 flex flex-wrap gap-2">
                     {STACK_CHIPS.map((chip) => (
@@ -2293,6 +2299,15 @@ export default function Sly13LandingClient({ palette: p }: { palette: Palette })
                       style={{ borderColor: `${p.textPrimary}44`, color: p.textPrimary }}
                     >
                       salavey13@gmail.com
+                    </a>
+                    <a
+                      href="https://github.com/salavey13/carTest"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-jb inline-flex h-10 items-center rounded-full border px-5 text-xs font-semibold transition hover:opacity-80"
+                      style={{ borderColor: `${p.accentMain}66`, color: p.accentMain }}
+                    >
+                      GitHub · исходный код
                     </a>
                   </div>
                 </SpotlightCard>
@@ -2328,14 +2343,25 @@ export default function Sly13LandingClient({ palette: p }: { palette: Palette })
                       зарплаты операторов.
                     </p>
                     <div className="mt-5">
-                      <Link
-                        href="/franchize/vip-bike"
-                        className="inline-flex h-11 items-center justify-center gap-2 rounded-full px-6 text-xs font-bold uppercase tracking-[0.1em] transition hover:brightness-110"
-                        style={{ background: p.accentMain, color: p.bgBase }}
-                      >
-                        Смотреть экипаж
-                        <ChevronRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden />
-                      </Link>
+                      <div className="flex flex-wrap gap-3">
+                        <Link
+                          href="/franchize/vip-bike"
+                          className="inline-flex h-11 items-center justify-center gap-2 rounded-full px-6 text-xs font-bold uppercase tracking-[0.1em] transition hover:brightness-110"
+                          style={{ background: p.accentMain, color: p.bgBase }}
+                        >
+                          Смотреть продукт
+                          <ChevronRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden />
+                        </Link>
+                        <a
+                          href="https://t.me/oneBikePlsBot/sly13"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex h-11 items-center justify-center rounded-full border px-6 text-xs font-bold uppercase tracking-[0.1em] transition hover:brightness-110"
+                          style={{ borderColor: `${p.accentMain}66`, color: p.accentMain }}
+                        >
+                          Открыть Mini App
+                        </a>
+                      </div>
                     </div>
                   </div>
                 </SpotlightCard>
