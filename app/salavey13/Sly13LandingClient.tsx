@@ -2322,6 +2322,29 @@ export default function Sly13LandingClient({ palette: p }: { palette: Palette })
                   Открыть Mini App
                 </a>
               </div>
+
+              <div className="mt-12 border-t pt-8" style={{ borderColor: p.borderSoft }}>
+                <div className="flex flex-wrap items-end justify-between gap-3">
+                  <div>
+                    <p className="font-jb text-[10px] font-bold uppercase tracking-[0.22em]" style={{ color: p.accentMain }}>engineering notes</p>
+                    <h4 className="mt-2 text-xl font-black tracking-tight">Не только собрать. Ещё и не сломать.</h4>
+                  </div>
+                  <p className="max-w-sm text-xs leading-relaxed" style={{ color: p.textSecondary }}>Три небольших решения из самого проекта — о надёжности, совместимости и сохранении пользовательского пути.</p>
+                </div>
+                <div className="mt-5 grid gap-3 md:grid-cols-3">
+                  {[
+                    { file: "page.tsx · resilience", title: "Страница переживает сбой БД", text: "Если Supabase временно недоступен, серверная страница использует безопасную палитру по умолчанию вместо того, чтобы уронить всю витрину." },
+                    { file: "routing · compatibility", title: "Старые ссылки продолжают жить", text: "У /salavey13 есть канонический адрес, а прежний /sly13 перенаправляется на него — без разрыва старых ссылок." },
+                    { file: "FeedbackModal · callback-lead", title: "Редизайн не теряет заявки", text: "Портфолио и кейс добавлены поверх существующей формы обратной связи: путь обращения клиента остаётся подключённым." },
+                  ].map((note) => (
+                    <div key={note.file} className="rounded-xl border p-5" style={{ background: p.bgCard, borderColor: p.borderSoft }}>
+                      <p className="font-jb text-[10px] uppercase tracking-[0.12em]" style={{ color: p.accentMain }}>{note.file}</p>
+                      <h5 className="mt-2 text-sm font-bold">{note.title}</h5>
+                      <p className="mt-2 text-xs leading-relaxed" style={{ color: p.textSecondary }}>{note.text}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
             </div>
 
             <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
