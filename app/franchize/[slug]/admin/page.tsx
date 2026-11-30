@@ -44,7 +44,7 @@ export default async function FranchizeSlugAdminPage({
         activePath={activePath}
         groupLinks={items.map((item) => item.category)}
       items={items} />
-      <FranchizePageShell theme={crew.theme} contentClassName="space-y-4">
+      <FranchizePageShell theme={crew.theme} contentClassName="space-y-6" width="wide">
         {/* U5: breadcrumb navigation */}
         <nav className="flex items-center gap-1.5 text-xs" style={{ color: "var(--franchize-text-secondary, #999)" }}>
           <a href={`/franchize/${resolvedSlug}`} className="hover:underline" style={{ color: "var(--franchize-accent-main, #D99A00)" }}>
