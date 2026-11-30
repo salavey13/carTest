@@ -7,8 +7,8 @@
 //
 //   1. getFranchizeBySlug runs THREE times per /franchize/[slug] navigation
 //      (layout + page + metadata), each = 4 sequential cross-region Supabase
-//      roundtrips → the shim memo dedupes them (60s TTL, clone-on-return,
-//      bust on markCrewBikesAvailable).
+//      roundtrips → the shim memo dedupes them (5s TTL, clone-on-write/read,
+//      bust on markCrewBikesAvailable and owner feature-menu updates).
 //   2. The landing CTA prefetches the catalog route (next/link) instead of
 //      cold router.push (pinned in fast-auth-routing.spec.ts).
 //   3. The table-view modal opens at desktop width (max-w-7xl) with a
