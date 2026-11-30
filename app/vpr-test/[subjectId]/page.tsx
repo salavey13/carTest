@@ -91,6 +91,7 @@ export default function VprTestPage() {
     // task212c: дорожка разблокировки 8 класса
     const { recordResult: recordRoadmapResult } = useVprRoadmap();
     const [roadmapUnlock, setRoadmapUnlock] = useState<{ passed: boolean; newlyUnlocked: string | null; earnedAchievements?: string[] } | null>(null);
+    const [streak, setStreak] = useState(0);
 
     // Component States (mostly UI related now)
     const [subject, setSubject] = useState<SubjectData | null>(null);
@@ -315,7 +316,8 @@ export default function VprTestPage() {
         setError(null);
 
         const correct = selectedAnswer.is_correct;
-        setIsCorrect(correct); // Update UI feedback state immediately
+        setIsCorrect(correct);
+        setStreak((prev) => (correct ? prev + 1 : 0));
         setFeedbackExplanation(currentQ?.explanation || "Объяснение отсутствует.");
         setShowFeedback(true);
 
@@ -465,6 +467,7 @@ export default function VprTestPage() {
              setSelectedAnswerId(null); setTimeUpModal(false);
              setShowDescription(false); setFeedbackExplanation(null); setIsCorrect(false);
              setIsCurrentQuestionNonAnswerable(false);
+             setStreak(0);
 
              toast.info("Сброс теста...", { duration: 1500});
              // Increment counter to trigger the main useEffect to re-fetch and re-initialize
@@ -622,15 +625,23 @@ export default function VprTestPage() {
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 transition={{ duration: 0.5 }}
-                className="min-h-screen bg-page-gradient text-light-text flex flex-col items-center pt-6 pb-10 px-4"
+                className="relative min-h-screen bg-[#030712] text-zinc-100 flex flex-col items-center px-4 pb-12 pt-6"
             >
+                <div
+                  className="pointer-events-none absolute inset-0 opacity-[0.045]"
+                  style={{
+                    backgroundImage:
+                      "linear-gradient(#22d3ee 1px, transparent 1px), linear-gradient(90deg, #22d3ee 1px, transparent 1px)",
+                    backgroundSize: "56px 56px",
+                  }}
+                />
                 <VprTimeUpModal show={timeUpModal} onConfirm={completeTestDueToTime} />
 
-                <div className="max-w-3xl w-full bg-dark-card shadow-xl rounded-2xl p-5 md:p-8 flex-grow flex flex-col border border-brand-blue/20 relative overflow-hidden">
+                <div className="relative z-10 flex w-full max-w-3xl flex-grow flex-col rounded-3xl border border-zinc-800 bg-zinc-950/90 p-5 shadow-[0_0_80px_rgba(34,211,238,0.06)] md:p-8">
                      {showSavingOverlay && (
-                        <div className="absolute inset-0 bg-dark-card/80 backdrop-blur-sm flex items-center justify-center z-40 rounded-2xl">
-                            <Loader2 className="h-8 w-8 animate-spin text-brand-blue" />
-                            <span className="ml-3 text-light-text">Сохранение...</span>
+                        <div className="absolute inset-0 z-40 flex items-center justify-center rounded-3xl bg-zinc-950/80 backdrop-blur-sm">
+                            <Loader2 className="h-8 w-8 animate-spin text-cyan-400" />
+                            <span className="ml-3 text-sm text-zinc-200">Пишем ответ…</span>
                         </div>
                      )}
 
@@ -709,12 +720,17 @@ export default function VprTestPage() {
 
                     <VprDescription description={subject.description} show={showDescription} />
                     <VprProgressIndicator current={currentQuestionIndex} total={questions.length} />
+                    {streak >= 2 && !showFeedback && (
+                      <div className="mb-4 inline-flex items-center gap-2 self-start rounded-full border border-orange-400/30 bg-orange-500/10 px-3 py-1 font-mono text-[11px] font-bold uppercase tracking-wider text-orange-300">
+                        серия {streak}
+                      </div>
+                    )}
 
                      <motion.div
                         key={currentQuestionIndex}
-                        initial={{ opacity: 0, y: 15 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.3, ease: "easeOut" }}
+                        initial={{ opacity: 0, x: 28 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
                         className="mb-auto"
                     >
                          <VprQuestionContent
@@ -738,11 +754,11 @@ export default function VprTestPage() {
                              <button
                                 onClick={() => handleNextQuestion(true)}
                                 disabled={isSaving}
-                                className="bg-brand-purple text-white px-6 py-2 rounded-lg font-semibold hover:bg-brand-purple/80 transition-colors disabled:opacity-50 disabled:cursor-wait"
+                                className="rounded-xl bg-white px-6 py-3 text-sm font-black text-black transition hover:bg-zinc-200 disabled:cursor-wait disabled:opacity-50"
                              >
-                                 Пропустить / Далее
+                                 Дальше
                              </button>
-                             <p className="text-xs text-gray-400 mt-2">Этот вопрос требует рисунка, ввода текста или анализа изображения (нет выбора варианта).</p>
+                             <p className="mt-2 text-xs text-zinc-500">Этот вопрос без вариантов: рисунок, свой ответ или разбор картинки.</p>
                          </div>
                      )}
 

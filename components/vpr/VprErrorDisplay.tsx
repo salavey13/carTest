@@ -9,14 +9,15 @@ export function VprErrorDisplay({ error, onRetry }: VprErrorDisplayProps) {
   if (!error) return null;
 
   return (
-    <div className="min-h-screen bg-dark-bg flex items-center justify-center p-4">
-      <div className="bg-dark-card rounded-lg shadow-xl p-6 text-center max-w-md border border-red-500/50">
-        <XCircle className="h-12 w-12 text-brand-pink mx-auto mb-4" />
-        <h2 className="text-xl font-semibold text-brand-pink mb-2">Ошибка</h2>
-        <p className="text-light-text/80 mb-4">{error}</p>
+    <div className="flex min-h-screen items-center justify-center bg-[#030712] p-4 text-zinc-200">
+      <div className="w-full max-w-md rounded-2xl border border-red-500/40 bg-zinc-950 p-6 text-center shadow-[0_0_40px_rgba(239,68,68,0.12)]">
+        <XCircle className="mx-auto mb-4 h-12 w-12 text-red-400" />
+        <h2 className="mb-2 text-xl font-black text-white">Тест не открылся</h2>
+        <p className="mb-5 text-sm leading-relaxed text-zinc-400">{error}</p>
         <button
+          type="button"
           onClick={onRetry ? onRetry : () => window.location.reload()}
-          className="bg-brand-pink text-white px-4 py-2 rounded hover:bg-brand-pink/80 transition-colors"
+          className="w-full rounded-xl bg-white px-4 py-3 text-sm font-black text-black transition hover:bg-zinc-200"
         >
           {onRetry ? "Попробовать снова" : "Обновить страницу"}
         </button>

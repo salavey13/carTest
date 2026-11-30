@@ -1,25 +1,10 @@
 "use client";
 
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import { motion } from "framer-motion";
-import { AnswerOption } from "@/components/AnswerOption";
+import { AlertCircle, CheckCircle2, XCircle } from "lucide-react";
 import { VprAnswerData } from "@/app/vpr-test/[subjectId]/page";
-import { AlertCircle } from "lucide-react";
 
-/**
- * task217: в БД (и в seed-скриптах) верный ответ всегда вставлен ПЕРВЫМ
- * (см. seed_vpr_data_8th_grade.sql: (q_id, '360°', true), (q_id, '180°', false)...),
- * а фетк `vpr_answers ( * )` не задаёт порядок → PostgREST возвращает в порядке
- * вставки, и игрок заучил бы «первый вариант всегда верный». Перемешиваем
- * детерминированно по question_id (LCG-seed): порядок стабилен во время
- * ретраев/ререндеров вопроса, но разный между вопросами.
- *
- * task219: юный криптоаналитик вскрыл LCG :) Сырой question_id (~2500) как seed
- * давал первый rand ≈ 0.06 → j=0 → единственный верный ответ улетал в КОНЕЦ
- * массива на первом же шаге Fisher-Yates и больше не перемещался. Итог: верный
- * был 4-м во ВСЕХ 60 вопросах всех 6 предметов. Лечится avalanche-хешем
- * (splitmix32) перед LCG: распределение позиций становится ~равномерным.
- */
 function hashSeed(n: number): number {
   let h = (n ^ 0x9e3779b9) >>> 0;
   h = Math.imul(h ^ (h >>> 16), 2246822507) >>> 0;
@@ -41,6 +26,8 @@ function seededShuffle<T>(arr: T[], seed: number): T[] {
   return a;
 }
 
+const LETTERS = "АБВГДЕЖЗИК";
+
 interface VprAnswerListProps {
   answers: VprAnswerData[];
   selectedAnswerId: number | null;
@@ -58,53 +45,93 @@ export function VprAnswerList({
   handleAnswer,
   isDummyModeActive,
 }: VprAnswerListProps) {
-
-  const hasRealOptions = answers && answers.some(a => !/^\[.*\]/.test(a.text));
-  // визуальный порядок: реальные (не [Рисунок]-заглушки) варианты перемешаны
   const displayAnswers = useMemo(() => {
-    const real = (answers || []).filter(a => !/^\[.*\]/.test(a.text));
+    const real = (answers || []).filter((a) => !/^\[.*\]/.test(a.text));
     return seededShuffle(real, real[0]?.question_id || 1);
   }, [answers]);
 
-  if (!hasRealOptions) {
-     return (
-       <div className="my-6 p-6 rounded-xl border border-dashed border-white/20 bg-white/5 text-center">
-         <AlertCircle className="h-8 w-8 mx-auto mb-3 text-white/30" />
-         <p className="text-sm text-white/50">
-           Для этого вопроса нет вариантов выбора.<br/>
-           (Используйте кнопку «Пропустить / Далее»)
-         </p>
-       </div>
-      );
+  const locked = isDummyModeActive || showFeedback || timeUpModal;
+
+  useEffect(() => {
+    if (locked || displayAnswers.length === 0) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      const target = e.target as HTMLElement | null;
+      if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable)) return;
+      const n = Number(e.key);
+      if (!Number.isInteger(n) || n < 1 || n > displayAnswers.length) return;
+      e.preventDefault();
+      handleAnswer(displayAnswers[n - 1]);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [displayAnswers, handleAnswer, locked]);
+
+  if (!answers?.some((a) => !/^\[.*\]/.test(a.text))) {
+    return (
+      <div className="my-6 rounded-2xl border border-dashed border-zinc-700 bg-zinc-950/60 p-6 text-center">
+        <AlertCircle className="mx-auto mb-3 h-8 w-8 text-zinc-600" />
+        <p className="text-sm text-zinc-400">
+          Здесь нет вариантов — вопрос с рисунком или свободным ответом.
+          <br />
+          Жми «Дальше», когда готов.
+        </p>
+      </div>
+    );
   }
 
   return (
-    <div className="grid gap-3 mb-8">
-      {displayAnswers.map((answer, index) => {
-        const isSelected = answer.id === selectedAnswerId;
-        const isCorrect = answer.is_correct;
-        const highlightCorrectInDummy = isDummyModeActive && isCorrect;
-        const isDisabled = isDummyModeActive || showFeedback || timeUpModal;
-
-        return (
-          <motion.div
-            key={answer.id}
-            initial={{ opacity: 0, x: -20 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ delay: index * 0.05 }}
-          >
-            <AnswerOption
-              answer={answer}
-              isSelected={isSelected && !isDummyModeActive}
-              showCorrectness={showFeedback && isCorrect || highlightCorrectInDummy}
-              showIncorrectness={showFeedback && isSelected && !isCorrect}
-              isDisabled={isDisabled}
-              onClick={handleAnswer}
-              isDummyHighlighted={highlightCorrectInDummy}
-            />
-          </motion.div>
-        );
-      })}
+    <div>
+      <div className="grid gap-2.5 sm:grid-cols-2">
+        {displayAnswers.map((answer, index) => {
+          const isSelected = answer.id === selectedAnswerId;
+          const isCorrect = answer.is_correct;
+          const highlightCorrect = (showFeedback && isCorrect) || (isDummyModeActive && isCorrect);
+          const highlightWrong = showFeedback && isSelected && !isCorrect;
+          return (
+            <motion.button
+              key={answer.id}
+              type="button"
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: index * 0.04 }}
+              whileHover={!locked ? { y: -2 } : undefined}
+              whileTap={!locked ? { scale: 0.985 } : undefined}
+              disabled={locked}
+              onClick={() => handleAnswer(answer)}
+              className={`relative min-h-[68px] rounded-2xl border p-4 text-left text-[15px] font-medium leading-snug transition-colors ${
+                highlightCorrect
+                  ? "border-green-400/70 bg-green-950/40 text-green-100"
+                  : highlightWrong
+                    ? "border-red-400/70 bg-red-950/40 text-red-100"
+                    : isSelected
+                      ? "border-cyan-400/70 bg-cyan-950/30 text-white"
+                      : "border-zinc-800 bg-zinc-950/80 text-zinc-200 hover:border-zinc-600 hover:bg-zinc-900"
+              } ${locked && !highlightCorrect && !highlightWrong ? "opacity-80" : ""} disabled:cursor-default`}
+            >
+              <span
+                className={`mr-2 inline-flex h-6 min-w-6 items-center justify-center rounded-md border px-1.5 font-mono text-[11px] font-bold ${
+                  highlightCorrect
+                    ? "border-green-400/40 text-green-300"
+                    : highlightWrong
+                      ? "border-red-400/40 text-red-300"
+                      : "border-zinc-700 bg-zinc-900 text-zinc-400"
+                }`}
+              >
+                {LETTERS[index] || index + 1}
+              </span>
+              {answer.text}
+              {highlightCorrect && <CheckCircle2 className="absolute right-3 top-3 h-4 w-4 text-green-400" />}
+              {highlightWrong && <XCircle className="absolute right-3 top-3 h-4 w-4 text-red-400" />}
+            </motion.button>
+          );
+        })}
+      </div>
+      {!locked && (
+        <p className="mt-3 text-center font-mono text-[10px] uppercase tracking-[0.16em] text-zinc-600">
+          клавиши 1–{displayAnswers.length} — ответ сразу
+        </p>
+      )}
     </div>
   );
 }

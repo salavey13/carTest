@@ -1,41 +1,46 @@
-"use client"; // Keep client directive if needed
-import { motion } from "framer-motion";
-// Removed Check, X imports as status logic isn't in the new version
+"use client";
 
-// Interface remains the same as current context (basic version)
+import { motion } from "framer-motion";
+
 interface VprProgressIndicatorProps {
-    current: number; // Индекс текущего вопроса (0-based)
-    total: number;   // Общее количество вопросов
+  current: number;
+  total: number;
 }
 
 export const VprProgressIndicator = ({ current, total }: VprProgressIndicatorProps) => {
-    if (total === 0) return null;
+  if (total === 0) return null;
+  const donePct = Math.round((current / total) * 100);
+  const compact = total > 16;
 
-    return (
-        // Styling adjusted per new version
-        <div className="flex justify-center items-center gap-2 md:gap-3 mb-6 md:mb-8 px-4">
-            {Array.from({ length: total }).map((_, index) => {
-                const isCurrent = index === current;
-                const isPast = index < current;
-
-                return (
-                    <motion.div
-                        key={index}
-                        // New classes for dark theme, glow, pulse
-                        className={`relative w-3 h-3 md:w-4 md:h-4 rounded-full transition-all duration-300 ease-in-out border-2
-                            ${isCurrent ? 'bg-brand-green border-brand-green shadow-glow-sm [--glow-color:rgb(0_255_157)] animate-subtle-pulse' : ''}
-                            ${isPast ? 'bg-brand-blue border-brand-blue/50' : 'bg-gray-600 border-gray-500'}
-                            `}
-                        // New animation properties
-                        animate={{
-                            scale: isCurrent ? 1.5 : 1, // Увеличиваем текущий
-                            boxShadow: isCurrent ? '0 0 8px rgba(0, 255, 157, 0.6)' : 'none', // Добавляем тень текущему
-                            transition: { type: "spring", stiffness: 400, damping: 15 },
-                        }}
-                        title={`Вопрос ${index + 1}`}
-                    />
-                );
-            })}
+  return (
+    <div className="mb-6">
+      <div className="mb-2 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.18em] text-zinc-500">
+        <span>
+          идёшь по варианту <span className="text-zinc-300">{current + 1}/{total}</span>
+        </span>
+        <span>{donePct}% позади</span>
+      </div>
+      <div className="h-1.5 overflow-hidden rounded-full border border-zinc-800 bg-zinc-900">
+        <motion.div
+          className="h-full rounded-full bg-gradient-to-r from-cyan-400 via-sky-400 to-violet-400"
+          initial={false}
+          animate={{ width: `${Math.max((current / total) * 100, current === 0 ? 6 : 0)}%` }}
+          transition={{ type: "spring", stiffness: 140, damping: 22 }}
+        />
+      </div>
+      {!compact && (
+        <div className="mt-3 flex gap-1">
+          {Array.from({ length: total }).map((_, index) => (
+            <span
+              key={index}
+              title={`Вопрос ${index + 1}`}
+              className={`h-1.5 flex-1 rounded-full transition-colors ${
+                index < current ? "bg-cyan-400" : index === current ? "bg-white" : "bg-zinc-800"
+              }`}
+            />
+          ))}
         </div>
-    );
+      )}
+    </div>
+  );
 };

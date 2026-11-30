@@ -1113,8 +1113,8 @@ function RoadmapDeck({ roadmapTestIds }: { roadmapTestIds: Record<string, number
     >
       <SectionHeader
         icon={<Flame className="w-6 h-6" />}
-        title="Дорожка 8 класса // Mission_Road"
-        subtitle={`Уровней открыто: ${unlockedCount}/${displayOrder.length} · Сдано: ${completedCount}/${displayOrder.length}${isPersonal ? " · 🧠 личный порядок" : ""}`}
+        title="Дорожка 8 класса"
+        subtitle={`Открыто ${unlockedCount} из ${displayOrder.length} · сдано ${completedCount}${isPersonal ? " · порядок под тебя" : ""}`}
         accent
       />
 
@@ -1135,7 +1135,7 @@ function RoadmapDeck({ roadmapTestIds }: { roadmapTestIds: Record<string, number
               <div>
                 <div className="flex items-center gap-2 mb-1.5">
                   <BrainCircuit className="w-5 h-5 text-cyan-400" />
-                  <span className="text-[10px] font-mono uppercase tracking-[0.25em] text-cyan-400">diagnostic protocol</span>
+                  <span className="text-[10px] font-bold uppercase tracking-[0.22em] text-cyan-400">диагностика</span>
                 </div>
                 <h3 className="text-xl sm:text-2xl font-black text-white">СУПЕРТЕСТ: все предметы разом</h3>
                 <p className="text-[12px] text-zinc-400 leading-relaxed mt-2 max-w-md">
@@ -1174,7 +1174,7 @@ function RoadmapDeck({ roadmapTestIds }: { roadmapTestIds: Record<string, number
         >
           <div className="flex items-center gap-2 mb-4">
             <Gauge className="w-4 h-4 text-green-400" />
-            <span className="text-[10px] font-mono uppercase tracking-[0.25em] text-zinc-500">quick stats</span>
+            <span className="text-[10px] font-bold uppercase tracking-[0.22em] text-zinc-500">твои цифры</span>
           </div>
           <div className="flex-1 grid grid-cols-3 lg:grid-cols-1 gap-3">
             <div>
@@ -1197,7 +1197,7 @@ function RoadmapDeck({ roadmapTestIds }: { roadmapTestIds: Record<string, number
             </div>
           </div>
           <div className="mt-4 pt-3 border-t border-zinc-800/60 text-[10px] text-zinc-600 font-mono">
-            // статистика твоей дорожки 8 класса
+            твои сдачи по 8 классу
           </div>
         </motion.div>
       </div>
@@ -1625,15 +1625,6 @@ function SubjectMissionCard({ subject, index }: { subject: Subject; index: numbe
         <div className="absolute -inset-px rounded-xl bg-gradient-to-r from-cyan-500/0 via-cyan-500/20 to-cyan-500/0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 blur-sm" />
 
         <div className="relative bg-zinc-950/80 border border-zinc-800/60 rounded-xl p-5 hover:border-cyan-500/30 transition-all duration-300 backdrop-blur-sm overflow-hidden">
-          {/* Scan line */}
-          <div className="absolute inset-0 overflow-hidden rounded-xl pointer-events-none">
-            <motion.div
-              className="absolute left-0 right-0 h-px bg-cyan-500/20"
-              initial={{ top: "-10%" }}
-              animate={{ top: "110%" }}
-              transition={{ duration: 4, repeat: Infinity, ease: "linear", delay: index * 0.8 }}
-            />
-          </div>
 
           <div className="flex items-center gap-4">
             <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-zinc-800 to-zinc-900 border border-zinc-700/50 flex items-center justify-center group-hover:border-cyan-500/40 group-hover:shadow-[0_0_20px_rgba(0,194,255,0.15)] transition-all duration-300">
@@ -1648,7 +1639,9 @@ function SubjectMissionCard({ subject, index }: { subject: Subject; index: numbe
                   LVL {subject.grade_level || 'X'}
                 </span>
                 <div className="w-1 h-1 rounded-full bg-zinc-700" />
-                <span className="text-[9px] font-mono text-green-500/60 uppercase tracking-wider">Active</span>
+                <span className="text-[10px] font-semibold text-cyan-400/80">
+                  тест
+                </span>
               </div>
             </div>
             {cheatsheetExists && (
@@ -1727,11 +1720,10 @@ function LeaderboardCard({ entry, index }: { entry: LeaderboardEntry; index: num
           {/* Name */}
           <div className="text-left min-w-0">
             <div className="text-sm font-bold text-zinc-400 group-hover:text-white transition-colors truncate">
-              {entry.username || 'ANON_OPERATOR'}
+              {entry.username || "без ника"}
             </div>
-            <div className="text-[9px] text-zinc-700 font-mono uppercase tracking-wider flex items-center gap-1.5">
-              <div className="w-1 h-1 rounded-full bg-green-500/60" />
-              Sector_Active
+            <div className="text-[10px] text-zinc-600 font-medium">
+              лучшие попытки
             </div>
           </div>
         </div>
@@ -1896,8 +1888,8 @@ export default function VprTestsListPage() {
               </circle>
             </svg>
           </motion.div>
-          <span className="text-[10px] text-zinc-600 tracking-[0.5em] animate-pulse uppercase">
-            Initializing_Cognitive_Grid
+          <span className="text-[11px] font-semibold tracking-[0.18em] text-zinc-400 uppercase">
+            Собираем дорожку
           </span>
           <div className="mt-4 flex gap-1">
             {[0, 1, 2, 3, 4].map((i) => (
@@ -1937,8 +1929,8 @@ export default function VprTestsListPage() {
               className="flex items-center justify-center gap-2 mb-6"
             >
               <Lock className="w-3 h-3 text-green-500" />
-              <span className="text-[9px] text-zinc-600 font-bold tracking-[0.35em] uppercase">
-                Access_Level: Granted // VPR_Protocol_v4.5
+              <span className="text-[10px] text-zinc-500 font-bold tracking-[0.28em] uppercase">
+                6–8 класс · вариант · шпаргалка · уровень
               </span>
               <div className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse" />
             </motion.div>
@@ -1980,11 +1972,11 @@ export default function VprTestsListPage() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 0.9 }}
-              className="text-zinc-500 text-sm sm:text-base max-w-lg mx-auto uppercase tracking-tighter leading-relaxed"
+              className="text-zinc-400 text-sm sm:text-base max-w-lg mx-auto leading-relaxed"
             >
-              Тренажеры когнитивной подготовки.
+              Сначала шпаргалка, потом бой.
               <br />
-              Прошивка знаний для успешного деплоя в класс.
+              Сдал на 70% — открывается следующий предмет.
             </motion.p>
 
             {/* Tags */}
@@ -2064,12 +2056,12 @@ export default function VprTestsListPage() {
                           : "text-zinc-600 hover:text-zinc-400"
                       )}
                     >
-                      <span className="block">LVL_{grade}</span>
+                      <span className="block">{grade} класс</span>
                       <span className={cn(
-                        "block text-[8px] mt-0.5 tracking-wider",
-                        selectedGrade === grade ? "text-cyan-500/60" : "text-zinc-700"
+                        "block text-[9px] mt-0.5 tracking-wider normal-case font-semibold",
+                        selectedGrade === grade ? "text-cyan-500/70" : "text-zinc-600"
                       )}>
-                        {count} modules
+                        {count} шпаргалок
                       </span>
                     </button>
                   );
@@ -2142,8 +2134,8 @@ export default function VprTestsListPage() {
               {/* Section header */}
               <SectionHeader
                 icon={<Terminal className="w-6 h-6" />}
-                title={`Intelligence_Drops // Level_${selectedGrade}`}
-                subtitle={`${currentCheats.length} активных модулей шифрования`}
+                title={`${selectedGrade} класс · шпаргалки`}
+                subtitle={`${currentCheats.length} коротких конспектов перед тестом`}
               />
 
               {/* Encryption status bar */}
@@ -2235,8 +2227,8 @@ export default function VprTestsListPage() {
           >
             <SectionHeader
               icon={<Radar className="w-6 h-6" />}
-              title={`Миссии // Level_${selectedGrade}`}
-              subtitle={`${displayedSubjects.length} активных тестовых протоколов`}
+              title={`${selectedGrade} класс · тесты`}
+              subtitle={displayedSubjects.length > 0 ? `${displayedSubjects.length} вариантов, которые можно сдать сейчас` : "для этого класса тесты ещё собираются"}
             />
 
             {displayedSubjects.length > 0 ? (
@@ -2275,8 +2267,8 @@ export default function VprTestsListPage() {
             ) : (
               <div className="py-20 text-center border-2 border-dashed border-zinc-800/60 rounded-2xl">
                 <Radar className="w-10 h-10 text-zinc-800 mx-auto mb-4" />
-                <p className="text-zinc-600 text-sm font-mono uppercase tracking-widest">
-                  NO_ACTIVE_MISSIONS_FOR_LVL_{selectedGrade}
+                <p className="text-zinc-300 text-sm font-semibold">
+                  Для {selectedGrade} класса тестов пока нет
                 </p>
                 <p className="text-zinc-700 text-[10px] mt-2">
                   Миссии ещё не загружены в систему
@@ -2302,8 +2294,8 @@ export default function VprTestsListPage() {
             <div className="flex items-center justify-between mb-8">
               <SectionHeader
                 icon={<Trophy className="w-6 h-6" />}
-                title="Operator_Leaderboard"
-                subtitle="Top XP — лучшие когнитивные операторы"
+                title="Рейтинг"
+                subtitle="Сумма лучших попыток. Пересдача не фармит очки."
               />
               <div className="hidden sm:block">
                 <RadarSVG />
@@ -2396,8 +2388,8 @@ export default function VprTestsListPage() {
             ) : (
               <div className="py-20 text-center border-2 border-dashed border-zinc-800/60 rounded-2xl">
                 <Trophy className="w-10 h-10 text-zinc-800 mx-auto mb-4" />
-                <p className="text-zinc-600 text-sm font-mono uppercase tracking-widest">
-                  NO_OPERATOR_DATA_FOUND
+                <p className="text-zinc-400 text-sm">
+                  Рейтинг появится после первых сдач
                 </p>
               </div>
             )}
@@ -2414,12 +2406,12 @@ export default function VprTestsListPage() {
           >
             <div className="flex items-center justify-center gap-2 mb-4">
               <Activity className="w-3 h-3 text-green-500/60" />
-              <span className="text-[9px] text-zinc-700 font-mono uppercase tracking-[0.3em]">
-                System_Status: <span className="text-green-500/60">Operational</span>
+              <span className="text-[11px] text-zinc-500">
+                ВПР на связи
               </span>
             </div>
-            <p className="text-[10px] text-zinc-800 font-mono tracking-wider">
-              VPR_CORE v4.5 // SuperVibe_Studio // {new Date().getFullYear()}
+            <p className="text-[11px] text-zinc-600">
+              Шпаргалка, тест, следующий уровень. {new Date().getFullYear()}
             </p>
           </motion.footer>
 

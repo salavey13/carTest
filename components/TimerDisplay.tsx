@@ -44,11 +44,11 @@ export const TimerDisplay = ({ initialTime, onTimeUp, isRunning }: TimerDisplayP
     }, [isRunning, timeLeft, onTimeUp]);
 
     const timePercentage = initialTime > 0 ? (timeLeft / initialTime) * 100 : 0; // Avoid division by zero
-    const colorClass = timeLeft < 10 ? 'text-red-500' : timeLeft < 30 ? 'text-yellow-500' : 'text-accent-text'; // Используем accent-text из конфига
+    const colorClass = timeLeft < 60 ? 'text-red-400' : timeLeft < 300 ? 'text-yellow-300' : 'text-cyan-300'; // Используем accent-text из конфига
 
     return (
         <motion.div
-            className={`flex items-center justify-center gap-2 font-mono px-3 py-1.5 rounded-full border bg-dark-card/50 backdrop-blur-sm shadow-md ${timeLeft < 10 ? 'border-red-500/50' : 'border-brand-blue/30'}`}
+            className={`flex items-center justify-center gap-2 font-mono px-3 py-1.5 rounded-full border bg-zinc-950/80 backdrop-blur-sm ${timeLeft < 60 ? 'border-red-500/50' : 'border-zinc-700'}`}
             initial={{ opacity: 0, scale: 0.8 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ delay: 0.5 }} // Появляется чуть позже
@@ -60,7 +60,7 @@ export const TimerDisplay = ({ initialTime, onTimeUp, isRunning }: TimerDisplayP
             {/* Индикатор оставшегося времени */}
             <div className="w-10 h-1 bg-gray-600 rounded-full overflow-hidden ml-1">
                  <motion.div
-                     className={`h-full rounded-full ${timeLeft < 10 ? 'bg-red-500' : timeLeft < 30 ? 'bg-yellow-500' : 'bg-brand-green'}`}
+                     className={`h-full rounded-full ${timeLeft < 60 ? 'bg-red-400' : timeLeft < 300 ? 'bg-yellow-300' : 'bg-cyan-400'}`}
                      initial={{ width: '100%' }}
                      animate={{ width: `${timePercentage}%` }}
                      transition={{ duration: 0.5 }}

@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { CheckCircle, RotateCcw, BookOpen, Lock, Unlock, Zap } from "lucide-react";
+import { RotateCcw, BookOpen, Lock, Unlock, Zap } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { getVprCheatsheetHref } from "@/lib/vprCheatsheet";
 import {
@@ -50,23 +50,44 @@ export function VprCompletionScreen({
 
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-dark-bg to-dark-card flex items-center justify-center p-4">
+    <div className="min-h-screen bg-[#030712] flex items-center justify-center p-4">
       <motion.div
-        initial={{ opacity: 0, scale: 0.8 }}
-        animate={{ opacity: 1, scale: 1 }}
-        className={`bg-dark-card rounded-xl shadow-xl p-6 md:p-10 text-center max-w-md w-full border-t-4 ${resultBorder}`}
+        initial={{ opacity: 0, y: 16 }}
+        animate={{ opacity: 1, y: 0 }}
+        className={`bg-zinc-950 rounded-3xl shadow-[0_0_80px_rgba(34,211,238,0.08)] p-6 md:p-10 text-center max-w-md w-full border ${resultBorder}`}
       >
         <motion.div
-          initial={{ scale: 0 }}
-          animate={{ scale: 1 }}
-          transition={{ delay: 0.2, type: 'spring', stiffness: 200 }}
+          initial={{ scale: 0.9, opacity: 0 }}
+          animate={{ scale: 1, opacity: 1 }}
+          transition={{ type: "spring", stiffness: 180, damping: 16 }}
+          className="relative mx-auto mb-5 h-28 w-28"
         >
-          <CheckCircle className={`h-16 w-16 ${resultColor} mx-auto mb-5`} />
+          <svg viewBox="0 0 36 36" className="h-28 w-28 -rotate-90">
+            <circle cx="18" cy="18" r="15.5" fill="none" stroke="#27272a" strokeWidth="3.2" />
+            <motion.circle
+              cx="18"
+              cy="18"
+              r="15.5"
+              fill="none"
+              stroke={scoreInt >= 80 ? "#4ade80" : scoreInt >= 50 ? "#facc15" : "#f87171"}
+              strokeWidth="3.2"
+              strokeLinecap="round"
+              strokeDasharray={2 * Math.PI * 15.5}
+              initial={{ strokeDashoffset: 2 * Math.PI * 15.5 }}
+              animate={{ strokeDashoffset: 2 * Math.PI * 15.5 * (1 - scoreInt / 100) }}
+              transition={{ duration: 1.1, ease: "easeOut" }}
+            />
+          </svg>
+          <div className="absolute inset-0 flex flex-col items-center justify-center">
+            <span className={`text-3xl font-black ${resultColor}`}>{percentage}%</span>
+            <span className="font-mono text-[10px] text-zinc-500">{finalScore}/{totalQuestions}</span>
+          </div>
         </motion.div>
 
-        <h2 className="text-2xl md:text-3xl font-bold text-light-text mb-1"> {/* Adjusted margin */}
-          Тест «{subjectName || 'Тест'}» завершен!
+        <h2 className="text-2xl md:text-3xl font-black text-white mb-1">
+          {scoreInt >= 80 ? "Держишь удар" : scoreInt >= 50 ? "Есть за что зацепиться" : "Разогрев, не финал"}
         </h2>
+        <p className="text-sm text-zinc-500 mb-1">{subjectName || "Тест"}</p>
         {/* Display variant number if available */}
         {variantNumber && (
             <p className="text-sm text-gray-400 mb-3">
@@ -203,25 +224,24 @@ export function VprCompletionScreen({
         <div className="space-y-4">
         <button
           onClick={() => router.push(getVprCheatsheetHref(subjectSlug))}
-          className="w-full bg-brand-cyan text-white py-3 rounded-lg mt-1 font-semibold hover:bg-brand-cyan/80 transition-colors"
+          className="w-full rounded-xl bg-cyan-400 py-3 font-black text-black transition hover:bg-cyan-300"
         >
-          📖 Открыть шпаргалку по предмету
+          Шпаргалка по предмету
         </button>
 
           <button
             onClick={onReset}
-            className="w-full bg-brand-blue text-white px-6 py-3 rounded-lg font-semibold text-lg hover:bg-brand-blue/80 transition-all duration-300 transform hover:scale-105 shadow-md hover:shadow-lg flex items-center justify-center gap-2"
+            className="flex w-full items-center justify-center gap-2 rounded-xl border border-zinc-700 bg-zinc-900 px-6 py-3 text-base font-black text-white transition hover:border-zinc-500"
           >
             <RotateCcw className="h-5 w-5" />
-            {/* Updated button text */}
-            Пройти другой вариант
+            Другой вариант
           </button>
           <button
             onClick={onGoToList}
-            className="w-full bg-gray-600 text-light-text/90 px-6 py-3 rounded-lg font-semibold text-lg hover:bg-gray-700 transition-colors flex items-center justify-center gap-2"
+            className="flex w-full items-center justify-center gap-2 rounded-xl px-6 py-3 text-base font-semibold text-zinc-400 transition hover:text-white"
           >
             <BookOpen className="h-5 w-5" />
-            К дорожке уровней
+            К дорожке
           </button>
         </div>
       </motion.div>
