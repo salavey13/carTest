@@ -493,7 +493,7 @@ export function FranchizeAdminClient({
 
   return (
     <div
-      className="space-y-4"
+      className="space-y-6"
       style={{
         ["--fr-admin-accent" as string]: resolvedPalette.accentMain,
         ["--fr-admin-accent-hover" as string]:
@@ -505,22 +505,74 @@ export function FranchizeAdminClient({
         ["--fr-admin-bg" as string]: resolvedPalette.bgBase,
       }}
     >
-      <p className="text-xs font-medium tracking-wide text-[var(--fr-admin-accent)]">
-        Панель владельца экипажа
-      </p>
-      <h1 className="mt-2 break-words text-2xl font-semibold text-[var(--fr-admin-text)]">
-        {crew.header.brandName || crew.name || slug}: админка гаража
-      </h1>
-      <p className="mt-2 max-w-3xl break-words text-sm leading-relaxed text-[var(--fr-admin-muted)]">
-        Переключатель экипажа:{" "}
-        <span className="font-semibold text-[var(--fr-admin-accent)]">
-          {slug}
-        </span>
-        . Редактируй карточки техники, добавляй VIN и проверяй документы заявки
-        в той же визуальной системе, что каталог и аренды.
-      </p>
+      <section
+        className="relative overflow-hidden rounded-3xl border p-5 sm:p-7"
+        style={{
+          borderColor: "var(--fr-admin-border)",
+          background: "linear-gradient(125deg, color-mix(in srgb, var(--fr-admin-accent) 15%, var(--fr-admin-bg)), color-mix(in srgb, var(--fr-admin-bg) 92%, transparent) 62%)",
+        }}
+      >
+        <div className="relative z-10 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+          <div className="min-w-0 max-w-2xl">
+            <div className="mb-3 flex flex-wrap items-center gap-2">
+              <span className="rounded-full border px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.18em]"
+                style={{ borderColor: "var(--fr-admin-accent)", color: "var(--fr-admin-accent)", backgroundColor: "color-mix(in srgb, var(--fr-admin-accent) 9%, transparent)" }}>
+                Garage control
+              </span>
+              <span className="text-[11px] font-medium text-[var(--fr-admin-muted)]">
+                ЭКИПАЖ / {slug.toUpperCase()}
+              </span>
+            </div>
+            <h1 className="break-words text-3xl font-semibold tracking-tight text-[var(--fr-admin-text)] sm:text-4xl">
+              {crew.header.brandName || crew.name || slug}
+            </h1>
+            <p className="mt-2 max-w-xl text-sm leading-relaxed text-[var(--fr-admin-muted)]">
+              Управление парком, карточками техники и качеством операционных данных — всё в одном рабочем пространстве.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <FranchizeOperatorLinkButton href={`/franchize/${slug}/dashboard`} className="min-h-10 px-4 py-2">
+              Заявки и продажи ↗
+            </FranchizeOperatorLinkButton>
+            <FranchizeOperatorLinkButton href={`/franchize/${slug}/admin/prices`} variant="secondary" className="min-h-10 px-4 py-2">
+              Править цены
+            </FranchizeOperatorLinkButton>
+          </div>
+        </div>
+        <div className="relative z-10 mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 border-t pt-4 text-xs"
+          style={{ borderColor: "var(--fr-admin-border)", color: "var(--fr-admin-muted)" }}>
+          <span><strong className="text-[var(--fr-admin-text)]">{fleet.length}</strong> единиц в парке</span>
+          <span><strong className="text-[var(--fr-admin-text)]">{successfulRentals.length}</strong> успешных аренд</span>
+          <span><strong className="text-[var(--fr-admin-text)]">{reviews.length}</strong> отзывов на модерации</span>
+          <span className="inline-flex items-center gap-1.5"><span className="h-1.5 w-1.5 rounded-full bg-emerald-400" /> Доступ к экипажу подтверждён</span>
+        </div>
+      </section>
 
-      <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-3">
+      <nav aria-label="Разделы админ-панели" className="sticky top-[4.25rem] z-30 -mx-1 flex gap-2 overflow-x-auto rounded-2xl border p-2 backdrop-blur-xl"
+        style={{ borderColor: "var(--fr-admin-border)", backgroundColor: "color-mix(in srgb, var(--fr-admin-bg) 88%, transparent)" }}>
+        {[
+          ["#fleet", "Парк"],
+          ["#vehicle-editor", "Редактор"],
+          ["#rentals", "Аренды"],
+          ["#reviews", "Отзывы"],
+          ["#delivery", "Документы"],
+        ].map(([href, label]) => (
+          <a key={href} href={href} className="shrink-0 rounded-xl px-3 py-2 text-xs font-semibold transition hover:opacity-80"
+            style={{ color: "var(--fr-admin-text)", backgroundColor: "color-mix(in srgb, var(--fr-admin-accent) 8%, transparent)" }}>
+            {label}
+          </a>
+        ))}
+      </nav>
+
+      <section id="fleet" className="scroll-mt-28 space-y-4">
+        <div className="flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--fr-admin-accent)]">01 / Inventory</p>
+            <h2 className="mt-1 text-xl font-semibold tracking-tight text-[var(--fr-admin-text)]">Парк техники</h2>
+          </div>
+          <span className="text-xs text-[var(--fr-admin-muted)]">{visible.length} из {fleet.length} записей</span>
+        </div>
+      <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-5">
         {[
           { id: "all", label: `Все (${fleet.length})` },
           {
@@ -600,7 +652,6 @@ export function FranchizeAdminClient({
         />
       </div>
 
-      <div className="mt-2 grid gap-3 sm:grid-cols-2">
         <FranchizeOperatorStatCard
           label="Экипировка"
           value={fleet.filter((v) => v.type === "equipment").length}
@@ -609,7 +660,6 @@ export function FranchizeAdminClient({
           label="Услуги"
           value={fleet.filter((v) => v.type === "service").length}
         />
-      </div>
 
       {/* U1: "Last refreshed" + manual refresh button */}
       {lastRefreshedAt && (
@@ -755,7 +805,17 @@ export function FranchizeAdminClient({
         </FranchizeOperatorPanel>
       )}
 
-      <FranchizeOperatorPanel className="mt-4">
+      </section>
+
+      <section id="rentals" className="scroll-mt-28 space-y-3">
+      <div className="flex flex-wrap items-end justify-between gap-2">
+        <div>
+          <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--fr-admin-accent)]">02 / Activity</p>
+          <h2 className="mt-1 text-xl font-semibold tracking-tight text-[var(--fr-admin-text)]">История аренды</h2>
+        </div>
+        <span className="text-xs text-[var(--fr-admin-muted)]">Последние 10 записей</span>
+      </div>
+      <FranchizeOperatorPanel className="mt-0">
         <div className="flex items-center justify-between gap-3">
           <div>
             <p className="text-sm font-semibold text-[var(--fr-admin-text)]">
@@ -823,8 +883,17 @@ export function FranchizeAdminClient({
           </div>
         )}
       </FranchizeOperatorPanel>
+      </section>
 
-      <FranchizeOperatorPanel className="mt-4">
+      <section id="vehicle-editor" className="scroll-mt-28 space-y-3">
+      <div className="flex flex-wrap items-end justify-between gap-2">
+        <div>
+          <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--fr-admin-accent)]">03 / Workshop</p>
+          <h2 className="mt-1 text-xl font-semibold tracking-tight text-[var(--fr-admin-text)]">Редактор техники</h2>
+        </div>
+        <span className="text-xs text-[var(--fr-admin-muted)]">Добавление и обслуживание карточек</span>
+      </div>
+      <FranchizeOperatorPanel className="mt-0">
         <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr),auto] sm:items-center">
           <div>
             <p className="text-sm font-semibold text-[var(--fr-admin-text)]">
@@ -970,9 +1039,19 @@ export function FranchizeAdminClient({
         )}
       </FranchizeOperatorPanel>
 
+      </FranchizeOperatorPanel>
       <SubrenterManagerPanel slug={slug} canManage={canManageCrewFleet} />
+      </section>
 
-      <FranchizeOperatorPanel className="mt-4">
+      <section id="reviews" className="scroll-mt-28 space-y-3">
+      <div className="flex flex-wrap items-end justify-between gap-2">
+        <div>
+          <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--fr-admin-accent)]">04 / Reputation</p>
+          <h2 className="mt-1 text-xl font-semibold tracking-tight text-[var(--fr-admin-text)]">Отзывы клиентов</h2>
+        </div>
+        <span className="text-xs text-[var(--fr-admin-muted)]">Модерация и контроль качества</span>
+      </div>
+      <FranchizeOperatorPanel className="mt-0">
         <div className="flex items-center justify-between gap-3">
           <p className="text-sm font-semibold text-[var(--fr-admin-text)]">
             Модерация отзывов аренды
@@ -1029,7 +1108,18 @@ export function FranchizeAdminClient({
         )}
       </FranchizeOperatorPanel>
 
-      <FranchizeOperatorPanel className="mt-4">
+      </FranchizeOperatorPanel>
+      </section>
+
+      <section id="delivery" className="scroll-mt-28 space-y-3">
+      <div className="flex flex-wrap items-end justify-between gap-2">
+        <div>
+          <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--fr-admin-accent)]">05 / Delivery</p>
+          <h2 className="mt-1 text-xl font-semibold tracking-tight text-[var(--fr-admin-text)]">Документы и уведомления</h2>
+        </div>
+        <span className="text-xs text-[var(--fr-admin-muted)]">Контроль доставки документов</span>
+      </div>
+      <FranchizeOperatorPanel className="mt-0">
         <p className="text-sm font-semibold text-[var(--fr-admin-text)]">
           Сбои отправки документов
         </p>
@@ -1078,7 +1168,9 @@ export function FranchizeAdminClient({
         )}
       </FranchizeOperatorPanel>
 
-      <div className="mt-4 flex flex-wrap gap-3 text-sm">
+      </section>
+
+      <div className="flex flex-wrap gap-3 border-t pt-5 text-sm" style={{ borderColor: "var(--fr-admin-border)" }}>
         <FranchizeOperatorLinkButton href="/admin" variant="secondary">
           ← Общий админ
         </FranchizeOperatorLinkButton>
