@@ -28,6 +28,7 @@
 // (max stop reached) — shared by the gift page and the overview.
 
 import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
   TOUR_FEATURES,
