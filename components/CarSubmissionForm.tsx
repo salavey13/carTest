@@ -347,9 +347,15 @@ export function CarSubmissionForm({ ownerId = null, crewId = null, vehicleToEdit
       // random UUID filename, making it impossible to find/reuse images by item id)
       const rawMake = make || (type === "blog" ? (specsObject.title ?? "blog") : "unknown");
       const rawModel = model || (type === "blog" ? (specsObject.slug ?? `blog-${Date.now()}`) : `item-${Date.now()}`);
+      const safeIdPart = (value: string) => value
+        .normalize("NFKC")
+        .toLowerCase()
+        .replace(/[^\\p{L}\\p{N}_-]+/gu, "-")
+        .replace(/^-+|-+$/g, "")
+        .slice(0, 48) || "item";
       const targetId = isEdit && vehicleToEdit?.id
         ? vehicleToEdit.id
-        : `${String(rawMake).toLowerCase().replace(/\s+/g, "-")}-${String(rawModel).toLowerCase().replace(/\s+/g, "-")}-${uuidv4().slice(0, 8)}`;
+        : `${safeIdPart(String(rawMake))}-${safeIdPart(String(rawModel))}-${uuidv4().slice(0, 8)}`;
 
       if (imageFile) {
         // Compress image client-side before upload (max 1400px, quality 0.70)
