@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useAppContext } from "@/contexts/AppContext";
 
 import {
@@ -187,7 +187,7 @@ export default function CreateFranchizeForm({ initialSlug = "" }: { initialSlug?
   const [canEdit, setCanEdit] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
   const [isLoadingConfig, setIsLoadingConfig] = useState(false);
-  const [isPending, startTransition] = useTransition();
+  const [isSaving, setIsSaving] = useState(false);
   const [lookupSlug, setLookupSlug] = useState(initialSlug);
   const [loadedSlug, setLoadedSlug] = useState<string | null>(null);
 
@@ -535,12 +535,15 @@ export default function CreateFranchizeForm({ initialSlug = "" }: { initialSlug?
   }, [actorUserId, lookupSlug]);
 
   const onSave = () => {
+    if (isSaving) return;
+    if (!actorUserId || !canEdit) {
+      setMessage("Режим просмотра: сохранять может владелец, администратор экипажа или администратор платформы.");
+      return;
+    }
+
     const payloadSlugForDraft = form.slug.trim();
-    startTransition(async () => {
-      if (!actorUserId || !canEdit) {
-        setMessage("Режим просмотра: сохранять может владелец, администратор экипажа или администратор платформы.");
-        return;
-      }
+    setIsSaving(true);
+    void (async () => {
       try {
         const result = await saveFranchizeConfig(form, actorUserId, getTelegramInitData());
         setMessage(result.message);
@@ -553,8 +556,10 @@ export default function CreateFranchizeForm({ initialSlug = "" }: { initialSlug?
         }
       } catch (error) {
         setMessage(error instanceof Error ? error.message : "Не удалось сохранить настройки. Попробуйте ещё раз.");
+      } finally {
+        setIsSaving(false);
       }
-    });
+    })();
   };
 
   const handleCreateCrew = useCallback(async () => {
@@ -1061,8 +1066,8 @@ export default function CreateFranchizeForm({ initialSlug = "" }: { initialSlug?
       )}
 
       <div className="flex flex-wrap items-center gap-3">
-        <button type="button" className="rounded-xl px-4 py-2 text-sm font-semibold disabled:opacity-60" style={{ backgroundColor: ui.accent, color: ui.accentText }} disabled={isPending || !canEdit} onClick={onSave}>{canEdit ? "Сохранить в Supabase" : "Read-only"}</button>
-        <p className="text-sm" style={{ color: ui.muted }} aria-live="polite">{isPending || isLoadingConfig ? "Обрабатываю..." : message}</p>
+        <button type="button" className="rounded-xl px-4 py-2 text-sm font-semibold disabled:opacity-60" style={{ backgroundColor: ui.accent, color: ui.accentText }} disabled={isSaving || !canEdit} onClick={onSave}>{canEdit ? "Сохранить в Supabase" : "Read-only"}</button>
+        <p className="text-sm" style={{ color: ui.muted }} aria-live="polite">{isSaving || isLoadingConfig ? "Обрабатываю..." : message}</p>
       </div>
       {Object.keys(fieldErrors).length > 0 && (
         // task227b: тёмно-красный блок вместо светлого (#fef2f2 вылазил на
