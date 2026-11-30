@@ -3,6 +3,7 @@
 
 import React, { useCallback, useMemo, useState } from "react";
 import { useAppContext } from "@/contexts/AppContext";
+import { getTelegramInitData } from "@/lib/telegram-webapp-init-data";
 import { useAppToast } from "@/hooks/useAppToast";
 import { Button } from "@/components/ui/button";
 import Image from "next/image";
@@ -250,7 +251,7 @@ export default function CarSubmissionForm() {
         const res = await fetch("/api/cars", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(body),
+          body: JSON.stringify({ ...body, actorUserId: dbUser?.user_id, initData: getTelegramInitData() }),
         });
 
         const json = await res.json().catch(() => ({ success: false, error: "Invalid JSON response" }));
