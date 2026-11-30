@@ -64,6 +64,8 @@ export interface TourFeature {
    * modal shows the NEXT stop's preview — «what to expect in next hop».
    */
   preview?: string;
+  /** Restrict crew-menu activation for features whose host page is vertical-specific. */
+  supportedCrewSlugs?: string[];
 }
 
 const TOURPIX = "https://inmctohsodgdohamhzag.supabase.co/storage/v1/object/public/tourpix/task165";
@@ -76,9 +78,9 @@ export const TOUR_FEATURES: TourFeature[] = [
     icon: "🏍️",
     title: "Витрина экипажа",
     page: "/franchize/vip-bike",
-    pitch: "Свой каталог с корзиной: гость выбирает байк и даты сам, бот оформляет договор и напоминания.",
-    gives: "Каталог с корзиной: гость бронирует сам, бот ведёт сделку.",
-    priceStars: 50,
+    pitch: "Главная витрина экипажа: каталог, карточки услуг и первый шаг клиента к заявке.",
+    gives: "Базовая страница экипажа — фундамент витрины, уже включённый в каждый запуск.",
+    priceStars: 0,
     preview: `${TOURPIX}/storefront.webp`,
   },
   {
@@ -90,7 +92,9 @@ export const TOUR_FEATURES: TourFeature[] = [
     page: "/franchize/vip-bike/configurator",
     pitch: "Собери свой электромотоцикл по частям: цвета, комплектация, живой предпросмотр — витрина, которая продаёт мечту.",
     gives: "Гость собирает байк под себя — вовлечение до разговора о цене.",
-    priceStars: 50,
+    // Built into the VIP BIKE product surface; not a paid add-on for other crews.
+    priceStars: 0,
+    supportedCrewSlugs: ["vip-bike"],
     preview: `${TOURPIX}/configurator.webp`,
   },
   {
@@ -270,20 +274,36 @@ export const TOUR_STOPS_TOTAL = TOUR_FEATURES.length;
 
 export const TOUR_FEATURE_KEYS = new Set(TOUR_FEATURES.map((f) => f.key));
 
+/** Crew-scoped pages that can be enabled as main-menu entries. */
+export const TOUR_MENU_FEATURES = TOUR_FEATURES.filter((feature) => {
+  const prefix = "/franchize/vip-bike/";
+  return feature.href.startsWith(prefix) && feature.href.length > prefix.length;
+});
+export const TOUR_MENU_FEATURE_KEYS = new Set(TOUR_MENU_FEATURES.map((feature) => feature.key));
+
 export function tourFeatureByKey(key: string): TourFeature | undefined {
   return TOUR_FEATURES.find((f) => f.key === key);
 }
 
 /**
- * Stops 1-15 sell real crew features and carry a buy CTA. The finale
- * (discovery, stop 16) is priceStars 0 — nothing to buy, it SELLS the
- * network itself (task174, «sell me this pen»). A global page could never
- * flip a per-crew menu flag anyway — feature-tour-menu.ts skips it, and the
- * burger menu keeps only the purchasable crew-scoped features.
+ * Paid CTAs exist only for menu-eligible crew sub-pages with a positive
+ * Stars price. The storefront is the always-visible home route (baseline,
+ * no toggle); the configurator is a free VIP BIKE-only menu flag; discovery
+ * is the global finale (free, no crew-menu flag).
  */
+export function tourFeatureSupportsCrew(key: string, crewSlug: string): boolean {
+  const feature = tourFeatureByKey(key);
+  if (!feature || !TOUR_MENU_FEATURE_KEYS.has(key)) return false;
+  return !feature.supportedCrewSlugs || feature.supportedCrewSlugs.includes(crewSlug);
+}
+
+export function tourFeatureIsMenuFeature(key: string): boolean {
+  return TOUR_MENU_FEATURE_KEYS.has(key);
+}
+
 export function tourFeatureHasCta(key: string): boolean {
-  const f = tourFeatureByKey(key);
-  return Boolean(f && f.priceStars > 0);
+  const feature = tourFeatureByKey(key);
+  return Boolean(feature && feature.priceStars > 0 && tourFeatureIsMenuFeature(key));
 }
 
 /** The NEXT hop of the trail — stop modal shows its preview («what to expect»). */

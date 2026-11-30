@@ -18,7 +18,9 @@ import {
   TOUR_FEATURES,
   TOUR_STOPS_TOTAL,
   TOUR_FEATURE_KEYS,
+  TOUR_MENU_FEATURE_KEYS,
   TOUR_MENU_LINK,
+  tourFeatureIsMenuFeature,
   tourFeatureByKey,
   tourFeatureHasCta,
 } from "../../components/roman-gift/tourFeatures";
@@ -59,11 +61,15 @@ describe("task164 · tour catalog — 15 crew stops + the finale (task165: the f
     }
   });
 
-  it("task173/174: the landing is gone — stops 1..15 sell real features with CTAs, the finale SELLS instead", () => {
+  it("task173/174: the landing is gone — 14 submenu features are flags (13 paid); storefront is baseline and finale SELLS", () => {
     expect(tourFeatureByKey("landing")).toBeUndefined();
-    // purchasable = the crew-scoped stops; the finale (16) is free on purpose
-    expect(TOUR_FEATURES.filter((f) => f.stop <= 15).every((f) => tourFeatureHasCta(f.key))).toBe(true);
-    expect(tourFeatureByKey("configurator")?.priceStars).toBeGreaterThan(0);
+    // The storefront is the included home route; only submenu pages are paid/toggleable.
+    expect(tourFeatureHasCta("storefront")).toBe(false);
+    expect(TOUR_MENU_FEATURE_KEYS.has("storefront")).toBe(false);
+    expect(TOUR_FEATURES.filter((f) => f.stop >= 2 && f.stop <= 15 && f.key !== "configurator").every((f) => tourFeatureHasCta(f.key))).toBe(true);
+    expect(tourFeatureIsMenuFeature("configurator")).toBe(true);
+    expect(tourFeatureHasCta("configurator")).toBe(false);
+    expect(tourFeatureByKey("configurator")?.priceStars).toBe(0);
     expect(tourFeatureByKey("season_stats")?.priceStars).toBeGreaterThan(0);
     expect(tourFeatureByKey("discovery")?.priceStars).toBe(0);
     expect(tourFeatureHasCta("discovery")).toBe(false);
@@ -95,7 +101,11 @@ describe("task164 · activations — per-crew feature flags in crews.metadata", 
   it("GET returns the OWNER's own flags; POST is owner-only with key validation", () => {
     expect(activations).toContain('error: "not-owner"');
     expect(activations).toContain('error: "bad-feature-key"');
-    expect(activations).toContain("TOUR_FEATURE_KEYS.has(featureKey)");
+    expect(activations).toContain("TOUR_MENU_FEATURE_KEYS.has(featureKey)");
+    expect(activations).toContain("tourFeatureSupportsCrew(featureKey, crew.slug)");
+    expect(activations).toContain("invalidateFranchizeCatalogMemo(crew.slug)");
+    expect(activations).toContain("revalidatePath");
+    expect(activations).toContain("freshReadError || !fresh");
     expect(activations).toContain('.eq("owner_id", userId)');
   });
 
@@ -120,6 +130,7 @@ describe("task164 · stop component — two skins on one trail", () => {
 
   it("owner CTA is a REAL activation checkbox; guests get the ⭐ demo that routes to Telegram", () => {
     expect(component).toContain("Включить для экипажа");
+    expect(component).toContain("router.refresh()");
     expect(component).toContain("/api/roman-quest/activations");
     expect(component).toContain("⭐ {feature.priceStars} · Подключить фичу");
     expect(component).toContain("https://t.me/I_O_S_NN");

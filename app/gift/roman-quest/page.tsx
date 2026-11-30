@@ -17,14 +17,18 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import {
   readRomanQuestProgress,
   useFeatureTourGate,
 } from "@/components/roman-gift/RomanQuestCake";
 import {
   TOUR_FEATURES,
+  TOUR_MENU_FEATURES,
   TOUR_STOPS_TOTAL,
   tourFeatureHasCta,
+  tourFeatureIsMenuFeature,
+  tourFeatureSupportsCrew,
 } from "@/components/roman-gift/tourFeatures";
 
 const CREW_CONTACT_URL = "https://t.me/I_O_S_NN";
@@ -101,7 +105,12 @@ export default function RomanQuestOverviewPage() {
     [progress],
   );
   const questDone = progress >= TOUR_STOPS_TOTAL;
-  const activatedCount = TOUR_FEATURES.filter((f) => flags[f.key] === true).length;
+  const supportedMenuFeatureCount = ownCrewSlug
+    ? TOUR_MENU_FEATURES.filter((f) => tourFeatureSupportsCrew(f.key, ownCrewSlug)).length
+    : 0;
+  const activatedCount = ownCrewSlug
+    ? TOUR_MENU_FEATURES.filter((f) => tourFeatureSupportsCrew(f.key, ownCrewSlug) && flags[f.key] === true).length
+    : 0;
 
   const accent = isBirthday ? "amber" : "sky";
   const accentText = isBirthday ? "text-amber-400/85" : "text-sky-400/85";
@@ -125,7 +134,7 @@ export default function RomanQuestOverviewPage() {
         }}
       />
 
-      <div className="mx-auto max-w-2xl px-5 pb-32 pt-14 sm:pt-16">
+      <div className="mx-auto max-w-5xl px-5 pb-32 pt-14 sm:pt-16">
         {/* ── hero ── */}
         <div className="text-center">
           <p className={`font-serif text-[11px] uppercase tracking-[0.45em] ${accentText}`}>
@@ -175,140 +184,139 @@ export default function RomanQuestOverviewPage() {
 
         {/* ── owner activation panel ── */}
         {isOwner && (
-          <section className="mt-10 rounded-2xl border border-sky-400/30 bg-[#0d1117]/85 p-6">
-            <h2 className="font-serif text-lg font-semibold text-sky-100">
-              ☑ Активация для экипажа{ownCrewSlug ? <span className="ml-2 font-mono text-sm text-sky-300">{ownCrewSlug}</span> : null}
-            </h2>
-            <p className="mt-1 text-sm text-stone-400">
-              Галочка включает фичу для вашего экипажа — конфиг хранится в metadata экипажа.
-            </p>
+          <section className="mt-10 rounded-2xl border border-sky-400/30 bg-[#0d1117]/85 p-5 sm:p-6">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-sky-400/75">Панель владельца</p>
+                <h2 className="mt-1 font-serif text-lg font-semibold text-sky-100">
+                  Меню экипажа{ownCrewSlug ? <span className="ml-2 font-mono text-sm text-sky-300">{ownCrewSlug}</span> : null}
+                </h2>
+                <p className="mt-1 max-w-xl text-sm leading-relaxed text-stone-400">
+                  Включённые страницы автоматически появляются в главном меню вашей витрины. Переключатели находятся прямо на карточках ниже.
+                </p>
+              </div>
+              {ownCrewSlug && !flagsLoading && (
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="rounded-full border border-sky-400/30 bg-sky-400/10 px-3 py-1.5 font-mono text-xs text-sky-200">
+                    {activatedCount} / {supportedMenuFeatureCount} включено
+                  </span>
+                  <a
+                    href={`/franchize/${ownCrewSlug}`}
+                    className="inline-flex min-h-8 items-center rounded-lg border border-stone-700 px-3 py-1.5 text-[11px] font-medium text-stone-200 transition hover:border-sky-400/50 hover:text-sky-200"
+                  >
+                    Посмотреть меню ↗
+                  </a>
+                </div>
+              )}
+            </div>
             {flagsLoading ? (
-              <p className="mt-4 text-sm text-stone-500">Загружаю флаги…</p>
+              <p className="mt-4 text-sm text-stone-500">Загружаю настройки меню…</p>
             ) : ownCrewSlug ? (
               <>
-                <div className="mt-4 grid gap-2 sm:grid-cols-2">
-                  {TOUR_FEATURES.filter((f) => tourFeatureHasCta(f.key)).map((f) => (
-                    <label
-                      key={f.key}
-                      className="flex cursor-pointer items-center gap-3 rounded-xl border border-stone-800 bg-[#10141b] px-4 py-3 text-sm transition hover:border-sky-400/40"
-                    >
-                      <input
-                        type="checkbox"
-                        checked={flags[f.key] === true}
-                        disabled={flagSaving === f.key}
-                        onChange={() => void toggleFlag(f.key, flags[f.key] !== true)}
-                        className="h-5 w-5 cursor-pointer accent-sky-400"
-                      />
-                      <span className="min-w-0 flex-1 text-stone-200">
-                        <span className="mr-1.5" aria-hidden>{f.icon}</span>
-                        {f.title}
-                      </span>
-                      {flagSaving === f.key && <span className="text-xs text-stone-500">…</span>}
-                    </label>
-                  ))}
+                <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-stone-800">
+                  <div className="h-full rounded-full bg-gradient-to-r from-sky-600 to-cyan-300 transition-all duration-500"
+                    style={{ width: supportedMenuFeatureCount ? `${(activatedCount / supportedMenuFeatureCount) * 100}%` : "0%" }} />
                 </div>
-                <p className="mt-3 text-xs text-stone-500">
-                  Включено: {activatedCount} из {TOUR_FEATURES.filter((f) => tourFeatureHasCta(f.key)).length}
-                  {flagError && <span className="ml-2 text-red-400">не сохранилось — попробуй ещё</span>}
-                </p>
+                {flagError && <p role="alert" className="mt-3 text-xs text-red-400">Не удалось сохранить изменение. Обновите страницу и попробуйте ещё раз.</p>}
               </>
             ) : (
               <p className="mt-4 text-sm text-stone-500">
-                Не вижу экипажа, где вы владелец — галочки появляются автоматически.
+                Не вижу экипажа, где вы владелец. Войдите через Telegram-аккаунт владельца.
               </p>
             )}
           </section>
         )}
 
         {/* ── trail ── */}
-        <ol className="relative mt-12 space-y-4">
-          {/* vertical trail line */}
-          <div
-            aria-hidden
-            className="absolute bottom-6 left-[27px] top-6 w-px bg-gradient-to-b from-sky-400/40 via-stone-700 to-stone-800"
-          />
-
-          {TOUR_FEATURES.map((s) => {
-            const done = progress >= s.stop;
+        <ol className="mt-12 grid gap-4 lg:grid-cols-2">
+          {TOUR_FEATURES.map((feature) => {
+            const done = progress >= feature.stop;
+            const canActivate = Boolean(ownCrewSlug && tourFeatureSupportsCrew(feature.key, ownCrewSlug));
             return (
-              <li key={s.href} className="relative">
-                <button
-                  type="button"
-                  onClick={() => router.push(s.href)}
-                  className={
-                    "group w-full rounded-2xl border p-5 text-left transition-all duration-300 " +
-                    (done ? doneBorder : todoBorder)
-                  }
-                >
-                  <div className="flex items-start gap-4">
-                    {/* node on the trail */}
-                    <span
-                      className={
-                        "relative z-10 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border text-sm transition-colors " +
-                        (done ? nodeDone : "border-stone-700 bg-[#0c0b09] text-stone-500")
-                      }
-                    >
-                      {done ? "✓" : s.stop}
-                    </span>
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-baseline justify-between gap-3">
-                        <h2 className={"font-serif text-lg font-medium " + (done ? (isBirthday ? "text-amber-200" : "text-sky-200") : "text-stone-200")}>
-                          <span className="mr-2" aria-hidden>{s.icon}</span>
-                          {s.title}
+              <li key={feature.key} className="min-w-0">
+                <article className={
+                  "flex h-full gap-3 rounded-2xl border p-4 transition-all duration-300 " +
+                  (done ? doneBorder : todoBorder)
+                }>
+                  <div className="w-[88px] shrink-0">
+                    {feature.preview ? (
+                      <img
+                        src={feature.preview}
+                        alt={`Скриншот: ${feature.title}`}
+                        loading="lazy"
+                        className="h-[156px] w-full rounded-xl border border-stone-800 bg-black object-cover object-top"
+                      />
+                    ) : (
+                      <div className="flex h-[156px] items-center justify-center rounded-xl border border-stone-800 bg-black text-3xl">{feature.icon}</div>
+                    )}
+                  </div>
+                  <div className="flex min-w-0 flex-1 flex-col">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-stone-500">
+                          {String(feature.stop).padStart(2, "0")} / {TOUR_STOPS_TOTAL}
+                        </p>
+                        <h2 className={"mt-1 font-serif text-base font-semibold leading-snug " + (done ? (isBirthday ? "text-amber-200" : "text-sky-200") : "text-stone-200")}>
+                          <span className="mr-1.5" aria-hidden>{feature.icon}</span>
+                          {feature.title}
                         </h2>
-                        <span className="shrink-0 font-mono text-[10px] uppercase tracking-wider text-stone-600 group-hover:text-stone-500">
-                          {s.page}
-                        </span>
                       </div>
-                      <p className="mt-1.5 text-sm leading-relaxed text-stone-400">{s.pitch}</p>
-                      {/* task165: the real page preview on every card */}
-                      {s.preview && (
-                        <img
-                          src={s.preview}
-                          alt={`${s.title} — скриншот`}
-                          loading="lazy"
-                          className="mt-3 max-h-44 w-full rounded-xl border border-stone-800 object-cover object-top"
-                        />
+                      {done && <span className="shrink-0 text-sm text-emerald-400" aria-label="Пройдено">✓</span>}
+                    </div>
+                    <p className="mt-2 text-xs leading-relaxed text-stone-400">{feature.pitch}</p>
+                    <div className="mt-auto flex flex-wrap items-center gap-2 pt-3">
+                      <Link
+                        href={feature.href}
+                        className="inline-flex min-h-8 items-center rounded-lg border border-sky-400/30 bg-sky-400/10 px-3 py-1.5 text-[11px] font-medium text-sky-200 transition hover:border-sky-300/60 hover:bg-sky-400/15"
+                      >
+                        Открыть страницу →
+                      </Link>
+                      {!isBirthday && isOwner && tourFeatureIsMenuFeature(feature.key) && (
+                        canActivate ? (
+                          <label className="inline-flex min-h-8 cursor-pointer items-center gap-2 rounded-lg border border-sky-400/25 px-2.5 py-1.5 text-[10px] text-sky-200">
+                            <input
+                              type="checkbox"
+                              checked={flags[feature.key] === true}
+                              disabled={flagSaving !== null || flagsLoading}
+                              onChange={() => void toggleFlag(feature.key, flags[feature.key] !== true)}
+                              className="h-4 w-4 cursor-pointer accent-sky-400"
+                            />
+                            {flagSaving === feature.key ? "Сохраняю…" : "В меню"}
+                          </label>
+                        ) : (
+                          <span className="rounded-lg border border-stone-700 px-2.5 py-1.5 text-[10px] text-stone-500">
+                            {ownCrewSlug ? "Только VIP BIKE" : flagsLoading ? "Загрузка…" : "Нет экипажа владельца"}
+                          </span>
+                        )
                       )}
-                      {/* CTA row on the card */}
-                      {tourFeatureHasCta(s.key) && !isBirthday && (
-                        <div className="mt-3 flex flex-wrap items-center gap-2">
-                          {isOwner && ownCrewSlug ? (
-                            <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-sky-400/30 bg-sky-400/10 px-3 py-1.5 text-xs text-sky-200">
-                              <input
-                                type="checkbox"
-                                checked={flags[s.key] === true}
-                                disabled={flagSaving === s.key}
-                                onChange={() => void toggleFlag(s.key, flags[s.key] !== true)}
-                                className="h-4 w-4 cursor-pointer accent-sky-400"
-                              />
-                              включить для {ownCrewSlug}
-                            </label>
-                          ) : (
-                            <span className="rounded-lg border border-sky-400/30 bg-sky-400/10 px-3 py-1.5 text-xs text-sky-200">
-                              ⭐ {s.priceStars} · подключить
-                            </span>
-                          )}
-                          {/* task174: the finale stop (discovery) sells nothing —
-                              it SELLS. A quiet amber badge instead of the star row. */}
-                          {!tourFeatureHasCta(s.key) && !isBirthday && (
-                            <span className="rounded-lg border border-amber-400/30 bg-amber-400/10 px-3 py-1.5 text-xs text-amber-200">
-                              🎬 финал тура · не продаётся — продаёт
-                            </span>
-                          )}
-                          {purchases[s.key]?.status === "active" && (
-                            <span className="rounded-lg border border-emerald-400/30 bg-emerald-400/10 px-3 py-1.5 text-xs text-emerald-300">
-                              ✓ оплачено{purchases[s.key]?.applied ? " · включено" : " · ваучер"}
-                            </span>
-                          )}
-                        </div>
+                      {!isBirthday && !isOwner && tourFeatureHasCta(feature.key) && (
+                        <span className="rounded-lg border border-sky-400/30 bg-sky-400/10 px-2.5 py-1.5 text-[10px] text-sky-200">
+                          ⭐ {feature.priceStars}
+                        </span>
                       )}
-                      <span className={"mt-2 inline-block text-xs transition-colors " + (isBirthday ? "text-amber-400/70 group-hover:text-amber-300" : "text-sky-400/70 group-hover:text-sky-300")}>
-                        {done ? "пройдено · зайти ещё →" : "открыть страницу →"}
-                      </span>
+                      {!isBirthday && !isOwner && feature.key === "configurator" && (
+                        <span className="rounded-lg border border-stone-700 px-2.5 py-1.5 text-[10px] text-stone-400">
+                          Включено в VIP BIKE
+                        </span>
+                      )}
+                      {!isBirthday && feature.key === "storefront" && (
+                        <span className="rounded-lg border border-emerald-400/25 bg-emerald-400/5 px-2.5 py-1.5 text-[10px] text-emerald-300">
+                          Базовая витрина
+                        </span>
+                      )}
+                      {!isBirthday && feature.key === "discovery" && (
+                        <span className="rounded-lg border border-amber-400/30 bg-amber-400/10 px-2.5 py-1.5 text-[10px] text-amber-200">
+                          🎬 Финал · не продаётся — продаёт
+                        </span>
+                      )}
+                      {purchases[feature.key]?.status === "active" && (
+                        <span className="rounded-lg border border-emerald-400/30 bg-emerald-400/10 px-2.5 py-1.5 text-[10px] text-emerald-300">
+                          ✓ Оплачено{purchases[feature.key]?.applied ? " · включено" : " · ваучер"}
+                        </span>
+                      )}
                     </div>
                   </div>
-                </button>
+                </article>
               </li>
             );
           })}
@@ -345,7 +353,7 @@ export default function RomanQuestOverviewPage() {
                 <p className="mx-auto mt-1 max-w-sm text-sm leading-relaxed text-stone-400">
                   {isOwner
                     ? ownCrewSlug
-                      ? `Галочками выше включите фичи для экипажа ${ownCrewSlug} — набор собирается под вас.`
+                      ? `Переключателями на карточках выше включите фичи для экипажа ${ownCrewSlug} — набор собирается под вас.`
                       : "Зайдите через Telegram — галочки активации появятся автоматически."
                     : "Всё, что вы видели на этом туре, работает у экипажа VIP BIKE прямо сейчас. Хотите так же — напишите экипажу, развернём и для вашей команды."}
                 </p>
