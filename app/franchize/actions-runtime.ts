@@ -19,6 +19,7 @@ import { readFranchizeContentBlocks, type FranchizeContentBlocks } from "@/app/f
 import { buildFranchizeCrewUi, type FranchizeCrewUiVM } from "@/app/franchize/lib/crew-ui";
 import { resolveFranchizeTheme, resolvePaletteByMode } from "@/app/franchize/lib/theme-resolver";
 import { isTrustedTelegramBypassDeployment } from "@/lib/telegram-bypass-context";
+import { resolveServerActorUserId } from "@/app/franchize/server-actions/shared/auth-helpers";
 import { computeTelegramWebAppHash } from "@/lib/telegram-webapp-auth";
 import { sanitizeTelegramText, oneLine as oneLineValue, escapeHtmlText } from "@/lib/tg-text";
 import { CURRENT_RENTAL_TEMPLATE_VERSION } from "@/lib/rental-template-version";
@@ -1495,11 +1496,16 @@ async function resolveFranchizeEditorAccess(actorUserId: string | undefined, cre
 
   const { data: user } = await supabaseAdmin
     .from("users")
-    .select("role, status")
+    .select("role, status, metadata")
     .eq("user_id", actorUserId)
     .maybeSingle();
 
-  const isAdmin = user?.status === "admin" || user?.role === "admin" || user?.role === "vprAdmin";
+  const userMetadata = (user?.metadata ?? {}) as UnknownRecord;
+  const isAdmin = user?.status === "admin"
+    || user?.role === "admin"
+    || user?.role === "vprAdmin"
+    || userMetadata.role === "admin"
+    || userMetadata.status === "admin";
   if (isAdmin) {
     return true;
   }
@@ -1515,10 +1521,11 @@ async function resolveFranchizeEditorAccess(actorUserId: string | undefined, cre
     .eq("user_id", actorUserId)
     .maybeSingle();
 
-  return membership?.membership_status === "active" && membership.role === "owner";
+  return membership?.membership_status === "active"
+    && ["owner", "admin", "co_owner"].includes(membership.role || "");
 }
 
-async function toFranchizeConfigInput(crew: UnknownRecord, slug: string): Promise<FranchizeConfigInput> {
+async function toFranchizeConfigInput(crew: UnknownRecord, slug: string, includePrivateSecrets = false): Promise<FranchizeConfigInput> {
   const metadata = (crew.metadata ?? {}) as UnknownRecord;
   const franchize = (metadata.franchize ?? {}) as UnknownRecord;
   const themePalette = resolvePaletteByMode(franchize);
@@ -1536,7 +1543,11 @@ async function toFranchizeConfigInput(crew: UnknownRecord, slug: string): Promis
     href: withSlug(readPath(link, ["href"], `/franchize/${slug}`), slug),
   }));
 
-  const crewSecrets = await getCrewSensitiveDataOrDefault(slug, { source: "toFranchizeConfigInput" });
+  // Private contract defaults and document templates are only loaded for an
+  // actor whose identity and crew-edit permission were verified server-side.
+  const crewSecrets = includePrivateSecrets
+    ? await getCrewSensitiveDataOrDefault(slug, { source: "toFranchizeConfigInput" })
+    : { contractDefaults: {}, docTemplates: {} };
   const contractDefaults = (crewSecrets.contractDefaults ?? {}) as UnknownRecord;
   const defaults = (readPath(contractDefaults, ["defaults"], {}) ?? {}) as UnknownRecord;
   const docTemplates = (crewSecrets.docTemplates ?? {}) as UnknownRecord;
@@ -1637,7 +1648,7 @@ async function toFranchizeConfigInput(crew: UnknownRecord, slug: string): Promis
   };
 }
 
-export async function loadFranchizeConfigBySlug(slug: string, actorUserId?: string): Promise<FranchizeConfigState> {
+export async function loadFranchizeConfigBySlug(slug: string, actorUserId?: string, initData?: string): Promise<FranchizeConfigState> {
   const safeSlug = normalizeCrewSlug(String(slug ?? ""));
   if (!safeSlug) {
     return { ok: false, message: "Сначала укажите slug экипажа." };
@@ -1648,19 +1659,24 @@ export async function loadFranchizeConfigBySlug(slug: string, actorUserId?: stri
     return { ok: false, message: "Экипаж с таким slug не найден." };
   }
 
-  const canEdit = await resolveFranchizeEditorAccess(actorUserId, { id: crew.id, owner_id: crew.owner_id });
+  // actorUserId is a client claim, never an authorization credential.
+  const verifiedActorUserId = await resolveServerActorUserId({ claimedActorUserId: actorUserId, initData });
+  const canEdit = verifiedActorUserId
+    ? await resolveFranchizeEditorAccess(verifiedActorUserId, { id: crew.id, owner_id: crew.owner_id })
+    : false;
 
   return {
     ok: true,
     message: canEdit
       ? `Конфиг для ${safeSlug} загружен.`
       : `Конфиг для ${safeSlug} загружен в read-only режиме.`,
-    data: await toFranchizeConfigInput(crew as UnknownRecord, safeSlug),
+    // Do not leak private crew_secrets to visitors who merely know a slug.
+    data: await toFranchizeConfigInput(crew as UnknownRecord, safeSlug, canEdit),
     canEdit,
   };
 }
 
-export async function saveFranchizeConfig(input: FranchizeConfigInput, actorUserId?: string): Promise<FranchizeConfigState> {
+export async function saveFranchizeConfig(input: FranchizeConfigInput, actorUserId?: string, initData?: string): Promise<FranchizeConfigState> {
   const parsed = franchizeConfigSchema.safeParse(input);
   if (!parsed.success) {
     return {
@@ -1669,6 +1685,12 @@ export async function saveFranchizeConfig(input: FranchizeConfigInput, actorUser
       errors: parsed.error.flatten().fieldErrors,
       data: input,
     };
+  }
+
+  // Never authorize writes using the caller-supplied Telegram ID alone.
+  const verifiedActorUserId = await resolveServerActorUserId({ claimedActorUserId: actorUserId, initData });
+  if (!verifiedActorUserId) {
+    return { ok: false, message: "Не удалось подтвердить аккаунт. Откройте страницу из Telegram и повторите." };
   }
 
   const payload: FranchizeConfigInput = { ...parsed.data, logoUrl: parsed.data.logoUrl ?? "" };
@@ -1680,7 +1702,7 @@ export async function saveFranchizeConfig(input: FranchizeConfigInput, actorUser
     return { ok: false, message: "Slug не найден: сохранение не выполнено.", data: payload };
   }
 
-  const canEdit = await resolveFranchizeEditorAccess(actorUserId, { id: crew.id, owner_id: crew.owner_id });
+  const canEdit = await resolveFranchizeEditorAccess(verifiedActorUserId, { id: crew.id, owner_id: crew.owner_id });
   if (!canEdit) {
     return { ok: false, message: "Недостаточно прав: сохранять может только owner экипажа или all-admin.", data: payload, canEdit: false };
   }
@@ -1689,8 +1711,10 @@ export async function saveFranchizeConfig(input: FranchizeConfigInput, actorUser
   if (payload.advancedJson.trim()) {
     try {
       const parsedJson = JSON.parse(payload.advancedJson) as unknown;
-      if (parsedJson && typeof parsedJson === "object") {
+      if (parsedJson && typeof parsedJson === "object" && !Array.isArray(parsedJson)) {
         advancedOverrides = parsedJson as UnknownRecord;
+      } else {
+        return { ok: false, message: "Advanced JSON должен быть JSON-объектом, не массивом.", data: payload };
       }
     } catch {
       return { ok: false, message: "Advanced JSON должен быть валидным JSON-объектом.", data: payload };
@@ -1703,6 +1727,8 @@ export async function saveFranchizeConfig(input: FranchizeConfigInput, actorUser
       const parsedJson = JSON.parse(payload.contractDefaultsJson) as unknown;
       if (parsedJson && typeof parsedJson === "object" && !Array.isArray(parsedJson)) {
         contractDefaultsOverrides = parsedJson as UnknownRecord;
+      } else {
+        return { ok: false, message: "Contract defaults JSON должен быть JSON-объектом, не массивом.", data: payload };
       }
     } catch {
       return { ok: false, message: "Contract defaults JSON должен быть валидным JSON-объектом.", data: payload };
@@ -1715,6 +1741,8 @@ export async function saveFranchizeConfig(input: FranchizeConfigInput, actorUser
       const parsedJson = JSON.parse(payload.docTemplatesJson) as unknown;
       if (parsedJson && typeof parsedJson === "object" && !Array.isArray(parsedJson)) {
         docTemplatesOverrides = parsedJson as UnknownRecord;
+      } else {
+        return { ok: false, message: "Doc templates JSON должен быть JSON-объектом, не массивом.", data: payload };
       }
     } catch {
       return { ok: false, message: "Doc templates JSON должен быть валидным JSON-объектом.", data: payload };
@@ -1839,10 +1867,19 @@ export async function saveFranchizeConfig(input: FranchizeConfigInput, actorUser
     franchize: franchizeMetadata,
   };
 
-  const { error: updateError } = await supabaseAdmin.from("crews").update({ metadata: mergedMetadata }).eq("id", crew.id);
-  if (updateError) {
-    logger.error("[franchize] save config failed", updateError);
-    return { ok: false, message: "Не удалось сохранить конфиг в metadata экипажа.", data: payload, canEdit: true };
+  const crewUpdate = supabaseAdmin
+    .from("crews")
+    .update({ metadata: mergedMetadata })
+    .eq("id", crew.id);
+  const guardedCrewUpdate = crew.owner_id === null
+    ? crewUpdate.is("owner_id", null)
+    : crewUpdate.eq("owner_id", crew.owner_id);
+  const { data: updatedCrew, error: updateError } = await guardedCrewUpdate
+    .select("id")
+    .maybeSingle();
+  if (updateError || !updatedCrew) {
+    logger.error("[franchize] save config failed or crew ownership changed", updateError);
+    return { ok: false, message: "Не удалось сохранить конфиг: экипаж изменился или доступ был отозван. Обновите страницу и повторите.", data: payload, canEdit: true };
   }
 
   const mergedContractDefaults: UnknownRecord = {
@@ -1860,10 +1897,20 @@ export async function saveFranchizeConfig(input: FranchizeConfigInput, actorUser
     },
   };
 
-  await saveCrewSensitiveData(payload.slug, {
-    contractDefaults: mergedContractDefaults,
-    docTemplates: docTemplatesOverrides,
-  });
+  try {
+    await saveCrewSensitiveData(payload.slug, {
+      contractDefaults: mergedContractDefaults,
+      docTemplates: docTemplatesOverrides,
+    });
+  } catch (error) {
+    logger.error("[franchize] public config saved but private crew settings failed", error);
+    return {
+      ok: false,
+      message: "Оформление витрины сохранено, но приватные настройки договора и документов — нет. Черновик оставлен; повторите сохранение.",
+      data: payload,
+      canEdit: true,
+    };
+  }
 
   return {
     ok: true,

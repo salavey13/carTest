@@ -143,7 +143,17 @@ export const franchizeConfigSchema = z.object({
   categoryOrderText: z.string().default(""),
   promoBannersText: z.string().default(""),
   adCardsText: z.string().default(""),
-  allowPromo: z.coerce.boolean().default(true),
+  allowPromo: z.preprocess(
+    (value) => {
+      if (typeof value === "string") {
+        const normalized = value.trim().toLowerCase();
+        if (normalized === "true") return true;
+        if (normalized === "false") return false;
+      }
+      return value;
+    },
+    z.boolean().default(true),
+  ),
   deliveryModesText: z.string().default(DEFAULT_DELIVERY_MODES_TEXT),
   paymentOptionsText: z.string().default(DEFAULT_PAYMENT_OPTIONS_TEXT),
   defaultMode: z.string().trim().default("pickup"),
@@ -272,16 +282,19 @@ export function withSlug(href: string, slug: string): string {
   }
 }
 
+function isSafeConfigHref(href: string): boolean {
+  const clean = href.trim();
+  if (!clean || clean.startsWith("//")) return false;
+  if (/^(https?:|mailto:|tel:)/i.test(clean)) return true;
+  // Reject executable/unknown URI schemes such as javascript:, data: and vbscript:.
+  if (/^[a-z][a-z0-9+.-]*:/i.test(clean)) return false;
+  return true; // relative paths and in-page anchors are supported
+}
+
 export function normalizeCampaignHref(href: string, slug: string): string {
   const clean = href.trim();
-  if (!clean) {
-    return `/franchize/${slug}#catalog-sections`;
-  }
-
-  if (clean.startsWith("http://") || clean.startsWith("https://") || clean.startsWith("mailto:") || clean.startsWith("tel:")) {
-    return clean;
-  }
-
+  if (!clean) return `/franchize/${slug}#catalog-sections`;
+  if (!isSafeConfigHref(clean)) return `/franchize/${slug}#catalog-sections`;
   return withSlug(clean, slug);
 }
 
@@ -301,9 +314,10 @@ export function parseMenuLinks(lines: string, slug: string): Array<{ label: stri
     .filter(Boolean)
     .map((line) => {
       const [label, href] = line.split("|").map((value) => value.trim());
+      const candidate = href || `/franchize/${slug}`;
       return {
         label: label || "Ссылка",
-        href: withSlug(href || `/franchize/${slug}`, slug),
+        href: isSafeConfigHref(candidate) ? withSlug(candidate, slug) : `/franchize/${slug}`,
       };
     });
 }
@@ -315,7 +329,8 @@ export function parseSocialLinks(lines: string): Array<{ label: string; href: st
     .filter(Boolean)
     .map((line) => {
       const [label, href] = line.split("|").map((value) => value.trim());
-      return { label: label || "Social", href: href || DEFAULT_TELEGRAM_BOT_URL };
+      const candidate = href || DEFAULT_TELEGRAM_BOT_URL;
+      return { label: label || "Social", href: isSafeConfigHref(candidate) ? candidate : DEFAULT_TELEGRAM_BOT_URL };
     });
 }
 

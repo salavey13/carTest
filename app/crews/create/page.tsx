@@ -3,6 +3,7 @@ import { useState, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useAppContext } from "@/contexts/AppContext";
 import { createCrew } from "@/app/actions";
+import { getTelegramInitData } from "@/lib/telegram-webapp-init-data";
 import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -80,6 +81,7 @@ export default function CreateCrewPage() {
       owner_id: dbUser.user_id,
       logo_url: "",
       hq_location: "56.3269,44.0059",
+      initData: getTelegramInitData(),
       // @ts-ignore
       metadata: { ...meta, is_provider: isProvider }
     });
@@ -87,6 +89,7 @@ export default function CreateCrewPage() {
     if (res.success) {
       toast.dismiss();
       toast.success(isUpgrade ? "БАЗА МОДЕРНИЗИРОВАНА" : "СЕКТОР ЗАНЯТ");
+      if (res.warning) toast.warning(res.warning);
       await refreshDbUser();
       router.push(`/crews/${res.data.slug}`);
     } else {

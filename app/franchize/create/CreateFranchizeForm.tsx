@@ -12,6 +12,8 @@ import {
 // NEW: server action that actually inserts a row into public.crews.
 // Used by the inline "create new crew" step (stage === "create").
 import { createCrew } from "@/app/actions";
+import { slugifyCrewName } from "@/app/franchize/lib/crew-slug";
+import { getTelegramInitData } from "@/lib/telegram-webapp-init-data";
 import { toast } from "sonner";
 
 type Stage = "create" | "palette" | "content" | "map" | "ai" | "ops";
@@ -186,45 +188,27 @@ export default function CreateFranchizeForm({ initialSlug = "" }: { initialSlug?
   const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
   const [isLoadingConfig, setIsLoadingConfig] = useState(false);
   const [isPending, startTransition] = useTransition();
+  const [lookupSlug, setLookupSlug] = useState(initialSlug);
+  const [loadedSlug, setLoadedSlug] = useState<string | null>(null);
 
-  // U4: persist form draft to localStorage so accidental refresh doesn't lose palette tweaks.
-  // Only saves non-empty slug + changed fields. Cleared on successful save.
-  const DRAFT_KEY = "franchize-config-draft";
+  // Drafts are isolated by the last successfully loaded crew, not by the
+  // editable lookup field. Typing another slug must never copy one crew's
+  // unsaved config into another crew's draft.
+  const draftKeyForSlug = (slug: string) => `franchize-config-draft:${actorUserId || "anonymous"}:${slug.trim().toLowerCase()}`;
+  const skipNextDraftWriteRef = useRef(false);
   useEffect(() => {
+    const slug = loadedSlug;
+    if (!actorUserId || !slug || form.slug.trim().toLowerCase() !== slug || isLoadingConfig || skipNextDraftWriteRef.current) {
+      if (skipNextDraftWriteRef.current) skipNextDraftWriteRef.current = false;
+      return;
+    }
     try {
-      const saved = localStorage.getItem(DRAFT_KEY);
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (parsed && typeof parsed === "object" && parsed.slug) {
-          setForm(prev => ({ ...prev, ...parsed }));
-          setMessage("Восстановлен черновик из localStorage. Проверьте и сохраните.");
-        }
-      }
-    } catch { /* ignore corrupt draft */ }
-  }, []);
-  useEffect(() => {
-    // Only save if form has meaningful data (slug is set)
-    if (form.slug) {
-      try {
-        localStorage.setItem(DRAFT_KEY, JSON.stringify(form));
-      } catch { /* storage full or disabled */ }
-    }
-  }, [form]);
-  // ── Initial stage logic ──
-  // - If ?just_created=1 is in URL (we just came from a successful createCrew),
-  //   go straight to "palette" so user can customize their new crew.
-  // - If ?slug= is in URL, go straight to "palette" to load + edit.
-  // - If user has no crew (no initialSlug AND no ?just_created), default to
-  //   "create" stage so they can create their crew first. The "palette" tab
-  //   is still accessible via the tab strip — there's no hard lock.
-  const [stage, setStage] = useState<Stage>(() => {
-    if (typeof window !== "undefined") {
-      const params = new URLSearchParams(window.location.search);
-      if (params.get("just_created") === "1") return "palette";
-      if (params.get("slug")) return "palette";
-    }
-    return "create";
-  });
+      localStorage.setItem(draftKeyForSlug(slug), JSON.stringify(form));
+    } catch { /* storage full or disabled */ }
+  }, [form, isLoadingConfig, loadedSlug, actorUserId]);
+  // Keep the first render identical on server and client; query-derived stage
+  // changes happen after hydration through initialSlug below.
+  const [stage, setStage] = useState<Stage>("create");
   const { dbUser, user, userCrewInfo, refreshDbUser } = useAppContext();
   const actorUserId = dbUser?.user_id ?? (user?.id ? String(user.id) : "");
 
@@ -238,20 +222,20 @@ export default function CreateFranchizeForm({ initialSlug = "" }: { initialSlug?
   //   3. switch stage to "palette".
   const [createName, setCreateName] = useState("");
   const [createSlug, setCreateSlug] = useState("");
+  const [createSlugEdited, setCreateSlugEdited] = useState(false);
   const [createDescription, setCreateDescription] = useState("");
   const [createLogoUrl, setCreateLogoUrl] = useState("");
-  const [createHqLocation, setCreateHqLocation] = useState("56.3269,44.0059");
+  const [createHqLocation, setCreateHqLocation] = useState("");
   const [isCreating, setIsCreating] = useState(false);
 
-  // Auto-generate slug from name (same algorithm as CrewCreationForm)
-  const generateSlug = (name: string) =>
-    name.toLowerCase().trim().replace(/[\s_]+/g, "-").replace(/[^\w-]+/g, "").replace(/--+/g, "-").replace(/^-+|-+$/g, "");
+  // Keep client preview and server-side slug normalization identical.
+  const generateSlug = slugifyCrewName;
 
   useEffect(() => {
-    setCreateSlug(generateSlug(createName));
-  }, [createName]);
+    if (!createSlugEdited) setCreateSlug(generateSlug(createName));
+  }, [createName, createSlugEdited]);
 
-  const initialSlugAppliedRef = useRef(false);
+  const initialLoadKeyRef = useRef("");
   const loadRequestIdRef = useRef(0);
 
   const isDark = useMemo(() => form.themeMode.toLowerCase().includes("dark"), [form.themeMode]);
@@ -275,22 +259,6 @@ export default function CreateFranchizeForm({ initialSlug = "" }: { initialSlug?
     [],
   );
 
-  // Keep the form's own palette for the live preview sections (contrast checks, color swatches)
-  const formPalette = useMemo(
-    () => ({
-      pageBg: isDark ? form.bgBase : "#F6F8FC",
-      cardBg: isDark ? form.bgCard : "#FFFFFF",
-      sectionBg: isDark ? `${form.bgCard}CC` : "#F8FAFF",
-      border: form.borderSoft,
-      text: isDark ? form.textPrimary : "#0F172A",
-      muted: isDark ? form.textSecondary : "#475569",
-      accent: form.accentMain,
-      accentText: isDark ? "#16130A" : "#04140F",
-      inputBg: isDark ? "#0B0C10" : "#FFFFFF",
-    }),
-    [form, isDark],
-  );
-
   const contrastChecks = useMemo(
     () => [
       { label: "Заголовки", ratio: contrastRatio(form.bgCard, form.textPrimary) },
@@ -309,16 +277,39 @@ export default function CreateFranchizeForm({ initialSlug = "" }: { initialSlug?
   );
   const launchChecks = useMemo(
     () => {
-      const hasSlug = form.slug.trim().length >= 3;
-      const hasBrand = form.brandName.trim().length >= 3;
-      const hasTagline = form.tagline.trim().length >= 4;
-      const hasContacts = form.phone.trim().length >= 6 && form.telegram.trim().length >= 2;
-      const hasMap = form.mapGps.includes(",") && form.mapImageUrl.startsWith("http");
-      const hasMenuLinks = form.menuLinksText.includes("/franchize/{slug}");
+      const hasSlug = form.slug.trim().length >= 2;
+      const hasBrand = form.brandName.trim().length >= 2;
+      const hasTagline = form.tagline.trim().length >= 2;
+      const telegramHandle = form.telegram.trim().replace(/^@/, "");
+      const hasContacts = form.phone.replace(/\D/g, "").length >= 7 && telegramHandle.length >= 3 && !/\s/.test(telegramHandle);
+      const gpsTextParts = form.mapGps.split(",").map((part) => part.trim());
+      const gpsParts = gpsTextParts.map(Number);
+      const hasGps = gpsTextParts.length === 2 && gpsTextParts.every(Boolean)
+        && Number.isFinite(gpsParts[0]) && Number.isFinite(gpsParts[1])
+        && Math.abs(gpsParts[0]) <= 90 && Math.abs(gpsParts[1]) <= 180;
+      let hasMapImage = false;
+      try {
+        const parsedMapUrl = new URL(form.mapImageUrl);
+        hasMapImage = parsedMapUrl.protocol === "https:" || parsedMapUrl.protocol === "http:";
+      } catch { /* invalid map image URL */ }
+      const hasMap = hasGps && hasMapImage;
+      const hasMenuLinks = form.menuLinksText.split("\n").some((line) => {
+        const separator = line.indexOf("|");
+        if (separator < 1) return false;
+        const label = line.slice(0, separator).trim();
+        const href = line.slice(separator + 1).trim();
+        return Boolean(label) && (href === "/franchize/{slug}" || href === `/franchize/${form.slug}`);
+      });
       const hasCategories = form.categoryOrderText.split(",").map((x) => x.trim()).filter(Boolean).length >= 3;
-      const darkContrastPass = contrastRatio(form.bgCard, form.textPrimary);
-      const lightContrastPass = contrastRatio(form.lightBgCard, form.lightTextPrimary);
-      const hasContrast = (darkContrastPass ?? 0) >= 4.5 && (lightContrastPass ?? 0) >= 4.5;
+      const contrastRatios = [
+        contrastRatio(form.bgCard, form.textPrimary),
+        contrastRatio(form.bgCard, form.textSecondary),
+        contrastRatio(form.lightBgCard, form.lightTextPrimary),
+        contrastRatio(form.lightBgCard, form.lightTextSecondary),
+      ];
+      const hasContrast = contrastRatios.every((ratio) => (ratio ?? 0) >= 4.5)
+        && (contrastRatio(form.accentMain, "#16130A") ?? 0) >= 3
+        && (contrastRatio(form.lightAccentMain, "#16130A") ?? 0) >= 3;
       const checks = [
         { id: "slug", label: "Slug экипажа + бренд", done: hasSlug && hasBrand && hasTagline, hint: "Задайте slug, название и читаемый слоган." },
         { id: "contacts", label: "Контакты для Telegram", done: hasContacts, hint: "Добавьте телефон + Telegram @handle." },
@@ -350,6 +341,10 @@ export default function CreateFranchizeForm({ initialSlug = "" }: { initialSlug?
       form.textPrimary,
       form.lightBgCard,
       form.lightTextPrimary,
+      form.textSecondary,
+      form.lightTextSecondary,
+      form.accentMain,
+      form.lightAccentMain,
     ],
   );
 
@@ -386,8 +381,13 @@ export default function CreateFranchizeForm({ initialSlug = "" }: { initialSlug?
   };
 
   const copyToClipboard = async (value: string, successText: string) => {
-    await navigator.clipboard.writeText(value);
-    setMessage(successText);
+    try {
+      if (!navigator.clipboard?.writeText) throw new Error("Буфер обмена недоступен в этом браузере.");
+      await navigator.clipboard.writeText(value);
+      setMessage(successText);
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Не удалось скопировать текст.");
+    }
   };
 
   const applyAdvancedJsonLocally = () => {
@@ -398,26 +398,57 @@ export default function CreateFranchizeForm({ initialSlug = "" }: { initialSlug?
     }
 
     const source = validation.source;
+    const importedThemeMode = String(readPath(source, ["theme", "mode"], form.themeMode));
+    const importedIsLight = importedThemeMode.toLowerCase().includes("light");
+    const currentPalette = readPath(source, ["theme", "palette"], {} as Record<string, unknown>);
+    const darkPalette = readPath(source, ["theme", "palettes", "dark"], {} as Record<string, unknown>);
+    const lightPalette = readPath(source, ["theme", "palettes", "light"], {} as Record<string, unknown>);
+    const color = (palette: Record<string, unknown>, key: string, fallback: string) =>
+      typeof palette[key] === "string" ? palette[key] as string : fallback;
+    const darkColor = (key: string, fallback: string) => importedIsLight
+      ? color(darkPalette, key, fallback)
+      : color(currentPalette, key, color(darkPalette, key, fallback));
+    const lightColor = (key: string, fallback: string) => importedIsLight
+      ? color(currentPalette, key, color(lightPalette, key, fallback))
+      : color(lightPalette, key, fallback);
+    const rowsToText = (value: unknown, keys: string[]) => Array.isArray(value)
+      ? value.map((entry) => keys.map((key) => {
+          const field = entry && typeof entry === "object" && !Array.isArray(entry)
+            ? (entry as Record<string, unknown>)[key]
+            : "";
+          return field == null ? "" : String(field);
+        }).join("|")).join("\n")
+      : null;
+    const importedMenu = readPath<unknown>(source, ["header", "menuLinks"], null);
+    const importedSocial = readPath<unknown>(source, ["footer", "socialLinks"], null);
+    const importedPromos = readPath<unknown>(source, ["catalog", "promoBanners"], null);
+    const importedAds = readPath<unknown>(source, ["catalog", "adCards"], null);
+    const importedCategories = readPath<unknown>(source, ["catalog", "groupOrder"], null);
+    const importedDeliveryModes = readPath<unknown>(source, ["order", "deliveryModes"], null);
+    const importedPaymentOptions = readPath<unknown>(source, ["order", "paymentOptions"], null);
+    const importedAllowPromo = readPath<unknown>(source, ["order", "allowPromo"], null);
+    const importedStorageEnabled = readPath<unknown>(source, ["storage", "enabled"], null);
+
     setForm((prev) => ({
       ...prev,
       brandName: readPath(source, ["branding", "name"], prev.brandName),
       tagline: readPath(source, ["branding", "tagline"], prev.tagline),
       logoUrl: readPath(source, ["branding", "logoUrl"], prev.logoUrl),
-      themeMode: readPath(source, ["theme", "mode"], prev.themeMode),
-      bgBase: readPath(source, ["theme", "palette", "bgBase"], prev.bgBase),
-      bgCard: readPath(source, ["theme", "palette", "bgCard"], prev.bgCard),
-      borderSoft: readPath(source, ["theme", "palette", "borderSoft"], prev.borderSoft),
-      accentMain: readPath(source, ["theme", "palette", "accentMain"], prev.accentMain),
-      accentMainHover: readPath(source, ["theme", "palette", "accentMainHover"], prev.accentMainHover),
-      textPrimary: readPath(source, ["theme", "palette", "textPrimary"], prev.textPrimary),
-      textSecondary: readPath(source, ["theme", "palette", "textSecondary"], prev.textSecondary),
-      lightBgBase: readPath(source, ["theme", "palettes", "light", "bgBase"], prev.lightBgBase),
-      lightBgCard: readPath(source, ["theme", "palettes", "light", "bgCard"], prev.lightBgCard),
-      lightBorderSoft: readPath(source, ["theme", "palettes", "light", "borderSoft"], prev.lightBorderSoft),
-      lightAccentMain: readPath(source, ["theme", "palettes", "light", "accentMain"], prev.lightAccentMain),
-      lightAccentMainHover: readPath(source, ["theme", "palettes", "light", "accentMainHover"], prev.lightAccentMainHover),
-      lightTextPrimary: readPath(source, ["theme", "palettes", "light", "textPrimary"], prev.lightTextPrimary),
-      lightTextSecondary: readPath(source, ["theme", "palettes", "light", "textSecondary"], prev.lightTextSecondary),
+      themeMode: importedThemeMode,
+      bgBase: darkColor("bgBase", prev.bgBase),
+      bgCard: darkColor("bgCard", prev.bgCard),
+      borderSoft: darkColor("borderSoft", prev.borderSoft),
+      accentMain: darkColor("accentMain", prev.accentMain),
+      accentMainHover: darkColor("accentMainHover", prev.accentMainHover),
+      textPrimary: darkColor("textPrimary", prev.textPrimary),
+      textSecondary: darkColor("textSecondary", prev.textSecondary),
+      lightBgBase: lightColor("bgBase", prev.lightBgBase),
+      lightBgCard: lightColor("bgCard", prev.lightBgCard),
+      lightBorderSoft: lightColor("borderSoft", prev.lightBorderSoft),
+      lightAccentMain: lightColor("accentMain", prev.lightAccentMain),
+      lightAccentMainHover: lightColor("accentMainHover", prev.lightAccentMainHover),
+      lightTextPrimary: lightColor("textPrimary", prev.lightTextPrimary),
+      lightTextSecondary: lightColor("textSecondary", prev.lightTextSecondary),
       phone: readPath(source, ["contacts", "phone"], prev.phone),
       email: readPath(source, ["contacts", "email"], prev.email),
       address: readPath(source, ["contacts", "address"], prev.address),
@@ -428,63 +459,100 @@ export default function CreateFranchizeForm({ initialSlug = "" }: { initialSlug?
       mapBoundsBottom: String(readPath(source, ["contacts", "map", "bounds", "bottom"], prev.mapBoundsBottom)),
       mapBoundsLeft: String(readPath(source, ["contacts", "map", "bounds", "left"], prev.mapBoundsLeft)),
       mapBoundsRight: String(readPath(source, ["contacts", "map", "bounds", "right"], prev.mapBoundsRight)),
-      // B2 fix: guard against non-array socialLinks (object, string, null) — was crashing
-      socialLinksText: (Array.isArray(readPath(source, ["footer", "socialLinks"], []))
-        ? (readPath(source, ["footer", "socialLinks"], []) as Array<{ label?: string; href?: string }>)
-            .map((entry) => `${entry.label ?? ""}|${entry.href ?? ""}`)
-            .filter(Boolean)
-            .join("\n")
-        : "") || prev.socialLinksText,
+      socialLinksText: Array.isArray(importedSocial)
+        ? importedSocial.map((entry) => {
+            const item = entry && typeof entry === "object" ? entry as Record<string, unknown> : {};
+            return `${String(item.label ?? "")}|${String(item.href ?? "")}`;
+          }).filter((line) => line !== "|").join("\n")
+        : prev.socialLinksText,
+      menuLinksText: Array.isArray(importedMenu)
+        ? importedMenu.map((entry) => {
+            const item = entry && typeof entry === "object" ? entry as Record<string, unknown> : {};
+            return `${String(item.label ?? "")}|${String(item.href ?? "")}`;
+          }).filter((line) => line !== "|").join("\n")
+        : prev.menuLinksText,
+      categoryOrderText: Array.isArray(importedCategories) ? importedCategories.map(String).join(", ") : prev.categoryOrderText,
+      promoBannersText: rowsToText(importedPromos, ["id", "title", "subtitle", "code", "href", "imageUrl", "activeFrom", "activeTo", "priority", "ctaLabel"]) ?? prev.promoBannersText,
+      adCardsText: rowsToText(importedAds, ["id", "title", "subtitle", "href", "imageUrl", "badge", "activeFrom", "activeTo", "priority", "ctaLabel"]) ?? prev.adCardsText,
+      allowPromo: typeof importedAllowPromo === "boolean" ? importedAllowPromo : prev.allowPromo,
+      deliveryModesText: Array.isArray(importedDeliveryModes) ? importedDeliveryModes.map(String).join(", ") : prev.deliveryModesText,
+      paymentOptionsText: Array.isArray(importedPaymentOptions) ? importedPaymentOptions.map(String).join(", ") : prev.paymentOptionsText,
+      defaultMode: readPath(source, ["order", "defaultMode"], prev.defaultMode),
+      storageEnabled: typeof importedStorageEnabled === "boolean" ? importedStorageEnabled : prev.storageEnabled,
+      storageAddress: readPath(source, ["storage", "address"], prev.storageAddress),
+      storageDefaultMonthlyPriceRub: String(readPath(source, ["storage", "defaultMonthlyPriceRub"], prev.storageDefaultMonthlyPriceRub)),
     }));
-    setMessage("JSON применён локально для предпросмотра. Если всё ок — нажимайте сохранить.");
+    setMessage("JSON применён локально: оформление, меню, каталог, заказы и карта обновлены в черновике.");
   };
 
 
-  const onLoad = useCallback((slugOverride?: string) => {
-    startTransition(async () => {
-      const requestId = ++loadRequestIdRef.current;
-      setIsLoadingConfig(true);
-      const slugCandidate = slugOverride ?? form.slug;
-      const normalizedCandidate = typeof slugCandidate === "string" ? slugCandidate.trim() : "";
-      const slugToLoad = normalizedCandidate || "vip-bike";
-
-      if (!normalizedCandidate) {
-        setForm((prev) => ({ ...prev, slug: slugToLoad }));
+  const onLoad = useCallback(async (slugOverride?: string): Promise<boolean> => {
+    const slugCandidate = slugOverride ?? lookupSlug;
+    const normalizedCandidate = typeof slugCandidate === "string" ? slugCandidate.trim() : "";
+    if (!normalizedCandidate) {
+      setMessage("Введите slug экипажа, который хотите открыть.");
+      return false;
+    }
+    const requestId = ++loadRequestIdRef.current;
+    setIsLoadingConfig(true);
+    const slugToLoad = normalizedCandidate.toLowerCase();
+    try {
+      const result = await loadFranchizeConfigBySlug(slugToLoad, actorUserId, getTelegramInitData());
+      if (requestId !== loadRequestIdRef.current) return false;
+      if (!result.ok || !result.data) {
+        setMessage(result.message);
+        return false;
       }
 
-      const result = await loadFranchizeConfigBySlug(slugToLoad, actorUserId);
-      if (requestId !== loadRequestIdRef.current) {
-        setIsLoadingConfig(false);
-        return;
-      }
-      setIsLoadingConfig(false);
+      const loadedCrewSlug = String(result.data.slug || slugToLoad).trim().toLowerCase();
+      let nextForm = { ...result.data, slug: loadedCrewSlug };
+      let restoredDraft = false;
+      try {
+        const saved = actorUserId ? localStorage.getItem(draftKeyForSlug(loadedCrewSlug)) : null;
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed && typeof parsed === "object" && !Array.isArray(parsed) && parsed.slug === loadedCrewSlug) {
+            nextForm = { ...nextForm, ...parsed, slug: loadedCrewSlug };
+            restoredDraft = true;
+          }
+        }
+      } catch { /* ignore corrupt or unavailable local draft */ }
 
-      if (!result.ok || !result.data) return setMessage(result.message);
-      setForm({
-        ...result.data,
-        slug: slugToLoad,
-      });
+      setForm(nextForm);
+      setLoadedSlug(loadedCrewSlug);
+      setLookupSlug(loadedCrewSlug);
       setCanEdit(Boolean(result.canEdit));
-      setMessage(result.message);
-    });
-  }, [actorUserId, form.slug]);
+      setMessage(restoredDraft ? "Черновик этого экипажа восстановлен. Проверьте изменения и сохраните." : result.message);
+      return true;
+    } catch (error) {
+      if (requestId === loadRequestIdRef.current) {
+        setMessage(error instanceof Error ? error.message : "Не удалось загрузить настройки экипажа.");
+      }
+      return false;
+    } finally {
+      if (requestId === loadRequestIdRef.current) setIsLoadingConfig(false);
+    }
+  }, [actorUserId, lookupSlug]);
 
   const onSave = () => {
+    const payloadSlugForDraft = form.slug.trim();
     startTransition(async () => {
       if (!actorUserId || !canEdit) {
-        setMessage("Режим read-only: сохранять могут только owner экипажа или all-admin.");
+        setMessage("Режим просмотра: сохранять может владелец, администратор экипажа или администратор платформы.");
         return;
       }
-
-      const result = await saveFranchizeConfig(form, actorUserId);
-      setMessage(result.message);
-      if (result.errors) setFieldErrors(result.errors);
-      if (result.data) setForm(result.data);
-      if (typeof result.canEdit === "boolean") setCanEdit(result.canEdit);
-      // U4: clear draft on successful save (FranchizeConfigState.ok — the
-      // form previously read a nonexistent `.success`, so drafts never cleared)
-      if (result.ok) {
-        try { localStorage.removeItem(DRAFT_KEY); } catch { /* ignore */ }
+      try {
+        const result = await saveFranchizeConfig(form, actorUserId, getTelegramInitData());
+        setMessage(result.message);
+        setFieldErrors(result.errors || {});
+        if (result.data) setForm(result.data);
+        if (typeof result.canEdit === "boolean") setCanEdit(result.canEdit);
+        if (result.ok) {
+          skipNextDraftWriteRef.current = true;
+          try { localStorage.removeItem(draftKeyForSlug(payloadSlugForDraft)); } catch { /* ignore */ }
+        }
+      } catch (error) {
+        setMessage(error instanceof Error ? error.message : "Не удалось сохранить настройки. Попробуйте ещё раз.");
       }
     });
   };
@@ -507,24 +575,40 @@ export default function CreateFranchizeForm({ initialSlug = "" }: { initialSlug?
         logo_url: createLogoUrl.trim(),
         owner_id: actorUserId,
         hq_location: createHqLocation.trim(),
+        initData: getTelegramInitData(),
       });
       if (!result.success || !result.data) {
         toast.error(result.error || "Ошибка создания экипажа.");
         return;
       }
       toast.success(`Экипаж "${result.data.name}" создан! Теперь настройте оформление.`);
+      if (result.warning) toast.warning(result.warning);
       const newSlug = result.data.slug || createSlug.trim();
+      // Reset the inline creator so owners can add another crew without
+      // inheriting the previous name or a manually edited slug.
+      setCreateName("");
+      setCreateSlug("");
+      setCreateSlugEdited(false);
+      setCreateDescription("");
+      setCreateLogoUrl("");
+      setCreateHqLocation("");
       // Refresh dbUser so userCrewInfo picks up the new slug
-      if (refreshDbUser) await refreshDbUser();
-      // Load the freshly-created crew into the customization editor
-      setForm((prev) => ({ ...prev, slug: newSlug }));
-      await onLoad(newSlug);
-      // Update URL so reloads preserve the just-created state
+      if (refreshDbUser) {
+        try { await refreshDbUser(); } catch { /* creation already succeeded; continue to the new crew */ }
+      }
+      // Update URL first so a reload can recover even if the editor fetch fails.
       if (typeof window !== "undefined") {
         const url = new URL(window.location.href);
         url.searchParams.set("slug", newSlug);
         url.searchParams.set("just_created", "1");
         window.history.replaceState({}, "", url.toString());
+      }
+      setLookupSlug(newSlug);
+      const loaded = await onLoad(newSlug);
+      if (!loaded) {
+        setStage("create");
+        toast.error("Экипаж создан, но настройки не загрузились. Повторите загрузку по slug выше.");
+        return;
       }
       setStage("palette");
     } catch (e) {
@@ -537,11 +621,17 @@ export default function CreateFranchizeForm({ initialSlug = "" }: { initialSlug?
 
   useEffect(() => {
     const normalized = String(initialSlug || "").trim();
-    if (!normalized || initialSlugAppliedRef.current) return;
-    initialSlugAppliedRef.current = true;
-    setForm((prev) => ({ ...prev, slug: normalized }));
-    onLoad(normalized);
-  }, [initialSlug, onLoad]);
+    if (!normalized) return;
+    // Re-run once when Telegram identity finishes resolving. The first
+    // anonymous load is safe/read-only; the authenticated reload unlocks
+    // owner editing without requiring a manual refresh.
+    const loadKey = `${normalized.toLowerCase()}:${actorUserId || "anonymous"}`;
+    if (initialLoadKeyRef.current === loadKey) return;
+    initialLoadKeyRef.current = loadKey;
+    setStage("palette");
+    setLookupSlug(normalized);
+    void onLoad(normalized);
+  }, [initialSlug, actorUserId, onLoad]);
 
   const sectionClass = "rounded-2xl border p-4";
   const inputClass = "w-full rounded-xl border px-3 py-2 text-sm outline-none transition";
@@ -557,12 +647,12 @@ export default function CreateFranchizeForm({ initialSlug = "" }: { initialSlug?
     ) : null;
 
   const stageLabels: Record<Stage, string> = {
-    create: "Создать",
-    palette: "Цвета",
+    create: "Команда",
+    palette: "Дизайн",
     content: "Контент",
-    map: "Карта",
-    ai: "AI-сборка",
-    ops: "Пульт",
+    map: "Связь и карта",
+    ai: "Расширенно",
+    ops: "Запуск",
   };
 
   const isStageComplete = (stageToCheck: Stage): boolean => {
@@ -574,93 +664,57 @@ export default function CreateFranchizeForm({ initialSlug = "" }: { initialSlug?
       case "content":
         return Boolean(form.brandName && form.phone && form.address);
       case "map":
-        return Boolean(form.mapGps && form.telegram);
+        return Boolean(launchChecks.checks.find((check) => check.id === "map")?.done);
       case "ai":
         return Boolean(form.advancedJson);
       case "ops":
-        return canEdit;
+        return launchChecks.score === 100;
       default:
         return false;
     }
   };
 
-  const renderStepProgress = () => (
-    <div className="flex flex-wrap items-center gap-2 rounded-xl border px-3 py-2" style={{ borderColor: ui.border, backgroundColor: ui.sectionBg }}>
-      {(Object.keys(stageLabels) as Stage[]).map((key) => {
-        const complete = isStageComplete(key);
-        const active = stage === key;
-        return (
-          <button
-            key={key}
-            type="button"
-            onClick={() => setStage(key)}
-            className="flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold transition"
-            style={{
-              backgroundColor: active ? `${ui.accent}26` : "transparent",
-              color: active ? ui.accent : complete ? ui.text : ui.muted,
-              borderColor: "transparent",
-            }}
-          >
-            <span
-              className="inline-flex h-4 w-4 items-center justify-center rounded-full text-[10px] font-bold"
-              style={{
-                backgroundColor: complete ? ui.accent : ui.sectionBg,
-                color: complete ? ui.accentText : ui.muted,
-                border: `1px solid ${complete ? ui.accent : ui.border}`,
-              }}
-            >
-              {complete ? "✓" : Object.keys(stageLabels).indexOf(key) + 1}
-            </span>
-            {stageLabels[key]}
-          </button>
-        );
-      })}
-    </div>
-  );
-
   return (
     // styling-fix: removed self-contained card wrapper — form now blends into the parent
     // FranchizePageShell. No rounded-3xl border card; just a flat flex column.
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-4">
-      <div className="rounded-2xl border p-4" style={{ borderColor: ui.border, background: `linear-gradient(120deg, ${ui.pageBg}, ${ui.cardBg})` }}>
-        <p className="text-xs uppercase tracking-[0.14em]" style={{ color: ui.accent }}>{form.brandName || "Franchize"}</p>
-        <h1 className="mt-1 text-2xl font-semibold" style={{ color: ui.text }}>Брендинг-редактор франшизы</h1>
-        <p className="mt-1 text-sm" style={{ color: ui.muted }}>Шаги одного вечера: экипаж → цвета → контент → карта → запуск.</p>
-        <p className="mt-2 text-xs" style={{ color: ui.muted }}>Чужие данные доступны в read-only после загрузки. Сохранять может только owner экипажа или all-admin.</p>
-      </div>
+      <header className="flex flex-col gap-3 rounded-2xl border p-4 sm:flex-row sm:items-center sm:justify-between" style={{ borderColor: ui.border, background: `linear-gradient(120deg, ${ui.pageBg}, ${ui.cardBg})` }}>
+        <div className="min-w-0">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.16em]" style={{ color: ui.accent }}>FRANCHIZE · VIBERIDER</p>
+          <h1 className="mt-1 text-2xl font-semibold" style={{ color: ui.text }}>Настройка витрины</h1>
+          <p className="mt-1 text-sm" style={{ color: ui.muted }}>Основное — в нескольких простых шагах. Тонкие настройки спрятаны ниже.</p>
+        </div>
+        {form.slug ? (
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="rounded-lg border px-2.5 py-1.5 font-mono text-xs" style={{ borderColor: ui.border, color: ui.muted }}>{form.slug}</span>
+            <Link href={`/franchize/${form.slug}`} target="_blank" className="rounded-lg px-3 py-2 text-sm font-semibold" style={{ backgroundColor: ui.accent, color: ui.accentText }}>
+              Открыть витрину ↗
+            </Link>
+          </div>
+        ) : null}
+      </header>
 
-      <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-6">
-        {([
-          ["create", "Создать экипаж"],
-          ["palette", "Цвета"],
-          ["content", "Контент"],
-          ["map", "Карта"],
-          ["ai", "AI-сборка"],
-          ["ops", "Пульт запуска"],
-        ] as const).map(([value, label]) => {
-          // Hide "create" tab if user already owns a crew (they don't need it)
-          if (value === "create" && userCrewInfo?.slug && userCrewInfo?.is_owner) {
-            return null;
-          }
+      <nav aria-label="Разделы настройки" className="flex gap-1 overflow-x-auto rounded-xl border p-1.5" style={{ borderColor: ui.border, backgroundColor: ui.sectionBg }}>
+        {(Object.keys(stageLabels) as Stage[]).map((key, index) => {
+          const complete = isStageComplete(key);
+          const active = stage === key;
           return (
-          <button
-            key={value}
-            type="button"
-            onClick={() => setStage(value as Stage)}
-            className="rounded-xl border px-3 py-2 text-sm font-semibold"
-            style={{
-              borderColor: stage === value ? ui.accent : ui.border,
-              backgroundColor: stage === value ? `${ui.accent}22` : ui.sectionBg,
-              color: stage === value ? ui.accent : ui.text,
-            }}
-          >
-            {label}
-          </button>
+            <button
+              key={key}
+              type="button"
+              onClick={() => setStage(key)}
+              aria-current={active ? "step" : undefined}
+              className="flex shrink-0 items-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold transition"
+              style={{ backgroundColor: active ? `${ui.accent}22` : "transparent", color: active ? ui.accent : complete ? ui.text : ui.muted }}
+            >
+              <span className="inline-flex h-5 w-5 items-center justify-center rounded-full text-[10px]" style={{ backgroundColor: complete ? ui.accent : ui.cardBg, color: complete ? ui.accentText : ui.muted, border: `1px solid ${complete ? ui.accent : ui.border}` }}>
+                {complete ? "✓" : index + 1}
+              </span>
+              {stageLabels[key]}
+            </button>
           );
         })}
-      </div>
-
-      {renderStepProgress()}
+      </nav>
 
       {isLoadingConfig && (
         <div className={`${sectionClass} grid gap-3`} style={{ borderColor: ui.border, backgroundColor: ui.sectionBg }}>
@@ -672,8 +726,9 @@ export default function CreateFranchizeForm({ initialSlug = "" }: { initialSlug?
       )}
 
       {stage === "create" && (
-        <section
+        <form
           id="create-crew-form"
+          onSubmit={(event) => { event.preventDefault(); void handleCreateCrew(); }}
           className={`${sectionClass} grid gap-4`}
           style={{ borderColor: ui.accent, backgroundColor: ui.sectionBg }}
         >
@@ -688,68 +743,67 @@ export default function CreateFranchizeForm({ initialSlug = "" }: { initialSlug?
             <label className="text-sm" style={{ color: ui.text }}>
               Название экипажа *
               <input
-                className={inputClass}
+                required
+                autoFocus
+                className={`${inputClass} mt-1`}
                 style={{ borderColor: ui.border, backgroundColor: ui.inputBg, color: ui.text }}
                 value={createName}
                 onChange={(e) => setCreateName(e.target.value)}
-                placeholder="VIP BIKE ELECTRO"
+                placeholder="Мотопрокат Нижний Новгород"
                 disabled={isCreating}
               />
             </label>
             <label className="text-sm" style={{ color: ui.text }}>
-              Slug (URL) *
-              <input
-                className={inputClass}
-                style={{ borderColor: ui.border, backgroundColor: ui.inputBg, color: ui.text }}
-                value={createSlug}
-                onChange={(e) => setCreateSlug(e.target.value)}
-                placeholder="vip-bike-electro"
-                disabled={isCreating}
-              />
+              Адрес страницы *
+              <div className="mt-1 flex items-center gap-2">
+                <input
+                  required
+                  minLength={2}
+                  maxLength={63}
+                  pattern="[a-z0-9]+(?:-[a-z0-9]+)*"
+                  className={inputClass}
+                  style={{ borderColor: ui.border, backgroundColor: ui.inputBg, color: ui.text }}
+                  value={createSlug}
+                  onChange={(e) => { setCreateSlug(e.target.value.toLowerCase()); setCreateSlugEdited(true); }}
+                  placeholder="motoprokat-nn"
+                  disabled={isCreating}
+                />
+                <button type="button" onClick={() => setCreateSlugEdited(false)} disabled={isCreating || !createName.trim()} className="shrink-0 rounded-lg border px-2.5 py-2 text-xs" style={{ borderColor: ui.border, color: ui.muted }}>Авто</button>
+              </div>
+              <span className="mt-1 block text-[11px]" style={{ color: ui.muted }}>Латиница, цифры и дефисы · адрес /franchize/{createSlug || "ваш-экипаж"}</span>
             </label>
           </div>
 
-          <label className="text-sm" style={{ color: ui.text }}>
-            Описание
-            <textarea
-              className={inputClass}
-              style={{ borderColor: ui.border, backgroundColor: ui.inputBg, color: ui.text, minHeight: "80px" }}
-              value={createDescription}
-              onChange={(e) => setCreateDescription(e.target.value)}
-              placeholder="Прокат электромотоциклов без категории А…"
-              disabled={isCreating}
-            />
-          </label>
-
-          <div className="grid gap-3 md:grid-cols-2">
-            <label className="text-sm" style={{ color: ui.text }}>
-              URL логотипа (необязательно)
-              <input
-                className={inputClass}
-                style={{ borderColor: ui.border, backgroundColor: ui.inputBg, color: ui.text }}
-                value={createLogoUrl}
-                onChange={(e) => setCreateLogoUrl(e.target.value)}
-                placeholder="https://…/logo.png"
-                disabled={isCreating}
-              />
-            </label>
-            <label className="text-sm" style={{ color: ui.text }}>
-              Координаты штаба (lat,lng)
-              <input
-                className={inputClass}
-                style={{ borderColor: ui.border, backgroundColor: ui.inputBg, color: ui.text }}
-                value={createHqLocation}
-                onChange={(e) => setCreateHqLocation(e.target.value)}
-                placeholder="56.2964,43.9464"
-                disabled={isCreating}
-              />
-            </label>
-          </div>
+          <details className="rounded-xl border p-3" style={{ borderColor: ui.border, backgroundColor: ui.cardBg }}>
+            <summary className="cursor-pointer text-sm font-medium" style={{ color: ui.text }}>Дополнительно · описание, логотип и штаб</summary>
+            <div className="mt-3 grid gap-3">
+              <label className="text-sm" style={{ color: ui.text }}>
+                Описание
+                <textarea
+                  className={`${inputClass} mt-1`}
+                  style={{ borderColor: ui.border, backgroundColor: ui.inputBg, color: ui.text, minHeight: "80px" }}
+                  value={createDescription}
+                  onChange={(e) => setCreateDescription(e.target.value)}
+                  placeholder="Чем занимается ваш экипаж?"
+                  disabled={isCreating}
+                />
+              </label>
+              <div className="grid gap-3 md:grid-cols-2">
+                <label className="text-sm" style={{ color: ui.text }}>
+                  URL логотипа
+                  <input className={`${inputClass} mt-1`} style={{ borderColor: ui.border, backgroundColor: ui.inputBg, color: ui.text }} value={createLogoUrl} onChange={(e) => setCreateLogoUrl(e.target.value)} placeholder="https://…/logo.png" disabled={isCreating} />
+                </label>
+                <label className="text-sm" style={{ color: ui.text }}>
+                  Координаты штаба
+                  <input className={`${inputClass} mt-1`} style={{ borderColor: ui.border, backgroundColor: ui.inputBg, color: ui.text }} value={createHqLocation} onChange={(e) => setCreateHqLocation(e.target.value)} placeholder="56.2964,43.9464" disabled={isCreating} />
+                </label>
+              </div>
+            </div>
+          </details>
 
           <div className="flex flex-wrap items-center gap-3">
             <button
-              type="button"
-              onClick={handleCreateCrew}
+              type="submit"
               disabled={isCreating || !actorUserId}
               className="rounded-xl px-5 py-3 text-sm font-bold transition hover:opacity-90 disabled:opacity-50"
               style={{ backgroundColor: ui.accent, color: ui.accentText }}
@@ -764,28 +818,36 @@ export default function CreateFranchizeForm({ initialSlug = "" }: { initialSlug?
             {userCrewInfo?.slug && (
               <p className="text-xs" style={{ color: ui.muted }}>
                 У вас уже есть экипаж <code style={{ color: ui.accent }}>{userCrewInfo.slug}</code> —
-                вы можете настроить его на вкладке «Цвета».
+                загрузите его по slug выше или создайте ещё один.
               </p>
             )}
           </div>
-        </section>
+        </form>
       )}
 
-      <section className={`${sectionClass} grid gap-3 md:grid-cols-2`} style={{ borderColor: ui.border, backgroundColor: ui.sectionBg }}>
-        <label className="text-sm">Slug экипажа
-          <input className={inputClass} style={inputStyleFor("slug")} value={form.slug} onChange={(e) => updateField("slug", e.target.value)} placeholder="vip-bike" />
-          {renderFieldError("slug")}
+      <section className="grid gap-2 rounded-xl border p-3 sm:grid-cols-[1fr_auto] sm:items-end" style={{ borderColor: ui.border, backgroundColor: ui.sectionBg }}>
+        <label className="text-xs font-medium" style={{ color: ui.muted }}>Открыть настройки другого экипажа
+          <input className={`${inputClass} mt-1`} style={{ borderColor: ui.border, backgroundColor: ui.inputBg, color: ui.text }} value={lookupSlug} onChange={(e) => setLookupSlug(e.target.value)} placeholder="например, vip-bike" aria-label="Slug экипажа" disabled={isLoadingConfig} />
         </label>
-        <div className="flex items-end gap-2"><button type="button" className="rounded-xl px-4 py-2 text-sm font-semibold" style={{ backgroundColor: ui.accent, color: ui.accentText }} onClick={() => onLoad()}>Загрузить по slug</button></div>
+        <button type="button" disabled={isLoadingConfig || !lookupSlug.trim()} className="rounded-xl px-4 py-2.5 text-sm font-semibold disabled:opacity-50" style={{ backgroundColor: ui.accent, color: ui.accentText }} onClick={() => void onLoad()}>Загрузить</button>
       </section>
 
       {stage === "palette" && (
         <section className={`${sectionClass} grid gap-3`} style={{ borderColor: ui.border, backgroundColor: ui.sectionBg }}>
-          <h2 className="text-lg font-medium" style={{ color: ui.text }}>Подбор палитры в реальном времени</h2>
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h2 className="text-lg font-medium" style={{ color: ui.text }}>Внешний вид витрины</h2>
+              <p className="mt-1 text-xs" style={{ color: ui.muted }}>Выберите режим и настройте основные цвета.</p>
+            </div>
+            <div className="flex gap-1 rounded-xl border p-1" style={{ borderColor: ui.border }}>
+              <button type="button" aria-pressed={isDark} onClick={() => updateField("themeMode", "pepperolli_dark")} className="rounded-lg px-3 py-2 text-xs font-semibold" style={{ backgroundColor: isDark ? `${ui.accent}22` : "transparent", color: isDark ? ui.accent : ui.muted }}>Тёмная</button>
+              <button type="button" aria-pressed={!isDark} onClick={() => updateField("themeMode", "pepperolli_light")} className="rounded-lg px-3 py-2 text-xs font-semibold" style={{ backgroundColor: !isDark ? `${ui.accent}22` : "transparent", color: !isDark ? ui.accent : ui.muted }}>Светлая</button>
+            </div>
+          </div>
           <div className="grid gap-2 sm:grid-cols-2">
             {paletteRows.map((row) => (
               <div key={row.keyName} className="rounded-xl border p-3" style={{ borderColor: ui.border }}>
-                <p className="text-sm font-medium">{row.label} <span style={{ color: ui.muted }}>({row.keyName})</span></p>
+                <p className="text-sm font-medium">{row.label}</p>
                 <div className="mt-2 flex items-center gap-2">
                   <input type="color" value={String(form[row.keyName])} onChange={(e) => updateField(row.keyName, e.target.value)} className="h-9 w-12 rounded border" style={{ borderColor: ui.border }} />
                   <input className={inputClass} style={{ borderColor: ui.border, backgroundColor: ui.inputBg, color: ui.text }} value={String(form[row.keyName])} onChange={(e) => updateField(row.keyName, e.target.value)} />
@@ -795,25 +857,27 @@ export default function CreateFranchizeForm({ initialSlug = "" }: { initialSlug?
             ))}
           </div>
 
-          <h3 className="text-base font-medium" style={{ color: ui.text }}>Light palette (дневной режим)</h3>
-          <div className="grid gap-2 sm:grid-cols-2">
-            {lightPaletteRows.map((row) => (
-              <div key={row.keyName} className="rounded-xl border p-3" style={{ borderColor: ui.border }}>
-                <p className="text-sm font-medium">{row.label} <span style={{ color: ui.muted }}>({row.keyName})</span></p>
-                <div className="mt-2 flex items-center gap-2">
-                  <input type="color" value={String(form[row.keyName])} onChange={(e) => updateField(row.keyName, e.target.value)} className="h-9 w-12 rounded border" style={{ borderColor: ui.border }} />
-                  <input className={inputClass} style={{ borderColor: ui.border, backgroundColor: ui.inputBg, color: ui.text }} value={String(form[row.keyName])} onChange={(e) => updateField(row.keyName, e.target.value)} />
+          <details className="rounded-xl border p-3" style={{ borderColor: ui.border }}>
+            <summary className="cursor-pointer text-sm font-medium" style={{ color: ui.text }}>Светлая тема · тонкая настройка</summary>
+            <div className="mt-3 grid gap-2 sm:grid-cols-2">
+              {lightPaletteRows.map((row) => (
+                <div key={row.keyName} className="rounded-xl border p-3" style={{ borderColor: ui.border }}>
+                  <p className="text-sm font-medium">{row.label}</p>
+                  <div className="mt-2 flex items-center gap-2">
+                    <input type="color" aria-label={row.label} value={String(form[row.keyName])} onChange={(e) => updateField(row.keyName, e.target.value)} className="h-9 w-12 rounded border" style={{ borderColor: ui.border }} />
+                    <input aria-label={row.label + " HEX"} className={inputClass} style={{ borderColor: ui.border, backgroundColor: ui.inputBg, color: ui.text }} value={String(form[row.keyName])} onChange={(e) => updateField(row.keyName, e.target.value)} />
+                  </div>
+                  <div className="mt-2 h-8 rounded border" style={{ borderColor: ui.border, backgroundColor: String(form[row.keyName]) }} />
                 </div>
-                <div className="mt-2 h-8 rounded border" style={{ borderColor: ui.border, backgroundColor: String(form[row.keyName]) }} />
-              </div>
-            ))}
-          </div>
-          <div className="rounded-xl border p-3" style={{ borderColor: form.lightBorderSoft, backgroundColor: form.lightBgBase, color: form.lightTextPrimary }}>
-            <p className="text-xs uppercase tracking-[0.12em]" style={{ color: form.lightAccentMain }}>Светлая тема</p>
-            <div className="mt-2 rounded-lg border p-3" style={{ borderColor: form.lightBorderSoft, backgroundColor: form.lightBgCard }}>
-              <h4 className="font-semibold" style={{ color: form.lightTextPrimary }}>Карточка в светлой теме</h4>
-              <p className="mt-1 text-sm" style={{ color: form.lightTextSecondary }}>Проверьте читаемость текста и заметность CTA.</p>
-              <button type="button" className="mt-2 rounded-lg px-3 py-2 text-sm font-semibold" style={{ backgroundColor: form.lightAccentMain, color: "#16130A" }}>Проверить действие</button>
+              ))}
+            </div>
+          </details>
+          <div className="rounded-xl border p-3" style={{ borderColor: isDark ? form.borderSoft : form.lightBorderSoft, backgroundColor: isDark ? form.bgBase : form.lightBgBase, color: isDark ? form.textPrimary : form.lightTextPrimary }}>
+            <p className="text-xs uppercase tracking-[0.12em]" style={{ color: isDark ? form.accentMain : form.lightAccentMain }}>Предпросмотр · {isDark ? "тёмная" : "светлая"} тема</p>
+            <div className="mt-2 rounded-lg border p-3" style={{ borderColor: isDark ? form.borderSoft : form.lightBorderSoft, backgroundColor: isDark ? form.bgCard : form.lightBgCard }}>
+              <h4 className="font-semibold" style={{ color: isDark ? form.textPrimary : form.lightTextPrimary }}>{form.brandName || "Название экипажа"}</h4>
+              <p className="mt-1 text-sm" style={{ color: isDark ? form.textSecondary : form.lightTextSecondary }}>{form.tagline || "Ваш слоган появится здесь"}</p>
+              <button type="button" className="mt-2 rounded-lg px-3 py-2 text-sm font-semibold" style={{ backgroundColor: isDark ? form.accentMain : form.lightAccentMain, color: "#16130A" }}>Основное действие</button>
             </div>
           </div>
           <div className="rounded-xl border p-3 text-sm" style={{ borderColor: ui.border, backgroundColor: ui.inputBg }}>
@@ -835,35 +899,53 @@ export default function CreateFranchizeForm({ initialSlug = "" }: { initialSlug?
             <textarea className={`${inputClass} min-h-28`} style={{ borderColor: ui.border, backgroundColor: ui.inputBg, color: ui.text }} value={form.menuLinksText} onChange={(e) => updateField("menuLinksText", e.target.value)} />
           </label>
           <label className="text-sm">Категории (CSV)<input className={inputClass} style={{ borderColor: ui.border, backgroundColor: ui.inputBg, color: ui.text }} value={form.categoryOrderText} onChange={(e) => updateField("categoryOrderText", e.target.value)} /></label>
-          <label className="text-sm md:col-span-3">Промо-карточки (`id|title|subtitle|code|href|imageUrl|activeFrom|activeTo|priority|ctaLabel`)
-            <textarea className={`${inputClass} min-h-24`} style={{ borderColor: ui.border, backgroundColor: ui.inputBg, color: ui.text }} value={form.promoBannersText} onChange={(e) => updateField("promoBannersText", e.target.value)} />
-          </label>
-          <label className="text-sm md:col-span-3">Рекламные карточки (`id|title|subtitle|href|imageUrl|badge|activeFrom|activeTo|priority|ctaLabel`)
-            <textarea className={`${inputClass} min-h-24`} style={{ borderColor: ui.border, backgroundColor: ui.inputBg, color: ui.text }} value={form.adCardsText} onChange={(e) => updateField("adCardsText", e.target.value)} />
-          </label>
-          <label className="text-sm flex items-center gap-2"><input type="checkbox" checked={form.allowPromo} onChange={(e) => updateField("allowPromo", e.target.checked)} /> Разрешить промокод</label>
-          <label className="text-sm">Режимы выдачи (CSV)<input className={inputClass} style={{ borderColor: ui.border, backgroundColor: ui.inputBg, color: ui.text }} value={form.deliveryModesText} onChange={(e) => updateField("deliveryModesText", e.target.value)} /></label>
-          <label className="text-sm">Оплата (CSV: telegram_xtr, card, sbp, cash ...)<input className={inputClass} style={{ borderColor: ui.border, backgroundColor: ui.inputBg, color: ui.text }} value={form.paymentOptionsText} onChange={(e) => updateField("paymentOptionsText", e.target.value)} /></label>
-          <label className="text-sm">Режим по умолчанию<input className={inputClass} style={{ borderColor: ui.border, backgroundColor: ui.inputBg, color: ui.text }} value={form.defaultMode} onChange={(e) => updateField("defaultMode", e.target.value)} /></label>
-          <h3 className="md:col-span-3 mt-2 text-base font-semibold" style={{ color: ui.text }}>Приватные настройки экипажа и договора</h3>
-          <label className="text-sm">Юрлицо / issuerName<input className={inputClass} style={{ borderColor: ui.border, backgroundColor: ui.inputBg, color: ui.text }} value={form.issuerName} onChange={(e) => updateField("issuerName", e.target.value)} /></label>
-          <label className="text-sm">Представитель / issuer_representative<input className={inputClass} style={{ borderColor: ui.border, backgroundColor: ui.inputBg, color: ui.text }} value={form.issuerRepresentative} onChange={(e) => updateField("issuerRepresentative", e.target.value)} /></label>
-          <label className="text-sm">Пробег включён (км)<input className={inputClass} style={{ borderColor: ui.border, backgroundColor: ui.inputBg, color: ui.text }} value={form.includedMileage} onChange={(e) => updateField("includedMileage", e.target.value)} /></label>
-          <label className="text-sm">Перепробег руб/км<input className={inputClass} style={{ borderColor: ui.border, backgroundColor: ui.inputBg, color: ui.text }} value={form.overageRateRub} onChange={(e) => updateField("overageRateRub", e.target.value)} /></label>
-          <label className="text-sm">Оценка байка (руб)<input className={inputClass} style={{ borderColor: ui.border, backgroundColor: ui.inputBg, color: ui.text }} value={form.bikeValueRub} onChange={(e) => updateField("bikeValueRub", e.target.value)} /></label>
-          <label className="text-sm">Оценка байка (прописью)<input className={inputClass} style={{ borderColor: ui.border, backgroundColor: ui.inputBg, color: ui.text }} value={form.bikeValueWords} onChange={(e) => updateField("bikeValueWords", e.target.value)} /></label>
-          <label className="text-sm">Штраф за просрочку (руб)<input className={inputClass} style={{ borderColor: ui.border, backgroundColor: ui.inputBg, color: ui.text }} value={form.lateReturnPenaltyRub} onChange={(e) => updateField("lateReturnPenaltyRub", e.target.value)} /></label>
-          <label className="text-sm md:col-span-2">Адрес возврата<input className={inputClass} style={{ borderColor: ui.border, backgroundColor: ui.inputBg, color: ui.text }} value={form.returnAddress} onChange={(e) => updateField("returnAddress", e.target.value)} /></label>
-          <h3 className="md:col-span-3 mt-2 text-base font-semibold" style={{ color: ui.text }}>Зимнее хранение (metadata.franchize.storage)</h3>
-          <label className="text-sm flex items-center gap-2 md:col-span-3"><input type="checkbox" checked={form.storageEnabled} onChange={(e) => updateField("storageEnabled", e.target.checked)} /> Включить услугу «Зимнее хранение» (вкладка «Хранение», каталог-пилюля, онлайн-заявка)</label>
-          <label className="text-sm md:col-span-2">Место хранения<input className={inputClass} style={{ borderColor: ui.border, backgroundColor: ui.inputBg, color: ui.text }} value={form.storageAddress} onChange={(e) => updateField("storageAddress", e.target.value)} placeholder="Стригинский переулок, 13Б" /></label>
-          <label className="text-sm">Ставка от (₽/мес)<input className={inputClass} style={{ borderColor: ui.border, backgroundColor: ui.inputBg, color: ui.text }} value={form.storageDefaultMonthlyPriceRub} onChange={(e) => updateField("storageDefaultMonthlyPriceRub", e.target.value)} inputMode="numeric" placeholder="2000" /></label>
-          <label className="text-sm md:col-span-3">Настройки договора JSON (private.crew_secrets.contract_defaults)
-            <textarea className={`${inputClass} min-h-24 font-mono text-xs`} style={{ borderColor: ui.border, backgroundColor: ui.inputBg, color: ui.text }} value={form.contractDefaultsJson} onChange={(e) => updateField("contractDefaultsJson", e.target.value)} />
-          </label>
-          <label className="text-sm md:col-span-3">Шаблоны документов JSON (private.crew_secrets.doc_templates)
-            <textarea className={`${inputClass} min-h-24 font-mono text-xs`} style={{ borderColor: ui.border, backgroundColor: ui.inputBg, color: ui.text }} value={form.docTemplatesJson} onChange={(e) => updateField("docTemplatesJson", e.target.value)} />
-          </label>
+          <details className="md:col-span-3 rounded-xl border p-3" style={{ borderColor: ui.border }}>
+            <summary className="cursor-pointer text-sm font-medium" style={{ color: ui.text }}>Промо и рекламные карточки</summary>
+            <div className="mt-3 grid gap-3">
+              <label className="text-sm">Промо-карточки <span style={{ color: ui.muted }}>(по одной записи на строку)</span>
+                <textarea className={`${inputClass} mt-1 min-h-24`} style={{ borderColor: ui.border, backgroundColor: ui.inputBg, color: ui.text }} value={form.promoBannersText} onChange={(e) => updateField("promoBannersText", e.target.value)} />
+              </label>
+              <label className="text-sm">Рекламные карточки <span style={{ color: ui.muted }}>(по одной записи на строку)</span>
+                <textarea className={`${inputClass} mt-1 min-h-24`} style={{ borderColor: ui.border, backgroundColor: ui.inputBg, color: ui.text }} value={form.adCardsText} onChange={(e) => updateField("adCardsText", e.target.value)} />
+              </label>
+            </div>
+          </details>
+          <details className="md:col-span-3 rounded-xl border p-3" style={{ borderColor: ui.border }}>
+            <summary className="cursor-pointer text-sm font-medium" style={{ color: ui.text }}>Заказы и оплата</summary>
+            <div className="mt-3 grid gap-3 sm:grid-cols-2">
+              <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={form.allowPromo} onChange={(e) => updateField("allowPromo", e.target.checked)} /> Разрешить промокоды</label>
+              <label className="text-sm">Режимы выдачи (CSV)<input className={`${inputClass} mt-1`} style={{ borderColor: ui.border, backgroundColor: ui.inputBg, color: ui.text }} value={form.deliveryModesText} onChange={(e) => updateField("deliveryModesText", e.target.value)} /></label>
+              <label className="text-sm">Способы оплаты<input className={`${inputClass} mt-1`} style={{ borderColor: ui.border, backgroundColor: ui.inputBg, color: ui.text }} value={form.paymentOptionsText} onChange={(e) => updateField("paymentOptionsText", e.target.value)} /></label>
+              <label className="text-sm">Режим по умолчанию<input className={`${inputClass} mt-1`} style={{ borderColor: ui.border, backgroundColor: ui.inputBg, color: ui.text }} value={form.defaultMode} onChange={(e) => updateField("defaultMode", e.target.value)} /></label>
+            </div>
+          </details>
+          <details className="md:col-span-3 rounded-xl border p-3" style={{ borderColor: ui.border }}>
+            <summary className="cursor-pointer text-sm font-medium" style={{ color: ui.text }}>Договор и документы · приватные настройки</summary>
+            <div className="mt-3 grid gap-3 sm:grid-cols-2">
+              <label className="text-sm">Юрлицо<input className={`${inputClass} mt-1`} style={{ borderColor: ui.border, backgroundColor: ui.inputBg, color: ui.text }} value={form.issuerName} onChange={(e) => updateField("issuerName", e.target.value)} /></label>
+              <label className="text-sm">Представитель<input className={`${inputClass} mt-1`} style={{ borderColor: ui.border, backgroundColor: ui.inputBg, color: ui.text }} value={form.issuerRepresentative} onChange={(e) => updateField("issuerRepresentative", e.target.value)} /></label>
+              <label className="text-sm">Пробег включён (км)<input className={`${inputClass} mt-1`} style={{ borderColor: ui.border, backgroundColor: ui.inputBg, color: ui.text }} value={form.includedMileage} onChange={(e) => updateField("includedMileage", e.target.value)} /></label>
+              <label className="text-sm">Перепробег (₽/км)<input className={`${inputClass} mt-1`} style={{ borderColor: ui.border, backgroundColor: ui.inputBg, color: ui.text }} value={form.overageRateRub} onChange={(e) => updateField("overageRateRub", e.target.value)} /></label>
+              <label className="text-sm">Оценка байка (₽)<input className={`${inputClass} mt-1`} style={{ borderColor: ui.border, backgroundColor: ui.inputBg, color: ui.text }} value={form.bikeValueRub} onChange={(e) => updateField("bikeValueRub", e.target.value)} /></label>
+              <label className="text-sm">Оценка байка прописью<input className={`${inputClass} mt-1`} style={{ borderColor: ui.border, backgroundColor: ui.inputBg, color: ui.text }} value={form.bikeValueWords} onChange={(e) => updateField("bikeValueWords", e.target.value)} /></label>
+              <label className="text-sm">Штраф за просрочку (₽)<input className={`${inputClass} mt-1`} style={{ borderColor: ui.border, backgroundColor: ui.inputBg, color: ui.text }} value={form.lateReturnPenaltyRub} onChange={(e) => updateField("lateReturnPenaltyRub", e.target.value)} /></label>
+              <label className="text-sm sm:col-span-2">Адрес возврата<input className={`${inputClass} mt-1`} style={{ borderColor: ui.border, backgroundColor: ui.inputBg, color: ui.text }} value={form.returnAddress} onChange={(e) => updateField("returnAddress", e.target.value)} /></label>
+              <label className="text-sm sm:col-span-2">Настройки договора JSON
+                <textarea className={`${inputClass} mt-1 min-h-24 font-mono text-xs`} style={{ borderColor: ui.border, backgroundColor: ui.inputBg, color: ui.text }} value={form.contractDefaultsJson} onChange={(e) => updateField("contractDefaultsJson", e.target.value)} />
+              </label>
+              <label className="text-sm sm:col-span-2">Шаблоны документов JSON
+                <textarea className={`${inputClass} mt-1 min-h-24 font-mono text-xs`} style={{ borderColor: ui.border, backgroundColor: ui.inputBg, color: ui.text }} value={form.docTemplatesJson} onChange={(e) => updateField("docTemplatesJson", e.target.value)} />
+              </label>
+            </div>
+          </details>
+          <details className="md:col-span-3 rounded-xl border p-3" style={{ borderColor: ui.border }}>
+            <summary className="cursor-pointer text-sm font-medium" style={{ color: ui.text }}>Зимнее хранение</summary>
+            <div className="mt-3 grid gap-3 sm:grid-cols-2">
+              <label className="flex items-center gap-2 text-sm sm:col-span-2"><input type="checkbox" checked={form.storageEnabled} onChange={(e) => updateField("storageEnabled", e.target.checked)} /> Включить услугу «Зимнее хранение»</label>
+              <label className="text-sm">Место хранения<input className={`${inputClass} mt-1`} style={{ borderColor: ui.border, backgroundColor: ui.inputBg, color: ui.text }} value={form.storageAddress} onChange={(e) => updateField("storageAddress", e.target.value)} placeholder="Стригинский переулок, 13Б" /></label>
+              <label className="text-sm">Цена от (₽/мес)<input className={`${inputClass} mt-1`} style={{ borderColor: ui.border, backgroundColor: ui.inputBg, color: ui.text }} value={form.storageDefaultMonthlyPriceRub} onChange={(e) => updateField("storageDefaultMonthlyPriceRub", e.target.value)} inputMode="numeric" placeholder="2000" /></label>
+            </div>
+          </details>
         </section>
       )}
 
@@ -876,29 +958,30 @@ export default function CreateFranchizeForm({ initialSlug = "" }: { initialSlug?
           <label className="text-sm md:col-span-2">Картинка карты (VibeMap)
             <input className={inputClass} style={{ borderColor: ui.border, backgroundColor: ui.inputBg, color: ui.text }} value={form.mapImageUrl} onChange={(e) => updateField("mapImageUrl", e.target.value)} />
           </label>
-          <label className="text-sm">Верхняя граница<input className={inputClass} style={{ borderColor: ui.border, backgroundColor: ui.inputBg, color: ui.text }} value={form.mapBoundsTop} onChange={(e) => updateField("mapBoundsTop", e.target.value)} /></label>
-          <label className="text-sm">Нижняя граница<input className={inputClass} style={{ borderColor: ui.border, backgroundColor: ui.inputBg, color: ui.text }} value={form.mapBoundsBottom} onChange={(e) => updateField("mapBoundsBottom", e.target.value)} /></label>
-          <label className="text-sm">Левая граница<input className={inputClass} style={{ borderColor: ui.border, backgroundColor: ui.inputBg, color: ui.text }} value={form.mapBoundsLeft} onChange={(e) => updateField("mapBoundsLeft", e.target.value)} /></label>
-          <label className="text-sm">Правая граница<input className={inputClass} style={{ borderColor: ui.border, backgroundColor: ui.inputBg, color: ui.text }} value={form.mapBoundsRight} onChange={(e) => updateField("mapBoundsRight", e.target.value)} /></label>
+          <details className="md:col-span-2 rounded-xl border p-3" style={{ borderColor: ui.border }}>
+            <summary className="cursor-pointer text-sm font-medium" style={{ color: ui.text }}>Точная настройка границ карты</summary>
+            <div className="mt-3 grid gap-3 sm:grid-cols-2">
+              <label className="text-sm">Север<input className={`${inputClass} mt-1`} style={{ borderColor: ui.border, backgroundColor: ui.inputBg, color: ui.text }} value={form.mapBoundsTop} onChange={(e) => updateField("mapBoundsTop", e.target.value)} /></label>
+              <label className="text-sm">Юг<input className={`${inputClass} mt-1`} style={{ borderColor: ui.border, backgroundColor: ui.inputBg, color: ui.text }} value={form.mapBoundsBottom} onChange={(e) => updateField("mapBoundsBottom", e.target.value)} /></label>
+              <label className="text-sm">Запад<input className={`${inputClass} mt-1`} style={{ borderColor: ui.border, backgroundColor: ui.inputBg, color: ui.text }} value={form.mapBoundsLeft} onChange={(e) => updateField("mapBoundsLeft", e.target.value)} /></label>
+              <label className="text-sm">Восток<input className={`${inputClass} mt-1`} style={{ borderColor: ui.border, backgroundColor: ui.inputBg, color: ui.text }} value={form.mapBoundsRight} onChange={(e) => updateField("mapBoundsRight", e.target.value)} /></label>
+            </div>
+          </details>
           <label className="text-sm md:col-span-2">Соцсети (`название|ссылка`)
             <textarea className={`${inputClass} min-h-28`} style={{ borderColor: ui.border, backgroundColor: ui.inputBg, color: ui.text }} value={form.socialLinksText} onChange={(e) => updateField("socialLinksText", e.target.value)} />
           </label>
           <div className="md:col-span-2 rounded-2xl border p-4" style={{ borderColor: ui.border, backgroundColor: ui.cardBg }}>
-            <p className="text-xs uppercase tracking-[0.16em]" style={{ color: ui.accent }}>Центр карты</p>
-            <p className="mt-2 text-sm" style={{ color: ui.muted }}>
-              Всё для карты в одном месте: оформление, MapRiders, публичные контакты и калибратор для новых пресетов.
-            </p>
+            <p className="text-xs uppercase tracking-[0.16em]" style={{ color: ui.accent }}>Предпросмотр и инструменты</p>
+            <p className="mt-2 text-sm" style={{ color: ui.muted }}>Откройте страницы этого экипажа или калибратор карты.</p>
             <div className="mt-3 grid gap-2 sm:grid-cols-2">
-              {[
-                { label: "Превью MapRiders", href: `/franchize/${form.slug || "vip-bike"}/map-riders` },
-                { label: "Карта контактов", href: `/franchize/${form.slug || "vip-bike"}/contacts` },
-                { label: "Админка франшизы", href: `/franchize/${form.slug || "vip-bike"}/admin` },
-                { label: "Калибратор карты", href: "/admin/map-calibrator" },
+              {form.slug ? [
+                { label: "Превью MapRiders", href: `/franchize/${form.slug}/map-riders` },
+                { label: "Карта контактов", href: `/franchize/${form.slug}/contacts` },
+                { label: "Админка экипажа", href: `/franchize/${form.slug}/admin` },
               ].map((item) => (
-                <Link key={item.href} href={item.href} className="rounded-xl border px-3 py-2 text-sm font-medium transition hover:opacity-90" style={{ borderColor: ui.border, color: ui.text }}>
-                  {item.label}
-                </Link>
-              ))}
+                <Link key={item.href} href={item.href} className="rounded-xl border px-3 py-2 text-sm font-medium transition hover:opacity-90" style={{ borderColor: ui.border, color: ui.text }}>{item.label}</Link>
+              )) : <p className="text-xs" style={{ color: ui.muted }}>Сначала загрузите экипаж по slug.</p>}
+              <Link href="/admin/map-calibrator" className="rounded-xl border px-3 py-2 text-sm font-medium transition hover:opacity-90" style={{ borderColor: ui.border, color: ui.text }}>Калибратор карты</Link>
             </div>
           </div>
         </section>
@@ -952,23 +1035,23 @@ export default function CreateFranchizeForm({ initialSlug = "" }: { initialSlug?
             <div className="rounded-2xl border p-4" style={{ borderColor: ui.border, backgroundColor: ui.cardBg }}>
               <h3 className="text-sm font-semibold uppercase tracking-[0.14em]" style={{ color: ui.accent }}>Публичные разделы</h3>
               <p className="mt-2 text-xs" style={{ color: ui.muted }}>Быстрые переходы по каноническому маршруту: каталог → инфо → контакты → корзина.</p>
-              <div className="mt-3 grid gap-2 sm:grid-cols-2">
-                {[
-                  { label: "Каталог", href: `/franchize/${form.slug || "vip-bike"}` },
-                  { label: "О нас", href: `/franchize/${form.slug || "vip-bike"}/about` },
-                  { label: "Контакты", href: `/franchize/${form.slug || "vip-bike"}/contacts` },
-                  { label: "Корзина", href: `/franchize/${form.slug || "vip-bike"}/cart` },
-                ].map((item) => (
-                  <Link key={item.href} href={item.href} className="rounded-xl border px-3 py-2 text-sm font-medium transition hover:opacity-90" style={{ borderColor: ui.border, color: ui.text }}>
-                    {item.label}
-                  </Link>
-                ))}
-              </div>
+              {form.slug ? (
+                <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                  {[
+                    { label: "Каталог", href: `/franchize/${form.slug}` },
+                    { label: "О нас", href: `/franchize/${form.slug}/about` },
+                    { label: "Контакты", href: `/franchize/${form.slug}/contacts` },
+                    { label: "Корзина", href: `/franchize/${form.slug}/cart` },
+                  ].map((item) => (
+                    <Link key={item.href} href={item.href} className="rounded-xl border px-3 py-2 text-sm font-medium transition hover:opacity-90" style={{ borderColor: ui.border, color: ui.text }}>{item.label}</Link>
+                  ))}
+                </div>
+              ) : <p className="mt-3 text-xs" style={{ color: ui.muted }}>Сначала загрузите экипаж по slug.</p>}
               <div className="mt-4 rounded-xl border p-3" style={{ borderColor: ui.border, backgroundColor: ui.sectionBg }}>
                 <p className="text-xs uppercase tracking-[0.12em]" style={{ color: ui.accent }}>Следующий шаг</p>
                 <p className="mt-1 text-sm" style={{ color: ui.muted }}>
                   {launchChecks.blockers[0]
-                    ? `Закройте первым: ${launchChecks.blockers[0].label}. Потом проверьте страницу /franchize/${form.slug || "vip-bike"}.`
+                    ? `Закройте первым: ${launchChecks.blockers[0].label}. ${form.slug ? `Затем проверьте /franchize/${form.slug}.` : "Сначала загрузите экипаж."}`
                     : "Конфиг готов к запуску. Следом — проверка, скриншоты и PR."}
                 </p>
               </div>
@@ -979,7 +1062,7 @@ export default function CreateFranchizeForm({ initialSlug = "" }: { initialSlug?
 
       <div className="flex flex-wrap items-center gap-3">
         <button type="button" className="rounded-xl px-4 py-2 text-sm font-semibold disabled:opacity-60" style={{ backgroundColor: ui.accent, color: ui.accentText }} disabled={isPending || !canEdit} onClick={onSave}>{canEdit ? "Сохранить в Supabase" : "Read-only"}</button>
-        <p className="text-sm" style={{ color: ui.muted }}>{isPending ? "Обрабатываю..." : message}</p>
+        <p className="text-sm" style={{ color: ui.muted }} aria-live="polite">{isPending || isLoadingConfig ? "Обрабатываю..." : message}</p>
       </div>
       {Object.keys(fieldErrors).length > 0 && (
         // task227b: тёмно-красный блок вместо светлого (#fef2f2 вылазил на

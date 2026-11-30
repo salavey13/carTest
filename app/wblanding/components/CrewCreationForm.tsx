@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useAppContext } from "@/contexts/AppContext";
 import { createCrew, notifyAdmin } from "@/app/actions";
+import { getTelegramInitData } from "@/lib/telegram-webapp-init-data";
 import { sendComplexMessage } from '@/app/webhook-handlers/actions/sendComplexMessage';
 import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
@@ -37,11 +38,12 @@ export const CrewCreationForm = () => {
     setIsSubmitting(true);
     try {
       const result = await createCrew({
-        name, slug, description, logo_url: logoUrl, owner_id: dbUser.user_id, hq_location: hqLocation,
+        name, slug, description, logo_url: logoUrl, owner_id: dbUser.user_id, hq_location: hqLocation, initData: getTelegramInitData(),
       });
 
       if (result.success && result.data) {
         toast.success(`Штаб "${result.data.name}" развернут!`);
+        if (result.warning) toast.warning(result.warning);
         await checkAndUnlockFeatureAchievement(dbUser.user_id, 'wb_crew_created', true);
         await refreshDbUser();
         await notifyAdmin(`🎉 New Crew: ${result.data.name} by ${dbUser.username}`);
