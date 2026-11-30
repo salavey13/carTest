@@ -104,7 +104,7 @@ export function FranchizePriceQuickEditor({ initialSlug, initialCrew }: Franchiz
       const scoped = (res.data || []).filter(
         (item) =>
           (item.type === "bike" || item.type === "car") &&
-          (!crew.id || item.crew_id === crew.id || item.owner_id === dbUser.user_id),
+          (!crew.id || item.crew_id === crew.id || (!item.crew_id && item.owner_id === dbUser.user_id)),
       );
 
       setFleet(scoped);
