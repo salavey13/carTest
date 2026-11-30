@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Loading } from "@/components/Loading";
 import { useAppContext } from "@/contexts/AppContext";
 import { useTheme } from "next-themes";
+import { getTelegramInitData } from "@/lib/telegram-webapp-init-data";
 import { useIsAdmin } from "@/app/franchize/hooks/useIsAdmin";
 import { getCrewVehicles } from "@/app/franchize/server-actions/get-crew-vehicles";
 import {
@@ -122,6 +123,7 @@ export function FranchizeAdminClient({
   const { dbUser, isLoading, userCrewMemberships, userCrewMembershipsLoaded } = useAppContext();
   const crew = initialCrew || fallbackCrew;
   const [fleet, setFleet] = useState<Vehicle[]>([]);
+  const fleetRequestIdRef = useRef(0);
   const [selectedVehicle, setSelectedVehicle] = useState<Vehicle | null>(null);
   const [filterType, setFilterType] = useState<"all" | "bike" | "car" | "equipment" | "service">("all");
   const [loadingFleet, setLoadingFleet] = useState(false);
@@ -149,6 +151,7 @@ export function FranchizeAdminClient({
   >([]);
   const [reviews, setReviews] = useState<RentalReviewVM[]>([]);
   const [successfulRentals, setSuccessfulRentals] = useState<FranchizeSuccessfulRentalVM[]>([]);
+  const [successfulRentalsTotalCount, setSuccessfulRentalsTotalCount] = useState(0);
   const [retryingOrderId, setRetryingOrderId] = useState<string | null>(null);
   const [moderatingReviewId, setModeratingReviewId] = useState<string | null>(
     null,
@@ -177,53 +180,65 @@ export function FranchizeAdminClient({
   const loadFleet = useCallback(async () => {
     if (!dbUser?.user_id || !crew?.slug) return;
 
-    // Task 45 security fix: this panel is crew-scoped. Previously non-admins
-    // fell back to getEditableVehiclesForUser — ALL vehicles from ALL of the
-    // user's crews + personal — rendered under THIS crew's banner (opening
-    // /franchize/nn-mototeh-nn/admin showed vip-bike + sly13 items as
-    // "Мототех НН: админка гаража"). Now: no permission → no data at all,
-    // and allowed users ALWAYS get the crew's own fleet (getCrewVehicles).
     if (!canManageCrewFleet) {
       if (userCrewMembershipsLoaded) {
+        // Invalidate any in-flight privileged request before clearing the view.
+        fleetRequestIdRef.current += 1;
         setFleetAccessDenied(true);
         setFleet([]);
         setFleetLoaded(true);
+        setLoadingFleet(false);
       }
       return;
     }
+
+    const requestId = ++fleetRequestIdRef.current;
     setFleetAccessDenied(false);
     setLoadingFleet(true);
 
-    // Fleet is ALWAYS the current crew's own vehicles (crew_id-scoped query).
-    const res = await getCrewVehicles(crew.slug);
+    try {
+      // The server action independently verifies the signed actor and crew role.
+      const res = await getCrewVehicles(crew.slug, dbUser.user_id, getTelegramInitData());
+      if (requestId !== fleetRequestIdRef.current) return;
 
-    setLoadingFleet(false);
-
-    if (!res.success) {
-      toast.error(res.error || "Не удалось загрузить технику");
-      return;
-    }
-
-    const scoped = (res.data || []).filter(
-      (item) => item.type === "bike" || item.type === "car" || item.type === "equipment" || item.type === "service",
-    );
-
-    setFleet(scoped);
-    setFleetLoaded(true); // U2: fleet load complete, can show empty state if 0
-
-    if (editId) {
-      const found = scoped.find((item) => item.id === editId) || null;
-      setSelectedVehicle(found);
-      if (!found) {
-        toast.info(
-          "Карточка из edit-параметра не найдена в текущем crew scope.",
-        );
+      if (!res.success) {
+        setFleetLoaded(true);
+        toast.error(res.error || "Не удалось загрузить технику");
+        return;
       }
+
+      const scoped = (res.data || []).filter(
+        (item) => item.type === "bike" || item.type === "car" || item.type === "equipment" || item.type === "service",
+      );
+
+      setFleet(scoped);
+      setFleetLoaded(true);
+
+      if (editId) {
+        const found = scoped.find((item) => item.id === editId) || null;
+        setSelectedVehicle(found);
+        if (!found) {
+          toast.info("Карточка из edit-параметра не найдена в текущем crew scope.");
+        }
+      } else {
+        setSelectedVehicle(null);
+      }
+    } catch (error) {
+      if (requestId === fleetRequestIdRef.current) {
+        setFleetLoaded(true);
+        toast.error(error instanceof Error ? error.message : "Не удалось загрузить технику");
+      }
+    } finally {
+      if (requestId === fleetRequestIdRef.current) setLoadingFleet(false);
     }
   }, [crew?.id, crew?.slug, dbUser?.user_id, editId, canManageCrewFleet, userCrewMembershipsLoaded]);
 
   useEffect(() => {
-    loadFleet();
+    void loadFleet();
+    return () => {
+      // Prevent late responses from overwriting a newer crew/permission state.
+      fleetRequestIdRef.current += 1;
+    };
   }, [loadFleet]);
 
   // 2026-08-19 review HOTFIX: explicit re-load when userCrewMemberships
@@ -254,6 +269,7 @@ export function FranchizeAdminClient({
     const result = await getFranchizeOrderNotificationFailures({
       slug,
       actorUserId: dbUser.user_id,
+      initData: getTelegramInitData(),
     });
     if (!result.success) {
       // M4 fix: surface silent loader failures with toast + retry.
@@ -274,6 +290,7 @@ export function FranchizeAdminClient({
         slug,
         orderId,
         actorUserId: dbUser.user_id,
+        initData: getTelegramInitData(),
       });
       setRetryingOrderId(null);
       if (!result.success) {
@@ -290,6 +307,7 @@ export function FranchizeAdminClient({
     const result = await getFranchizeSuccessfulRentals({
       slug,
       actorUserId: dbUser.user_id,
+      initData: getTelegramInitData(),
     });
     if (!result.success) {
       // M4 fix: surface silent loader failures with toast + retry
@@ -299,6 +317,7 @@ export function FranchizeAdminClient({
       return;
     }
     setSuccessfulRentals(result.items || []);
+    setSuccessfulRentalsTotalCount(result.totalCount ?? result.items?.length ?? 0);
     setLastRefreshedAt(Date.now()); // U1: track refresh time
   }, [dbUser?.user_id, slug]);
 
@@ -307,6 +326,7 @@ export function FranchizeAdminClient({
     const result = await getFranchizeRentalReviewsForModeration({
       slug,
       actorUserId: dbUser.user_id,
+      initData: getTelegramInitData(),
     });
     if (!result.success) {
       // M4 fix: surface silent loader failures with toast + retry
@@ -325,6 +345,7 @@ export function FranchizeAdminClient({
       const result = await moderateRentalReview({
         slug,
         actorUserId: dbUser.user_id,
+        initData: getTelegramInitData(),
         reviewId,
         hidden,
       });
@@ -542,7 +563,7 @@ export function FranchizeAdminClient({
         <div className="relative z-10 mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 border-t pt-4 text-xs"
           style={{ borderColor: "var(--fr-admin-border)", color: "var(--fr-admin-muted)" }}>
           <span><strong className="text-[var(--fr-admin-text)]">{fleet.length}</strong> единиц в парке</span>
-          <span><strong className="text-[var(--fr-admin-text)]">{successfulRentals.length}</strong> успешных аренд</span>
+          <span><strong className="text-[var(--fr-admin-text)]">{successfulRentalsTotalCount}</strong> успешных аренд</span>
           <span><strong className="text-[var(--fr-admin-text)]">{reviews.length}</strong> отзывов на модерации</span>
           <span className="inline-flex items-center gap-1.5"><span className="h-1.5 w-1.5 rounded-full bg-emerald-400" /> Доступ к экипажу подтверждён</span>
         </div>
@@ -552,13 +573,13 @@ export function FranchizeAdminClient({
         style={{ borderColor: "var(--fr-admin-border)", backgroundColor: "color-mix(in srgb, var(--fr-admin-bg) 88%, transparent)" }}>
         {[
           ["#fleet", "Парк"],
-          ["#vehicle-editor", "Редактор"],
           ["#rentals", "Аренды"],
+          ["#vehicle-editor", "Редактор"],
           ["#reviews", "Отзывы"],
           ["#delivery", "Документы"],
         ].map(([href, label]) => (
-          <a key={href} href={href} className="shrink-0 rounded-xl px-3 py-2 text-xs font-semibold transition hover:opacity-80"
-            style={{ color: "var(--fr-admin-text)", backgroundColor: "color-mix(in srgb, var(--fr-admin-accent) 8%, transparent)" }}>
+          <a key={href} href={href} className="shrink-0 rounded-xl px-3 py-2 text-xs font-semibold transition hover:opacity-80 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+            style={{ color: "var(--fr-admin-text)", backgroundColor: "color-mix(in srgb, var(--fr-admin-accent) 8%, transparent)", outlineColor: "var(--fr-admin-accent)" }}>
             {label}
           </a>
         ))}
@@ -800,7 +821,7 @@ export function FranchizeAdminClient({
           <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--fr-admin-accent)]">02 / Activity</p>
           <h2 className="mt-1 text-xl font-semibold tracking-tight text-[var(--fr-admin-text)]">История аренды</h2>
         </div>
-        <span className="text-xs text-[var(--fr-admin-muted)]">Последние 10 записей</span>
+        <span className="text-xs text-[var(--fr-admin-muted)]">Показано {successfulRentals.length} из {successfulRentalsTotalCount}</span>
       </div>
       <FranchizeOperatorPanel className="mt-0">
         <div className="flex items-center justify-between gap-3">
@@ -816,7 +837,7 @@ export function FranchizeAdminClient({
             className="rounded-full border px-2 py-1 text-xs text-[var(--fr-admin-muted)]"
             style={{ borderColor: "var(--fr-admin-border)" }}
           >
-            {successfulRentals.length}
+            {successfulRentalsTotalCount}
           </span>
         </div>
         {!successfulRentals.length ? (
