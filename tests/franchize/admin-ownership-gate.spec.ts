@@ -73,7 +73,7 @@ describe("Task 45/46: ownership gate (slimmed)", () => {
     expect(src).toContain("resolveServerActorUserId");
     expect(src).toContain("await canManageVehicle(actorUserId, existing)");
     expect(src).toContain("await canManageCrew(actorUserId, crew)");
-    expect(src).toContain("owner_id: existing?.owner_id ?? targetCrew?.owner_id");
+    expect(src).toContain("owner_id: existing ? existing.owner_id : targetCrew?.owner_id");
     expect(src).toContain("owner_id/crew_id are never patchable");
     expect(src).toContain('const allowedKeys = ["make", "model", "description", "image_url", "rent_link", "daily_price", "specs", "is_test_result", "type"] as const;');
     expect(src).not.toContain("upsertRow");
