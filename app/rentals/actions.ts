@@ -15,6 +15,7 @@ import type { BookingInput, BookingResult } from './types';
 import { cookies } from "next/headers";
 import { notifyAdmin } from "@/app/actions";
 import { TELEGRAM_ACTOR_COOKIE, verifyTelegramActorCookieValue } from "@/lib/telegram-actor-cookie";
+import { resolveServerActorUserId } from "@/app/franchize/server-actions/shared/auth-helpers";
 
 type Vehicle = Database['public']['Tables']['cars']['Row'];
 
@@ -598,10 +599,10 @@ export async function autoJoinCrew(userId: string, username: string, crewId: str
     }
 }
 
-export async function getEditableVehiclesForUser(userId: string): Promise<{ 
-    success: boolean; 
+export async function getEditableVehiclesForUser(userId: string, initData?: string): Promise<{
+    success: boolean;
     data?: Vehicle[];
-    error?: string; 
+    error?: string;
 }> {
     noStore();
     if (!userId) {
@@ -609,6 +610,28 @@ export async function getEditableVehiclesForUser(userId: string): Promise<{
     }
 
     try {
+        // The requested user ID is only a claim. A caller may inspect another
+        // user's fleet only when the signed actor is a platform administrator.
+        const actorUserId = await resolveServerActorUserId({ claimedActorUserId: userId, initData });
+        if (!actorUserId) {
+            return { success: false, error: "Не удалось подтвердить пользователя." };
+        }
+        const { data: actor } = await supabaseAdmin
+            .from("users")
+            .select("role, status, metadata")
+            .eq("user_id", actorUserId)
+            .maybeSingle();
+        const actorMetadata = (actor?.metadata ?? {}) as Record<string, unknown>;
+        const isPlatformAdmin = actor?.status === "admin"
+            || actor?.role === "admin"
+            || actor?.role === "vprAdmin"
+            || actorMetadata.role === "admin"
+            || actorMetadata.status === "admin";
+        if (actorUserId !== userId && !isPlatformAdmin) {
+            return { success: false, error: "Недостаточно прав для просмотра чужого гаража." };
+        }
+        const targetUserId = userId;
+
         // 2026-08-19 review HOTFIX: previously used .single() which throws
         // PGRST116 when the user has MULTIPLE active memberships (e.g.
         // salavey13 is admin in vip-bike AND owner in sly13). The error was
@@ -623,8 +646,9 @@ export async function getEditableVehiclesForUser(userId: string): Promise<{
         const { data: memberships, error: memberError } = await supabaseAdmin
             .from('crew_members')
             .select('crew_id')
-            .eq('user_id', userId)
-            .eq('membership_status', 'active');
+            .eq('user_id', targetUserId)
+            .eq('membership_status', 'active')
+            .in('role', ['owner', 'admin', 'co_owner']);
 
         if (memberError) {
             throw new Error(`Failed to check crew membership: ${memberError.message}`);
@@ -637,7 +661,7 @@ export async function getEditableVehiclesForUser(userId: string): Promise<{
         const { data: ownedCrews } = await supabaseAdmin
             .from('crews')
             .select('id')
-            .eq('owner_id', userId);
+            .eq('owner_id', targetUserId);
         const ownedCrewIds = (ownedCrews || []).map((c) => c.id);
 
         const allCrewIds = Array.from(new Set([...memberCrewIds, ...ownedCrewIds]));
@@ -648,10 +672,10 @@ export async function getEditableVehiclesForUser(userId: string): Promise<{
             // Cars from any of the user's crews OR personally owned by user.
             // Use or() to combine the crew_id.in() with owner_id.eq().
             const crewFilter = `crew_id.in.(${allCrewIds.join(',')})`;
-            query = query.or(`${crewFilter},owner_id.eq.${userId}`);
+            query = query.or(`${crewFilter},owner_id.eq.${targetUserId}`);
         } else {
             // No crew memberships — fall back to personally-owned cars only.
-            query = query.eq('owner_id', userId);
+            query = query.eq('owner_id', targetUserId);
         }
 
         const { data, error } = await query;
