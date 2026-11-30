@@ -157,6 +157,38 @@ describe("franchize/create · server-side security and data safety", () => {
     expect(social.color).toBe("#229ED9");
   });
 
+  it("requires signed actor proof for franchise admin reads and mutations", () => {
+    const accessHelper = configRuntime.slice(
+      configRuntime.indexOf("async function resolveFranchizeEditorAccess"),
+      configRuntime.indexOf("\nasync function toFranchizeConfigInput"),
+    );
+    expect(accessHelper).toContain("resolveServerActorUserId({ claimedActorUserId, initData })");
+    expect(accessHelper).toContain("Promise<string | null>");
+    for (const action of [
+      "export async function retryFranchizeOrderNotification",
+      "export async function getFranchizeSuccessfulRentals",
+      "export async function getFranchizeOrderNotificationFailures",
+      "export async function getFranchizeRentalReviewsForModeration",
+      "export async function moderateRentalReview",
+    ]) {
+      const start = configRuntime.indexOf(action);
+      expect(start).toBeGreaterThan(-1);
+      const body = configRuntime.slice(start, start + 2200);
+      expect(body).toContain("resolveFranchizeEditorAccess");
+      expect(body).toContain("initData");
+    }
+  });
+
+  it("separates the exact rental total from the ten-row recent activity window", () => {
+    const rentalsStart = configRuntime.indexOf("export async function getFranchizeSuccessfulRentals");
+    const rentalsEnd = configRuntime.indexOf("\nexport async function getFranchizeOrderNotificationFailures", rentalsStart);
+    const body = configRuntime.slice(rentalsStart, rentalsEnd);
+    expect(body).toContain('{ count: "exact", head: true }');
+    expect(body).toContain(".limit(10)");
+    expect(body).toContain("totalCount: countResult.count ?? 0");
+    expect(body).not.toContain(".limit(30)");
+  });
+
   it("blocks executable URL schemes in menu and campaign config", () => {
     const menu = parseMenuLinks("Bad|javascript:alert(1)\nGood|/franchize/{slug}/about", "test-crew");
     expect(menu[0].href).toBe("/franchize/test-crew");
