@@ -116,9 +116,11 @@ export async function GET(request: Request) {
       purchasesOf(userId),
     ]);
     const requestedSlug = new URL(request.url).searchParams.get("crewSlug");
+    // A multi-crew owner must choose explicitly; never silently mutate the
+    // first crew just because it was created earlier.
     const crew = requestedSlug
       ? crews.find((candidate) => candidate.slug === requestedSlug) ?? null
-      : crews[0] ?? null;
+      : crews.length === 1 ? crews[0] : null;
     return NextResponse.json(
       {
         crews: crews.map(({ slug }) => ({ slug })),
