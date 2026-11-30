@@ -3,6 +3,7 @@
 
 import { createClient } from "@supabase/supabase-js";
 import { logger } from "@/lib/logger";
+import { resolveServerActorUserId } from "@/app/franchize/server-actions/shared/auth-helpers";
 
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL!;
 const SUPABASE_SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY!;
@@ -18,15 +19,22 @@ const SUPABASE_SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY!;
  * (showing only the user's personally-owned cars).
  */
 export async function getCrewVehicles(
-  crewSlug: string
+  crewSlug: string,
+  claimedActorUserId?: string,
+  initData?: string,
 ): Promise<{ success: boolean; data?: any[]; error?: string }> {
-  const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_KEY);
-
   try {
-    // Resolve crew id from slug
+    const actorUserId = await resolveServerActorUserId({ claimedActorUserId, initData });
+    if (!actorUserId) {
+      return { success: false, error: "Не удалось подтвердить аккаунт. Откройте приложение из Telegram и повторите." };
+    }
+
+    const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_KEY);
+
+    // Resolve crew and verify admin-level access before using the service role.
     const { data: crew, error: crewError } = await supabase
       .from("crews")
-      .select("id")
+      .select("id, owner_id")
       .eq("slug", crewSlug)
       .maybeSingle();
 
@@ -37,6 +45,24 @@ export async function getCrewVehicles(
 
     if (!crew) {
       return { success: false, error: "Экипаж не найден" };
+    }
+
+    const [{ data: user }, { data: membership }] = await Promise.all([
+      supabase.from("users").select("role, status, metadata").eq("user_id", actorUserId).maybeSingle(),
+      supabase.from("crew_members").select("role, membership_status")
+        .eq("crew_id", crew.id).eq("user_id", actorUserId).maybeSingle(),
+    ]);
+    const userMetadata = (user?.metadata ?? {}) as Record<string, unknown>;
+    const isPlatformAdmin = user?.status === "admin"
+      || user?.role === "admin"
+      || user?.role === "vprAdmin"
+      || userMetadata.role === "admin"
+      || userMetadata.status === "admin";
+    const isCrewAdmin = crew.owner_id === actorUserId
+      || (membership?.membership_status === "active"
+        && ["owner", "admin", "co_owner"].includes(membership.role || ""));
+    if (!isPlatformAdmin && !isCrewAdmin) {
+      return { success: false, error: "Недостаточно прав для просмотра парка экипажа." };
     }
 
     const { data, error } = await supabase
