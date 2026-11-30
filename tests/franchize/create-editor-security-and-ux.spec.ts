@@ -99,7 +99,7 @@ describe("franchize/create · server-side security and data safety", () => {
   });
 
   it("createCrew binds owner, update and bike assignment to the verified Telegram actor", () => {
-    expect(createAction).toContain("resolveServerActorUserId({ claimedActorUserId: owner_id })");
+    expect(createAction).toContain("resolveServerActorUserId({ claimedActorUserId: owner_id, initData })");
     expect(createAction).toContain("owner_id: actorUserId");
     expect(createAction).toContain(".eq('owner_id', actorUserId)");
     expect(createAction).toContain(".is('crew_id', null)");
@@ -117,7 +117,7 @@ describe("franchize/create · server-side security and data safety", () => {
     const saveStart = configRuntime.indexOf("export async function saveFranchizeConfig");
     const saveEnd = configRuntime.indexOf("\nfunction formatMoney", saveStart);
     const saveBody = configRuntime.slice(saveStart, saveEnd);
-    expect(saveBody).toContain("resolveServerActorUserId({ claimedActorUserId: actorUserId })");
+    expect(saveBody).toContain("resolveServerActorUserId({ claimedActorUserId: actorUserId, initData })");
     expect(saveBody).toContain("resolveFranchizeEditorAccess(verifiedActorUserId");
     expect(saveBody).toContain('.eq("owner_id", crew.owner_id)');
     expect(saveBody).toContain("приватные настройки договора и документов — нет");
