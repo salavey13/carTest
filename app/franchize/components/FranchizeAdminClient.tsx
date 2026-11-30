@@ -1038,8 +1038,6 @@ export function FranchizeAdminClient({
           </div>
         )}
       </FranchizeOperatorPanel>
-
-      </FranchizeOperatorPanel>
       <SubrenterManagerPanel slug={slug} canManage={canManageCrewFleet} />
       </section>
 
