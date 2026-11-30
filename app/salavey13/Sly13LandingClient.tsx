@@ -90,6 +90,40 @@ import { FaTelegramPlane } from "react-icons/fa";
 import FeedbackModal from "@/app/moto-selection/FeedbackModal";
 import PartnerLogoGrid from "@/components/landing/PartnerLogoGrid";
 import { GhostWordmark } from "@/components/landings/GhostWordmark";
+import { TOUR_FEATURES } from "@/components/roman-gift/tourFeatures";
+
+const CASE_STUDY_SCREENS = [
+  {
+    key: "storefront",
+    label: "Клиентская витрина",
+    description: "Каталог, карточки техники и первый шаг к заявке.",
+  },
+  {
+    key: "configurator",
+    label: "Конфигуратор",
+    description: "Выбор комплектации и живой предпросмотр продукта.",
+  },
+  {
+    key: "electro_enduro",
+    label: "Отдельный каталог",
+    description: "Самостоятельная продуктовая витрина для другого сегмента.",
+  },
+  {
+    key: "cart",
+    label: "Корзина и оформление",
+    description: "Собранный заказ перед переходом к сделке.",
+  },
+  {
+    key: "about",
+    label: "Страница экипажа",
+    description: "Контент, доверие и ответы на вопросы клиента.",
+  },
+  {
+    key: "contacts",
+    label: "Контакты и шоурум",
+    description: "Публичные каналы связи и информация о точке.",
+  },
+] as const;
 
 type Palette = {
   bgBase: string;
@@ -2298,6 +2332,53 @@ export default function Sly13LandingClient({ palette: p }: { palette: Palette })
                     </p>
                   </div>
                 </Reveal>
+              </div>
+
+              <div className="mt-8">
+                <Reveal>
+                  <div className="flex flex-wrap items-end justify-between gap-3">
+                    <div>
+                      <p className="font-jb text-[10px] font-bold uppercase tracking-[0.22em]" style={{ color: p.accentMain }}>real product screens</p>
+                      <h4 className="mt-2 text-xl font-black tracking-tight">Не концепт. Экраны действующего продукта.</h4>
+                    </div>
+                    <p className="max-w-sm text-xs leading-relaxed" style={{ color: p.textSecondary }}>
+                      Реальные мобильные снимки страниц VIP BIKE из feature-tour, а не нарисованные макеты.
+                    </p>
+                  </div>
+                </Reveal>
+                <div className="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                  {CASE_STUDY_SCREENS.map((screen, index) => {
+                    const feature = TOUR_FEATURES.find((item) => item.key === screen.key);
+                    if (!feature?.preview) return null;
+                    return (
+                      <Reveal key={screen.key} delay={0.04 * index}>
+                        <SpotlightCard className="h-full overflow-hidden rounded-2xl border p-3" style={{ background: p.bgCard, borderColor: p.borderSoft }}>
+                          <div className="flex h-64 items-center justify-center overflow-hidden rounded-xl border" style={{ borderColor: p.borderSoft, background: "#080d12" }}>
+                            <Image
+                              src={feature.preview}
+                              alt={`Реальный экран продукта: ${screen.label}`}
+                              width={620}
+                              height={1344}
+                              unoptimized
+                              sizes="(max-width: 640px) 45vw, (max-width: 1280px) 40vw, 20vw"
+                              className="h-full w-auto max-w-full object-contain object-top"
+                            />
+                          </div>
+                          <div className="px-1 pb-1 pt-4">
+                            <p className="font-jb text-[9px] font-bold uppercase tracking-[0.18em]" style={{ color: p.accentMain }}>
+                              screen / {String(index + 1).padStart(2, "0")}
+                            </p>
+                            <h5 className="mt-2 text-sm font-bold">{screen.label}</h5>
+                            <p className="mt-1 text-xs leading-relaxed" style={{ color: p.textSecondary }}>{screen.description}</p>
+                            <Link href={feature.href} className="mt-3 inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-[0.1em]" style={{ color: p.accentMain }}>
+                              Открыть экран <ChevronRight className="h-3 w-3" aria-hidden />
+                            </Link>
+                          </div>
+                        </SpotlightCard>
+                      </Reveal>
+                    );
+                  })}
+                </div>
               </div>
 
               <div className="mt-5 grid gap-3 sm:grid-cols-3">

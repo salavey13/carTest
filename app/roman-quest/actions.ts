@@ -29,7 +29,7 @@ import {
 } from "@/lib/telegram-actor-cookie";
 import { supabaseAdmin } from "@/lib/supabase-server";
 import { sendTelegramInvoice } from "@/app/actions";
-import { tourFeatureByKey, TOUR_FEATURE_KEYS } from "@/components/roman-gift/tourFeatures";
+import { tourFeatureByKey, TOUR_MENU_FEATURE_KEYS } from "@/components/roman-gift/tourFeatures";
 
 export type TourPurchaseResult =
   | { success: true; invoiceId: string; priceStars: number }
@@ -72,7 +72,7 @@ export async function purchaseTourFeatureAction(
     if (!userId) {
       return { success: false, error: "unauthorized", message: "Зайдите через Telegram — счёт приходит туда же." };
     }
-    if (!featureKey || !TOUR_FEATURE_KEYS.has(featureKey)) {
+    if (!featureKey || !TOUR_MENU_FEATURE_KEYS.has(featureKey)) {
       return { success: false, error: "bad-feature-key" };
     }
     const feature = tourFeatureByKey(featureKey)!;

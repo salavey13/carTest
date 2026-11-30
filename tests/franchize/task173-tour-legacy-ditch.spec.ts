@@ -30,6 +30,7 @@ import { readFileSync } from "node:fs";
 import {
   TOUR_FEATURES,
   TOUR_STOPS_TOTAL,
+  TOUR_MENU_FEATURE_KEYS,
   tourFeatureByKey,
   tourFeatureHasCta,
   tourNextFeature,
@@ -65,18 +66,26 @@ describe("task173/174 · legacy pages are OUT of the tour — discovery is the F
     expect(tourFeatureHasCta("discovery")).toBe(false);
   });
 
-  it("stops 1..15 are crew-scoped and purchasable (menu flags), the finale is the one global exception", () => {
-    const crewStops = TOUR_FEATURES.filter((f) => f.stop <= 15);
-    expect(crewStops.length).toBe(15);
-    for (const f of crewStops) {
-      // storefront = the crew home (no suffix) — still crew-scoped, and the
-      // menu filter treats it as kind:"home" (always renders, never sold twice)
-      expect(f.href, f.key).toMatch(/^\/franchize\/vip-bike(?:\/[a-z-]+)?$/);
-      expect(f.priceStars, f.key).toBeGreaterThan(0);
-      expect(tourFeatureHasCta(f.key), f.key).toBe(true);
+  it("storefront is baseline; 14 submenu pages are menu flags, discovery is the global finale", () => {
+    const storefront = tourFeatureByKey("storefront")!;
+    expect(storefront.href).toBe("/franchize/vip-bike");
+    expect(storefront.priceStars).toBe(0);
+    expect(tourFeatureHasCta("storefront")).toBe(false);
+    expect(TOUR_MENU_FEATURE_KEYS.has("storefront")).toBe(false);
+
+    const menuFeatures = TOUR_FEATURES.filter((f) => TOUR_MENU_FEATURE_KEYS.has(f.key));
+    expect(menuFeatures.length).toBe(14);
+    for (const f of menuFeatures) {
+      expect(f.href.startsWith("/franchize/vip-bike/"), f.key).toBe(true);
+      if (f.key === "configurator") {
+        expect(f.priceStars).toBe(0);
+        expect(tourFeatureHasCta(f.key)).toBe(false);
+      } else {
+        expect(f.priceStars, f.key).toBeGreaterThan(0);
+        expect(tourFeatureHasCta(f.key), f.key).toBe(true);
+      }
     }
-    // the finale breaks BOTH rules on purpose (Wolf of Wall Street pen)
-    expect(tourFeatureByKey("discovery")!.href).not.toMatch(/^\/franchize\/vip-bike/);
+    expect(TOUR_MENU_FEATURE_KEYS.has("discovery")).toBe(false);
     expect(tourFeatureByKey("discovery")!.priceStars).toBe(0);
   });
 
@@ -133,7 +142,8 @@ describe("task173/174 · the finale hop is wired on the money stop", () => {
   it("the finale carries no buy CTA in the modal (priceStars 0 → ctaOn false)", () => {
     // the modal gates the whole buy block behind tourFeatureHasCta
     expect(component).toContain("tourFeatureHasCta");
-    expect(component).toContain("!isBirthday && ctaOn && feature");
+    expect(component).toContain("!isBirthday && feature && ((isOwner && menuFlagOn) || (!isOwner && ctaOn))");
+    expect(component).toContain("tourFeatureIsMenuFeature");
     // the hub card gets an intentional finale badge instead of a star row
     const hub = read("app/gift/roman-quest/page.tsx");
     expect(hub).toContain("не продаётся — продаёт");

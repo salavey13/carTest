@@ -38,7 +38,12 @@ import {
   featureTourFlagsOf,
   featureKeyForMenuHref,
 } from "../../app/franchize/lib/feature-tour-menu";
-import { TOUR_FEATURES, TOUR_MENU_LINK } from "../../components/roman-gift/tourFeatures";
+import {
+  TOUR_FEATURES,
+  TOUR_MENU_FEATURE_KEYS,
+  TOUR_MENU_LINK,
+  tourFeatureHasCta,
+} from "../../components/roman-gift/tourFeatures";
 
 const read = (p: string) => readFileSync(p, "utf8");
 const runtime = read("app/franchize/actions-runtime.ts");
@@ -114,11 +119,67 @@ describe("task166 · feature_tour flags drive the header menu", () => {
     expect(labels).not.toContain("Корзина"); // still off
   });
 
-  it("all-true flags render the full menu (golden standard vip-bike seed)", () => {
+  it("an empty custom menu still keeps the crew storefront as its home entry", () => {
+    const out = filterMenuLinksByFeatureTour([], {}, SLUG);
+    expect(out).toEqual([link("Каталог", "/franchize/moto-selection")]);
+  });
+
+  it("an enabled flag adds a missing menu entry even when metadata never listed that route", () => {
+    const minimal = [
+      link("Каталог", "/franchize/moto-selection"),
+      TOUR_MENU_LINK,
+    ];
+    const out = filterMenuLinksByFeatureTour(
+      minimal,
+      { about: true, wheel: true, configurator: true },
+      SLUG,
+    );
+    expect(out.map((item) => item.href)).toContain("/franchize/moto-selection/about");
+    expect(out.map((item) => item.href)).toContain("/franchize/moto-selection/wheel");
+    // Configurator is intentionally VIP BIKE-only; don't advertise a page
+    // that redirects other crews back to their storefront.
+    expect(out.map((item) => item.href)).not.toContain("/franchize/moto-selection/configurator");
+  });
+
+  it("the VIP BIKE-only configurator can be added for its supported crew", () => {
+    const out = filterMenuLinksByFeatureTour(
+      [link("Каталог", "/franchize/vip-bike"), TOUR_MENU_LINK],
+      { configurator: true },
+      "vip-bike",
+    );
+    expect(out.map((item) => item.href)).toContain("/franchize/vip-bike/configurator");
+  });
+
+  it("trailing slashes do not bypass a disabled menu flag", () => {
+    const links = [
+      link("О нас", "/franchize/moto-selection/about/"),
+      link("Корзина", "/franchize/moto-selection/cart/?from=menu"),
+    ];
+    expect(filterMenuLinksByFeatureTour(links, { about: true }, SLUG).map((x) => x.label)).toEqual(["О нас"]);
+    expect(featureKeyForMenuHref("/franchize/moto-selection/cart/?from=menu", SLUG)).toBe("cart");
+  });
+
+  it("the storefront and global finale are not purchasable menu flags", () => {
+    expect(TOUR_MENU_FEATURE_KEYS.has("storefront")).toBe(false);
+    expect(TOUR_MENU_FEATURE_KEYS.has("discovery")).toBe(false);
+    expect(tourFeatureHasCta("storefront")).toBe(false);
+    expect(tourFeatureHasCta("discovery")).toBe(false);
+  });
+
+  it("the catalog memo has a short TTL for cross-instance menu freshness", () => {
+    const catalog = readFileSync("app/franchize/lib/catalog-memo.ts", "utf8");
+    expect(catalog).toContain("CATALOG_MEMO_TTL_MS = 5_000");
+    expect(catalog).toContain("invalidateFranchizeCatalogMemo");
+  });
+
+  it("all supported flags render the full generic menu except the VIP BIKE-only configurator", () => {
     const allTrue: Record<string, boolean> = {};
     for (const f of TOUR_FEATURES) allTrue[f.key] = true;
     const out = filterMenuLinksByFeatureTour(vipBikeLinks, allTrue, SLUG);
-    expect(out.length).toBe(vipBikeLinks.length);
+    // Configurator is VIP BIKE-only; the generic moto-selection crew must not
+    // receive a link that redirects straight back to its own storefront.
+    expect(out.length).toBe(vipBikeLinks.length - 1);
+    expect(out.map((item) => item.href)).not.toContain("/franchize/moto-selection/configurator");
   });
 
   it("featureKeyForMenuHref: suffix matching is slug-agnostic and query/hash-proof", () => {
@@ -154,13 +215,17 @@ describe("task166 · feature_tour flags drive the header menu", () => {
     );
   });
 
-  it("the seed script covers every TOUR_FEATURES key for the golden standard + legacy menus", () => {
+  it("the seed script covers every menu feature and keeps VIP-only configurator scoped", () => {
     const seed = read("scripts/task166-feature-tour-menu-flags.mjs");
-    for (const f of TOUR_FEATURES) {
+    for (const f of TOUR_FEATURES.filter((feature) => TOUR_MENU_FEATURE_KEYS.has(feature.key))) {
       expect(seed).toContain(`"${f.key}"`);
     }
     expect(seed).toContain('"vip-bike"');
+    expect(seed).toContain('"sly13"');
+    expect(seed).toContain('"svarprofi"');
     expect(seed).toContain("merge"); // documented merge-only intent
+    expect(seed).not.toContain('"storefront"');
+    expect(seed).not.toContain('"discovery"');
   });
 });
 

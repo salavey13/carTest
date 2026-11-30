@@ -7,7 +7,7 @@
 //   GET   → { crewSlug, features, purchases } — the owner's own flags plus
 //           the session user's ⭐ purchase receipts (task165: paid vouchers).
 //   POST  { featureKey, value }    → owner-only toggle; validates the key
-//           against TOUR_FEATURE_KEYS; merges metadata (never overwrites the
+//           against TOUR_MENU_FEATURE_KEYS and crew support; merges metadata (never overwrites the
 //           rest of the crew's config); returns the fresh flag set.
 //           task165: toggling ON a feature the user PAID for (an unapplied
 //           voucher in users.metadata.feature_tour_purchases) redeems it —
@@ -20,12 +20,17 @@
 
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import {
   verifyTelegramActorCookieValue,
   TELEGRAM_ACTOR_COOKIE,
 } from "@/lib/telegram-actor-cookie";
 import { supabaseAdmin } from "@/lib/supabase-server";
-import { TOUR_FEATURE_KEYS } from "@/components/roman-gift/tourFeatures";
+import { invalidateFranchizeCatalogMemo } from "@/app/franchize/lib/catalog-memo";
+import {
+  TOUR_MENU_FEATURE_KEYS,
+  tourFeatureSupportsCrew,
+} from "@/components/roman-gift/tourFeatures";
 
 export const dynamic = "force-dynamic";
 
@@ -94,18 +99,27 @@ async function purchasesOf(userId: string): Promise<PurchasesMap> {
 export async function GET() {
   try {
     const userId = await sessionUserId();
-    if (!userId) return NextResponse.json({ crewSlug: null, features: {}, purchases: {} });
+    if (!userId) return NextResponse.json(
+      { crewSlug: null, features: {}, purchases: {} },
+      { headers: { "Cache-Control": "no-store" } },
+    );
     const [crew, purchases] = await Promise.all([
       ownedCrew(userId),
       purchasesOf(userId),
     ]);
-    if (!crew) return NextResponse.json({ crewSlug: null, features: {}, purchases });
+    if (!crew) return NextResponse.json(
+      { crewSlug: null, features: {}, purchases },
+      { headers: { "Cache-Control": "no-store" } },
+    );
     return NextResponse.json(
       { crewSlug: crew.slug, features: flagsOf(crew.metadata), purchases },
       { headers: { "Cache-Control": "no-store" } },
     );
   } catch {
-    return NextResponse.json({ crewSlug: null, features: {}, purchases: {} });
+    return NextResponse.json(
+      { crewSlug: null, features: {}, purchases: {} },
+      { headers: { "Cache-Control": "no-store" } },
+    );
   }
 }
 
@@ -127,48 +141,84 @@ export async function POST(request: Request) {
       | { featureKey?: string; value?: unknown }
       | null;
     const featureKey = typeof body?.featureKey === "string" ? body.featureKey : "";
-    if (!featureKey || !TOUR_FEATURE_KEYS.has(featureKey)) {
+    if (!featureKey || !TOUR_MENU_FEATURE_KEYS.has(featureKey)) {
       return NextResponse.json({ error: "bad-feature-key" }, { status: 400 });
     }
-    const value = body?.value === true;
+    if (!tourFeatureSupportsCrew(featureKey, crew.slug)) {
+      return NextResponse.json(
+        { error: "feature-unavailable", message: "Эта страница пока доступна только экипажу VIP BIKE." },
+        { status: 400 },
+      );
+    }
+    if (typeof body?.value !== "boolean") {
+      return NextResponse.json({ error: "bad-value" }, { status: 400 });
+    }
+    const value = body.value;
 
     // Re-read right before the write (the GET at page load may be stale) and
     // MERGE — the same metadata also carries franchize UI config (menuLinks,
     // theme, contacts): a blind overwrite would nuke the crew's storefront.
-    const [{ data: fresh }, purchases] = await Promise.all([
+    const [{ data: fresh, error: freshReadError }, purchases] = await Promise.all([
       supabaseAdmin.from("crews").select("metadata").eq("id", crew.id).maybeSingle(),
       purchasesOf(userId),
     ]);
-    const meta = ((fresh?.metadata || {}) as CrewMeta);
+    // Never turn a failed metadata read into an empty object and overwrite the
+    // crew's storefront configuration.
+    if (freshReadError || !fresh) {
+      return NextResponse.json({ error: "crew-read-failed" }, { status: 500 });
+    }
+    const meta = (fresh.metadata || {}) as CrewMeta;
     const nextFlags = { ...flagsOf(meta), [featureKey]: value };
     const merged = { ...meta, feature_tour: nextFlags };
 
-    const { error: updateError } = await supabaseAdmin
+    const { data: updatedCrew, error: updateError } = await supabaseAdmin
       .from("crews")
       .update({ metadata: merged })
-      .eq("id", crew.id);
-    if (updateError) {
+      .eq("id", crew.id)
+      .select("id")
+      .maybeSingle();
+    if (updateError || !updatedCrew) {
       return NextResponse.json({ error: "write-failed" }, { status: 500 });
     }
+
+    // The crew VM includes filtered menuLinks and is memoized independently
+    // from this API route. Bust this instance, then invalidate the crew layout
+    // so the next navigation renders the newly enabled/hidden menu entry.
+    invalidateFranchizeCatalogMemo(crew.slug);
+    revalidatePath(`/franchize/${crew.slug}`, "layout");
 
     // Voucher redemption: the owner toggled ON something they PAID for while
     // crew-less. Mark the receipt applied — no charge, honest bookkeeping.
     const receipt = purchases[featureKey];
     if (value && receipt && receipt.status === "active" && receipt.applied !== true) {
-      const { data: freshUser } = await supabaseAdmin
+      const { data: freshUser, error: userReadError } = await supabaseAdmin
         .from("users")
         .select("metadata")
         .eq("user_id", userId)
         .maybeSingle();
-      const userMeta = ((freshUser?.metadata || {}) as Record<string, unknown>);
+      if (userReadError || !freshUser) {
+        return NextResponse.json(
+          { ok: true, crewSlug: crew.slug, features: nextFlags, purchases, receiptWarning: true },
+          { headers: { "Cache-Control": "no-store" } },
+        );
+      }
+      const userMeta = (freshUser.metadata || {}) as Record<string, unknown>;
       const nextPurchases = {
         ...((userMeta.feature_tour_purchases || {}) as Record<string, TourPurchaseReceipt>),
         [featureKey]: { ...receipt, applied: true, crew_slug: crew.slug },
       };
-      await supabaseAdmin
+      const { data: updatedUser, error: receiptUpdateError } = await supabaseAdmin
         .from("users")
         .update({ metadata: { ...userMeta, feature_tour_purchases: nextPurchases } })
-        .eq("user_id", userId);
+        .eq("user_id", userId)
+        .select("user_id")
+        .maybeSingle();
+      if (receiptUpdateError || !updatedUser) {
+        return NextResponse.json(
+          { ok: true, crewSlug: crew.slug, features: nextFlags, purchases, receiptWarning: true },
+          { headers: { "Cache-Control": "no-store" } },
+        );
+      }
       purchases[featureKey] = nextPurchases[featureKey];
     }
 

@@ -114,7 +114,7 @@ describe("task165 · real XTR purchase action (app/roman-quest/actions.ts)", () 
   });
 
   it("validates the catalog key and refuses free features", () => {
-    expect(purchaseAction).toContain("TOUR_FEATURE_KEYS.has(featureKey)");
+    expect(purchaseAction).toContain("TOUR_MENU_FEATURE_KEYS.has(featureKey)");
     expect(purchaseAction).toContain('error: "free-feature"');
   });
 
@@ -156,7 +156,10 @@ describe("task165 · webhook grant (app/webhook-handlers/feature-tour.ts)", () =
   it("canHandle by type AND payload family; unknown feature keys escalate to admin, never silently pass", () => {
     expect(webhookHandler).toContain('invoice.type === "feature_tour"');
     expect(webhookHandler).toContain('payload.startsWith("featuretour_")');
-    expect(webhookHandler).toContain("TOUR_FEATURE_KEYS.has(featureKey)");
+    expect(webhookHandler).toContain("TOUR_MENU_FEATURE_KEYS.has(featureKey)");
+    expect(webhookHandler).toContain("legacyPaidConfigurator");
+    expect(webhookHandler).toContain("userReadError || !userRow");
+    expect(webhookHandler).toContain("crewReadError || !freshCrew");
     expect(webhookHandler).toContain("неизвестную фичу");
   });
 
@@ -167,6 +170,8 @@ describe("task165 · webhook grant (app/webhook-handlers/feature-tour.ts)", () =
     // metadata MERGE — never a blind overwrite (cyberFitness etc. must survive)
     expect(webhookHandler).toContain("{ ...userMeta, feature_tour_purchases: purchases }");
     expect(webhookHandler).toContain("{ ...crewMeta, feature_tour: flags }");
+    expect(webhookHandler).toContain("invalidateFranchizeCatalogMemo(crew.slug)");
+    expect(webhookHandler).toContain("revalidatePath");
   });
 
   it("payment-time owner resolution + honest failure paths (no paid-then-lost money)", () => {
@@ -176,7 +181,7 @@ describe("task165 · webhook grant (app/webhook-handlers/feature-tour.ts)", () =
   });
 
   it("voucher copy for crew-less buyers is explicit about what the stars bought", () => {
-    expect(webhookHandler).toContain("закреплена за тобой");
+    expect(webhookHandler).toContain("Чек сохранён как ваучер");
   });
 });
 
@@ -218,8 +223,8 @@ describe("task165 · CTA surfaces — real stars button for TG sessions, demo fo
   });
 
   it("the overview cards show previews + paid badges for every authenticated session", () => {
-    expect(overview).toContain("s.preview");
-    expect(overview).toContain("purchases[s.key]?.status === \"active\"");
+    expect(overview).toContain("feature.preview");
+    expect(overview).toContain("purchases[feature.key]?.status === \"active\"");
     expect(overview).toContain("gate.authenticated");
   });
 });

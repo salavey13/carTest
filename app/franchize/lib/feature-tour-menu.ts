@@ -3,56 +3,40 @@
 // the list of links in header menu (configured in crew metadata;)»).
 //
 // The rule is deliberately LITERAL and uniform for every crew:
-//   · a menu link whose target is a crew-scoped TOUR FEATURE route
-//     (/configurator, /wheel, /bikes, /cart, /profile, /calc-explainer,
-//      /map-riders, /community, /sales, /about, /contacts, /onboarding,
-//      /electro-enduro, /season-stats) renders ONLY when the crew's
+//   · a crew-scoped TOUR FEATURE route is shown only when the crew's
 //     metadata.feature_tour[<featureKey>] === true;
+//   · enabled features are appended even when their href was absent from
+//     metadata.franchize.header.menuLinks; existing custom labels/order win;
 //   · everything else is NEVER filtered — the crew's own storefront (the
 //     home link), external links, hash anchors, root-relative landings and
 //     the ⭐ tour link (/gift/roman-quest) always render;
-//   · no flags yet (fresh crew / feature_tour unset) → feature links hidden.
-//     The golden-standard vip-bike keeps its full menu because the seed
-//     script (scripts/task166-feature-tour-menu-flags.mjs) set ALL its flags
-//     to true — the quest's owner checkboxes (POST /api/roman-quest/activations)
-//     are the day-to-day control, and toggling a checkbox instantly grows or
-//     shrinks that crew's burger menu (SSR reads metadata → zero code).
+//   · no flags yet (fresh crew / feature_tour unset) → only the home,
+//     ordinary metadata links, and the public tour hub remain;
+//   · the owner checkboxes (POST /api/roman-quest/activations) update the
+//     same metadata object; SSR turns those flags into visible menu links.
 //
 // PURE module — no IO, no React. The public VM builder
 // (actions-runtime.getFranchizeBySlug) applies it after withSlug() resolution.
 
-import { TOUR_FEATURES } from "@/components/roman-gift/tourFeatures";
+import {
+  TOUR_MENU_FEATURES,
+  tourFeatureSupportsCrew,
+} from "@/components/roman-gift/tourFeatures";
 
 export type FeatureTourFlags = Record<string, boolean>;
 
-/** Route suffixes (after `/franchize/<slug>`) that are flag-controlled. */
-const FEATURE_SUFFIX_BY_KEY: Map<string, string> = (() => {
-  const map = new Map<string, string>();
-  for (const feature of TOUR_FEATURES) {
-    const href = feature.href ?? "";
-    // Crew-scoped routes look like /franchize/<slug>/suffix (the catalog
-    // literals use the vip-bike slug). Global routes (/, /leaderboard,
-    // /rent-bike, /franchize/discovery) are NOT crew features — skip them:
-    // a crew menu never links them per-crew.
-    const crewScoped = href.startsWith("/franchize/");
-    if (!crewScoped) continue;
-    const afterSlug = href.slice("/franchize/".length).replace(/^[^/]+/, "");
-    // storefront → "" (the crew home) — excluded from filtering by the
-    // caller below; keeping it in the map is harmless but the empty suffix
-    // never matches a sub-page link.
-    map.set(feature.key, afterSlug);
-  }
-  return map;
-})();
+/** Route suffixes (after /franchize/<slug>) that are flag-controlled. */
+const FEATURE_SUFFIX_BY_KEY = new Map(
+  TOUR_MENU_FEATURES.map((feature) => [
+    feature.key,
+    feature.href.slice("/franchize/vip-bike".length).replace(/\/+$/, ""),
+  ] as const),
+);
 
-/** Reverse index: route suffix → feature key (first wins, keys are unique). */
-const KEY_BY_SUFFIX: Map<string, string> = (() => {
-  const map = new Map<string, string>();
-  for (const [key, suffix] of FEATURE_SUFFIX_BY_KEY) {
-    if (suffix && !map.has(suffix)) map.set(suffix, key);
-  }
-  return map;
-})();
+/** Reverse index: route suffix → feature key (keys and suffixes are unique). */
+const KEY_BY_SUFFIX = new Map<string, string>(
+  [...FEATURE_SUFFIX_BY_KEY].map(([key, suffix]) => [suffix, key] as const),
+);
 
 /** Booleans-only read of crews.metadata.feature_tour (same dialect as the activations API). */
 export function featureTourFlagsOf(metadata: unknown): FeatureTourFlags {
@@ -77,20 +61,29 @@ export interface MenuLinkLike {
  *   { kind: "crew", suffix }    — a crew-scoped sub-route
  *   { kind: "other" }           — external / global / hash / root-relative
  */
+function normalizePath(path: string): string {
+  const withoutTrailingSlash = path.replace(/\/+$/, "");
+  return withoutTrailingSlash || "/";
+}
+
 function classifyHref(href: string, slug: string): { kind: "home" } | { kind: "crew"; suffix: string } | { kind: "other" } {
   const raw = String(href || "").trim();
   if (!raw) return { kind: "other" };
   if (/^(https?:)?\/\//i.test(raw) || raw.startsWith("mailto:") || raw.startsWith("tel:")) return { kind: "other" };
-  const path = raw.split("#")[0].split("?")[0];
-  if (!path) return { kind: "other" };
+  const path = normalizePath(raw.split("#")[0].split("?")[0]);
+  if (!path || path === "/") return { kind: "other" };
   const prefix = `/franchize/${slug}`;
   if (path === prefix) return { kind: "home" };
-  if (path.startsWith(`${prefix}/`)) return { kind: "crew", suffix: path.slice(prefix.length) };
+  if (path.startsWith(`${prefix}/`)) {
+    return { kind: "crew", suffix: normalizePath(path.slice(prefix.length)) };
+  }
   return { kind: "other" };
 }
 
 /**
- * Filter the resolved header menuLinks by the crew's feature_tour flags.
+ * Build the visible main-menu list from the crew's feature_tour flags.
+ * This is navigation visibility, not route authorization: pages still own
+ * their own access checks for direct URL visits.
  * Links that are not crew-scoped tour features pass through untouched.
  */
 export function filterMenuLinksByFeatureTour<T extends MenuLinkLike>(
@@ -100,13 +93,35 @@ export function filterMenuLinksByFeatureTour<T extends MenuLinkLike>(
 ): T[] {
   const safeSlug = String(slug || "").trim();
   if (!safeSlug) return links;
-  return links.filter((link) => {
+
+  const hasHomeLink = links.some((link) => classifyHref(link.href, safeSlug).kind === "home");
+  const visibleFeatureKeys = new Set<string>();
+  const filtered = links.filter((link) => {
     const classified = classifyHref(link.href, safeSlug);
     if (classified.kind !== "crew") return true;
     const key = KEY_BY_SUFFIX.get(classified.suffix);
-    if (!key) return true; // not a tour feature route — plain crew page
-    return flags[key] === true;
+    if (!key) return true; // ordinary crew page — not controlled by the tour
+    if (flags[key] !== true || !tourFeatureSupportsCrew(key, safeSlug)) return false;
+    visibleFeatureKeys.add(key);
+    return true;
   });
+
+  // The crew storefront is the permanent home entry, even when a partial
+  // metadata hydration supplied an empty/custom menu array.
+  if (!hasHomeLink) filtered.unshift({ label: "Каталог", href: `/franchize/${safeSlug}` } as unknown as T);
+
+  // A flag must actually GROW the menu, not merely unhide a link that happened
+  // to be preconfigured in metadata. Keep custom labels/order where present;
+  // append newly enabled entries in the canonical tour order.
+  for (const feature of TOUR_MENU_FEATURES) {
+    if (visibleFeatureKeys.has(feature.key)) continue;
+    if (flags[feature.key] !== true || !tourFeatureSupportsCrew(feature.key, safeSlug)) continue;
+    const href = feature.href.replace("/franchize/vip-bike", `/franchize/${safeSlug}`);
+    filtered.push({ label: feature.title, href } as unknown as T);
+    visibleFeatureKeys.add(feature.key);
+  }
+
+  return filtered;
 }
 
 /** Test/spec helper: which feature key (if any) does this href map to? */

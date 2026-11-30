@@ -15,20 +15,13 @@ const SUPABASE_URL = process.env.SUPABASE_URL || "https://inmctohsodgdohamhzag.s
 const KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
 const APPLY = process.argv.includes("--apply");
 
-// The full TOUR_FEATURE_KEYS set (components/roman-gift/tourFeatures.ts) —
-// mirrored here because the script runs standalone. The two free/global keys
-// (landing, storefront, discovery, leaderboard, garage) are included too:
-// flag=true on them changes nothing (they are exempt from menu filtering)
-// but keeps the quest's owner panel showing «everything on» for vip-bike.
-const ALL_FEATURE_KEYS = [
-  "landing",
-  "storefront",
-  "configurator",
+// Menu-toggleable crew pages only. The storefront is the always-visible
+// home route; discovery is a global finale. Neither has a crew-menu flag.
+// Configurator is intentionally VIP BIKE-only (its route redirects other
+// crews home), so never seed it for the other golden-standard crews.
+const COMMON_MENU_FEATURE_KEYS = [
   "electro_enduro",
   "wheel",
-  "discovery",
-  "leaderboard",
-  "garage",
   "bikes",
   "cart",
   "profile",
@@ -41,6 +34,11 @@ const ALL_FEATURE_KEYS = [
   "onboarding",
   "season_stats",
 ];
+const FEATURE_KEYS_BY_CREW = {
+  "vip-bike": [...COMMON_MENU_FEATURE_KEYS, "configurator"],
+  sly13: COMMON_MENU_FEATURE_KEYS,
+  svarprofi: COMMON_MENU_FEATURE_KEYS,
+};
 
 // Crews whose CURRENT configured menu contains feature-route links — seeding
 // all-true preserves today's golden-standard menus under the new rule.
@@ -70,16 +68,17 @@ const crews = await res.json();
 for (const crew of crews) {
   const meta = crew.metadata || {};
   const existing = (meta.feature_tour && typeof meta.feature_tour === "object") ? meta.feature_tour : {};
-  const missing = ALL_FEATURE_KEYS.filter((k) => existing[k] !== true);
-  const already = ALL_FEATURE_KEYS.length - missing.length;
+  const featureKeys = FEATURE_KEYS_BY_CREW[crew.slug] || COMMON_MENU_FEATURE_KEYS;
+  const missing = featureKeys.filter((k) => existing[k] !== true);
+  const already = featureKeys.length - missing.length;
   if (missing.length === 0) {
-    console.log(`✓ ${crew.slug}: all ${ALL_FEATURE_KEYS.length} flags already true — no-op`);
+    console.log(`✓ ${crew.slug}: all ${featureKeys.length} menu flags already true — no-op`);
     continue;
   }
   const nextFlags = { ...existing };
   for (const k of missing) nextFlags[k] = true;
   const merged = { ...meta, feature_tour: nextFlags };
-  console.log(`→ ${crew.slug}: ${already}/${ALL_FEATURE_KEYS.length} true, seeding ${missing.length} missing (${missing.join(", ")})`);
+  console.log(`→ ${crew.slug}: ${already}/${featureKeys.length} true, seeding ${missing.length} missing (${missing.join(", ")})`);
   if (!APPLY) continue;
   const upd = await fetch(
     `${SUPABASE_URL}/rest/v1/crews?id=eq.${crew.id}`,
@@ -92,7 +91,7 @@ for (const crew of crews) {
     const check = await fetch(`${SUPABASE_URL}/rest/v1/crews?select=metadata&id=eq.${crew.id}`, { headers });
     const [row] = await check.json();
     const flags = row?.metadata?.feature_tour || {};
-    const ok = ALL_FEATURE_KEYS.every((k) => flags[k] === true);
+    const ok = featureKeys.every((k) => flags[k] === true);
     const menuStillThere = Array.isArray(row?.metadata?.franchize?.header?.menuLinks);
     console.log(`  ✓ written; verify all-true=${ok}; menuLinks intact=${menuStillThere}`);
   }

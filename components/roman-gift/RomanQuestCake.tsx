@@ -34,6 +34,8 @@ import {
   TOUR_STOPS_TOTAL,
   tourFeatureByKey,
   tourFeatureHasCta,
+  tourFeatureIsMenuFeature,
+  tourFeatureSupportsCrew,
   tourNextFeature,
 } from "./tourFeatures";
 import { purchaseTourFeatureAction } from "@/app/roman-quest/actions";
@@ -240,6 +242,7 @@ export function RomanQuestCake({ stop: stopProp, riddle, nextHref, nextLabel, fe
   // The catalog is the single source of the trail order — the host-page prop
   // is only a fallback for one release.
   const stop = feature?.stop ?? stopProp ?? 1;
+  const menuFlagOn = Boolean(feature && tourFeatureIsMenuFeature(feature.key));
   const ctaOn = Boolean(feature && tourFeatureHasCta(feature.key));
   // task165: the NEXT hop's real screenshot — «what to expect in next hop».
   const nextFeature = tourNextFeature(stop);
@@ -251,6 +254,10 @@ export function RomanQuestCake({ stop: stopProp, riddle, nextHref, nextLabel, fe
   const isBirthday = gate.skin === "birthday" && gate.role === "roman";
   const isOwner = gate.role === "owner";
   const canPayStars = !isBirthday && !isOwner && gate.authenticated;
+  const ownerCrewSlug = activations.data?.crewSlug;
+  const ownerCanActivate = Boolean(
+    feature && ownerCrewSlug && tourFeatureSupportsCrew(feature.key, ownerCrewSlug),
+  );
   const markerIcon = isBirthday ? "🎂" : "⭐";
   const modalKicker = isBirthday ? `Подсказка ${stop} из ${TOUR_STOPS_TOTAL}` : `Фича ${stop} из ${TOUR_STOPS_TOTAL}`;
   const modalTitle = isBirthday ? "Роман, это для тебя" : "ФИЧА-ТУР VIP BIKE";
@@ -282,7 +289,7 @@ export function RomanQuestCake({ stop: stopProp, riddle, nextHref, nextLabel, fe
     router.push(resolvedNextHref);
   }, [resolvedNextHref, router]);
 
-  const featureFlag: ActivationState = !ctaOn || !feature
+  const featureFlag: ActivationState = !menuFlagOn || !feature || (isOwner && !ownerCanActivate)
     ? "unknown"
     : activations.data?.features[feature.key] === true
       ? "on"
@@ -291,15 +298,17 @@ export function RomanQuestCake({ stop: stopProp, riddle, nextHref, nextLabel, fe
         : "unknown";
 
   const handleOwnerToggle = useCallback(() => {
-    if (!feature || !activations.data?.crewSlug || activations.saving) return;
+    if (!feature || !menuFlagOn || !ownerCanActivate || !activations.data?.crewSlug || activations.saving) return;
     const nextValue = featureFlag !== "on";
-    void activations.toggle(feature.key, nextValue);
-  }, [activations, feature, featureFlag]);
+    void activations.toggle(feature.key, nextValue).then((saved) => {
+      if (saved) router.refresh();
+    });
+  }, [activations, feature, featureFlag, ownerCanActivate, menuFlagOn, router]);
 
   // task165: REAL Telegram-Stars purchase — the server action sends the
   // invoice; the webhook grants the activation on successful_payment.
   const handleBuyStars = useCallback(async () => {
-    if (!feature || buyState === "pending") return;
+    if (!feature || !ctaOn || buyState === "pending") return;
     setBuyState("pending");
     setBuyMessage(null);
     try {
@@ -321,7 +330,7 @@ export function RomanQuestCake({ stop: stopProp, riddle, nextHref, nextLabel, fe
       setBuyState("error");
       setBuyMessage("Не получилось отправить счёт — попробуйте ещё раз.");
     }
-  }, [feature, buyState]);
+  }, [feature, buyState, ctaOn]);
 
   const receipt = feature ? activations.data?.purchases?.[feature.key] : undefined;
   const paidApplied = receipt?.status === "active" && receipt.applied === true;
@@ -438,9 +447,9 @@ export function RomanQuestCake({ stop: stopProp, riddle, nextHref, nextLabel, fe
             </div>
 
             {/* CTA row — tour skin only, feature stops only */}
-            {!isBirthday && ctaOn && feature && (
+            {!isBirthday && feature && ((isOwner && menuFlagOn) || (!isOwner && ctaOn)) && (
               <div className="mt-5 rounded-xl border border-sky-400/25 bg-sky-400/5 p-4">
-                {isOwner && activations.data?.crewSlug ? (
+                {isOwner && activations.data?.crewSlug && ownerCanActivate ? (
                   <label className="flex cursor-pointer items-center justify-center gap-3 text-sm text-stone-200">
                     <input
                       type="checkbox"
@@ -455,6 +464,8 @@ export function RomanQuestCake({ stop: stopProp, riddle, nextHref, nextLabel, fe
                       {featureFlag === "on" ? " — включено ✓" : ""}
                     </span>
                   </label>
+                ) : isOwner && activations.data?.crewSlug ? (
+                  <p className="text-xs text-stone-500">Эта страница доступна для активации только экипажу VIP BIKE.</p>
                 ) : isOwner ? (
                   <p className="text-xs text-stone-500">Загружаю галочки активации…</p>
                 ) : paidApplied ? (
