@@ -548,7 +548,7 @@ export function FranchizeAdminClient({
         </div>
       </section>
 
-      <nav aria-label="Разделы админ-панели" className="sticky top-[4.25rem] z-30 -mx-1 flex gap-2 overflow-x-auto rounded-2xl border p-2 backdrop-blur-xl"
+      <nav aria-label="Разделы админ-панели" className="flex gap-2 overflow-x-auto rounded-2xl border p-2"
         style={{ borderColor: "var(--fr-admin-border)", backgroundColor: "color-mix(in srgb, var(--fr-admin-bg) 88%, transparent)" }}>
         {[
           ["#fleet", "Парк"],
