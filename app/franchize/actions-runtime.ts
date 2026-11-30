@@ -1489,10 +1489,14 @@ function normalizeCatalogOrder(categories: string[]): string[] {
   return [...regular, ...wbItems];
 }
 
-async function resolveFranchizeEditorAccess(actorUserId: string | undefined, crew: { id: string; owner_id?: string | null }): Promise<boolean> {
-  if (!actorUserId) {
-    return false;
-  }
+async function resolveFranchizeEditorAccess(
+  claimedActorUserId: string | undefined,
+  crew: { id: string; owner_id?: string | null },
+  initData?: string,
+): Promise<string | null> {
+  // Never authorize a server action from a browser-supplied Telegram ID alone.
+  const actorUserId = await resolveServerActorUserId({ claimedActorUserId, initData });
+  if (!actorUserId) return null;
 
   const { data: user } = await supabaseAdmin
     .from("users")
@@ -1506,13 +1510,7 @@ async function resolveFranchizeEditorAccess(actorUserId: string | undefined, cre
     || user?.role === "vprAdmin"
     || userMetadata.role === "admin"
     || userMetadata.status === "admin";
-  if (isAdmin) {
-    return true;
-  }
-
-  if (crew.owner_id && crew.owner_id === actorUserId) {
-    return true;
-  }
+  if (isAdmin || (crew.owner_id && crew.owner_id === actorUserId)) return actorUserId;
 
   const { data: membership } = await supabaseAdmin
     .from("crew_members")
@@ -1522,7 +1520,9 @@ async function resolveFranchizeEditorAccess(actorUserId: string | undefined, cre
     .maybeSingle();
 
   return membership?.membership_status === "active"
-    && ["owner", "admin", "co_owner"].includes(membership.role || "");
+    && ["owner", "admin", "co_owner"].includes(membership.role || "")
+    ? actorUserId
+    : null;
 }
 
 async function toFranchizeConfigInput(crew: UnknownRecord, slug: string, includePrivateSecrets = false): Promise<FranchizeConfigInput> {
@@ -1660,10 +1660,8 @@ export async function loadFranchizeConfigBySlug(slug: string, actorUserId?: stri
   }
 
   // actorUserId is a client claim, never an authorization credential.
-  const verifiedActorUserId = await resolveServerActorUserId({ claimedActorUserId: actorUserId, initData });
-  const canEdit = verifiedActorUserId
-    ? await resolveFranchizeEditorAccess(verifiedActorUserId, { id: crew.id, owner_id: crew.owner_id })
-    : false;
+  const verifiedActorUserId = await resolveFranchizeEditorAccess(actorUserId, { id: crew.id, owner_id: crew.owner_id }, initData);
+  const canEdit = Boolean(verifiedActorUserId);
 
   return {
     ok: true,
@@ -1702,8 +1700,8 @@ export async function saveFranchizeConfig(input: FranchizeConfigInput, actorUser
     return { ok: false, message: "Slug не найден: сохранение не выполнено.", data: payload };
   }
 
-  const canEdit = await resolveFranchizeEditorAccess(verifiedActorUserId, { id: crew.id, owner_id: crew.owner_id });
-  if (!canEdit) {
+  const authorizedActorUserId = await resolveFranchizeEditorAccess(verifiedActorUserId, { id: crew.id, owner_id: crew.owner_id }, initData);
+  if (!authorizedActorUserId) {
     return { ok: false, message: "Недостаточно прав: сохранять может только owner экипажа или all-admin.", data: payload, canEdit: false };
   }
 
@@ -5860,6 +5858,7 @@ const retryFranchizeNotificationSchema = z.object({
   slug: z.string().trim().min(1),
   orderId: z.string().trim().min(1),
   actorUserId: z.string().trim().min(1),
+  initData: z.string().optional(),
 });
 
 export async function retryFranchizeOrderNotification(input: unknown): Promise<{ success: boolean; error?: string }> {
@@ -5868,11 +5867,11 @@ export async function retryFranchizeOrderNotification(input: unknown): Promise<{
     return { success: false, error: parsed.error.issues[0]?.message ?? "Некорректный payload для retry." };
   }
 
-  const { slug, orderId, actorUserId } = parsed.data;
+  const { slug, orderId, actorUserId, initData } = parsed.data;
   const { data: crew } = await supabaseAdmin.from("crews").select("id, owner_id").eq("slug", slug).maybeSingle();
   if (!crew) return { success: false, error: "Экипаж не найден." };
-  const canRetry = await resolveFranchizeEditorAccess(actorUserId, crew);
-  if (!canRetry) return { success: false, error: "Недостаточно прав для retry уведомления." };
+  const verifiedActorUserId = await resolveFranchizeEditorAccess(actorUserId, crew, initData);
+  if (!verifiedActorUserId) return { success: false, error: "Недостаточно прав для retry уведомления." };
   const { data: logRow, error } = await supabaseAdmin
     .from("franchize_order_notifications")
     .select("payload")
@@ -5906,13 +5905,13 @@ export async function retryFranchizeOrderNotification(input: unknown): Promise<{
 }
 
 export async function getFranchizeSuccessfulRentals(input: unknown): Promise<{ success: boolean; items?: FranchizeSuccessfulRentalVM[]; error?: string }> {
-  const parsed = z.object({ slug: z.string().trim().min(1), actorUserId: z.string().trim().min(1) }).safeParse(input);
+  const parsed = z.object({ slug: z.string().trim().min(1), actorUserId: z.string().trim().min(1), initData: z.string().optional() }).safeParse(input);
   if (!parsed.success) return { success: false, error: "Некорректный запрос." };
-  const { slug, actorUserId } = parsed.data;
+  const { slug, actorUserId, initData } = parsed.data;
   const { data: crew } = await supabaseAdmin.from("crews").select("id, owner_id").eq("slug", normalizeCrewSlug(slug)).maybeSingle();
   if (!crew) return { success: false, error: "Экипаж не найден." };
-  const canRead = await resolveFranchizeEditorAccess(actorUserId, crew);
-  if (!canRead) return { success: false, error: "Недостаточно прав для просмотра аренд." };
+  const verifiedActorUserId = await resolveFranchizeEditorAccess(actorUserId, crew, initData);
+  if (!verifiedActorUserId) return { success: false, error: "Недостаточно прав для просмотра аренд." };
 
   const { data, error } = await supabaseAdmin
     .from("rentals")
@@ -5995,13 +5994,13 @@ export async function getFranchizeSuccessfulRentals(input: unknown): Promise<{ s
 }
 
 export async function getFranchizeOrderNotificationFailures(input: unknown): Promise<{ success: boolean; items?: Array<{ orderId: string; kind: "order" | "configurator"; sendTo: string; lastError: string; createdAt: string }>; error?: string }> {
-  const parsed = z.object({ slug: z.string().trim().min(1), actorUserId: z.string().trim().min(1) }).safeParse(input);
+  const parsed = z.object({ slug: z.string().trim().min(1), actorUserId: z.string().trim().min(1), initData: z.string().optional() }).safeParse(input);
   if (!parsed.success) return { success: false, error: "Некорректный запрос." };
-  const { slug, actorUserId } = parsed.data;
+  const { slug, actorUserId, initData } = parsed.data;
   const { data: crew } = await supabaseAdmin.from("crews").select("id, owner_id").eq("slug", slug).maybeSingle();
   if (!crew) return { success: false, error: "Экипаж не найден." };
-  const canRead = await resolveFranchizeEditorAccess(actorUserId, crew);
-  if (!canRead) return { success: false, error: "Недостаточно прав для просмотра логов." };
+  const verifiedActorUserId = await resolveFranchizeEditorAccess(actorUserId, crew, initData);
+  if (!verifiedActorUserId) return { success: false, error: "Недостаточно прав для просмотра логов." };
 
   // iter21 fix: the table has NO `send_to` column — the old select died with
   // `column franchize_order_notifications.send_to does not exist` and the
@@ -6155,13 +6154,13 @@ export async function submitRentalReview(input: unknown): Promise<{ success: boo
 }
 
 export async function getFranchizeRentalReviewsForModeration(input: unknown): Promise<{ success: boolean; error?: string; items?: RentalReviewVM[] }> {
-  const parsed = z.object({ slug: z.string().trim().min(1), actorUserId: z.string().trim().min(1) }).safeParse(input);
+  const parsed = z.object({ slug: z.string().trim().min(1), actorUserId: z.string().trim().min(1), initData: z.string().optional() }).safeParse(input);
   if (!parsed.success) return { success: false, error: "Некорректный запрос." };
-  const { slug, actorUserId } = parsed.data;
+  const { slug, actorUserId, initData } = parsed.data;
   const { data: crew } = await supabaseAdmin.from("crews").select("id, owner_id").eq("slug", normalizeCrewSlug(slug)).maybeSingle();
   if (!crew) return { success: false, error: "Экипаж не найден." };
-  const canRead = await resolveFranchizeEditorAccess(actorUserId, crew);
-  if (!canRead) return { success: false, error: "Недостаточно прав для модерации отзывов." };
+  const verifiedActorUserId = await resolveFranchizeEditorAccess(actorUserId, crew, initData);
+  if (!verifiedActorUserId) return { success: false, error: "Недостаточно прав для модерации отзывов." };
 
   const { data, error } = await supabaseAdmin
     .from("rental_reviews")
@@ -6174,17 +6173,17 @@ export async function getFranchizeRentalReviewsForModeration(input: unknown): Pr
 }
 
 export async function moderateRentalReview(input: unknown): Promise<{ success: boolean; error?: string }> {
-  const parsed = z.object({ slug: z.string().trim().min(1), actorUserId: z.string().trim().min(1), reviewId: z.string().uuid(), hidden: z.boolean() }).safeParse(input);
+  const parsed = z.object({ slug: z.string().trim().min(1), actorUserId: z.string().trim().min(1), initData: z.string().optional(), reviewId: z.string().uuid(), hidden: z.boolean() }).safeParse(input);
   if (!parsed.success) return { success: false, error: "Некорректный запрос модерации." };
-  const { slug, actorUserId, reviewId, hidden } = parsed.data;
+  const { slug, actorUserId, initData, reviewId, hidden } = parsed.data;
   const { data: crew } = await supabaseAdmin.from("crews").select("id, owner_id").eq("slug", normalizeCrewSlug(slug)).maybeSingle();
   if (!crew) return { success: false, error: "Экипаж не найден." };
-  const canModerate = await resolveFranchizeEditorAccess(actorUserId, crew);
-  if (!canModerate) return { success: false, error: "Недостаточно прав для модерации отзывов." };
+  const verifiedActorUserId = await resolveFranchizeEditorAccess(actorUserId, crew, initData);
+  if (!verifiedActorUserId) return { success: false, error: "Недостаточно прав для модерации отзывов." };
 
   const { error } = await supabaseAdmin
     .from("rental_reviews")
-    .update({ hidden_at: hidden ? new Date().toISOString() : null, moderated_by: actorUserId })
+    .update({ hidden_at: hidden ? new Date().toISOString() : null, moderated_by: verifiedActorUserId })
     .eq("id", reviewId)
     .eq("crew_id", crew.id);
   if (error) return { success: false, error: error.message };
@@ -7318,6 +7317,7 @@ export async function getTodayRentalsAnalytics(input: unknown) {
     .object({
       slug: z.string().trim().min(1),
       actorUserId: z.string().trim().min(1).optional(),
+      initData: z.string().optional(),
     })
     .safeParse(input);
 
@@ -7325,7 +7325,7 @@ export async function getTodayRentalsAnalytics(input: unknown) {
     return { ok: false, error: "Invalid input", rentals: [], summary: null };
   }
 
-  const { slug, actorUserId } = parsed.data;
+  const { slug, actorUserId, initData } = parsed.data;
 
   try {
     // Get crew ID from slug (include owner_id for auth check)
@@ -7340,8 +7340,8 @@ export async function getTodayRentalsAnalytics(input: unknown) {
     }
 
     // Authorization check: verify user is admin, crew owner, or active owner member
-    const canAccess = await resolveFranchizeEditorAccess(actorUserId, crew);
-    if (!canAccess) {
+    const verifiedActorUserId = await resolveFranchizeEditorAccess(actorUserId, crew, initData);
+    if (!verifiedActorUserId) {
       return { ok: false, error: "Недостаточно прав для просмотра аналитики.", rentals: [], summary: null };
     }
 
