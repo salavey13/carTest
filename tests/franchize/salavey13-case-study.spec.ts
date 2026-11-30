@@ -39,6 +39,18 @@ describe("salavey13 · developer portfolio case study", () => {
     }
   });
 
+  it("includes concrete engineering decisions from the repository", () => {
+    for (const item of [
+      "engineering notes",
+      "Страница переживает сбой БД",
+      "Старые ссылки продолжают жить",
+      "Редизайн не теряет заявки",
+      "callback-lead",
+    ]) {
+      expect(page).toContain(item);
+    }
+  });
+
   it("links to the source, live crew storefront, and Mini App", () => {
     expect(page).toContain('href="https://github.com/salavey13/carTest"');
     expect(page).toContain('href="/franchize/vip-bike"');
