@@ -1080,7 +1080,7 @@ export function FranchizeAdminClient({
                     onClick={() =>
                       handleModerateReview(review.id, !review.hiddenAt)
                     }
-                    disabled={moderatingReviewId === review.id}
+                    disabled={Boolean(moderatingReviewId)}
                   >
                     {review.hiddenAt ? "Показать" : "Скрыть"}
                   </Button>
@@ -1143,7 +1143,7 @@ export function FranchizeAdminClient({
                       type="button"
                       className="mt-2 h-8 text-xs"
                       onClick={() => handleRetryNotification(item.orderId)}
-                      disabled={retryingOrderId === item.orderId}
+                      disabled={Boolean(retryingOrderId)}
                     >
                       {retryingOrderId === item.orderId
                         ? "Повторяем..."
