@@ -251,6 +251,7 @@ describe("task175 · feature-tour multi-crew ownership", () => {
     expect(activationsApi).toContain("ownedCrew(userId, requestedSlug)");
     expect(activationsApi).toContain("Этот экипаж не принадлежит вашему аккаунту.");
     expect(activationsApi).toContain(".eq(\"id\", crew.id)");
+    expect(activationsApi).toContain('.eq("owner_id", userId)');
   });
 
   it("the owner panel exposes a selector only when multiple crews exist and scopes toggles", () => {
