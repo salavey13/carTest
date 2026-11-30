@@ -350,7 +350,7 @@ export function CarSubmissionForm({ ownerId = null, crewId = null, vehicleToEdit
       const safeIdPart = (value: string) => value
         .normalize("NFKC")
         .toLowerCase()
-        .replace(/[^\\p{L}\\p{N}_-]+/gu, "-")
+        .replace(/[^\p{L}\p{N}_-]+/gu, "-")
         .replace(/^-+|-+$/g, "")
         .slice(0, 48) || "item";
       const targetId = isEdit && vehicleToEdit?.id
