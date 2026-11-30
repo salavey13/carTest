@@ -14,6 +14,7 @@ import {
   withAlpha,
 } from "@/app/franchize/lib/theme";
 import { useResolvedPalette } from "@/app/franchize/lib/useResolvedPalette";
+import { getTelegramInitData } from "@/lib/telegram-webapp-init-data";
 import { fallbackCrew } from "@/app/franchize/lib/fallback-crew";
 import { getEditableVehiclesForUser } from "@/app/rentals/actions";
 import type { Database } from "@/types/database.types";
@@ -239,6 +240,8 @@ export function FranchizePriceQuickEditor({ initialSlug, initialCrew }: Franchiz
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             ...vehicle,
+            actorUserId: dbUser?.user_id,
+            initData: getTelegramInitData(),
             title: `${vehicle.make ?? ""} ${vehicle.model ?? ""}`.trim() || String(vehicle.model || "Без названия"),
             daily_price: Number(draft.dailyPrice) || 0,
             specs: {
