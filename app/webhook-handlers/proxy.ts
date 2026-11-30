@@ -92,7 +92,77 @@ export async function handleWebhookProxy(update: any) {
         logger.warn(`Webhook Proxy: ⚠️ Invoice ${invoice_payload} already processed. Idempotency check triggered.`);
         return; 
       }
-      
+
+      // Feature-tour activations are paid entitlements. Bind the Telegram
+      // successful_payment to the exact pending invoice before any handler
+      // can grant access: forwarded invoices, stale payloads or mismatched
+      // invoice rows must never activate a feature for the wrong account.
+      const isFeatureTourInvoice =
+        invoice.type === "feature_tour" ||
+        (typeof invoice_payload === "string" && invoice_payload.startsWith("featuretour_"));
+      if (isFeatureTourInvoice) {
+        const paymentMismatches: string[] = [];
+        if (String(invoice.user_id ?? "") !== userId) {
+          paymentMismatches.push(`payer ${userId} != invoice owner ${String(invoice.user_id ?? "missing")}`);
+        }
+        if (
+          String(invoice.currency ?? "").toUpperCase() !== "XTR" ||
+          String(payment.currency ?? "").toUpperCase() !== "XTR"
+        ) {
+          paymentMismatches.push(`currency invoice=${String(invoice.currency ?? "missing")} payment=${String(payment.currency ?? "missing")}`);
+        }
+        const expectedStars = Number(invoice.amount);
+        if (!Number.isSafeInteger(expectedStars) || expectedStars !== totalAmountInStars) {
+          paymentMismatches.push(`amount invoice=${String(invoice.amount ?? "missing")} payment=${totalAmountInStars}`);
+        }
+
+        if (paymentMismatches.length > 0) {
+          const invoiceMetadata =
+            invoice.metadata && typeof invoice.metadata === "object" && !Array.isArray(invoice.metadata)
+              ? invoice.metadata
+              : {};
+          const review = {
+            reason: paymentMismatches,
+            payer_user_id: userId,
+            invoice_user_id: invoice.user_id ?? null,
+            expected_amount: invoice.amount ?? null,
+            received_amount: totalAmountInStars,
+            expected_currency: invoice.currency ?? null,
+            received_currency: payment.currency ?? null,
+            reviewed_at: new Date().toISOString(),
+          };
+          // Payment really happened, so stop automatic retries; leave a
+          // durable review marker and notify both sides for manual resolution.
+          await supabaseAdmin
+            .from("invoices")
+            .update({
+              status: "paid",
+              updated_at: new Date().toISOString(),
+              metadata: { ...invoiceMetadata, feature_tour_payment_review: review },
+            })
+            .eq("id", invoice_payload)
+            .neq("status", "paid");
+
+          logger.error("Webhook Proxy: feature-tour payment mismatch; activation withheld", {
+            invoice_payload,
+            review,
+          });
+          await sendTelegramMessage(
+            `⚠️ Платёж за фичу получен, но автоматическая активация остановлена из-за несовпадения данных счёта. Не оплачивайте повторно — поддержка проверит платёж.`,
+            [],
+            undefined,
+            userId,
+          );
+          await sendTelegramMessage(
+            `🚨 [XTR·tour] Платёж требует ручной сверки. Инвойс: ${invoice_payload}. ${paymentMismatches.join("; ")}`,
+            [],
+            undefined,
+            ADMIN_CHAT_ID,
+          );
+          return;
+        }
+      }
+
       // B. Fetch User Data
       const { data: userData, error: userError } = await supabaseAdmin
         .from("users")
