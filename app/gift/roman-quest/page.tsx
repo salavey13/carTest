@@ -40,6 +40,7 @@ export default function RomanQuestOverviewPage() {
 
   // owner activation panel state
   const [ownCrewSlug, setOwnCrewSlug] = useState<string | null>(null);
+  const [ownedCrews, setOwnedCrews] = useState<Array<{ slug: string }>>([]);
   const [flags, setFlags] = useState<Record<string, boolean>>({});
   const [purchases, setPurchases] = useState<Record<string, { status?: string; applied?: boolean }>>({});
   const [flagsLoading, setFlagsLoading] = useState(false);
@@ -61,8 +62,9 @@ export default function RomanQuestOverviewPage() {
     setFlagsLoading(true);
     fetch("/api/roman-quest/activations", { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
-      .then((payload: { crewSlug: string | null; features: Record<string, boolean>; purchases?: Record<string, { status?: string; applied?: boolean }> }) => {
+      .then((payload: { crews?: Array<{ slug: string }>; crewSlug: string | null; features: Record<string, boolean>; purchases?: Record<string, { status?: string; applied?: boolean }> }) => {
         if (cancelled) return;
+        setOwnedCrews(payload.crews || []);
         setOwnCrewSlug(payload.crewSlug);
         setFlags(payload.features || {});
         setPurchases(payload.purchases || {});
@@ -78,6 +80,26 @@ export default function RomanQuestOverviewPage() {
     };
   }, [gate.status, gate.authenticated, isOwner]);
 
+  const selectCrew = useCallback(async (crewSlug: string) => {
+    setOwnCrewSlug(crewSlug);
+    setFlags({});
+    setFlagError(false);
+    setFlagsLoading(true);
+    try {
+      const response = await fetch(`/api/roman-quest/activations?crewSlug=${encodeURIComponent(crewSlug)}`, { cache: "no-store" });
+      if (!response.ok) throw new Error(String(response.status));
+      const payload = (await response.json()) as { crewSlug: string | null; features: Record<string, boolean>; purchases?: Record<string, { status?: string; applied?: boolean }> };
+      if (payload.crewSlug !== crewSlug) throw new Error("crew-mismatch");
+      setFlags(payload.features || {});
+      setPurchases(payload.purchases || {});
+    } catch {
+      setFlagError(true);
+      setFlags({});
+    } finally {
+      setFlagsLoading(false);
+    }
+  }, []);
+
   const toggleFlag = useCallback(
     async (featureKey: string, value: boolean) => {
       setFlagSaving(featureKey);
@@ -86,7 +108,7 @@ export default function RomanQuestOverviewPage() {
         const r = await fetch("/api/roman-quest/activations", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ featureKey, value }),
+          body: JSON.stringify({ featureKey, value, crewSlug: ownCrewSlug }),
         });
         if (!r.ok) throw new Error(String(r.status));
         const payload = (await r.json()) as { features: Record<string, boolean> };
@@ -97,7 +119,7 @@ export default function RomanQuestOverviewPage() {
         setFlagSaving(null);
       }
     },
-    [],
+    [ownCrewSlug],
   );
 
   const nextStop = useMemo(
@@ -189,16 +211,34 @@ export default function RomanQuestOverviewPage() {
               <div>
                 <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-sky-400/75">Панель владельца</p>
                 <h2 className="mt-1 font-serif text-lg font-semibold text-sky-100">
-                  Меню экипажа{ownCrewSlug ? <span className="ml-2 font-mono text-sm text-sky-300">{ownCrewSlug}</span> : null}
+                  Меню экипажа
                 </h2>
                 <p className="mt-1 max-w-xl text-sm leading-relaxed text-stone-400">
-                  Включённые страницы автоматически появляются в главном меню вашей витрины. Переключатели находятся прямо на карточках ниже.
+                  Выберите экипаж — настройки меню и переключатели ниже относятся только к нему.
                 </p>
+                {ownedCrews.length > 1 && (
+                  <label className="mt-3 flex max-w-sm flex-col gap-1.5 text-xs text-stone-400">
+                    <span>Активный экипаж · {ownedCrews.length} в собственности</span>
+                    <select
+                      value={ownCrewSlug || ""}
+                      onChange={(event) => void selectCrew(event.target.value)}
+                      disabled={flagsLoading || flagSaving !== null}
+                      className="min-h-11 w-full rounded-xl border border-sky-400/30 bg-[#090d13] px-3 text-sm text-sky-100 outline-none transition focus:border-sky-300"
+                    >
+                      {ownedCrews.map((crew) => (
+                        <option key={crew.slug} value={crew.slug}>{crew.slug}</option>
+                      ))}
+                    </select>
+                  </label>
+                )}
+                {ownedCrews.length > 1 && (
+                  <p className="mt-2 text-[11px] text-stone-500">Переключение экипажа не меняет его настройки. Изменения сохраняются отдельно.</p>
+                )}
               </div>
               {ownCrewSlug && !flagsLoading && (
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="rounded-full border border-sky-400/30 bg-sky-400/10 px-3 py-1.5 font-mono text-xs text-sky-200">
-                    {activatedCount} / {supportedMenuFeatureCount} включено
+                    {ownCrewSlug} · {activatedCount} / {supportedMenuFeatureCount}
                   </span>
                   <a
                     href={`/franchize/${ownCrewSlug}`}
