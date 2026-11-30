@@ -118,6 +118,18 @@ describe("Task 45/46: ownership gate (slimmed)", () => {
     expect(src).toContain("disabled={Boolean(savingId)}");
   });
 
+  it("editable vehicle inventory cannot be read by impersonating another user", () => {
+    const actions = read("app/rentals/actions.ts");
+    const start = actions.indexOf("export async function getEditableVehiclesForUser");
+    const end = actions.indexOf("\n// VVV", start);
+    const body = actions.slice(start, end);
+    expect(body).toContain("resolveServerActorUserId({ claimedActorUserId: userId, initData })");
+    expect(body).toContain("if (actorUserId !== userId && !isPlatformAdmin)");
+    expect(body).toContain(".in('role', ['owner', 'admin', 'co_owner'])");
+    expect(read("app/admin/page.tsx")).toContain("getEditableVehiclesForUser(userId, getTelegramInitData())");
+    expect(read("app/franchize/components/FranchizePriceQuickEditor.tsx")).toContain("getEditableVehiclesForUser(dbUser.user_id, getTelegramInitData())");
+  });
+
   it("profile dropdown: canViewCrewLinks honours membership admins", () => {
     const src = read("app/franchize/components/FranchizeProfileButton.tsx");
     expect(src).toContain(
