@@ -43,7 +43,7 @@ describe("catalog read memo (triple-fetch fix)", () => {
   });
 
   it("busts the memo around markCrewBikesAvailable (availability mutations)", () => {
-    expect(shim).toContain("invalidateFranchizeCatalogMemo(slug);\\n  const result = await markCrewBikesAvailableRuntime(slug);\\n  invalidateFranchizeCatalogMemo(slug);");
+    expect(shim).toContain("invalidateFranchizeCatalogMemo(slug);\n  const result = await markCrewBikesAvailableRuntime(slug);\n  invalidateFranchizeCatalogMemo(slug);");
   });
 
   it("all three [slug] call sites still go through the shim", () => {
