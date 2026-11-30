@@ -193,6 +193,7 @@ export async function POST(request: Request) {
       .from("crews")
       .update({ metadata: merged })
       .eq("id", crew.id)
+      .eq("owner_id", userId)
       .select("id")
       .maybeSingle();
     if (updateError || !updatedCrew) {
