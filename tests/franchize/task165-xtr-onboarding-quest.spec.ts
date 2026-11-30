@@ -153,13 +153,23 @@ describe("task165 · webhook grant (app/webhook-handlers/feature-tour.ts)", () =
     expect(proxy).toContain("featureTourHandler,");
   });
 
-  it("validates payer, XTR currency and exact Stars amount before a feature-tour grant", () => {
+  it("validates feature-tour invoice owner, XTR currency and exact Stars amount before and after payment", () => {
     expect(proxy).toContain("isFeatureTourInvoice");
     expect(proxy).toContain("invoice.user_id");
     expect(proxy).toContain("payment.currency");
     expect(proxy).toContain("expectedStars !== totalAmountInStars");
     expect(proxy).toContain("feature_tour_payment_review");
     expect(proxy).toContain("activation withheld");
+    expect(proxy).toContain("answerPreCheckoutQuery");
+    expect(proxy).toContain("query.total_amount");
+    expect(proxy).toContain('invoice.status === "pending"');
+  });
+
+  it("owner toggles target the selected crew required by the activation API", () => {
+    expect(component).toContain("async (featureKey: string, value: boolean, crewSlug: string)");
+    expect(component).toContain("body: JSON.stringify({ featureKey, value, crewSlug })");
+    expect(component).toContain("activations.toggle(feature.key, nextValue, ownerCrewSlug)");
+    expect(component).toContain("requiresCrewSelection");
   });
 
   it("canHandle by type AND payload family; unknown feature keys escalate to admin, never silently pass", () => {
