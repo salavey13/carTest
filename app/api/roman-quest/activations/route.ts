@@ -55,20 +55,27 @@ async function sessionUserId(): Promise<string | null> {
   );
 }
 
-async function ownedCrew(userId: string): Promise<{ id: string; slug: string; metadata: CrewMeta } | null> {
-  const { data } = await supabaseAdmin
+type OwnedCrew = { id: string; slug: string; metadata: CrewMeta };
+
+async function ownedCrews(userId: string): Promise<OwnedCrew[]> {
+  const { data, error } = await supabaseAdmin
     .from("crews")
     .select("id, slug, metadata")
     .eq("owner_id", userId)
-    .order("created_at", { ascending: true })
-    .limit(1)
-    .maybeSingle();
-  if (!data?.id) return null;
-  return {
-    id: data.id,
-    slug: data.slug,
-    metadata: (data.metadata || {}) as CrewMeta,
-  };
+    .order("created_at", { ascending: true });
+  if (error) throw error;
+  return (data || []).filter((row) => Boolean(row?.id && row?.slug)).map((row) => ({
+    id: row.id,
+    slug: row.slug,
+    metadata: (row.metadata || {}) as CrewMeta,
+  }));
+}
+
+async function ownedCrew(userId: string, slug: string | null, crews?: OwnedCrew[]): Promise<OwnedCrew | null> {
+  const available = crews ?? await ownedCrews(userId);
+  if (slug) return available.find((crew) => crew.slug === slug) ?? null;
+  // Backwards-compatible default only when the owner has a single crew.
+  return available.length === 1 ? available[0] : null;
 }
 
 function flagsOf(meta: CrewMeta): Record<string, boolean> {
@@ -96,23 +103,29 @@ async function purchasesOf(userId: string): Promise<PurchasesMap> {
   return out;
 }
 
-export async function GET() {
+export async function GET(request: Request) {
   try {
     const userId = await sessionUserId();
     if (!userId) return NextResponse.json(
       { crewSlug: null, features: {}, purchases: {} },
       { headers: { "Cache-Control": "no-store" } },
     );
-    const [crew, purchases] = await Promise.all([
-      ownedCrew(userId),
+    const [crews, purchases] = await Promise.all([
+      ownedCrews(userId),
       purchasesOf(userId),
     ]);
-    if (!crew) return NextResponse.json(
-      { crewSlug: null, features: {}, purchases },
-      { headers: { "Cache-Control": "no-store" } },
-    );
+    const requestedSlug = new URL(request.url).searchParams.get("crewSlug");
+    const crew = requestedSlug
+      ? crews.find((candidate) => candidate.slug === requestedSlug) ?? null
+      : crews[0] ?? null;
     return NextResponse.json(
-      { crewSlug: crew.slug, features: flagsOf(crew.metadata), purchases },
+      {
+        crews: crews.map(({ slug }) => ({ slug })),
+        crewSlug: crew?.slug ?? null,
+        features: crew ? flagsOf(crew.metadata) : {},
+        purchases,
+        requiresCrewSelection: crews.length > 1 && !requestedSlug,
+      },
       { headers: { "Cache-Control": "no-store" } },
     );
   } catch {
@@ -129,17 +142,20 @@ export async function POST(request: Request) {
     if (!userId) {
       return NextResponse.json({ error: "unauthorized" }, { status: 401 });
     }
-    const crew = await ownedCrew(userId);
+    const body = (await request.json().catch(() => null)) as
+      | { featureKey?: string; value?: unknown; crewSlug?: string }
+      | null;
+    const requestedSlug = typeof body?.crewSlug === "string" ? body.crewSlug : "";
+    if (!requestedSlug) {
+      return NextResponse.json({ error: "crew-selection-required" }, { status: 400 });
+    }
+    const crew = await ownedCrew(userId, requestedSlug);
     if (!crew) {
       return NextResponse.json(
-        { error: "not-owner", message: "Галочки активации — только для владельцев экипажей." },
+        { error: "not-owner", message: "Этот экипаж не принадлежит вашему аккаунту." },
         { status: 403 },
       );
     }
-
-    const body = (await request.json().catch(() => null)) as
-      | { featureKey?: string; value?: unknown }
-      | null;
     const featureKey = typeof body?.featureKey === "string" ? body.featureKey : "";
     if (!featureKey || !TOUR_MENU_FEATURE_KEYS.has(featureKey)) {
       return NextResponse.json({ error: "bad-feature-key" }, { status: 400 });
