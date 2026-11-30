@@ -52,6 +52,22 @@ describe("Task 45/46: ownership gate (slimmed)", () => {
     expect(src).toMatch(/if \(!isPlatformAdmin && !isCrewAdmin\)[\s\S]*?\.from\("cars"\)/);
   });
 
+  it("admin dashboard order follows the rendered sections and fleet loads settle safely", () => {
+    const src = read("app/franchize/components/FranchizeAdminClient.tsx");
+    const navStart = src.indexOf('<nav aria-label="Разделы админ-панели"');
+    const navEnd = src.indexOf("</nav>", navStart);
+    const nav = src.slice(navStart, navEnd);
+    expect(nav.indexOf('["#fleet", "Парк"]')).toBeLessThan(nav.indexOf('["#rentals", "Аренды"]'));
+    expect(nav.indexOf('["#rentals", "Аренды"]')).toBeLessThan(nav.indexOf('["#vehicle-editor", "Редактор"]'));
+    expect(nav).toContain("focus-visible:outline");
+    const loaderStart = src.indexOf("const loadFleet = useCallback");
+    const loaderEnd = src.indexOf("\n  }, [crew?.id", loaderStart);
+    const loader = src.slice(loaderStart, loaderEnd);
+    expect(loader).toContain("try {");
+    expect(loader).toContain("finally {");
+    expect(loader).toContain("fleetRequestIdRef.current");
+  });
+
   it("profile dropdown: canViewCrewLinks honours membership admins", () => {
     const src = read("app/franchize/components/FranchizeProfileButton.tsx");
     expect(src).toContain(
