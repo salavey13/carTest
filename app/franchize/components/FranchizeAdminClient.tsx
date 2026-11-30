@@ -880,39 +880,6 @@ export function FranchizeAdminClient({
         </div>
         <span className="text-xs text-[var(--fr-admin-muted)]">Добавление и обслуживание карточек</span>
       </div>
-      <FranchizeOperatorPanel className="mt-0">
-        <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr),auto] sm:items-center">
-          <div>
-            <p className="text-sm font-semibold text-[var(--fr-admin-text)]">
-              Панель заявок вынесена
-            </p>
-            <p className="mt-1 text-xs leading-relaxed text-[var(--fr-admin-muted)]">
-              Админка гаража остаётся для карточек техники, VIN, отзывов и
-              документов заявки. Горячие заявки, ответы в Telegram и ручные
-              действия вынесены в отдельную панель.
-            </p>
-          </div>
-          <Button
-            asChild
-            className="h-9 text-xs font-semibold"
-            style={{
-              ...buttonFocus,
-              backgroundColor: "var(--fr-admin-accent)",
-              color: accentOn,
-            }}
-          >
-            <Link href={`/franchize/${slug}/dashboard`}>Открыть заявки</Link>
-          </Button>
-        </div>
-        <div className="mt-3">
-          <Button asChild variant="outline" className="h-9 text-xs font-semibold">
-            <Link href={`/franchize/${slug}/admin/prices`}>
-              Быстрая правка цен
-            </Link>
-          </Button>
-        </div>
-      </FranchizeOperatorPanel>
-
       <FranchizeOperatorPanel className="mt-4">
         {canManageCrewFleet ? (
           <>
