@@ -39,6 +39,14 @@ describe("franchize/create · simpler UI without removing capabilities", () => {
     expect(createForm).not.toContain("renderStepProgress");
   });
 
+  it("initializes the actor before draft effects and serializes async saves", () => {
+    expect(createForm.indexOf("const actorUserId =")).toBeLessThan(createForm.indexOf("useEffect(() => {"));
+    expect(createForm).toContain("const [isSaving, setIsSaving] = useState(false)");
+    expect(createForm).toContain("if (isSaving) return;");
+    expect(createForm).toContain("finally {\n        setIsSaving(false);");
+    expect(createForm).not.toContain("useTransition");
+  });
+
   it("keeps create available to existing owners (multi-crew owners can create another crew)", () => {
     expect(createForm).toContain('create: "Команда"');
     expect(createForm).not.toContain('if (value === "create" && userCrewInfo?.slug');
