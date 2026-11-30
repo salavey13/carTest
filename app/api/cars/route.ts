@@ -96,7 +96,7 @@ export async function POST(request: Request) {
 
     const rawId = body.slug || body.id || `${type}-${Date.now()}`;
     const rowId = String(rawId).trim();
-    if (!rowId || rowId.length > 200 || rowId.includes("/") || rowId.includes("\\\\")) {
+    if (!rowId || rowId.length > 200 || rowId.includes("/") || rowId.includes(String.fromCharCode(92))) {
       return NextResponse.json({ success: false, error: "invalid vehicle id" }, { status: 400 });
     }
 
