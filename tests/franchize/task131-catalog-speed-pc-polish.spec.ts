@@ -25,24 +25,25 @@ const read = (p: string) => readFileSync(join(ROOT, p), "utf8");
 
 describe("catalog read memo (triple-fetch fix)", () => {
   const shim = read("app/franchize/server-actions/catalog.ts");
+  const memo = read("app/franchize/lib/catalog-memo.ts");
 
   it("memoizes getFranchizeBySlug with a short TTL", () => {
-    expect(shim).toContain("CATALOG_MEMO_TTL_MS = 60_000");
-    expect(shim).toContain("catalogMemo.get(key)");
-    expect(shim).toContain("writeCatalogMemo(key, data)");
+    expect(memo).toContain("CATALOG_MEMO_TTL_MS = 5_000");
+    expect(shim).toContain("readFranchizeCatalogMemo(key)");
+    expect(shim).toContain("writeFranchizeCatalogMemo(key, data)");
   });
 
   it("returns clones so no caller can mutate the shared cache entry", () => {
-    expect(shim).toContain("structuredClone(hit.data)");
-    expect(shim).toContain("structuredClone(data)");
+    expect(memo).toContain("structuredClone(hit.data)");
+    expect(memo).toContain("structuredClone(data)");
   });
 
   it("never caches empty-crew misses (transient DB failures self-heal)", () => {
-    expect(shim).toContain("if (!data?.crew?.id) return;");
+    expect(memo).toContain("if (!data?.crew?.id) return;");
   });
 
   it("busts the memo around markCrewBikesAvailable (availability mutations)", () => {
-    expect(shim).toContain("catalogMemo.delete(key);\n  const result = await markCrewBikesAvailableRuntime(slug);\n  catalogMemo.delete(key);");
+    expect(shim).toContain("invalidateFranchizeCatalogMemo(slug);\\n  const result = await markCrewBikesAvailableRuntime(slug);\\n  invalidateFranchizeCatalogMemo(slug);");
   });
 
   it("all three [slug] call sites still go through the shim", () => {
