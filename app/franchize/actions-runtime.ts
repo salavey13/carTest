@@ -6164,7 +6164,7 @@ export async function submitRentalReview(input: unknown): Promise<{ success: boo
   return { success: true };
 }
 
-export async function getFranchizeRentalReviewsForModeration(input: unknown): Promise<{ success: boolean; error?: string; items?: RentalReviewVM[] }> {
+export async function getFranchizeRentalReviewsForModeration(input: unknown): Promise<{ success: boolean; error?: string; items?: RentalReviewVM[]; totalCount?: number; pendingCount?: number }> {
   const parsed = z.object({ slug: z.string().trim().min(1), actorUserId: z.string().trim().min(1), initData: z.string().optional() }).safeParse(input);
   if (!parsed.success) return { success: false, error: "Некорректный запрос." };
   const { slug, actorUserId, initData } = parsed.data;
@@ -6173,14 +6173,32 @@ export async function getFranchizeRentalReviewsForModeration(input: unknown): Pr
   const verifiedActorUserId = await resolveFranchizeEditorAccess(actorUserId, crew, initData);
   if (!verifiedActorUserId) return { success: false, error: "Недостаточно прав для модерации отзывов." };
 
-  const { data, error } = await supabaseAdmin
-    .from("rental_reviews")
-    .select("id, rental_id, user_id, bike_id, crew_id, rating, text, created_at, hidden_at")
-    .eq("crew_id", crew.id)
-    .order("created_at", { ascending: false })
-    .limit(40);
-  if (error) return { success: false, error: error.message };
-  return { success: true, items: ((data ?? []) as UnknownRecord[]).map(toRentalReviewVM) };
+  const [itemsResult, totalCountResult, pendingCountResult] = await Promise.all([
+    supabaseAdmin
+      .from("rental_reviews")
+      .select("id, rental_id, user_id, bike_id, crew_id, rating, text, created_at, hidden_at")
+      .eq("crew_id", crew.id)
+      .order("created_at", { ascending: false })
+      .limit(40),
+    supabaseAdmin
+      .from("rental_reviews")
+      .select("id", { count: "exact", head: true })
+      .eq("crew_id", crew.id),
+    supabaseAdmin
+      .from("rental_reviews")
+      .select("id", { count: "exact", head: true })
+      .eq("crew_id", crew.id)
+      .is("hidden_at", null),
+  ]);
+  if (itemsResult.error) return { success: false, error: itemsResult.error.message };
+  if (totalCountResult.error) return { success: false, error: totalCountResult.error.message };
+  if (pendingCountResult.error) return { success: false, error: pendingCountResult.error.message };
+  return {
+    success: true,
+    items: ((itemsResult.data ?? []) as UnknownRecord[]).map(toRentalReviewVM),
+    totalCount: totalCountResult.count ?? 0,
+    pendingCount: pendingCountResult.count ?? 0,
+  };
 }
 
 export async function moderateRentalReview(input: unknown): Promise<{ success: boolean; error?: string }> {
