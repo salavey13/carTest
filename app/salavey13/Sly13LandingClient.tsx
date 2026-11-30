@@ -525,9 +525,9 @@ const NAV_LINKS = [
   { href: "#services", label: "Услуги" },
   { href: "#method", label: "Метод" },
   { href: "#partners", label: "Портфолио" },
-  { href: "#case-study", label: "Кейс SLY13" },
   { href: "#franchize", label: "Франшиза" },
   { href: "#author", label: "Автор" },
+  { href: "#case-study", label: "Кейс SLY13" },
   { href: "#faq", label: "FAQ" },
 ];
 
