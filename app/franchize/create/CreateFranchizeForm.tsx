@@ -191,6 +191,9 @@ export default function CreateFranchizeForm({ initialSlug = "" }: { initialSlug?
   const [lookupSlug, setLookupSlug] = useState(initialSlug);
   const [loadedSlug, setLoadedSlug] = useState<string | null>(null);
 
+  const { dbUser, user, userCrewInfo, refreshDbUser } = useAppContext();
+  const actorUserId = dbUser?.user_id ?? (user?.id ? String(user.id) : "");
+
   // Drafts are isolated by the last successfully loaded crew, not by the
   // editable lookup field. Typing another slug must never copy one crew's
   // unsaved config into another crew's draft.
@@ -209,9 +212,6 @@ export default function CreateFranchizeForm({ initialSlug = "" }: { initialSlug?
   // Keep the first render identical on server and client; query-derived stage
   // changes happen after hydration through initialSlug below.
   const [stage, setStage] = useState<Stage>("create");
-  const { dbUser, user, userCrewInfo, refreshDbUser } = useAppContext();
-  const actorUserId = dbUser?.user_id ?? (user?.id ? String(user.id) : "");
-
   // ── Inline "create new crew" form state ──
   // Mirrors the fields in app/wblanding/components/CrewCreationForm.tsx so the
   // user can create a crew directly from /franchize/create without bouncing
