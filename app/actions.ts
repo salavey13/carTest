@@ -17,6 +17,8 @@ import type { Database } from "@/types/database.types";
 import { Bucket } from '@supabase/storage-js'; 
 import { v4 as uuidv4 } from 'uuid'; 
 import { sendComplexMessage } from "./webhook-handlers/actions/sendComplexMessage";
+import { resolveServerActorUserId } from "@/app/franchize/server-actions/shared/auth-helpers";
+import { slugifyCrewName } from "@/app/franchize/lib/crew-slug";
 import {
   sendTelegramDocumentCore,
   sendTelegramMessageCore,
@@ -76,6 +78,7 @@ interface CreateCrewArgs {
   slug: string;
   hq_location: string;
   metadata?: Record<string, unknown>;
+  initData?: string;
 }
 
 /**
@@ -111,14 +114,32 @@ export async function saveThemePreference(userId: string, theme: 'light' | 'dark
   }
 }
 
-export async function createCrew({ name, description, logo_url, owner_id, slug, hq_location, metadata = {} }: CreateCrewArgs): Promise<{
+export async function createCrew({ name, description, logo_url, owner_id, slug, hq_location, metadata = {}, initData }: CreateCrewArgs): Promise<{
   success: boolean;
   data?: Database['public']['Tables']['crews']['Row'];
   error?: string;
+  warning?: string;
 }> {
   try {
-    if (!name || !slug) {
-      throw new Error("Название и slug экипажа обязательны.");
+    if (typeof name !== "string" || !name.trim() || name.trim().length > 100) {
+      throw new Error("Название экипажа обязательно (до 100 символов).");
+    }
+
+    // Derive a safe ASCII slug centrally too: older create entry points send
+    // empty slugs for Cyrillic names, and clients must not own normalization.
+    const normalizedSlug = slugifyCrewName(slug || name);
+    if (!normalizedSlug) {
+      throw new Error("Не удалось сформировать адрес экипажа. Укажите название латиницей или задайте адрес вручную.");
+    }
+
+    // owner_id comes from the browser and is therefore only a claim. Bind all
+    // crew creation/upgrade and bike assignment to the signed Telegram actor.
+    const actorUserId = await resolveServerActorUserId({ claimedActorUserId: owner_id, initData });
+    if (!actorUserId) {
+      return { success: false, error: "Не удалось подтвердить аккаунт. Откройте приложение из Telegram и повторите." };
+    }
+    if (!/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])$/.test(normalizedSlug)) {
+      return { success: false, error: "Slug должен содержать 2–63 символа: латинские буквы, цифры и дефис." };
     }
 
     // Check if a crew with this slug already exists.
@@ -135,15 +156,15 @@ export async function createCrew({ name, description, logo_url, owner_id, slug, 
     const { data: existingCrew, error: checkError } = await supabaseAdmin
       .from('crews')
       .select('id, owner_id, metadata')
-      .eq('slug', slug)
+      .eq('slug', normalizedSlug)
       .maybeSingle();
 
     if (checkError) throw checkError;
 
     // If crew exists, only allow the owner to "upgrade" it
     if (existingCrew) {
-      if (existingCrew.owner_id !== owner_id) {
-        logger.warn(`[createCrew Action] Slug '${slug}' already taken by owner ${existingCrew.owner_id}; rejected request from ${owner_id}`);
+      if (existingCrew.owner_id !== actorUserId) {
+        logger.warn(`[createCrew Action] Slug '${slug}' already taken by owner ${existingCrew.owner_id}; rejected request from ${actorUserId}`);
         return {
           success: false,
           error: `Slug '${slug}' уже занят другим экипажем. Выберите другой slug.`,
@@ -163,7 +184,8 @@ export async function createCrew({ name, description, logo_url, owner_id, slug, 
           metadata: updatedMetadata,
           updated_at: new Date().toISOString()
         })
-        .eq('slug', slug)
+        .eq('slug', normalizedSlug)
+        .eq('owner_id', actorUserId)
         .select()
         .single();
 
@@ -180,8 +202,8 @@ export async function createCrew({ name, description, logo_url, owner_id, slug, 
         name,
         description,
         logo_url,
-        owner_id,
-        slug,
+        owner_id: actorUserId,
+        slug: normalizedSlug,
         hq_location,
         metadata
       }])
@@ -195,35 +217,42 @@ export async function createCrew({ name, description, logo_url, owner_id, slug, 
       .from('crew_members')
       .insert({
         crew_id: data.id,
-        user_id: owner_id,
+        user_id: actorUserId,
         role: 'owner', // Assign the 'owner' role
       });
 
     if (memberError) {
       // If we can't add the owner, this is a critical failure.
-      logger.error(`[createCrew Action] Failed to add owner ${owner_id} to new crew ${data.id}:`, memberError);
-      // Optional: attempt to delete the orphaned crew record here
-      await supabaseAdmin.from('crews').delete().eq('id', data.id);
+      logger.error(`[createCrew Action] Failed to add owner ${actorUserId} to new crew ${data.id}:`, memberError);
+      // Compensating cleanup is not a transaction; report explicitly if it fails.
+      const { error: rollbackError } = await supabaseAdmin.from('crews').delete().eq('id', data.id);
+      if (rollbackError) {
+        logger.error(`[createCrew Action] Failed to roll back orphan crew ${data.id}:`, rollbackError);
+        throw new Error("Не удалось назначить владельца. Запись экипажа могла сохраниться без владельца — обратитесь в поддержку.");
+      }
       throw new Error("Не удалось назначить владельца экипажа. Создание отменено.");
     }
-    logger.info(`[createCrew Action] Owner ${owner_id} successfully added to crew ${data.id}.`);
+    logger.info(`[createCrew Action] Owner ${actorUserId} successfully added to crew ${data.id}.`);
 
-    // --- Step 3: Update all of the owner's bikes to belong to the new crew ---
+    // --- Step 3: Assign only currently unassigned bikes; never move bikes
+    // already attached to one of this owner's other crews. ---
     const { error: updateBikesError } = await supabaseAdmin
       .from('cars') // 'cars' is the table for all vehicles
       .update({ crew_id: data.id })
-      .eq('owner_id', owner_id)
-      .eq('type', 'bike'); // Specifically target vehicles of type 'bike'
+      .eq('owner_id', actorUserId)
+      .eq('type', 'bike')
+      .is('crew_id', null); // Specifically target vehicles of type 'bike'
 
+    let warning: string | undefined;
     if (updateBikesError) {
-      // This is not a critical failure, but we should log it. The crew is still valid.
-      logger.error(`[createCrew Action] Failed to assign bikes of owner ${owner_id} to new crew ${data.id}:`, updateBikesError);
-      // We don't throw an error here, but we could add a warning to the return message.
+      // The crew is still valid, but make the incomplete side effect visible.
+      logger.error(`[createCrew Action] Failed to assign unassigned bikes of owner ${actorUserId} to new crew ${data.id}:`, updateBikesError);
+      warning = "Экипаж создан, но свободные мотоциклы не удалось назначить автоматически.";
     } else {
-      logger.info(`[createCrew Action] Successfully assigned bikes for owner ${owner_id} to new crew ${data.id}.`);
+      logger.info(`[createCrew Action] Successfully assigned bikes for owner ${actorUserId} to new crew ${data.id}.`);
     }
     
-    return { success: true, data: data };
+    return { success: true, data: data, warning };
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : "Неизвестная ошибка";
     logger.error("[createCrew Action] Error:", errorMessage);

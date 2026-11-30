@@ -3,7 +3,8 @@
 import React, { useState } from "react";
 import { useAppContext } from "@/contexts/AppContext";
 import { toast } from "sonner";
-import { createCrew } from "@/app/actions"; 
+import { createCrew } from "@/app/actions";
+import { getTelegramInitData } from "@/lib/telegram-webapp-init-data"; 
 import { cn } from "@/lib/utils";
 import { FaUserShield, FaSkull, FaIdCard, FaQuoteLeft, FaArrowUpRightFromSquare, FaArrowRight } from "react-icons/fa6";
 import Link from "next/link";
@@ -51,13 +52,15 @@ export const CreateSquadForm = ({ onSuccess }: { onSuccess: () => void }) => {
           description: description || "Игровой отряд системы CyberVibe",
           logo_url: "",
           owner_id: dbUser.user_id,
-          hq_location: "" 
+          hq_location: "",
+          initData: getTelegramInitData(),
       });
 
       if (!res.success) throw new Error(res.error);
       
       toast.dismiss();
       toast.success("ОТРЯД СФОРМИРОВАН");
+      if (res.warning) toast.warning(res.warning);
       await refreshDbUser();
       onSuccess();
     } catch (err: any) {
