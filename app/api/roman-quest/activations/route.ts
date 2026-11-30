@@ -4,9 +4,11 @@
 // он по чужой криу лазит»). The flags land in crews.metadata.feature_tour of
 // the crew the session user OWNS — never the crew whose page he is browsing.
 //
-//   GET   → { crewSlug, features, purchases } — the owner's own flags plus
+//   GET   → { crews, crewSlug, features, purchases } — list of owned crews,
+ //           selected crew's flags plus
 //           the session user's ⭐ purchase receipts (task165: paid vouchers).
-//   POST  { featureKey, value }    → owner-only toggle; validates the key
+//   POST  { crewSlug, featureKey, value } → owner-only toggle; resolves the
+//           requested crew inside the authenticated owner's own crew list and validates the key
 //           against TOUR_MENU_FEATURE_KEYS and crew support; merges metadata (never overwrites the
 //           rest of the crew's config); returns the fresh flag set.
 //           task165: toggling ON a feature the user PAID for (an unapplied
@@ -71,11 +73,10 @@ async function ownedCrews(userId: string): Promise<OwnedCrew[]> {
   }));
 }
 
-async function ownedCrew(userId: string, slug: string | null, crews?: OwnedCrew[]): Promise<OwnedCrew | null> {
+async function ownedCrew(userId: string, slug: string, crews?: OwnedCrew[]): Promise<OwnedCrew | null> {
   const available = crews ?? await ownedCrews(userId);
   if (slug) return available.find((crew) => crew.slug === slug) ?? null;
-  // Backwards-compatible default only when the owner has a single crew.
-  return available.length === 1 ? available[0] : null;
+  return available.find((crew) => crew.slug === slug) ?? null;
 }
 
 function flagsOf(meta: CrewMeta): Record<string, boolean> {
