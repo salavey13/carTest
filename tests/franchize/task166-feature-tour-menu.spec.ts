@@ -56,6 +56,8 @@ const cartHook = read("app/franchize/hooks/useFranchizeCart.ts");
 const globals = read("app/globals.css");
 const themeLib = read("app/franchize/lib/theme.ts");
 const safeStorage = read("app/franchize/lib/safe-storage.ts");
+const activationsApi = read("app/api/roman-quest/activations/route.ts");
+const featureTourPage = read("app/gift/roman-quest/page.tsx");
 
 const link = (label: string, href: string) => ({ label, href });
 
@@ -226,6 +228,34 @@ describe("task166 · feature_tour flags drive the header menu", () => {
     expect(seed).toContain("merge"); // documented merge-only intent
     expect(seed).not.toContain('"storefront"');
     expect(seed).not.toContain('"discovery"');
+  });
+});
+
+describe("task175 · feature-tour multi-crew ownership", () => {
+  it("lists every crew owned by the authenticated Telegram user", () => {
+    expect(activationsApi).toContain('.eq("owner_id", userId)');
+    expect(activationsApi).toContain('.order("created_at", { ascending: true })');
+    expect(activationsApi).toContain("crews.map(({ slug }) => ({ slug }))");
+  });
+
+  it("GET selects a requested owned crew and returns only that crew's flags", () => {
+    expect(activationsApi).toContain('searchParams.get("crewSlug")');
+    expect(activationsApi).toContain("crews.find((candidate) => candidate.slug === requestedSlug)");
+    expect(activationsApi).toContain("features: crew ? flagsOf(crew.metadata) : {}");
+  });
+
+  it("POST requires a crew slug and resolves it inside the owner's own crew list", () => {
+    expect(activationsApi).toContain("if (!requestedSlug)");
+    expect(activationsApi).toContain("ownedCrew(userId, requestedSlug)");
+    expect(activationsApi).toContain("Этот экипаж не принадлежит вашему аккаунту.");
+    expect(activationsApi).toContain(".eq(\"id\", crew.id)");
+  });
+
+  it("the owner panel exposes a selector only when multiple crews exist and scopes toggles", () => {
+    expect(featureTourPage).toContain("ownedCrews.length > 1");
+    expect(featureTourPage).toContain("selectCrew(event.target.value)");
+    expect(featureTourPage).toContain("crewSlug: ownCrewSlug");
+    expect(featureTourPage).toContain("activations?crewSlug=");
   });
 });
 
