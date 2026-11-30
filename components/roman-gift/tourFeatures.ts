@@ -16,12 +16,10 @@
 // to understand which»): the stops whose host pages are NOT crew-scoped
 // franchize routes were dropped — `/` (the legacy single-crew landing),
 // `/leaderboard` (global hall of fame) and `/rent-bike` (the pre-franchize
-// global booking flow, superseded by crew storefronts). Rationale: the tour
-// SELLS crew features — a stop must map to a purchasable crew-scoped flag
-// that grows that crew's burger menu (feature-tour-menu.ts already refuses
-// to link global routes per-crew), so landing/leaderboard/garage had buy
-// CTAs that could never flip a menu link. 15 crew-scoped stops remain,
-// renumbered 1-15.
+// global booking flow, superseded by crew storefronts). Paid stops map to
+// crew-scoped menu flags. The storefront is the included home route; the
+// configurator is a free VIP BIKE-only menu flag; discovery is a global
+// finale. 15 crew-scoped stops remain, renumbered 1-15.
 //
 // TASK174 (boss: «keep /franchize/discovery in feature tour as last step —
 // kinda to show other crews that are being cooked: Remember in Wolf of
