@@ -150,6 +150,8 @@ export function FranchizeAdminClient({
     }>
   >([]);
   const [reviews, setReviews] = useState<RentalReviewVM[]>([]);
+  const [reviewsTotalCount, setReviewsTotalCount] = useState(0);
+  const [reviewsPendingCount, setReviewsPendingCount] = useState(0);
   const [successfulRentals, setSuccessfulRentals] = useState<FranchizeSuccessfulRentalVM[]>([]);
   const [successfulRentalsTotalCount, setSuccessfulRentalsTotalCount] = useState(0);
   const [retryingOrderId, setRetryingOrderId] = useState<string | null>(null);
@@ -346,6 +348,8 @@ export function FranchizeAdminClient({
         return;
       }
       setReviews(result.items || []);
+      setReviewsTotalCount(result.totalCount ?? result.items?.length ?? 0);
+      setReviewsPendingCount(result.pendingCount ?? 0);
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Не удалось загрузить отзывы");
     }
@@ -582,7 +586,7 @@ export function FranchizeAdminClient({
           style={{ borderColor: "var(--fr-admin-border)", color: "var(--fr-admin-muted)" }}>
           <span><strong className="text-[var(--fr-admin-text)]">{fleet.length}</strong> единиц в парке</span>
           <span><strong className="text-[var(--fr-admin-text)]">{successfulRentalsTotalCount}</strong> успешных аренд</span>
-          <span><strong className="text-[var(--fr-admin-text)]">{reviews.length}</strong> отзывов на модерации</span>
+          <span><strong className="text-[var(--fr-admin-text)]">{reviewsPendingCount}</strong> отзывов на модерации</span>
           <span className="inline-flex items-center gap-1.5"><span className="h-1.5 w-1.5 rounded-full bg-emerald-400" /> Доступ к экипажу подтверждён</span>
         </div>
       </section>
@@ -1041,7 +1045,7 @@ export function FranchizeAdminClient({
           <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--fr-admin-accent)]">04 / Reputation</p>
           <h2 className="mt-1 text-xl font-semibold tracking-tight text-[var(--fr-admin-text)]">Отзывы клиентов</h2>
         </div>
-        <span className="text-xs text-[var(--fr-admin-muted)]">Модерация и контроль качества</span>
+        <span className="text-xs text-[var(--fr-admin-muted)]">Показано {Math.min(reviews.length, 8)} из {reviewsTotalCount}</span>
       </div>
       <FranchizeOperatorPanel className="mt-0">
         <div className="flex items-center justify-between gap-3">
@@ -1052,10 +1056,10 @@ export function FranchizeAdminClient({
             className="rounded-full border px-2 py-1 text-xs text-[var(--fr-admin-muted)]"
             style={{ borderColor: "var(--fr-admin-border)" }}
           >
-            {reviews.length}
+            {reviewsTotalCount}
           </span>
         </div>
-        {!reviews.length ? (
+        {!reviewsTotalCount ? (
           <p className="mt-2 text-xs text-[var(--fr-admin-muted)]">
             Отзывов пока нет.
           </p>
