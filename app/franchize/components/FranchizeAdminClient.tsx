@@ -640,26 +640,13 @@ export function FranchizeAdminClient({
         )}
       </div>
 
-      <div className="mt-4 grid gap-3 sm:grid-cols-3">
-        <FranchizeOperatorStatCard label="Всего в зоне" value={fleet.length} />
-        <FranchizeOperatorStatCard
-          label="Байки"
-          value={fleet.filter((v) => v.type === "bike").length}
-        />
-        <FranchizeOperatorStatCard
-          label="Авто"
-          value={fleet.filter((v) => v.type === "car").length}
-        />
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
+        <FranchizeOperatorStatCard label="Всего в зоне" value={fleet.length} compact />
+        <FranchizeOperatorStatCard label="Байки" value={fleet.filter((v) => v.type === "bike").length} compact />
+        <FranchizeOperatorStatCard label="Авто" value={fleet.filter((v) => v.type === "car").length} compact />
+        <FranchizeOperatorStatCard label="Экипировка" value={fleet.filter((v) => v.type === "equipment").length} compact />
+        <FranchizeOperatorStatCard label="Услуги" value={fleet.filter((v) => v.type === "service").length} compact />
       </div>
-
-        <FranchizeOperatorStatCard
-          label="Экипировка"
-          value={fleet.filter((v) => v.type === "equipment").length}
-        />
-        <FranchizeOperatorStatCard
-          label="Услуги"
-          value={fleet.filter((v) => v.type === "service").length}
-        />
 
       {/* U1: "Last refreshed" + manual refresh button */}
       {lastRefreshedAt && (
@@ -1104,8 +1091,6 @@ export function FranchizeAdminClient({
             ))}
           </div>
         )}
-      </FranchizeOperatorPanel>
-
       </FranchizeOperatorPanel>
       </section>
 
