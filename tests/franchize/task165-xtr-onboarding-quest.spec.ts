@@ -153,6 +153,15 @@ describe("task165 · webhook grant (app/webhook-handlers/feature-tour.ts)", () =
     expect(proxy).toContain("featureTourHandler,");
   });
 
+  it("validates payer, XTR currency and exact Stars amount before a feature-tour grant", () => {
+    expect(proxy).toContain("isFeatureTourInvoice");
+    expect(proxy).toContain("invoice.user_id");
+    expect(proxy).toContain("payment.currency");
+    expect(proxy).toContain("expectedStars !== totalAmountInStars");
+    expect(proxy).toContain("feature_tour_payment_review");
+    expect(proxy).toContain("activation withheld");
+  });
+
   it("canHandle by type AND payload family; unknown feature keys escalate to admin, never silently pass", () => {
     expect(webhookHandler).toContain('invoice.type === "feature_tour"');
     expect(webhookHandler).toContain('payload.startsWith("featuretour_")');
