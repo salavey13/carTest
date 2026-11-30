@@ -26,7 +26,7 @@ describe("Task 45/46: ownership gate (slimmed)", () => {
   it("admin garage: crew-scoped loader, no cross-crew fallback, gated denial before fetch", () => {
     const src = read("app/franchize/components/FranchizeAdminClient.tsx");
     // crew-scoped fleet loader
-    expect(src).toContain("await getCrewVehicles(crew.slug)");
+    expect(src).toContain("await getCrewVehicles(crew.slug, dbUser.user_id, getTelegramInitData())");
     // no personal cross-crew fallback anymore (comments stripped: the Task 45
     // explanation mentions the old loader by name — code must not use it)
     expect(src.replace(/^[ \t]*\/\/.*$/gm, "")).not.toContain("getEditableVehiclesForUser(");
@@ -37,10 +37,19 @@ describe("Task 45/46: ownership gate (slimmed)", () => {
     // membership check to settle and returns BEFORE the Supabase call
     expect(src).toContain("const canManageCrewFleet = isCrewFleetAdmin || userIsPlatformAdmin;");
     expect(src).toMatch(
-      /if \(!canManageCrewFleet\) \{[\s\S]{0,200}?if \(userCrewMembershipsLoaded\) \{[\s\S]{0,300}?setFleetAccessDenied\(true\);[\s\S]{0,200}?return;[\s\S]{0,200}?setFleetAccessDenied\(false\);[\s\S]{0,300}?await getCrewVehicles\(crew\.slug\);/,
+      /if \(!canManageCrewFleet\) \{[\s\S]{0,200}?if \(userCrewMembershipsLoaded\) \{[\s\S]{0,300}?setFleetAccessDenied\(true\);[\s\S]{0,200}?return;[\s\S]{0,200}?setFleetAccessDenied\(false\);[\s\S]{0,900}?await getCrewVehicles\(crew\.slug, dbUser\.user_id, getTelegramInitData\(\)\);/,
     );
     // the gate text exists (renders instead of fleet data for non-admins)
     expect(src).toContain("Панель владельца экипажа недоступна");
+  });
+
+  it("fleet server action requires signed actor proof and crew-admin membership before reading cars", () => {
+    const src = read("app/franchize/server-actions/get-crew-vehicles.ts");
+    expect(src).toContain("resolveServerActorUserId({ claimedActorUserId, initData })");
+    expect(src).toContain("membership?.membership_status === \"active\"");
+    expect(src).toContain('["owner", "admin", "co_owner"]');
+    expect(src).toMatch(/if \(!isPlatformAdmin && !isCrewAdmin\)[\s\S]*?return \{ success: false/);
+    expect(src).toMatch(/if \(!isPlatformAdmin && !isCrewAdmin\)[\s\S]*?\.from\("cars"\)/);
   });
 
   it("profile dropdown: canViewCrewLinks honours membership admins", () => {
