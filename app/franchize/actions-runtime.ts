@@ -5904,7 +5904,7 @@ export async function retryFranchizeOrderNotification(input: unknown): Promise<{
   return submitFranchizeOrderNotification(logRow.payload);
 }
 
-export async function getFranchizeSuccessfulRentals(input: unknown): Promise<{ success: boolean; items?: FranchizeSuccessfulRentalVM[]; error?: string }> {
+export async function getFranchizeSuccessfulRentals(input: unknown): Promise<{ success: boolean; items?: FranchizeSuccessfulRentalVM[]; totalCount?: number; error?: string }> {
   const parsed = z.object({ slug: z.string().trim().min(1), actorUserId: z.string().trim().min(1), initData: z.string().optional() }).safeParse(input);
   if (!parsed.success) return { success: false, error: "Некорректный запрос." };
   const { slug, actorUserId, initData } = parsed.data;
@@ -5913,19 +5913,30 @@ export async function getFranchizeSuccessfulRentals(input: unknown): Promise<{ s
   const verifiedActorUserId = await resolveFranchizeEditorAccess(actorUserId, crew, initData);
   if (!verifiedActorUserId) return { success: false, error: "Недостаточно прав для просмотра аренд." };
 
-  const { data, error } = await supabaseAdmin
-    .from("rentals")
-    .select("rental_id, user_id, vehicle_id, status, requested_start_date, requested_end_date, agreed_start_date, agreed_end_date, created_at, metadata, vehicle:cars!inner(id, make, model, crew_id), user:users!rentals_user_id_fkey(user_id, full_name, username, metadata)")
-    .eq("vehicle.crew_id", crew.id)
-    .in("status", ["confirmed", "active", "completed"])
-    .order("created_at", { ascending: false })
-    .limit(30);
+  // Fetch a small recent activity window separately from the exact aggregate.
+  // Never present a capped result array as the crew's lifetime rental total.
+  const [rentalsResult, countResult] = await Promise.all([
+    supabaseAdmin
+      .from("rentals")
+      .select("rental_id, user_id, vehicle_id, status, requested_start_date, requested_end_date, agreed_start_date, agreed_end_date, created_at, metadata, vehicle:cars!inner(id, make, model, crew_id), user:users!rentals_user_id_fkey(user_id, full_name, username, metadata)")
+      .eq("vehicle.crew_id", crew.id)
+      .in("status", ["confirmed", "active", "completed"])
+      .order("created_at", { ascending: false })
+      .limit(10),
+    supabaseAdmin
+      .from("rentals")
+      .select("rental_id, vehicle:cars!inner(crew_id)", { count: "exact", head: true })
+      .eq("vehicle.crew_id", crew.id)
+      .in("status", ["confirmed", "active", "completed"]),
+  ]);
 
-  if (error) return { success: false, error: error.message };
+  if (rentalsResult.error) return { success: false, error: rentalsResult.error.message };
+  if (countResult.error) return { success: false, error: countResult.error.message };
 
   return {
     success: true,
-    items: ((data ?? []) as UnknownRecord[]).map((row) => {
+    totalCount: countResult.count ?? 0,
+    items: ((rentalsResult.data ?? []) as UnknownRecord[]).map((row) => {
       const vehicle = (Array.isArray(row.vehicle) ? row.vehicle[0] : row.vehicle) as UnknownRecord | undefined;
       const user = (Array.isArray(row.user) ? row.user[0] : row.user) as UnknownRecord | undefined;
       const metadata = (row.metadata && typeof row.metadata === "object" ? row.metadata : {}) as UnknownRecord;
