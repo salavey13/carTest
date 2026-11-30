@@ -68,6 +68,29 @@ describe("Task 45/46: ownership gate (slimmed)", () => {
     expect(loader).toContain("fleetRequestIdRef.current");
   });
 
+  it("vehicle API writes require signed identity and owner/crew authorization", () => {
+    const src = read("app/api/cars/route.ts");
+    expect(src).toContain("resolveServerActorUserId");
+    expect(src).toContain("await canManageVehicle(actorUserId, existing)");
+    expect(src).toContain("await canManageCrew(actorUserId, crew)");
+    expect(src).toContain("owner_id: existing?.owner_id ?? targetCrew?.owner_id");
+    expect(src).toContain("owner_id/crew_id are never patchable");
+    expect(src).not.toContain("upsertRow");
+  });
+
+  it("vehicle image uploads are limited to approved buckets and authorized resources", () => {
+    const upload = read("app/api/cars/upload-image/route.ts");
+    const form = read("components/CarSubmissionForm.tsx");
+    expect(upload).toContain('new Set(["carpix", "character-images"])');
+    expect(upload).toContain("resolveServerActorUserId({ claimedActorUserId, initData })");
+    expect(upload).toContain("canManageVehicle(supabaseAdmin, actorUserId, vehicle)");
+    expect(upload).toContain("isPlatformAdmin(supabaseAdmin, actorUserId)");
+    expect(upload).toContain("const MAX_BYTES = 4 * 1024 * 1024");
+    expect(form).toContain('fd.append("crewId", crewId ?? "")');
+    expect(form).toContain("actorUserId: ownerId, initData: getTelegramInitData()");
+    expect(form).toContain("crew_id: crewId ?? vehicleToEdit?.crew_id ?? null");
+  });
+
   it("profile dropdown: canViewCrewLinks honours membership admins", () => {
     const src = read("app/franchize/components/FranchizeProfileButton.tsx");
     expect(src).toContain(
