@@ -1014,8 +1014,7 @@ export async function getFranchizeBySlug(slug: string): Promise<FranchizeBySlugR
             !rawLogoHref.startsWith("/") ||
             rawLogoHref.startsWith("//") ||
             rawLogoHref.includes("\\") ||
-            rawLogoHref.includes("\\n") ||
-            rawLogoHref.includes("\\r")
+            /[\x00-\x1F\x7F]/.test(rawLogoHref)
           ) {
             return crewCatalogPath;
           }
