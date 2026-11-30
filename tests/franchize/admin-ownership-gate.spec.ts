@@ -75,6 +75,7 @@ describe("Task 45/46: ownership gate (slimmed)", () => {
     expect(src).toContain("await canManageCrew(actorUserId, crew)");
     expect(src).toContain("owner_id: existing?.owner_id ?? targetCrew?.owner_id");
     expect(src).toContain("owner_id/crew_id are never patchable");
+    expect(src).toContain('const allowedKeys = ["make", "model", "description", "image_url", "rent_link", "daily_price", "specs", "is_test_result", "type"] as const;');
     expect(src).not.toContain("upsertRow");
   });
 
@@ -89,6 +90,32 @@ describe("Task 45/46: ownership gate (slimmed)", () => {
     expect(form).toContain('fd.append("crewId", crewId ?? "")');
     expect(form).toContain("actorUserId: ownerId, initData: getTelegramInitData()");
     expect(form).toContain("crew_id: crewId ?? vehicleToEdit?.crew_id ?? null");
+  });
+
+  it("review KPIs distinguish pending moderation from the full review history", () => {
+    const runtime = read("app/franchize/actions-runtime.ts");
+    const start = runtime.indexOf("export async function getFranchizeRentalReviewsForModeration");
+    const end = runtime.indexOf("\nexport async function moderateRentalReview", start);
+    const action = runtime.slice(start, end);
+    expect(action).toContain('{ count: "exact", head: true }');
+    expect(action).toContain('.is("hidden_at", null)');
+    expect(action).toContain("totalCount: totalCountResult.count ?? 0");
+    expect(action).toContain("pendingCount: pendingCountResult.count ?? 0");
+    const client = read("app/franchize/components/FranchizeAdminClient.tsx");
+    expect(client).toContain("reviewsPendingCount");
+    expect(client).toContain("reviewsTotalCount");
+  });
+
+  it("price quick editor handles failed loads and rejects negative prices", () => {
+    const src = read("app/franchize/components/FranchizePriceQuickEditor.tsx");
+    const start = src.indexOf("const loadFleet = useCallback");
+    const end = src.indexOf("\n  }, [crew.id", start);
+    const loader = src.slice(start, end);
+    expect(loader).toContain("try {");
+    expect(loader).toContain("finally {");
+    expect(loader).toContain("fleetRequestIdRef.current");
+    expect(src).toContain("!Number.isFinite(Number(v)) || Number(v) < 0");
+    expect(src).toContain("disabled={Boolean(savingId)}");
   });
 
   it("profile dropdown: canViewCrewLinks honours membership admins", () => {
