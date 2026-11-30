@@ -83,15 +83,20 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ success: false, error: "Недопустимое хранилище для этого endpoint." }, { status: 400 });
     }
 
-    const sanitizedPath = path
-      .replace(/^\\/+/, "")
-      .replace(/\\\\+/g, "/")
-      .replace(/\\.\\.+/g, "")
-      .replace(/\\/+/g, "/");
-    const segments = sanitizedPath.split("/");
-    if (segments.length !== 2 || !segments[0] || segments[1] !== "image_1.jpg" || sanitizedPath.includes("..")) {
+    const segments = path.split("/");
+    if (
+      path.startsWith("/")
+      || path.includes(String.fromCharCode(92))
+      || segments.length !== 2
+      || !segments[0]
+      || segments[0] === "."
+      || segments[0] === ".."
+      || segments[0].includes("..")
+      || segments[1] !== "image_1.jpg"
+    ) {
       return NextResponse.json({ success: false, error: "invalid image path" }, { status: 400 });
     }
+    const sanitizedPath = `${segments[0]}/image_1.jpg`;
 
     const allowedTypes = new Set(["image/jpeg", "image/png", "image/webp", "image/gif", "image/avif"]);
     if (!allowedTypes.has(file.type)) {
