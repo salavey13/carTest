@@ -167,8 +167,8 @@ export async function POST(request: Request) {
       is_test_result: typeof body.is_test_result === "boolean" ? body.is_test_result : false,
       // Ownership is server-derived. A crew vehicle belongs to the crew owner;
       // a personal vehicle belongs to the authenticated actor.
-      owner_id: existing?.owner_id ?? targetCrew?.owner_id ?? (platformAdmin && typeof body.owner_id === "string" ? body.owner_id : actorUserId),
-      crew_id: existing?.crew_id ?? targetCrew?.id ?? null,
+      owner_id: existing ? existing.owner_id : targetCrew?.owner_id ?? (platformAdmin && typeof body.owner_id === "string" ? body.owner_id : actorUserId),
+      crew_id: existing ? existing.crew_id : targetCrew?.id ?? null,
     };
 
     const write = existing
