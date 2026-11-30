@@ -8,7 +8,7 @@
 //     the gift at /gift/roman;
 //   • tour (everyone else) — «⭐ ФИЧА-ТУР VIP BIKE»: the same trail as a
 //     feature showcase with per-card CTA. Crew owners get REAL activation
-//     checkboxes for their own crew (POST /api/roman-quest/activations →
+//     checkboxes for a selected owned crew (POST /api/roman-quest/activations →
 //     crews.metadata.feature_tour); guests get ⭐ demo buttons that route to
 //     the crew's Telegram; the finale card becomes the sales pitch («Хочу
 //     такой экипаж» / owner bulk-activation), NOT the birthday letter.
