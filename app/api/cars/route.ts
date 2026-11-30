@@ -4,6 +4,7 @@ import { NextResponse } from "next/server";
 export const dynamic = "force-dynamic";
 import { supabaseAdmin } from "@/lib/supabaseAdmin";
 import { resolveServerActorUserId } from "@/app/franchize/server-actions/shared/auth-helpers";
+import type { Database } from "@/types/database.types";
 
 type CrewAccessTarget = { id: string; owner_id?: string | null };
 type VehicleAccessTarget = { owner_id?: string | null; crew_id?: string | null };
@@ -155,7 +156,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ success: false, error: "Нельзя создавать технику от имени другого владельца." }, { status: 403 });
     }
 
-    const writeRow = {
+    const writeRow: Database["public"]["Tables"]["cars"]["Update"] = {
       make: (explicitMake || type).slice(0, 128),
       model: (explicitModel || title).slice(0, 256),
       description: typeof body.description === "string" ? body.description : "",
@@ -163,7 +164,7 @@ export async function POST(request: Request) {
       rent_link: typeof body.rent_link === "string" ? body.rent_link : "",
       daily_price: dailyPrice,
       type,
-      specs: mergedSpecs,
+      specs: mergedSpecs as Database["public"]["Tables"]["cars"]["Row"]["specs"],
       is_test_result: typeof body.is_test_result === "boolean" ? body.is_test_result : false,
       // Ownership is server-derived. A crew vehicle belongs to the crew owner;
       // a personal vehicle belongs to the authenticated actor.
@@ -173,7 +174,7 @@ export async function POST(request: Request) {
 
     const write = existing
       ? await supabaseAdmin.from("cars").update(writeRow).eq("id", rowId).select("*").single()
-      : await supabaseAdmin.from("cars").insert({ id: rowId, ...writeRow }).select("*").single();
+      : await supabaseAdmin.from("cars").insert({ id: rowId, ...writeRow } as Database["public"]["Tables"]["cars"]["Insert"]).select("*").single();
 
     if (write.error) return NextResponse.json({ success: false, error: write.error.message }, { status: 500 });
     return NextResponse.json({ success: true, data: write.data });
@@ -242,7 +243,7 @@ export async function PATCH(request: Request) {
 
     const { data, error } = await supabaseAdmin
       .from("cars")
-      .update(patch)
+      .update(patch as Database["public"]["Tables"]["cars"]["Update"])
       .eq("id", id)
       .select("id, make, model, specs, type, owner_id, crew_id")
       .single();
