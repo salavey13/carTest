@@ -19,7 +19,7 @@ describe("salavey13 · developer portfolio case study", () => {
     expect(page).toContain("реальный бизнес-контекст");
     expect(page).toContain("VIP BIKE");
     expect(page).toContain("Схема продукта");
-    expect(page).toContain("схема показывает основные уровни продукта");
+    expect(page).toContain("Схема показывает основные уровни продукта");
   });
 
   it("documents the high-level stack and the connected user journey", () => {
