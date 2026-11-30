@@ -1016,6 +1016,7 @@ export function FranchizeAdminClient({
             >
               <CarSubmissionForm
                 ownerId={dbUser?.user_id}
+                crewId={crew.id}
                 vehicleToEdit={selectedVehicle}
                 onSuccess={() => loadFleet()}
               />
