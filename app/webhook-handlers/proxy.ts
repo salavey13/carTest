@@ -47,18 +47,61 @@ export async function handleWebhookProxy(update: any) {
 
   // 1. Handle Pre-Checkout (Validation before payment)
   if (update.pre_checkout_query) {
-    logger.log("Webhook Proxy: Handling pre_checkout_query", update.pre_checkout_query.id);
+    const query = update.pre_checkout_query;
+    logger.log("Webhook Proxy: Handling pre_checkout_query", query.id);
+    let ok = true;
+    let errorMessage: string | undefined;
+    const payload = query.invoice_payload;
+    if (typeof payload === "string" && payload.startsWith("featuretour_")) {
+      try {
+        const { data: invoice, error } = await supabaseAdmin
+          .from("invoices")
+          .select("*")
+          .eq("id", payload)
+          .maybeSingle();
+        const payerId = String(query.from?.id ?? "");
+        const expectedStars = Number(invoice?.amount);
+        const valid =
+          !error &&
+          invoice &&
+          invoice.type === "feature_tour" &&
+          invoice.status === "pending" &&
+          String(invoice.user_id ?? "") === payerId &&
+          String(invoice.currency ?? "").toUpperCase() === "XTR" &&
+          String(query.currency ?? "").toUpperCase() === "XTR" &&
+          Number.isSafeInteger(expectedStars) &&
+          expectedStars === query.total_amount;
+        if (!valid) {
+          ok = false;
+          errorMessage = "Счёт не прошёл проверку. Запросите новый счёт в фича-туре.";
+          logger.warn("Webhook Proxy: Rejected invalid feature-tour pre-checkout", {
+            payload,
+            payerId,
+            invoiceFound: Boolean(invoice),
+            invoiceError: error?.message,
+          });
+        }
+      } catch (error) {
+        ok = false;
+        errorMessage = "Не удалось проверить счёт. Попробуйте запросить новый.";
+        logger.error("Webhook Proxy: Feature-tour pre-checkout validation failed:", error);
+      }
+    }
     try {
       await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/answerPreCheckoutQuery`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ pre_checkout_query_id: update.pre_checkout_query.id, ok: true }),
+        body: JSON.stringify({
+          pre_checkout_query_id: query.id,
+          ok,
+          ...(ok ? {} : { error_message: errorMessage }),
+        }),
       });
-      logger.log("Webhook Proxy: Answered pre_checkout_query successfully");
+      logger.log("Webhook Proxy: Answered pre_checkout_query", { id: query.id, ok });
     } catch (error) {
       logger.error("Webhook Proxy: Failed to answer pre_checkout_query:", error);
     }
-    return; 
+    return;
   }
 
   // 2. Handle Successful Payment (The Money Shot)
