@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Loading } from "@/components/Loading";
 import { Button } from "@/components/ui/button";
@@ -78,6 +78,7 @@ const isHidden = (specs: Record<string, unknown> | null): boolean => {
 export function FranchizePriceQuickEditor({ initialSlug, initialCrew }: FranchizePriceQuickEditorProps) {
   const { dbUser, isLoading } = useAppContext();
   const [fleet, setFleet] = useState<Vehicle[]>([]);
+  const fleetRequestIdRef = useRef(0);
   const [drafts, setDrafts] = useState<Record<string, PriceDraft>>({});
   const [loadingFleet, setLoadingFleet] = useState(false);
   const [savingId, setSavingId] = useState<string | null>(null);
@@ -90,60 +91,63 @@ export function FranchizePriceQuickEditor({ initialSlug, initialCrew }: Franchiz
 
   const loadFleet = useCallback(async () => {
     if (!dbUser?.user_id) return;
+    const requestId = ++fleetRequestIdRef.current;
     setLoadingFleet(true);
-    const res = await getEditableVehiclesForUser(dbUser?.user_id);
-    setLoadingFleet(false);
+    try {
+      const res = await getEditableVehiclesForUser(dbUser.user_id);
+      if (requestId !== fleetRequestIdRef.current) return;
+      if (!res.success) {
+        toast.error(res.error || "Не удалось загрузить технику");
+        return;
+      }
 
-    if (!res.success) {
-      toast.error(res.error || "Не удалось загрузить технику");
-      return;
+      const scoped = (res.data || []).filter(
+        (item) =>
+          (item.type === "bike" || item.type === "car") &&
+          (!crew.id || item.crew_id === crew.id || item.owner_id === dbUser.user_id),
+      );
+
+      setFleet(scoped);
+      setDrafts(
+        Object.fromEntries(
+          scoped.map((vehicle) => {
+            const specs = (vehicle.specs || {}) as Record<string, unknown>;
+            return [
+              vehicle.id,
+              {
+                dailyPrice: String(vehicle.daily_price ?? 0),
+                salePrice: safeNum(specs.sale_price),
+                hidden: isHidden(specs),
+                sale: isSaleEnabled(specs),
+                pricePerHour: safeNum(specs.price_per_hour),
+                pricePer3h: safeNum(specs.price_per_3h),
+                pricePer6h: safeNum(specs.price_per_6h),
+                pricePer12h: safeNum(specs.price_per_12h),
+                rentWeekday: safeNum(specs.rent_weekday),
+                rentWeekend: safeNum(specs.rent_weekend),
+                rent2_4d: safeNum(specs["rent_2_4d"]),
+                rent5_10d: safeNum(specs["rent_5-10d"]),
+                rent11_30d: safeNum(specs["rent_11_30d"]),
+                priceRub: safeNum(specs.price_rub),
+              },
+            ];
+          }),
+        ),
+      );
+    } catch (error) {
+      if (requestId === fleetRequestIdRef.current) {
+        toast.error(error instanceof Error ? error.message : "Не удалось загрузить технику");
+      }
+    } finally {
+      if (requestId === fleetRequestIdRef.current) setLoadingFleet(false);
     }
-
-    const scoped = (res.data || []).filter(
-      (item) =>
-        (item.type === "bike" || item.type === "car") &&
-        (!crew.id || item.crew_id === crew.id || item.owner_id === dbUser?.user_id),
-    );
-
-    setFleet(scoped);
-    setDrafts(
-      Object.fromEntries(
-        scoped.map((vehicle) => {
-          const specs = (vehicle.specs || {}) as Record<string, unknown>;
-          return [
-            vehicle.id,
-            {
-              dailyPrice: String(vehicle.daily_price ?? 0),
-              salePrice: safeNum(specs.sale_price),
-              hidden: isHidden(specs),
-              sale: isSaleEnabled(specs),
-
-              // Hourly
-              pricePerHour: safeNum(specs.price_per_hour),
-              pricePer3h: safeNum(specs.price_per_3h),
-              pricePer6h: safeNum(specs.price_per_6h),
-              pricePer12h: safeNum(specs.price_per_12h),
-
-              // Daily
-              rentWeekday: safeNum(specs.rent_weekday),
-              rentWeekend: safeNum(specs.rent_weekend),
-
-              // Multi-day
-              rent2_4d: safeNum(specs["rent_2_4d"]),
-              rent5_10d: safeNum(specs["rent_5-10d"]),
-              rent11_30d: safeNum(specs["rent_11_30d"]),
-
-              // Totalled
-              priceRub: safeNum(specs.price_rub),
-            },
-          ];
-        }),
-      ),
-    );
   }, [crew.id, dbUser?.user_id]);
 
   useEffect(() => {
     void loadFleet();
+    return () => {
+      fleetRequestIdRef.current += 1;
+    };
   }, [loadFleet]);
 
   // Toggle expand/collapse for a vehicle card
@@ -210,8 +214,8 @@ export function FranchizePriceQuickEditor({ initialSlug, initialCrew }: Franchiz
         draft.priceRub,
       ];
 
-      if (numFields.some((v) => Number.isNaN(Number(v)))) {
-        toast.error("Все цены должны быть числами");
+      if (numFields.some((v) => !Number.isFinite(Number(v)) || Number(v) < 0)) {
+        toast.error("Все цены должны быть неотрицательными числами");
         return;
       }
 
@@ -454,7 +458,7 @@ export function FranchizePriceQuickEditor({ initialSlug, initialCrew }: Franchiz
                       size="sm"
                       className="h-8 px-3"
                       onClick={() => void handleSave(vehicle)}
-                      disabled={savingId === vehicle.id}
+                      disabled={Boolean(savingId)}
                       style={{ ...buttonFocus, backgroundColor: palette.accentMain, color: accentOn }}
                     >
                       {savingId === vehicle.id ? "..." : "Сохранить"}
