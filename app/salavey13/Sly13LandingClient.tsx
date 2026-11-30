@@ -525,6 +525,7 @@ const NAV_LINKS = [
   { href: "#services", label: "Услуги" },
   { href: "#method", label: "Метод" },
   { href: "#partners", label: "Портфолио" },
+  { href: "#case-study", label: "Кейс SLY13" },
   { href: "#franchize", label: "Франшиза" },
   { href: "#author", label: "Автор" },
   { href: "#faq", label: "FAQ" },
@@ -922,7 +923,7 @@ export default function Sly13LandingClient({ palette: p }: { palette: Palette })
                   style={{ background: p.accentMain, boxShadow: `0 0 8px ${p.accentMain}` }}
                   aria-hidden
                 />
-                личная витрина salavey13 · платформа франшиз
+                salavey13 · разработчик цифровых продуктов
               </p>
             </Reveal>
 
@@ -964,25 +965,12 @@ export default function Sly13LandingClient({ palette: p }: { palette: Palette })
 
             <Reveal delay={0.35}>
               <p className="mx-auto mt-7 max-w-2xl text-balance text-base leading-relaxed sm:text-lg" style={{ color: p.textPrimary }}>
-                Опиши прокат своими словами — |что| на витрине, кто заходит, что видит
-                клиент, что система должна помнить. Дальше платформа собирает рабочую
-                систему: витрина с корзиной и оплатой, заявки из Авито и сайта, аренда
-                с договорами и залогами, двойная книга денег, бот-клерк для бумаг. База,
-                входы, бэкенд и хостинг уже встроены. Это не прототип на неделю — по
-                этому работают живые экипажи, и систему наращивают по мере того, как
-                растёт бизнес. Ты и так знаешь, как должен работать твой прокат —{" "}
-                <span className="font-bold" style={{ color: p.accentMain }}>
-                  SLY13 — это то, как он строится
-                </span>
-                . Обкатано на живом прокате{" "}
-                <Link
-                  href="/franchize/vip-bike"
-                  className="underline decoration-dotted underline-offset-4"
-                  style={{ color: p.accentMain }}
-                >
-                  VIP BIKE
-                </Link>
-                .
+                Я самостоятельно развиваю SLY13 — платформу, выросшую из реальных процессов
+                проката VIP BIKE. Здесь соединяются клиентская витрина, Telegram Mini App,
+                заявки, аренда, документы и внутренняя операционная логика. Я проектирую
+                сценарии, собираю интерфейсы, связываю API и базу данных, проверяю изменения
+                на живом продукте. ИИ ускоряет разработку, но продуктовые решения и контроль
+                результата — моя ответственность.
               </p>
             </Reveal>
 
@@ -1017,6 +1005,14 @@ export default function Sly13LandingClient({ palette: p }: { palette: Palette })
                 >
                   <FaTelegramPlane className="h-4 w-4" aria-hidden />
                   Написать в Telegram
+                </a>
+                <a
+                  href="#case-study"
+                  className="inline-flex h-12 items-center justify-center gap-2 rounded-full border px-8 text-sm font-bold uppercase tracking-[0.08em] backdrop-blur transition hover:brightness-110"
+                  style={{ borderColor: `${p.accentMain}66`, color: p.accentMain }}
+                >
+                  Смотреть кейс
+                  <ChevronRight className="h-4 w-4" aria-hidden />
                 </a>
               </div>
             </Reveal>
@@ -2218,7 +2214,117 @@ export default function Sly13LandingClient({ palette: p }: { palette: Palette })
                 практическим тестовым заданием.
               </p>
             </Reveal>
-            <div className="mt-9 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+
+            {/* CASE STUDY · конкретный продукт вместо абстрактного списка навыков */}
+            <div id="case-study" className="mt-14 scroll-mt-24 border-t pt-12" style={{ borderColor: p.borderSoft }}>
+              <Reveal>
+                <div className="flex flex-wrap items-center gap-3">
+                  <p className="font-jb text-[11px] font-bold uppercase tracking-[0.28em]" style={{ color: p.accentMain }}>
+                    case file / 001
+                  </p>
+                  <span className="font-jb rounded-full border px-3 py-1 text-[10px] uppercase tracking-[0.16em]" style={{ borderColor: p.accentMain + "66", color: p.accentMain }}>
+                    SLY13 · продукт в развитии
+                  </span>
+                </div>
+                <h3 className="mt-4 max-w-3xl text-2xl font-black leading-tight tracking-tight sm:text-4xl">
+                  От заявки до учёта — <span style={{ color: p.accentMain }}>одна связанная система.</span>
+                </h3>
+                <p className="mt-4 max-w-3xl text-sm leading-relaxed sm:text-base" style={{ color: p.textSecondary }}>
+                  Кейс вырос из операционной задачи реального проката. Вместо набора разрозненных
+                  таблиц и чатов я развиваю единый продукт, в котором клиентский путь связан
+                  с работой команды и внутренним учётом.
+                </p>
+              </Reveal>
+
+              <div className="mt-8 grid gap-4 lg:grid-cols-[1.05fr_0.95fr]">
+                <Reveal>
+                  <SpotlightCard className="relative min-h-[390px] overflow-hidden rounded-2xl border" style={{ background: p.bgCard, borderColor: p.borderSoft }}>
+                    <Image
+                      src={AUTHOR_IMG}
+                      alt="Электробайк Sequence Zero из каталога VIP BIKE"
+                      fill
+                      sizes="(max-width: 1024px) 100vw, 52vw"
+                      className="object-cover"
+                    />
+                    <div className="absolute inset-0" style={{ background: `linear-gradient(180deg, ${p.bgBase}12 10%, ${p.bgBase}20 42%, ${p.bgBase}F2 100%)` }} aria-hidden />
+                    <div className="absolute left-5 top-5 flex items-center gap-2 rounded-full border px-3 py-1.5 backdrop-blur" style={{ borderColor: p.textPrimary + "33", background: p.bgBase + "99" }}>
+                      <span className="h-2 w-2 rounded-full" style={{ background: p.accentMain, boxShadow: `0 0 10px ${p.accentMain}` }} />
+                      <span className="font-jb text-[10px] uppercase tracking-[0.18em]" style={{ color: p.textPrimary }}>реальный бизнес-контекст</span>
+                    </div>
+                    <div className="absolute inset-x-0 bottom-0 p-6 sm:p-8">
+                      <p className="font-jb text-[10px] uppercase tracking-[0.22em]" style={{ color: p.accentMain }}>полевой кейс · нижний новгород</p>
+                      <h4 className="mt-2 text-3xl font-black">VIP BIKE</h4>
+                      <p className="mt-2 max-w-md text-sm leading-relaxed" style={{ color: p.textPrimary }}>
+                        Прокат электромотоциклов — среда, на которой проверяются сценарии каталога,
+                        заявок, аренды, документов и работы команды.
+                      </p>
+                      <Link href="/franchize/vip-bike" className="mt-5 inline-flex h-10 items-center gap-2 rounded-full px-5 text-xs font-bold uppercase tracking-[0.1em]" style={{ background: p.accentMain, color: p.bgBase }}>
+                        Открыть живую витрину <ChevronRight className="h-3.5 w-3.5" aria-hidden />
+                      </Link>
+                    </div>
+                  </SpotlightCard>
+                </Reveal>
+
+                <Reveal delay={0.08}>
+                  <div className="flex h-full flex-col rounded-2xl border p-5 sm:p-7" style={{ background: p.bgCard, borderColor: p.borderSoft }}>
+                    <div className="flex items-center justify-between gap-3">
+                      <p className="font-jb text-[10px] font-bold uppercase tracking-[0.22em]" style={{ color: p.accentMain }}>схема продукта</p>
+                      <span className="font-jb text-[10px]" style={{ color: p.textSecondary }}>high-level view</span>
+                    </div>
+                    <div className="mt-6 rounded-xl border p-4" style={{ borderColor: p.borderSoft, background: p.bgBase }}>
+                      <p className="font-jb text-[10px] uppercase tracking-[0.16em]" style={{ color: p.textSecondary }}>01 · точки входа</p>
+                      <div className="mt-3 grid grid-cols-2 gap-2">
+                        {["Веб-витрина", "Telegram Mini App"].map((item) => (
+                          <div key={item} className="rounded-lg border px-3 py-3 text-center text-xs font-semibold" style={{ borderColor: p.accentMain + "55", color: p.textPrimary }}>{item}</div>
+                        ))}
+                      </div>
+                    </div>
+                    <div className="flex justify-center py-2"><ChevronDown className="h-5 w-5" style={{ color: p.accentMain }} aria-hidden /></div>
+                    <div className="rounded-xl border p-4" style={{ borderColor: p.borderSoft, background: p.bgBase }}>
+                      <p className="font-jb text-[10px] uppercase tracking-[0.16em]" style={{ color: p.textSecondary }}>02 · приложение и API</p>
+                      <div className="mt-3 rounded-lg px-3 py-3 text-center text-sm font-bold" style={{ background: p.accentMain + "18", color: p.accentMain }}>Next.js · TypeScript · бизнес-логика</div>
+                    </div>
+                    <div className="flex justify-center py-2"><ChevronDown className="h-5 w-5" style={{ color: p.accentMain }} aria-hidden /></div>
+                    <div className="rounded-xl border p-4" style={{ borderColor: p.borderSoft, background: p.bgBase }}>
+                      <p className="font-jb text-[10px] uppercase tracking-[0.16em]" style={{ color: p.textSecondary }}>03 · данные и процессы</p>
+                      <div className="mt-3 grid grid-cols-2 gap-2">
+                        {["Supabase / PostgreSQL", "Документы и аналитика", "Роли и доступы", "Финансовые сценарии"].map((item) => (
+                          <div key={item} className="rounded-lg px-3 py-2 text-center text-[11px] leading-snug" style={{ background: p.bgCard, color: p.textSecondary }}>{item}</div>
+                        ))}
+                      </div>
+                    </div>
+                    <p className="mt-auto pt-5 text-xs leading-relaxed" style={{ color: p.textSecondary }}>
+                      Схема показывает основные уровни продукта, а не исчерпывающую карту всех сервисов и интеграций.
+                    </p>
+                  </div>
+                </Reveal>
+              </div>
+
+              <div className="mt-5 grid gap-3 sm:grid-cols-3">
+                {[
+                  { n: "01", title: "Клиентский путь", text: "Каталог → заявка → бронь: интерфейс должен передавать корректные данные дальше по системе." },
+                  { n: "02", title: "Операционная работа", text: "Роли команды, документы, залоги и статусы связывают клиентскую заявку с реальным процессом аренды." },
+                  { n: "03", title: "Контроль и развитие", text: "Структура данных, финансовые сценарии и аналитика помогают видеть не только страницу, но и работу бизнеса." },
+                ].map((item) => (
+                  <SpotlightCard key={item.n} className="rounded-xl border p-5" style={{ background: p.bgCard, borderColor: p.borderSoft }}>
+                    <p className="font-jb text-[10px] font-bold tracking-[0.2em]" style={{ color: p.accentMain }}>{item.n} / FIELD NOTE</p>
+                    <h4 className="mt-2 text-base font-bold">{item.title}</h4>
+                    <p className="mt-2 text-xs leading-relaxed" style={{ color: p.textSecondary }}>{item.text}</p>
+                  </SpotlightCard>
+                ))}
+              </div>
+
+              <div className="mt-5 flex flex-wrap items-center gap-3">
+                <a href="https://github.com/salavey13/carTest" target="_blank" rel="noopener noreferrer" className="inline-flex h-11 items-center gap-2 rounded-full px-6 text-xs font-bold uppercase tracking-[0.1em]" style={{ background: p.accentMain, color: p.bgBase }}>
+                  Изучить исходный код <ChevronRight className="h-3.5 w-3.5" aria-hidden />
+                </a>
+                <a href="https://t.me/oneBikePlsBot/sly13" target="_blank" rel="noopener noreferrer" className="inline-flex h-11 items-center rounded-full border px-6 text-xs font-bold uppercase tracking-[0.1em]" style={{ borderColor: p.accentMain + "66", color: p.accentMain }}>
+                  Открыть Mini App
+                </a>
+              </div>
+            </div>
+
+            <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {STUDIO_OFFER.map((item, i) => (
                 <Reveal key={item.title} delay={0.04 + i * 0.05}>
                   <SpotlightCard
