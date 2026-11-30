@@ -94,7 +94,7 @@ export function FranchizePriceQuickEditor({ initialSlug, initialCrew }: Franchiz
     const requestId = ++fleetRequestIdRef.current;
     setLoadingFleet(true);
     try {
-      const res = await getEditableVehiclesForUser(dbUser.user_id);
+      const res = await getEditableVehiclesForUser(dbUser.user_id, getTelegramInitData());
       if (requestId !== fleetRequestIdRef.current) return;
       if (!res.success) {
         toast.error(res.error || "Не удалось загрузить технику");
