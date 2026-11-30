@@ -39,5 +39,5 @@ export function writeFranchizeCatalogMemo(key: string, data: FranchizeBySlugResu
     const oldestKey = catalogMemo.keys().next().value;
     if (typeof oldestKey === "string") catalogMemo.delete(oldestKey);
   }
-  catalogMemo.set(key, { at: Date.now(), data });
+  catalogMemo.set(key, { at: Date.now(), data: structuredClone(data) });
 }
