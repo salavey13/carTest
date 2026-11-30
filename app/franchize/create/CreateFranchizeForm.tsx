@@ -197,7 +197,7 @@ export default function CreateFranchizeForm({ initialSlug = "" }: { initialSlug?
   // Drafts are isolated by the last successfully loaded crew, not by the
   // editable lookup field. Typing another slug must never copy one crew's
   // unsaved config into another crew's draft.
-  const draftKeyForSlug = (slug: string) => `franchize-config-draft:${actorUserId || "anonymous"}:${slug.trim().toLowerCase()}`;
+  const draftKeyForSlug = useCallback((slug: string) => `franchize-config-draft:${actorUserId || "anonymous"}:${slug.trim().toLowerCase()}`, [actorUserId]);
   const skipNextDraftWriteRef = useRef(false);
   useEffect(() => {
     const slug = loadedSlug;
@@ -208,7 +208,7 @@ export default function CreateFranchizeForm({ initialSlug = "" }: { initialSlug?
     try {
       localStorage.setItem(draftKeyForSlug(slug), JSON.stringify(form));
     } catch { /* storage full or disabled */ }
-  }, [form, loadedSlug, actorUserId]);
+  }, [form, loadedSlug, actorUserId, draftKeyForSlug]);
   // Keep the first render identical on server and client; query-derived stage
   // changes happen after hydration through initialSlug below.
   const [stage, setStage] = useState<Stage>("create");
@@ -532,7 +532,7 @@ export default function CreateFranchizeForm({ initialSlug = "" }: { initialSlug?
     } finally {
       if (requestId === loadRequestIdRef.current) setIsLoadingConfig(false);
     }
-  }, [actorUserId, lookupSlug]);
+  }, [actorUserId, lookupSlug, draftKeyForSlug]);
 
   const onSave = () => {
     if (isSaving) return;
