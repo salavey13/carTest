@@ -72,12 +72,12 @@ describe("task167 · canonical route /salavey13 (boss: «real actual landing: /s
   });
 });
 
-describe("task167 · merged «07 · автор» section (bio from the static HTML)", () => {
+describe("task167 · merged «09 · автор» section (bio from the static HTML)", () => {
   const sly = read(SLY);
 
   it("section exists with nav anchor and ghost wordmark", () => {
     expect(sly).toContain('id="author"');
-    expect(sly).toContain("07 · автор");
+    expect(sly).toContain("09 · автор");
     expect(sly).toContain('href: "#author"'); // NAV_LINKS entry
     expect(sly).toContain('SlyGhostWord word="автор"');
   });
@@ -87,12 +87,12 @@ describe("task167 · merged «07 · автор» section (bio from the static HT
     expect(sly).toContain("mailto:salavey13@gmail.com");
     expect(sly).toContain("salavey13@gmail.com");
     // the honest one-developer story
-    expect(sly).toContain("Один за экраном");
-    expect(sly).toContain("Dev · Founder");
+    expect(sly).toContain("Павел · salavey13");
+    expect(sly).toContain("разработчик · основатель SLY13");
   });
 
   it("tech stack chips survived the merge", () => {
-    for (const chip of ["Next.js", "Supabase", "Telegram Mini App", "OCR документов", "Боты заказов"]) {
+    for (const chip of ["TypeScript", "React", "Next.js", "Supabase / PostgreSQL", "REST API", "Telegram Mini App", "GitHub", "AI-assisted development"]) {
       expect(sly).toContain(chip);
     }
   });
