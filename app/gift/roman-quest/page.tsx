@@ -225,6 +225,7 @@ export default function RomanQuestOverviewPage() {
                       disabled={flagsLoading || flagSaving !== null}
                       className="min-h-11 w-full rounded-xl border border-sky-400/30 bg-[#090d13] px-3 text-sm text-sky-100 outline-none transition focus:border-sky-300"
                     >
+                      {ownedCrews.length > 1 && <option value="" disabled>Выберите экипаж…</option>}
                       {ownedCrews.map((crew) => (
                         <option key={crew.slug} value={crew.slug}>{crew.slug}</option>
                       ))}
@@ -259,6 +260,10 @@ export default function RomanQuestOverviewPage() {
                 </div>
                 {flagError && <p role="alert" className="mt-3 text-xs text-red-400">Не удалось сохранить изменение. Обновите страницу и попробуйте ещё раз.</p>}
               </>
+            ) : ownedCrews.length > 1 ? (
+              <p className="mt-4 text-sm text-sky-200/80">
+                Выберите экипаж выше — пока он не выбран, переключатели отключены и ничего не изменится.
+              </p>
             ) : (
               <p className="mt-4 text-sm text-stone-500">
                 Не вижу экипажа, где вы владелец. Войдите через Telegram-аккаунт владельца.
