@@ -330,7 +330,7 @@ export default function RomanQuestOverviewPage() {
                           </label>
                         ) : (
                           <span className="rounded-lg border border-stone-700 px-2.5 py-1.5 text-[10px] text-stone-500">
-                            {ownCrewSlug ? "Только VIP BIKE" : flagsLoading ? "Загрузка…" : "Нет экипажа владельца"}
+                            {ownCrewSlug ? "Только VIP BIKE" : flagsLoading ? "Загрузка…" : ownedCrews.length > 1 ? "Выберите экипаж выше" : "Нет экипажа владельца"}
                           </span>
                         )
                       )}
