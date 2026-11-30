@@ -2,7 +2,59 @@ import { NextResponse } from "next/server";
 
 // Query-param driven GET (reads request.url) → never statically prerender.
 export const dynamic = "force-dynamic";
-import { supabaseAdmin, upsertRow } from "@/lib/supabaseAdmin";
+import { supabaseAdmin } from "@/lib/supabaseAdmin";
+import { resolveServerActorUserId } from "@/app/franchize/server-actions/shared/auth-helpers";
+
+type CrewAccessTarget = { id: string; owner_id?: string | null };
+type VehicleAccessTarget = { owner_id?: string | null; crew_id?: string | null };
+
+async function isPlatformAdmin(actorUserId: string): Promise<boolean> {
+  const { data: user } = await supabaseAdmin
+    .from("users")
+    .select("role, status, metadata")
+    .eq("user_id", actorUserId)
+    .maybeSingle();
+  const metadata = (user?.metadata ?? {}) as Record<string, unknown>;
+  return user?.status === "admin"
+    || user?.role === "admin"
+    || user?.role === "vprAdmin"
+    || metadata.role === "admin"
+    || metadata.status === "admin";
+}
+
+async function canManageCrew(actorUserId: string, crew: CrewAccessTarget): Promise<boolean> {
+  if (await isPlatformAdmin(actorUserId)) return true;
+  if (crew.owner_id === actorUserId) return true;
+  const { data: membership } = await supabaseAdmin
+    .from("crew_members")
+    .select("role, membership_status")
+    .eq("crew_id", crew.id)
+    .eq("user_id", actorUserId)
+    .maybeSingle();
+  return membership?.membership_status === "active"
+    && ["owner", "admin", "co_owner"].includes(membership.role || "");
+}
+
+async function canManageVehicle(actorUserId: string, vehicle: VehicleAccessTarget): Promise<boolean> {
+  if (await isPlatformAdmin(actorUserId)) return true;
+  if (vehicle.owner_id === actorUserId) return true;
+  if (!vehicle.crew_id) return false;
+  const { data: crew } = await supabaseAdmin
+    .from("crews")
+    .select("id, owner_id")
+    .eq("id", vehicle.crew_id)
+    .maybeSingle();
+  return crew ? canManageCrew(actorUserId, crew) : false;
+}
+
+async function resolveRequestActor(body: Record<string, unknown>): Promise<string | null> {
+  return resolveServerActorUserId({
+    claimedActorUserId: typeof body.actorUserId === "string"
+      ? body.actorUserId
+      : typeof body.owner_id === "string" ? body.owner_id : undefined,
+    initData: typeof body.initData === "string" ? body.initData : undefined,
+  });
+}
 
 export async function GET(request: Request) {
   try {
@@ -21,63 +73,112 @@ export async function GET(request: Request) {
     const { data, error } = await q;
     if (error) return NextResponse.json({ success: false, error: error.message }, { status: 500 });
     return NextResponse.json({ success: true, data });
-  } catch (err: any) {
-    return NextResponse.json({ success: false, error: err?.message || String(err) }, { status: 500 });
+  } catch (err: unknown) {
+    return NextResponse.json({ success: false, error: err instanceof Error ? err.message : String(err) }, { status: 500 });
   }
 }
 
 export async function POST(request: Request) {
   try {
-    const body = await request.json();
-    // expected: { id?, slug?, type, title?, description?, image_url?, rent_link?, daily_price?, specs?, owner_id?, make?, model? }
-    // FIX: now respects explicit `make` and `model` if provided (previously always overwrote with type/title).
-    const {
-      id,
-      slug,
+    const body = await request.json() as Record<string, unknown>;
+    const actorUserId = await resolveRequestActor(body);
+    if (!actorUserId) {
+      return NextResponse.json({ success: false, error: "Unauthorized — откройте приложение через Telegram." }, { status: 401 });
+    }
+
+    const type = typeof body.type === "string" ? body.type.trim() : "";
+    const explicitMake = typeof body.make === "string" ? body.make.trim() : "";
+    const explicitModel = typeof body.model === "string" ? body.model.trim() : "";
+    const title = typeof body.title === "string" ? body.title.trim() : "";
+    if (!type || (!title && !explicitMake && !explicitModel)) {
+      return NextResponse.json({ success: false, error: "type and a title or make/model are required" }, { status: 400 });
+    }
+
+    const rawId = body.slug || body.id || `${type}-${Date.now()}`;
+    const rowId = String(rawId).trim();
+    if (!rowId || rowId.length > 200 || rowId.includes("/") || rowId.includes("\\\\")) {
+      return NextResponse.json({ success: false, error: "invalid vehicle id" }, { status: 400 });
+    }
+
+    const dailyPrice = Number(body.daily_price ?? 0);
+    if (!Number.isFinite(dailyPrice) || dailyPrice < 0) {
+      return NextResponse.json({ success: false, error: "daily_price must be a non-negative number" }, { status: 400 });
+    }
+    const incomingSpecs = body.specs === undefined ? {} : body.specs;
+    if (!incomingSpecs || typeof incomingSpecs !== "object" || Array.isArray(incomingSpecs)) {
+      return NextResponse.json({ success: false, error: "specs must be a JSON object" }, { status: 400 });
+    }
+
+    const { data: existing, error: existingError } = await supabaseAdmin
+      .from("cars")
+      .select("id, owner_id, crew_id, specs")
+      .eq("id", rowId)
+      .maybeSingle();
+    if (existingError) {
+      return NextResponse.json({ success: false, error: existingError.message }, { status: 500 });
+    }
+
+    let targetCrew: CrewAccessTarget | null = null;
+    const requestedCrewId = typeof body.crew_id === "string" && body.crew_id.trim()
+      ? body.crew_id.trim()
+      : null;
+
+    if (existing) {
+      if (!await canManageVehicle(actorUserId, existing)) {
+        return NextResponse.json({ success: false, error: "Недостаточно прав для изменения этой техники." }, { status: 403 });
+      }
+      // Moving an existing vehicle between crews is a separate, deliberate
+      // operation. A generic upsert must never silently reassign ownership.
+      if (requestedCrewId && requestedCrewId !== existing.crew_id) {
+        return NextResponse.json({ success: false, error: "Перенос техники между экипажами через этот endpoint запрещён." }, { status: 403 });
+      }
+    } else if (requestedCrewId) {
+      const { data: crew, error: crewError } = await supabaseAdmin
+        .from("crews")
+        .select("id, owner_id")
+        .eq("id", requestedCrewId)
+        .maybeSingle();
+      if (crewError || !crew) {
+        return NextResponse.json({ success: false, error: crewError?.message || "Экипаж не найден." }, { status: 404 });
+      }
+      if (!await canManageCrew(actorUserId, crew)) {
+        return NextResponse.json({ success: false, error: "Недостаточно прав для добавления техники в этот экипаж." }, { status: 403 });
+      }
+      targetCrew = crew;
+    }
+
+    const mergedSpecs = existing?.specs && typeof existing.specs === "object" && !Array.isArray(existing.specs)
+      ? { ...(existing.specs as Record<string, unknown>), ...(incomingSpecs as Record<string, unknown>) }
+      : incomingSpecs as Record<string, unknown>;
+    const platformAdmin = await isPlatformAdmin(actorUserId);
+    if (!existing && !targetCrew && typeof body.owner_id === "string" && body.owner_id !== actorUserId && !platformAdmin) {
+      return NextResponse.json({ success: false, error: "Нельзя создавать технику от имени другого владельца." }, { status: 403 });
+    }
+
+    const writeRow = {
+      make: (explicitMake || type).slice(0, 128),
+      model: (explicitModel || title).slice(0, 256),
+      description: typeof body.description === "string" ? body.description : "",
+      image_url: typeof body.image_url === "string" ? body.image_url : "",
+      rent_link: typeof body.rent_link === "string" ? body.rent_link : "",
+      daily_price: dailyPrice,
       type,
-      title,
-      description,
-      image_url,
-      rent_link,
-      daily_price = 0,
-      specs = {},
-      owner_id = null,
-      is_test_result = false,
-      make: explicitMake,
-      model: explicitModel,
-    } = body || {};
-
-    if (!type) {
-      return NextResponse.json({ success: false, error: "type is required" }, { status: 400 });
-    }
-    // title is optional if make/model are provided directly
-    if (!title && !explicitMake && !explicitModel) {
-      return NextResponse.json({ success: false, error: "either (type+title) or (type+make+model) is required" }, { status: 400 });
-    }
-
-    // id fallback: slug or provided id
-    const rowId = (slug || id || `${type}-${Date.now()}`).toString();
-
-    // normalize fields to match cars schema — prefer explicit make/model, fall back to type/title
-    const insertRow = {
-      id: rowId,
-      make: String(explicitMake ?? type).slice(0, 128), // not null
-      model: String(explicitModel ?? title ?? "").slice(0, 256),
-      description: description ?? "",
-      image_url: image_url ?? "",
-      rent_link: rent_link ?? "",
-      daily_price: Number(daily_price) || 0,
-      type: type,
-      specs: specs,
-      owner_id: owner_id,
-      is_test_result: is_test_result,
+      specs: mergedSpecs,
+      is_test_result: typeof body.is_test_result === "boolean" ? body.is_test_result : false,
+      // Ownership is server-derived. A crew vehicle belongs to the crew owner;
+      // a personal vehicle belongs to the authenticated actor.
+      owner_id: existing?.owner_id ?? targetCrew?.owner_id ?? (platformAdmin && typeof body.owner_id === "string" ? body.owner_id : actorUserId),
+      crew_id: existing?.crew_id ?? targetCrew?.id ?? null,
     };
 
-    const { data, error } = await upsertRow("cars", insertRow, { onConflict: "id" });
-    if (error) return NextResponse.json({ success: false, error: error.message }, { status: 500 });
-    return NextResponse.json({ success: true, data });
-  } catch (err: any) {
-    return NextResponse.json({ success: false, error: err?.message || String(err) }, { status: 500 });
+    const write = existing
+      ? await supabaseAdmin.from("cars").update(writeRow).eq("id", rowId).select("*").single()
+      : await supabaseAdmin.from("cars").insert({ id: rowId, ...writeRow }).select("*").single();
+
+    if (write.error) return NextResponse.json({ success: false, error: write.error.message }, { status: 500 });
+    return NextResponse.json({ success: true, data: write.data });
+  } catch (err: unknown) {
+    return NextResponse.json({ success: false, error: err instanceof Error ? err.message : String(err) }, { status: 500 });
   }
 }
 
@@ -86,10 +187,8 @@ export async function PUT(request: Request) {
   return POST(request);
 }
 
-// PATCH /api/cars?id=<vehicleId> — partial update of a single car row.
-// Uses supabaseAdmin (bypasses RLS) so franchise admins can update bikes they don't own directly.
-// Body: any subset of { make, model, description, image_url, rent_link, daily_price, specs, owner_id, is_test_result, type }
-// Returns: { success, data, updatedCount } — updatedCount is 0 if no row matched the id (silent RLS failure guard).
+// PATCH /api/cars?id=<vehicleId> — only the authenticated owner, crew admin,
+// or platform admin may update a vehicle. owner_id/crew_id are never patchable.
 export async function PATCH(request: Request) {
   try {
     const url = new URL(request.url);
@@ -98,53 +197,59 @@ export async function PATCH(request: Request) {
       return NextResponse.json({ success: false, error: "?id=<vehicleId> query param is required" }, { status: 400 });
     }
 
-    const body = await request.json();
-    const allowedKeys = ["make", "model", "description", "image_url", "rent_link", "daily_price", "specs", "owner_id", "is_test_result", "type"] as const;
-    const patch: Record<string, unknown> = {};
-    for (const key of allowedKeys) {
-      if (body && key in body) {
-        patch[key] = body[key];
-      }
+    const body = await request.json() as Record<string, unknown>;
+    const actorUserId = await resolveRequestActor(body);
+    if (!actorUserId) {
+      return NextResponse.json({ success: false, error: "Unauthorized — откройте приложение через Telegram." }, { status: 401 });
     }
 
+    const { data: existing, error: readError } = await supabaseAdmin
+      .from("cars")
+      .select("id, owner_id, crew_id, specs")
+      .eq("id", id)
+      .maybeSingle();
+    if (readError) return NextResponse.json({ success: false, error: readError.message }, { status: 500 });
+    if (!existing) return NextResponse.json({ success: false, error: `No car row found with id=${id}` }, { status: 404 });
+    if (!await canManageVehicle(actorUserId, existing)) {
+      return NextResponse.json({ success: false, error: "Недостаточно прав для изменения этой техники." }, { status: 403 });
+    }
+
+    const allowedKeys = ["make", "model", "description", "image_url", "rent_link", "daily_price", "specs", "is_test_result", "type"] as const;
+    const patch: Record<string, unknown> = {};
+    for (const key of allowedKeys) {
+      if (key in body) patch[key] = body[key];
+    }
     if (Object.keys(patch).length === 0) {
       return NextResponse.json({ success: false, error: "No valid fields to update" }, { status: 400 });
     }
 
-    // Special-case `specs` so partial updates merge with existing specs instead of replacing.
-    // This is critical for VIN quick-edit: CarSubmissionForm sends the FULL rebuilt specs object,
-    // but other callers may want to patch just `specs.vin` — handle both safely.
-    if ("specs" in patch && typeof patch.specs === "object" && patch.specs !== null) {
-      // Read current specs first, then merge — this prevents accidental field loss
-      const { data: existing, error: readErr } = await supabaseAdmin
-        .from("cars")
-        .select("specs")
-        .eq("id", id)
-        .maybeSingle();
-      if (readErr) {
-        return NextResponse.json({ success: false, error: `Failed to read existing specs: ${readErr.message}` }, { status: 500 });
+    if ("daily_price" in patch) {
+      const price = Number(patch.daily_price);
+      if (!Number.isFinite(price) || price < 0) {
+        return NextResponse.json({ success: false, error: "daily_price must be a non-negative number" }, { status: 400 });
       }
-      const existingSpecs = (existing?.specs && typeof existing.specs === "object") ? existing.specs as Record<string, unknown> : {};
+      patch.daily_price = price;
+    }
+    if ("specs" in patch) {
+      if (!patch.specs || typeof patch.specs !== "object" || Array.isArray(patch.specs)) {
+        return NextResponse.json({ success: false, error: "specs must be a JSON object" }, { status: 400 });
+      }
+      const existingSpecs = existing.specs && typeof existing.specs === "object" && !Array.isArray(existing.specs)
+        ? existing.specs as Record<string, unknown>
+        : {};
       patch.specs = { ...existingSpecs, ...(patch.specs as Record<string, unknown>) };
     }
 
-    const { data, error, count } = await supabaseAdmin
+    const { data, error } = await supabaseAdmin
       .from("cars")
       .update(patch)
       .eq("id", id)
-      .select("id, make, model, specs, type, owner_id")
+      .select("id, make, model, specs, type, owner_id, crew_id")
       .single();
 
-    if (error) {
-      return NextResponse.json({ success: false, error: error.message }, { status: 500 });
-    }
-    if (!data) {
-      // No row matched this id — surface this so the client can show a meaningful error
-      return NextResponse.json({ success: false, error: `No car row found with id=${id}`, updatedCount: 0 }, { status: 404 });
-    }
-
+    if (error) return NextResponse.json({ success: false, error: error.message }, { status: 500 });
     return NextResponse.json({ success: true, data, updatedCount: 1 });
-  } catch (err: any) {
-    return NextResponse.json({ success: false, error: err?.message || String(err) }, { status: 500 });
+  } catch (err: unknown) {
+    return NextResponse.json({ success: false, error: err instanceof Error ? err.message : String(err) }, { status: 500 });
   }
 }
