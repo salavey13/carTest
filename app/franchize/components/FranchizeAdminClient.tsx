@@ -266,96 +266,114 @@ export function FranchizeAdminClient({
 
   const loadFailedNotifications = useCallback(async () => {
     if (!dbUser?.user_id) return;
-    const result = await getFranchizeOrderNotificationFailures({
-      slug,
-      actorUserId: dbUser.user_id,
-      initData: getTelegramInitData(),
-    });
-    if (!result.success) {
-      // M4 fix: surface silent loader failures with toast + retry.
-      // Include the ACTUAL error so the cause is visible (owner request).
-      toast.error(`Не удалось загрузить уведомления — ${result.error || "неизвестная ошибка"}`, {
-        action: { label: "Попробовать снова", onClick: () => loadFailedNotifications() },
+    try {
+      const result = await getFranchizeOrderNotificationFailures({
+        slug,
+        actorUserId: dbUser.user_id,
+        initData: getTelegramInitData(),
       });
-      return;
+      if (!result.success) {
+        toast.error(`Не удалось загрузить уведомления — ${result.error || "неизвестная ошибка"}`, {
+          action: { label: "Попробовать снова", onClick: () => loadFailedNotifications() },
+        });
+        return;
+      }
+      setFailedNotifications(result.items || []);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Не удалось загрузить уведомления");
     }
-    setFailedNotifications(result.items || []);
   }, [dbUser?.user_id, slug]);
 
   const handleRetryNotification = useCallback(
     async (orderId: string) => {
       if (!dbUser?.user_id) return;
       setRetryingOrderId(orderId);
-      const result = await retryFranchizeOrderNotification({
-        slug,
-        orderId,
-        actorUserId: dbUser.user_id,
-        initData: getTelegramInitData(),
-      });
-      setRetryingOrderId(null);
-      if (!result.success) {
-        toast.error(result.error || "Retry не выполнен");
-        return;
+      try {
+        const result = await retryFranchizeOrderNotification({
+          slug,
+          orderId,
+          actorUserId: dbUser.user_id,
+          initData: getTelegramInitData(),
+        });
+        if (!result.success) {
+          toast.error(result.error || "Retry не выполнен");
+          return;
+        }
+        toast.success(`Retry отправлен для заказа #${orderId}`);
+        void loadFailedNotifications();
+      } catch (error) {
+        toast.error(error instanceof Error ? error.message : "Retry не выполнен");
+      } finally {
+        setRetryingOrderId(null);
       }
-      toast.success(`Retry отправлен для заказа #${orderId}`);
-      void loadFailedNotifications();
     },
     [dbUser?.user_id, loadFailedNotifications, slug],
   );
   const loadSuccessfulRentals = useCallback(async () => {
     if (!dbUser?.user_id) return;
-    const result = await getFranchizeSuccessfulRentals({
-      slug,
-      actorUserId: dbUser.user_id,
-      initData: getTelegramInitData(),
-    });
-    if (!result.success) {
-      // M4 fix: surface silent loader failures with toast + retry
-      toast.error(`Не удалось загрузить завершённые аренды — ${result.error || "неизвестная ошибка"}`, {
-        action: { label: "Попробовать снова", onClick: () => loadSuccessfulRentals() },
+    try {
+      const result = await getFranchizeSuccessfulRentals({
+        slug,
+        actorUserId: dbUser.user_id,
+        initData: getTelegramInitData(),
       });
-      return;
+      if (!result.success) {
+        toast.error(`Не удалось загрузить завершённые аренды — ${result.error || "неизвестная ошибка"}`, {
+          action: { label: "Попробовать снова", onClick: () => loadSuccessfulRentals() },
+        });
+        return;
+      }
+      setSuccessfulRentals(result.items || []);
+      setSuccessfulRentalsTotalCount(result.totalCount ?? result.items?.length ?? 0);
+      setLastRefreshedAt(Date.now());
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Не удалось загрузить завершённые аренды");
     }
-    setSuccessfulRentals(result.items || []);
-    setSuccessfulRentalsTotalCount(result.totalCount ?? result.items?.length ?? 0);
-    setLastRefreshedAt(Date.now()); // U1: track refresh time
   }, [dbUser?.user_id, slug]);
 
   const loadReviews = useCallback(async () => {
     if (!dbUser?.user_id) return;
-    const result = await getFranchizeRentalReviewsForModeration({
-      slug,
-      actorUserId: dbUser.user_id,
-      initData: getTelegramInitData(),
-    });
-    if (!result.success) {
-      // M4 fix: surface silent loader failures with toast + retry
-      toast.error(`Не удалось загрузить отзывы — ${result.error || "неизвестная ошибка"}`, {
-        action: { label: "Попробовать снова", onClick: () => loadReviews() },
+    try {
+      const result = await getFranchizeRentalReviewsForModeration({
+        slug,
+        actorUserId: dbUser.user_id,
+        initData: getTelegramInitData(),
       });
-      return;
+      if (!result.success) {
+        toast.error(`Не удалось загрузить отзывы — ${result.error || "неизвестная ошибка"}`, {
+          action: { label: "Попробовать снова", onClick: () => loadReviews() },
+        });
+        return;
+      }
+      setReviews(result.items || []);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Не удалось загрузить отзывы");
     }
-    setReviews(result.items || []);
   }, [dbUser?.user_id, slug]);
 
   const handleModerateReview = useCallback(
     async (reviewId: string, hidden: boolean) => {
       if (!dbUser?.user_id) return;
       setModeratingReviewId(reviewId);
-      const result = await moderateRentalReview({
-        slug,
-        actorUserId: dbUser.user_id,
-        initData: getTelegramInitData(),
-        reviewId,
-        hidden,
-      });
-      setModeratingReviewId(null);
-      if (!result.success) {
-        toast.error(result.error || "Не удалось обновить отзыв");
-        return;
+      try {
+        const result = await moderateRentalReview({
+          slug,
+          actorUserId: dbUser.user_id,
+          initData: getTelegramInitData(),
+          reviewId,
+          hidden,
+        });
+        if (!result.success) {
+          toast.error(result.error || "Не удалось обновить отзыв");
+          return;
+        }
+        toast.success(hidden ? "Отзыв скрыт" : "Отзыв возвращён");
+        void loadReviews();
+      } catch (error) {
+        toast.error(error instanceof Error ? error.message : "Не удалось обновить отзыв");
+      } finally {
+        setModeratingReviewId(null);
       }
-      toast.success(hidden ? "Отзыв скрыт" : "Отзыв возвращён");
-      void loadReviews();
     },
     [dbUser?.user_id, loadReviews, slug],
   );
