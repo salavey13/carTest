@@ -47,6 +47,13 @@ describe("franchize/create · simpler UI without removing capabilities", () => {
     expect(createForm).not.toContain("useTransition");
   });
 
+  it("preserves the previous crew draft while another crew is loading", () => {
+    expect(createForm).not.toContain("isLoadingConfig || skipNextDraftWriteRef.current");
+    expect(createForm).toContain("if (isLoadingConfig) {");
+    expect(createForm).toContain("disabled={isSaving || isLoadingConfig || !canEdit}");
+    expect(createForm).toContain("Дождитесь завершения загрузки настроек экипажа.");
+  });
+
   it("keeps create available to existing owners (multi-crew owners can create another crew)", () => {
     expect(createForm).toContain('create: "Команда"');
     expect(createForm).not.toContain('if (value === "create" && userCrewInfo?.slug');
