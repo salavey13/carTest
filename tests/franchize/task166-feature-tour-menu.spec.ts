@@ -242,6 +242,8 @@ describe("task175 · feature-tour multi-crew ownership", () => {
     expect(activationsApi).toContain('searchParams.get("crewSlug")');
     expect(activationsApi).toContain("crews.find((candidate) => candidate.slug === requestedSlug)");
     expect(activationsApi).toContain("features: crew ? flagsOf(crew.metadata) : {}");
+    expect(activationsApi).toContain("crews.length === 1 ? crews[0] : null");
+    expect(activationsApi).toContain("A multi-crew owner must choose explicitly");
   });
 
   it("POST requires a crew slug and resolves it inside the owner's own crew list", () => {
@@ -254,6 +256,8 @@ describe("task175 · feature-tour multi-crew ownership", () => {
   it("the owner panel exposes a selector only when multiple crews exist and scopes toggles", () => {
     expect(featureTourPage).toContain("ownedCrews.length > 1");
     expect(featureTourPage).toContain("selectCrew(event.target.value)");
+    expect(featureTourPage).toContain("Выберите экипаж…");
+    expect(featureTourPage).toContain("пока он не выбран, переключатели отключены");
     expect(featureTourPage).toContain("crewSlug: ownCrewSlug");
     expect(featureTourPage).toContain("activations?crewSlug=");
   });
