@@ -68,6 +68,68 @@ describe("Task 45/46: ownership gate (slimmed)", () => {
     expect(loader).toContain("fleetRequestIdRef.current");
   });
 
+  it("vehicle API writes require signed identity and owner/crew authorization", () => {
+    const src = read("app/api/cars/route.ts");
+    expect(src).toContain("resolveServerActorUserId");
+    expect(src).toContain("await canManageVehicle(actorUserId, existing)");
+    expect(src).toContain("await canManageCrew(actorUserId, crew)");
+    expect(src).toContain("owner_id: existing ? existing.owner_id : targetCrew?.owner_id");
+    expect(src).toContain("owner_id/crew_id are never patchable");
+    expect(src).toContain('const allowedKeys = ["make", "model", "description", "image_url", "rent_link", "daily_price", "specs", "is_test_result", "type"] as const;');
+    expect(src).not.toContain("upsertRow");
+  });
+
+  it("vehicle image uploads are limited to approved buckets and authorized resources", () => {
+    const upload = read("app/api/cars/upload-image/route.ts");
+    const form = read("components/CarSubmissionForm.tsx");
+    expect(upload).toContain('new Set(["carpix", "character-images"])');
+    expect(upload).toContain("resolveServerActorUserId({ claimedActorUserId, initData })");
+    expect(upload).toContain("canManageVehicle(supabaseAdmin, actorUserId, vehicle)");
+    expect(upload).toContain("isPlatformAdmin(supabaseAdmin, actorUserId)");
+    expect(upload).toContain("const MAX_BYTES = 4 * 1024 * 1024");
+    expect(form).toContain('fd.append("crewId", crewId ?? "")');
+    expect(form).toContain("actorUserId: ownerId, initData: getTelegramInitData()");
+    expect(form).toContain("crew_id: crewId ?? vehicleToEdit?.crew_id ?? null");
+  });
+
+  it("review KPIs distinguish pending moderation from the full review history", () => {
+    const runtime = read("app/franchize/actions-runtime.ts");
+    const start = runtime.indexOf("export async function getFranchizeRentalReviewsForModeration");
+    const end = runtime.indexOf("\nexport async function moderateRentalReview", start);
+    const action = runtime.slice(start, end);
+    expect(action).toContain('{ count: "exact", head: true }');
+    expect(action).toContain('.is("hidden_at", null)');
+    expect(action).toContain("totalCount: totalCountResult.count ?? 0");
+    expect(action).toContain("pendingCount: pendingCountResult.count ?? 0");
+    const client = read("app/franchize/components/FranchizeAdminClient.tsx");
+    expect(client).toContain("reviewsPendingCount");
+    expect(client).toContain("reviewsTotalCount");
+  });
+
+  it("price quick editor handles failed loads and rejects negative prices", () => {
+    const src = read("app/franchize/components/FranchizePriceQuickEditor.tsx");
+    const start = src.indexOf("const loadFleet = useCallback");
+    const end = src.indexOf("\n  }, [crew.id", start);
+    const loader = src.slice(start, end);
+    expect(loader).toContain("try {");
+    expect(loader).toContain("finally {");
+    expect(loader).toContain("fleetRequestIdRef.current");
+    expect(src).toContain("!Number.isFinite(Number(v)) || Number(v) < 0");
+    expect(src).toContain("disabled={Boolean(savingId)}");
+  });
+
+  it("editable vehicle inventory cannot be read by impersonating another user", () => {
+    const actions = read("app/rentals/actions.ts");
+    const start = actions.indexOf("export async function getEditableVehiclesForUser");
+    const end = actions.indexOf("\n// VVV", start);
+    const body = actions.slice(start, end);
+    expect(body).toContain("resolveServerActorUserId({ claimedActorUserId: userId, initData })");
+    expect(body).toContain("if (actorUserId !== userId && !isPlatformAdmin)");
+    expect(body).toContain(".in('role', ['owner', 'admin', 'co_owner'])");
+    expect(read("app/admin/page.tsx")).toContain("getEditableVehiclesForUser(userId, getTelegramInitData())");
+    expect(read("app/franchize/components/FranchizePriceQuickEditor.tsx")).toContain("getEditableVehiclesForUser(dbUser.user_id, getTelegramInitData())");
+  });
+
   it("profile dropdown: canViewCrewLinks honours membership admins", () => {
     const src = read("app/franchize/components/FranchizeProfileButton.tsx");
     expect(src).toContain(

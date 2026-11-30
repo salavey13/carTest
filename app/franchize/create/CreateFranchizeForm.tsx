@@ -197,18 +197,18 @@ export default function CreateFranchizeForm({ initialSlug = "" }: { initialSlug?
   // Drafts are isolated by the last successfully loaded crew, not by the
   // editable lookup field. Typing another slug must never copy one crew's
   // unsaved config into another crew's draft.
-  const draftKeyForSlug = (slug: string) => `franchize-config-draft:${actorUserId || "anonymous"}:${slug.trim().toLowerCase()}`;
+  const draftKeyForSlug = useCallback((slug: string) => `franchize-config-draft:${actorUserId || "anonymous"}:${slug.trim().toLowerCase()}`, [actorUserId]);
   const skipNextDraftWriteRef = useRef(false);
   useEffect(() => {
     const slug = loadedSlug;
-    if (!actorUserId || !slug || form.slug.trim().toLowerCase() !== slug || isLoadingConfig || skipNextDraftWriteRef.current) {
+    if (!actorUserId || !slug || form.slug.trim().toLowerCase() !== slug || skipNextDraftWriteRef.current) {
       if (skipNextDraftWriteRef.current) skipNextDraftWriteRef.current = false;
       return;
     }
     try {
       localStorage.setItem(draftKeyForSlug(slug), JSON.stringify(form));
     } catch { /* storage full or disabled */ }
-  }, [form, isLoadingConfig, loadedSlug, actorUserId]);
+  }, [form, loadedSlug, actorUserId, draftKeyForSlug]);
   // Keep the first render identical on server and client; query-derived stage
   // changes happen after hydration through initialSlug below.
   const [stage, setStage] = useState<Stage>("create");
@@ -532,10 +532,14 @@ export default function CreateFranchizeForm({ initialSlug = "" }: { initialSlug?
     } finally {
       if (requestId === loadRequestIdRef.current) setIsLoadingConfig(false);
     }
-  }, [actorUserId, lookupSlug]);
+  }, [actorUserId, lookupSlug, draftKeyForSlug]);
 
   const onSave = () => {
     if (isSaving) return;
+    if (isLoadingConfig) {
+      setMessage("Дождитесь завершения загрузки настроек экипажа.");
+      return;
+    }
     if (!actorUserId || !canEdit) {
       setMessage("Режим просмотра: сохранять может владелец, администратор экипажа или администратор платформы.");
       return;
@@ -1066,7 +1070,7 @@ export default function CreateFranchizeForm({ initialSlug = "" }: { initialSlug?
       )}
 
       <div className="flex flex-wrap items-center gap-3">
-        <button type="button" className="rounded-xl px-4 py-2 text-sm font-semibold disabled:opacity-60" style={{ backgroundColor: ui.accent, color: ui.accentText }} disabled={isSaving || !canEdit} onClick={onSave}>{canEdit ? "Сохранить в Supabase" : "Read-only"}</button>
+        <button type="button" className="rounded-xl px-4 py-2 text-sm font-semibold disabled:opacity-60" style={{ backgroundColor: ui.accent, color: ui.accentText }} disabled={isSaving || isLoadingConfig || !canEdit} onClick={onSave}>{canEdit ? "Сохранить в Supabase" : "Read-only"}</button>
         <p className="text-sm" style={{ color: ui.muted }} aria-live="polite">{isSaving || isLoadingConfig ? "Обрабатываю..." : message}</p>
       </div>
       {Object.keys(fieldErrors).length > 0 && (

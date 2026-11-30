@@ -19,6 +19,7 @@ import {
   specToEditable,
 } from "@/lib/spec-serializer";
 import type { Database } from "@/types/database.types";
+import { getTelegramInitData } from "@/lib/telegram-webapp-init-data";
 
 type VehicleData = Partial<Database["public"]["Tables"]["cars"]["Row"]>;
 
@@ -32,6 +33,7 @@ type GalleryItem = { id: string; url: string };
 
 interface Props {
   ownerId?: string | null;
+  crewId?: string | null;
   vehicleToEdit?: VehicleData | null;
   onSuccess?: (row?: any) => void;
 }
@@ -39,7 +41,7 @@ interface Props {
 const RANDOM_UNSPLASH = (seed = "") =>
   `https://source.unsplash.com/random/1200x800/?cyber,${encodeURIComponent(seed)}&sig=${Date.now() % 100000}`;
 
-export function CarSubmissionForm({ ownerId = null, vehicleToEdit = null, onSuccess }: Props) {
+export function CarSubmissionForm({ ownerId = null, crewId = null, vehicleToEdit = null, onSuccess }: Props) {
   const formId = useId();
   const isEdit = !!vehicleToEdit;
 
@@ -345,9 +347,15 @@ export function CarSubmissionForm({ ownerId = null, vehicleToEdit = null, onSucc
       // random UUID filename, making it impossible to find/reuse images by item id)
       const rawMake = make || (type === "blog" ? (specsObject.title ?? "blog") : "unknown");
       const rawModel = model || (type === "blog" ? (specsObject.slug ?? `blog-${Date.now()}`) : `item-${Date.now()}`);
+      const safeIdPart = (value: string) => value
+        .normalize("NFKC")
+        .toLowerCase()
+        .replace(/[^\p{L}\p{N}_-]+/gu, "-")
+        .replace(/^-+|-+$/g, "")
+        .slice(0, 48) || "item";
       const targetId = isEdit && vehicleToEdit?.id
         ? vehicleToEdit.id
-        : `${String(rawMake).toLowerCase().replace(/\s+/g, "-")}-${String(rawModel).toLowerCase().replace(/\s+/g, "-")}-${uuidv4().slice(0, 8)}`;
+        : `${safeIdPart(String(rawMake))}-${safeIdPart(String(rawModel))}-${uuidv4().slice(0, 8)}`;
 
       if (imageFile) {
         // Compress image client-side before upload (max 1400px, quality 0.70)
@@ -362,6 +370,10 @@ export function CarSubmissionForm({ ownerId = null, vehicleToEdit = null, onSucc
         fd.append("bucket", "carpix");
         fd.append("path", `${targetId}/image_1.jpg`);
         fd.append("upsert", "true");
+        fd.append("actorUserId", ownerId ?? "");
+        fd.append("ownerId", ownerIdState ?? "");
+        fd.append("crewId", crewId ?? "");
+        fd.append("initData", getTelegramInitData());
         const upResp = await fetch("/api/cars/upload-image", { method: "POST", body: fd });
         let up: { success: boolean; publicUrl?: string; error?: string } | null = null;
         try { up = upResp.ok ? await upResp.json() : null; } catch { up = null; }
@@ -391,6 +403,7 @@ export function CarSubmissionForm({ ownerId = null, vehicleToEdit = null, onSucc
         is_test_result: Boolean(isTest),
         type: type,
         owner_id: ownerIdState ?? null,
+        crew_id: crewId ?? vehicleToEdit?.crew_id ?? null,
       };
 
       if (isEdit && vehicleToEdit?.id) {
@@ -402,7 +415,7 @@ export function CarSubmissionForm({ ownerId = null, vehicleToEdit = null, onSucc
         const response = await fetch(`/api/cars?id=${encodeURIComponent(vehicleToEdit.id)}`, {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload),
+          body: JSON.stringify({ ...payload, actorUserId: ownerId, initData: getTelegramInitData() }),
         });
         const result = await response.json().catch(() => ({}));
         if (!response.ok || !result.success) {
@@ -424,6 +437,9 @@ export function CarSubmissionForm({ ownerId = null, vehicleToEdit = null, onSucc
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             id,
+            actorUserId: ownerId,
+            initData: getTelegramInitData(),
+            crew_id: crewId ?? null,
             type: payload.type,
             title: payload.model, // API expects `title` (mapped to model column)
             description: payload.description,

@@ -9,6 +9,7 @@
 import { useEffect, useState, useCallback, Suspense, useMemo } from "react";
 import { useSearchParams, useRouter } from 'next/navigation';
 import { useAppContext } from "@/contexts/AppContext";
+import { getTelegramInitData } from "@/lib/telegram-webapp-init-data";
 import { CarSubmissionForm } from "@/components/CarSubmissionForm";
 import { QuickSetWebhookButton } from "@/components/QuickSetWebhookButton";
 import Link from "next/link";
@@ -256,7 +257,7 @@ function AdminPageContent() {
   const fetchUserVehicles = useCallback(async (userId: string) => {
     setIsFetchingVehicles(true);
     try {
-      const { data, error, success } = await getEditableVehiclesForUser(userId);
+      const { data, error, success } = await getEditableVehiclesForUser(userId, getTelegramInitData());
       
       if (!success || error) {
         throw new Error(error || "Не удалось получить список техники.");

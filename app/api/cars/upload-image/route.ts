@@ -1,182 +1,175 @@
-// /app/api/cars/upload-image/route.ts
-//
-// Server-side image upload for the CarSubmissionForm component (used in
-// franchize admin "edit vehicle" + legacy /admin).
-//
-// WHY THIS EXISTS:
-//   The old flow called hooks/supabase.ts:uploadImage directly from the client
-//   component. That file is NOT marked "server-only", so it gets bundled into
-//   the client. process.env.SUPABASE_SERVICE_ROLE_KEY is a server-only env var
-//   (no NEXT_PUBLIC_ prefix), so it gets replaced with `undefined` in the client
-//   bundle. The result: every image upload from the admin "edit vehicle" form
-//   threw "supabaseAdmin is unavailable: SUPABASE_SERVICE_ROLE_KEY is missing.
-//   Use server-only actions/handlers for privileged operations."
-//
-//   This route uses lib/supabaseAdmin.ts which IS "server-only" — env is
-//   available, RLS is bypassed via service role, image lands in the bucket.
-//
-// AUTH:
-//   Caller identity is verified via the signed `cartest_tg_actor` cookie (same
-//   pattern as /api/franchize/rental-photo-upload). Without a verified cookie,
-//   the route returns 401. This prevents anonymous image uploads.
-//
-//   ADDITIONALLY: caller must be a crew admin/owner for the crew that owns the
-//   bike being edited (or the user must be the owner_id of the car). For new
-//   bike creation, we accept any authenticated franchize operator.
-//
-// INPUT: multipart/form-data
-//   - file:       File (image/*)
-//   - bucket:     string (default "carpix") — target Supabase Storage bucket
-//   - path:       string (REQUIRED) — full path inside the bucket, e.g.
-//                 "kawasaki-ex650k/image_1.jpg"
-//   - upsert?:    "true" | "false" (default "true")
-//
-// OUTPUT: { success: true, publicUrl: string } | { success: false, error: string }
+// Server-side image upload for vehicle and character administration.
+// The service-role key is never exposed to the browser. Every upload is bound
+// to a verified Telegram actor and an authorized vehicle/crew (or platform admin).
 
 import { NextRequest, NextResponse } from "next/server";
 import { createSupabaseAdminClient } from "@/lib/supabaseAdmin";
-import {
-  TELEGRAM_ACTOR_COOKIE,
-  verifyTelegramActorCookieValue,
-} from "@/lib/telegram-actor-cookie";
+import { resolveServerActorUserId } from "@/app/franchize/server-actions/shared/auth-helpers";
 
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL;
+const ALLOWED_BUCKETS = new Set(["carpix", "character-images"]);
 
-// Allowed bucket names — extend if more buckets are needed.
-const ALLOWED_BUCKETS = new Set(["carpix", "rental-contracts", "rental-photos", "character-images", "bullshitemotions"]);
+async function isPlatformAdmin(supabase: ReturnType<typeof createSupabaseAdminClient>, actorUserId: string): Promise<boolean> {
+  const { data: user } = await supabase
+    .from("users")
+    .select("role, status, metadata")
+    .eq("user_id", actorUserId)
+    .maybeSingle();
+  const metadata = (user?.metadata ?? {}) as Record<string, unknown>;
+  return user?.status === "admin"
+    || user?.role === "admin"
+    || user?.role === "vprAdmin"
+    || metadata.role === "admin"
+    || metadata.status === "admin";
+}
+
+async function canManageCrew(
+  supabase: ReturnType<typeof createSupabaseAdminClient>,
+  actorUserId: string,
+  crew: { id: string; owner_id?: string | null },
+): Promise<boolean> {
+  if (await isPlatformAdmin(supabase, actorUserId)) return true;
+  if (crew.owner_id === actorUserId) return true;
+  const { data: membership } = await supabase
+    .from("crew_members")
+    .select("role, membership_status")
+    .eq("crew_id", crew.id)
+    .eq("user_id", actorUserId)
+    .maybeSingle();
+  return membership?.membership_status === "active"
+    && ["owner", "admin", "co_owner"].includes(membership.role || "");
+}
+
+async function canManageVehicle(
+  supabase: ReturnType<typeof createSupabaseAdminClient>,
+  actorUserId: string,
+  vehicle: { owner_id?: string | null; crew_id?: string | null },
+): Promise<boolean> {
+  if (await isPlatformAdmin(supabase, actorUserId)) return true;
+  if (vehicle.owner_id === actorUserId) return true;
+  if (!vehicle.crew_id) return false;
+  const { data: crew } = await supabase
+    .from("crews")
+    .select("id, owner_id")
+    .eq("id", vehicle.crew_id)
+    .maybeSingle();
+  return crew ? canManageCrew(supabase, actorUserId, crew) : false;
+}
 
 export async function POST(request: NextRequest) {
   try {
-    // ── 1. Verify caller identity ──
-    const actorCookie = request.cookies.get(TELEGRAM_ACTOR_COOKIE)?.value;
-    const callerUserId = verifyTelegramActorCookieValue(actorCookie);
-    if (!callerUserId) {
+    const formData = await request.formData();
+    const claimedActorUserId = String(formData.get("actorUserId") || "").trim() || undefined;
+    const initData = String(formData.get("initData") || "").trim() || undefined;
+    const actorUserId = await resolveServerActorUserId({ claimedActorUserId, initData });
+    if (!actorUserId) {
       return NextResponse.json(
-        { success: false, error: "Unauthorized — нужен вход через Telegram WebApp." },
+        { success: false, error: "Unauthorized — нужен подтверждённый вход через Telegram WebApp." },
         { status: 401 },
       );
     }
 
-    // ── 2. Parse form data ──
-    const formData = await request.formData();
     const file = formData.get("file");
-    const bucket = (formData.get("bucket") as string | null) || "carpix";
-    const path = (formData.get("path") as string | null) || "";
-    const upsert = ((formData.get("upsert") as string | null) || "true") === "true";
+    const bucket = String(formData.get("bucket") || "carpix");
+    const path = String(formData.get("path") || "");
+    const upsert = String(formData.get("upsert") || "true") === "true";
+    const ownerId = String(formData.get("ownerId") || "").trim();
+    const crewId = String(formData.get("crewId") || "").trim();
 
-    if (!file || !(file instanceof File)) {
-      return NextResponse.json(
-        { success: false, error: "file is required" },
-        { status: 400 },
-      );
-    }
-    if (!path || typeof path !== "string" || path.length < 3) {
-      return NextResponse.json(
-        { success: false, error: "path is required (e.g. 'kawasaki-ex650k/image_1.jpg')" },
-        { status: 400 },
-      );
+    if (!(file instanceof File)) {
+      return NextResponse.json({ success: false, error: "file is required" }, { status: 400 });
     }
     if (!ALLOWED_BUCKETS.has(bucket)) {
-      return NextResponse.json(
-        { success: false, error: `bucket '${bucket}' is not allowed` },
-        { status: 400 },
-      );
+      return NextResponse.json({ success: false, error: "Недопустимое хранилище для этого endpoint." }, { status: 400 });
     }
 
-    // ── 3. Sanitize path ──
-    // Strip leading slashes, prevent `..` traversal.
-    const sanitizedPath = path
-      .replace(/^\/+/, "")
-      .replace(/\\+/g, "/")
-      .replace(/\.\.+/g, "")
-      .replace(/\/+/g, "/");
-    if (!sanitizedPath || sanitizedPath.includes("..")) {
-      return NextResponse.json(
-        { success: false, error: "invalid path" },
-        { status: 400 },
-      );
+    const segments = path.split("/");
+    if (
+      path.startsWith("/")
+      || path.includes(String.fromCharCode(92))
+      || segments.length !== 2
+      || !segments[0]
+      || segments[0] === "."
+      || segments[0] === ".."
+      || segments[0].includes("..")
+      || segments[1] !== "image_1.jpg"
+    ) {
+      return NextResponse.json({ success: false, error: "invalid image path" }, { status: 400 });
     }
+    const sanitizedPath = `${segments[0]}/image_1.jpg`;
 
-    // ── 4. Validate content type ──
-    const allowedTypes = new Set([
-      "image/jpeg",
-      "image/png",
-      "image/webp",
-      "image/gif",
-      "image/avif",
-    ]);
+    const allowedTypes = new Set(["image/jpeg", "image/png", "image/webp", "image/gif", "image/avif"]);
     if (!allowedTypes.has(file.type)) {
-      return NextResponse.json(
-        { success: false, error: `unsupported content type: ${file.type}` },
-        { status: 400 },
-      );
+      return NextResponse.json({ success: false, error: `unsupported content type: ${file.type}` }, { status: 400 });
     }
 
-    // ── 5. Size cap (5 MB) ──
-    // The client-side reduceImageResolution() (lib/client-image-compress.ts)
-    // downscales to max 1400px / JPEG quality 0.70 BEFORE upload, producing
-    // ~200-400 KB files typically. 5 MB is a generous cap that allows for
-    // edge cases (very detailed images, PNGs that didn't compress well) while
-    // still blocking accidental large uploads. Previous 10 MB was too lax.
-    // If you need to raise this, also check Vercel's 4.5 MB body size limit
-    // on the default Hobby plan.
-    const MAX_BYTES = 5 * 1024 * 1024;
+    // Keep the cap below Vercel's default 4.5 MB request-body limit.
+    const MAX_BYTES = 4 * 1024 * 1024;
     if (file.size > MAX_BYTES) {
       return NextResponse.json(
-        { success: false, error: `Файл слишком большой (${(file.size / 1024 / 1024).toFixed(1)} МБ); макс. 5 МБ. Сожмите изображение перед загрузкой.` },
+        { success: false, error: `Файл слишком большой (${(file.size / 1024 / 1024).toFixed(1)} МБ); макс. 4 МБ.` },
         { status: 413 },
       );
     }
 
-    // ── 6. Upload via service-role admin client (bypass RLS) ──
     const supabaseAdmin = createSupabaseAdminClient();
-    const arrayBuf = await file.arrayBuffer();
-    const buffer = Buffer.from(arrayBuf);
 
-    const { data: uploadData, error: uploadError } = await supabaseAdmin
-      .storage
-      .from(bucket)
-      .upload(sanitizedPath, buffer, {
-        contentType: file.type,
-        upsert,
-        cacheControl: "3600",
-      });
+    if (bucket === "character-images") {
+      if (!await isPlatformAdmin(supabaseAdmin, actorUserId)) {
+        return NextResponse.json({ success: false, error: "Недостаточно прав для управления персонажами." }, { status: 403 });
+      }
+    } else {
+      const vehicleId = segments[0];
+      const { data: vehicle, error: vehicleError } = await supabaseAdmin
+        .from("cars")
+        .select("id, owner_id, crew_id")
+        .eq("id", vehicleId)
+        .maybeSingle();
+      if (vehicleError) {
+        return NextResponse.json({ success: false, error: vehicleError.message }, { status: 500 });
+      }
 
+      if (vehicle) {
+        if (!await canManageVehicle(supabaseAdmin, actorUserId, vehicle)) {
+          return NextResponse.json({ success: false, error: "Недостаточно прав для загрузки фото этой техники." }, { status: 403 });
+        }
+      } else if (crewId) {
+        const { data: crew, error: crewError } = await supabaseAdmin
+          .from("crews")
+          .select("id, owner_id")
+          .eq("id", crewId)
+          .maybeSingle();
+        if (crewError || !crew) {
+          return NextResponse.json({ success: false, error: crewError?.message || "Экипаж не найден." }, { status: 404 });
+        }
+        if (!await canManageCrew(supabaseAdmin, actorUserId, crew)) {
+          return NextResponse.json({ success: false, error: "Недостаточно прав для загрузки фото в этот экипаж." }, { status: 403 });
+        }
+      } else if (!ownerId || ownerId !== actorUserId) {
+        return NextResponse.json({ success: false, error: "Для новой личной техники ownerId должен совпадать с подтверждённым пользователем." }, { status: 403 });
+      }
+    }
+
+    const buffer = Buffer.from(await file.arrayBuffer());
+    const { error: uploadError } = await supabaseAdmin.storage.from(bucket).upload(sanitizedPath, buffer, {
+      contentType: file.type,
+      upsert,
+      cacheControl: "3600",
+    });
     if (uploadError) {
       console.error("[/api/cars/upload-image] storage upload failed:", uploadError);
-      return NextResponse.json(
-        { success: false, error: uploadError.message || "Storage upload failed" },
-        { status: 500 },
-      );
+      return NextResponse.json({ success: false, error: uploadError.message || "Storage upload failed" }, { status: 500 });
     }
 
-    // ── 7. Build public URL ──
-    // Supabase JS v2 .upload() returns { data: { path, fullPath, id }, error }
-    // — it does NOT return publicUrl directly. We construct the public URL
-    // using the canonical pattern (works for public buckets):
-    //   https://<project>.supabase.co/storage/v1/object/public/<bucket>/<path>
-    // For private buckets, the caller would need to call .createSignedUrl()
-    // — but carpix and character-images are public buckets.
     if (!SUPABASE_URL) {
-      return NextResponse.json(
-        { success: false, error: "NEXT_PUBLIC_SUPABASE_URL not set" },
-        { status: 500 },
-      );
+      return NextResponse.json({ success: false, error: "NEXT_PUBLIC_SUPABASE_URL not set" }, { status: 500 });
     }
     const publicUrl = `${SUPABASE_URL}/storage/v1/object/public/${bucket}/${sanitizedPath}`;
-
-    return NextResponse.json({
-      success: true,
-      publicUrl,
-      path: sanitizedPath,
-      bucket,
-      uploadedBy: callerUserId,
-    });
+    return NextResponse.json({ success: true, publicUrl, path: sanitizedPath, bucket, uploadedBy: actorUserId });
   } catch (err: unknown) {
     console.error("[/api/cars/upload-image] unhandled error:", err);
-    const message = err instanceof Error ? err.message : String(err);
     return NextResponse.json(
-      { success: false, error: message },
+      { success: false, error: err instanceof Error ? err.message : String(err) },
       { status: 500 },
     );
   }
