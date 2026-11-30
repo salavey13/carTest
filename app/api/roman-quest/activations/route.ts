@@ -5,7 +5,7 @@
 // the crew the session user OWNS — never the crew whose page he is browsing.
 //
 //   GET   → { crews, crewSlug, features, purchases } — list of owned crews,
- //           selected crew's flags plus
+//           selected crew's flags plus
 //           the session user's ⭐ purchase receipts (task165: paid vouchers).
 //   POST  { crewSlug, featureKey, value } → owner-only toggle; resolves the
 //           requested crew inside the authenticated owner's own crew list and validates the key
@@ -73,9 +73,8 @@ async function ownedCrews(userId: string): Promise<OwnedCrew[]> {
   }));
 }
 
-async function ownedCrew(userId: string, slug: string, crews?: OwnedCrew[]): Promise<OwnedCrew | null> {
-  const available = crews ?? await ownedCrews(userId);
-  if (slug) return available.find((crew) => crew.slug === slug) ?? null;
+async function ownedCrew(userId: string, slug: string): Promise<OwnedCrew | null> {
+  const available = await ownedCrews(userId);
   return available.find((crew) => crew.slug === slug) ?? null;
 }
 
