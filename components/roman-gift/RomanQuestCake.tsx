@@ -175,6 +175,9 @@ interface ActivationsPayload {
   crewSlug: string | null;
   features: Record<string, boolean>;
   purchases?: Record<string, { status?: string; applied?: boolean; price?: string }>;
+  crews?: Array<{ slug: string }>;
+  requiresCrewSelection?: boolean;
+  loadError?: boolean;
 }
 
 function useActivations(open: boolean) {
@@ -193,7 +196,7 @@ function useActivations(open: boolean) {
         if (!cancelled) setData(payload);
       })
       .catch(() => {
-        if (!cancelled) setData({ crewSlug: null, features: {}, purchases: {} });
+        if (!cancelled) setData({ crewSlug: null, features: {}, purchases: {}, loadError: true });
       });
     return () => {
       cancelled = true;
@@ -201,18 +204,28 @@ function useActivations(open: boolean) {
   }, [open]);
 
   const toggle = useCallback(
-    async (featureKey: string, value: boolean): Promise<boolean> => {
+    async (featureKey: string, value: boolean, crewSlug: string): Promise<boolean> => {
+      if (!crewSlug) return false;
       setSaving(true);
       setSaveError(false);
       try {
         const r = await fetch("/api/roman-quest/activations", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ featureKey, value }),
+          body: JSON.stringify({ featureKey, value, crewSlug }),
         });
         if (!r.ok) throw new Error(String(r.status));
         const payload = (await r.json()) as ActivationsPayload & { ok?: boolean };
-        if (payload.features) setData({ crewSlug: payload.crewSlug, features: payload.features, purchases: payload.purchases });
+        if (payload.features) {
+          setData((current) => ({
+            ...(current || { crews: [] }),
+            crewSlug: payload.crewSlug,
+            features: payload.features,
+            purchases: payload.purchases,
+            requiresCrewSelection: false,
+            loadError: false,
+          }));
+        }
         return true;
       } catch {
         setSaveError(true);
@@ -300,10 +313,10 @@ export function RomanQuestCake({ stop: stopProp, riddle, nextHref, nextLabel, fe
   const handleOwnerToggle = useCallback(() => {
     if (!feature || !menuFlagOn || !ownerCanActivate || !activations.data?.crewSlug || activations.saving) return;
     const nextValue = featureFlag !== "on";
-    void activations.toggle(feature.key, nextValue).then((saved) => {
+    void activations.toggle(feature.key, nextValue, ownerCrewSlug).then((saved) => {
       if (saved) router.refresh();
     });
-  }, [activations, feature, featureFlag, ownerCanActivate, menuFlagOn, router]);
+  }, [activations, feature, featureFlag, ownerCanActivate, menuFlagOn, ownerCrewSlug, router]);
 
   // task165: REAL Telegram-Stars purchase — the server action sends the
   // invoice; the webhook grants the activation on successful_payment.
@@ -466,6 +479,19 @@ export function RomanQuestCake({ stop: stopProp, riddle, nextHref, nextLabel, fe
                   </label>
                 ) : isOwner && activations.data?.crewSlug ? (
                   <p className="text-xs text-stone-500">Эта страница доступна для активации только экипажу VIP BIKE.</p>
+                ) : isOwner && activations.data?.requiresCrewSelection ? (
+                  <p className="text-xs leading-relaxed text-stone-400">
+                    У вас несколько экипажей.{" "}
+                    <Link href="/gift/roman-quest" className="text-sky-300 underline underline-offset-2">
+                      Выберите экипаж в настройках фича-тура →
+                    </Link>
+                  </p>
+                ) : isOwner && activations.data?.loadError ? (
+                  <p role="alert" className="text-xs text-red-300">
+                    Не удалось загрузить настройки экипажа. Закройте тур и откройте его ещё раз.
+                  </p>
+                ) : isOwner && activations.data ? (
+                  <p className="text-xs text-stone-500">Не найден экипаж, которым вы владеете. Откройте настройки фича-тура.</p>
                 ) : isOwner ? (
                   <p className="text-xs text-stone-500">Загружаю галочки активации…</p>
                 ) : paidApplied ? (
