@@ -169,6 +169,11 @@ export function FranchizeAdminClient({
   const [activeAdminSection, setActiveAdminSection] = useState("fleet");
 
   const slug = initialSlug?.trim() || "vip-bike";
+  const currentScopeRef = useRef({ slug, userId: dbUser?.user_id });
+
+  useEffect(() => {
+    currentScopeRef.current = { slug, userId: dbUser?.user_id };
+  }, [slug, dbUser?.user_id]);
 
   useEffect(() => {
     selectedVehicleRef.current = selectedVehicle;
@@ -352,6 +357,10 @@ export function FranchizeAdminClient({
           actorUserId: dbUser.user_id,
           initData: getTelegramInitData(),
         });
+        if (
+          currentScopeRef.current.slug !== slug ||
+          currentScopeRef.current.userId !== dbUser.user_id
+        ) return;
         if (!result.success) {
           toast.error(result.error || "Retry не выполнен");
           return;
@@ -359,7 +368,12 @@ export function FranchizeAdminClient({
         toast.success(`Retry отправлен для заказа #${orderId}`);
         void loadFailedNotifications();
       } catch (error) {
-        toast.error(error instanceof Error ? error.message : "Retry не выполнен");
+        if (
+          currentScopeRef.current.slug === slug &&
+          currentScopeRef.current.userId === dbUser.user_id
+        ) {
+          toast.error(error instanceof Error ? error.message : "Retry не выполнен");
+        }
       } finally {
         setRetryingOrderId(null);
       }
@@ -454,6 +468,10 @@ export function FranchizeAdminClient({
           reviewId,
           hidden,
         });
+        if (
+          currentScopeRef.current.slug !== slug ||
+          currentScopeRef.current.userId !== dbUser.user_id
+        ) return;
         if (!result.success) {
           toast.error(result.error || "Не удалось обновить отзыв");
           return;
@@ -461,7 +479,12 @@ export function FranchizeAdminClient({
         toast.success(hidden ? "Отзыв скрыт" : "Отзыв возвращён");
         void loadReviews();
       } catch (error) {
-        toast.error(error instanceof Error ? error.message : "Не удалось обновить отзыв");
+        if (
+          currentScopeRef.current.slug === slug &&
+          currentScopeRef.current.userId === dbUser.user_id
+        ) {
+          toast.error(error instanceof Error ? error.message : "Не удалось обновить отзыв");
+        }
       } finally {
         setModeratingReviewId(null);
       }
