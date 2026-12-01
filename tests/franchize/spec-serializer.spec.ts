@@ -100,6 +100,53 @@ describe("specFromEditable — edited rows", () => {
   });
 });
 
+describe("metadata jsonb regression", () => {
+  it("nested metadata stays a real object when another spec field is edited", () => {
+    const metadata = {
+      franchize: {
+        storage: { enabled: true, address: "North garage", prices: [1200, 1800] },
+        flags: { featured: true },
+      },
+    };
+    const editable = specToEditable(metadata);
+    expect(editable.isComplex).toBe(true);
+    expect(editable.text).not.toContain("[object Object]");
+    expect(JSON.parse(editable.text)).toEqual(metadata);
+
+    // Simulate saving after changing an unrelated field: metadata is untouched.
+    expect(specFromEditable({
+      key: "metadata",
+      text: editable.text,
+      isComplex: editable.isComplex,
+      isDirty: false,
+      rawValue: metadata,
+    })).toBe(metadata);
+  });
+
+  it("edited nested metadata JSON is parsed back as an object, not a string", () => {
+    const saved = specFromEditable({
+      key: "metadata",
+      text: JSON.stringify({ franchize: { storage: { enabled: false, address: "New address" } } }, null, 2),
+      isComplex: true,
+      isDirty: true,
+      rawValue: { franchize: { storage: { enabled: true } } },
+    });
+    expect(saved).toEqual({ franchize: { storage: { enabled: false, address: "New address" } } });
+    expect(typeof saved).toBe("object");
+    expect(Array.isArray(saved)).toBe(false);
+  });
+
+  it("malformed metadata JSON fails closed with the metadata field named", () => {
+    expect(() => specFromEditable({
+      key: "metadata",
+      text: '{"franchize": ',
+      isComplex: true,
+      isDirty: true,
+      rawValue: { franchize: { storage: { enabled: true } } },
+    })).toThrowError(/metadata.*некорректный JSON/);
+  });
+});
+
 describe("specFromNewRow — operator-typed rows", () => {
   it("obvious JSON objects/arrays are parsed", () => {
     expect(specFromNewRow("modes", '{ "eco": 1, "sport": 2 }')).toEqual({ eco: 1, sport: 2 });
