@@ -186,6 +186,8 @@ export function FranchizeAdminClient({
     setSelectedVehicle(null);
     setFleet([]);
     setFleetLoaded(false);
+    setLoadingFleet(false);
+    setFleetAccessDenied(false);
     setFailedNotifications([]);
     setReviews([]);
     setReviewsTotalCount(0);
