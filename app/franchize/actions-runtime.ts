@@ -1001,9 +1001,21 @@ export async function getFranchizeBySlug(slug: string): Promise<FranchizeBySlugR
         // fallback на витрину экипажа; валидный внутренний путь (например
         // /salavey13 у SLY13) проходит как есть.
         logoHref: (() => {
-          const rawLogoHref = readPath(franchize, ["header", "logoHref"], `/franchize/${crew.slug ?? safeSlug}`);
+          const rawLogoHref = String(
+            readPath(franchize, ["header", "logoHref"], `/franchize/${crew.slug ?? safeSlug}`) ?? "",
+          ).trim();
           const crewCatalogPath = `/franchize/${crew.slug ?? safeSlug}`;
-          if (rawLogoHref.trim() === "" || rawLogoHref === "/" || !rawLogoHref.startsWith("/")) {
+          // Only same-origin absolute paths are valid. In particular, reject
+          // protocol-relative //host URLs (they also start with "/") and
+          // backslashes, which browsers may normalize as URL separators.
+          if (
+            !rawLogoHref ||
+            rawLogoHref === "/" ||
+            !rawLogoHref.startsWith("/") ||
+            rawLogoHref.startsWith("//") ||
+            rawLogoHref.includes("\\") ||
+            /[\x00-\x1F\x7F]/.test(rawLogoHref)
+          ) {
             return crewCatalogPath;
           }
           return rawLogoHref;
