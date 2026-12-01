@@ -228,7 +228,27 @@ export async function handleWebhookProxy(update: any) {
         if (claimError) {
           throw new Error(`Feature-tour invoice claim failed: ${claimError.message}`);
         }
-        if (!claimedInvoice) {
+        let activeClaim = claimedInvoice;
+        if (!activeClaim) {
+          // Recover a worker that crashed after claiming but before marking
+          // the invoice paid. A fresh processing lease is never stolen, so
+          // simultaneous Telegram retries still have a single handler.
+          const staleBefore = new Date(Date.now() - 10 * 60 * 1000).toISOString();
+          const { data: recoveredClaim, error: recoveryError } = await supabaseAdmin
+            .from("invoices")
+            .update({ status: "processing", updated_at: new Date().toISOString() })
+            .eq("id", invoice_payload)
+            .eq("status", "processing")
+            .lt("updated_at", staleBefore)
+            .select("id")
+            .maybeSingle();
+
+          if (recoveryError) {
+            throw new Error(`Feature-tour invoice recovery failed: ${recoveryError.message}`);
+          }
+          activeClaim = recoveredClaim;
+        }
+        if (!activeClaim) {
           logger.warn("Webhook Proxy: feature-tour invoice already claimed or processed", {
             invoice_payload,
             status: invoice.status,
