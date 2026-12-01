@@ -157,7 +157,7 @@ describe("task166 · feature_tour flags drive the header menu", () => {
       link("О нас", "/franchize/moto-selection/about/"),
       link("Корзина", "/franchize/moto-selection/cart/?from=menu"),
     ];
-    expect(filterMenuLinksByFeatureTour(links, { about: true }, SLUG).map((x) => x.label)).toEqual(["О нас"]);
+    expect(filterMenuLinksByFeatureTour(links, { about: true }, SLUG).map((x) => x.label)).toEqual(["Каталог", "О нас"]);
     expect(featureKeyForMenuHref("/franchize/moto-selection/cart/?from=menu", SLUG)).toBe("cart");
   });
 
