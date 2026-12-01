@@ -108,13 +108,16 @@ describe("discovery page — howtos + useful links", () => {
     expect(page).toContain("snap-x snap-mandatory");
     expect(page).toContain("sm:grid-cols-3");
     for (const title of [
+      // Current howto set: expanded to cover the live business verticals.
       "Арендовать мото",
-      "Сдать байк на зимовку",
+      "Взять авто напрокат",
+      "Квартира посуточно",
+      "Снегоходы и зимовка",
+      "Сервис и запчасти",
+      "Ивенты под ключ",
       "Создать свой экипаж",
       "Попасть на Live-карту",
       "Рукопожатия и круги",
-      // task 123: the fake /leaderboard is gone — the howto now sells the wall
-      // + the live map instead of a rating page that never had real data.
       "Стена и живая карта",
     ]) {
       expect(page).toContain(title);
