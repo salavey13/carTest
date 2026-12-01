@@ -125,11 +125,19 @@ export function FranchizeAdminClient({
   const [fleet, setFleet] = useState<Vehicle[]>([]);
   const fleetRequestIdRef = useRef(0);
   const [selectedVehicle, setSelectedVehicle] = useState<Vehicle | null>(null);
+  const selectedVehicleRef = useRef<Vehicle | null>(null);
+  const [isVehicleEditorExpanded, setIsVehicleEditorExpanded] = useState(Boolean(editId));
   const [filterType, setFilterType] = useState<"all" | "bike" | "car" | "equipment" | "service">("all");
   const [loadingFleet, setLoadingFleet] = useState(false);
   // U1: track last refresh time for "обновлено Xс назад" display
   const [lastRefreshedAt, setLastRefreshedAt] = useState<number | null>(null);
+  const [lastDashboardRefreshAt, setLastDashboardRefreshAt] = useState<number | null>(null);
+  const [refreshingDashboard, setRefreshingDashboard] = useState(false);
+  const dashboardRefreshLockRef = useRef(false);
   const [nowTick, setNowTick] = useState(Date.now());
+  const failedNotificationsRequestRef = useRef(0);
+  const reviewsRequestRef = useRef(0);
+  const successfulRentalsRequestRef = useRef(0);
   // U2: track whether fleet load has completed (for empty state)
   const [fleetLoaded, setFleetLoaded] = useState(false);
   // M4: debounced fleet search
@@ -158,8 +166,47 @@ export function FranchizeAdminClient({
   const [moderatingReviewId, setModeratingReviewId] = useState<string | null>(
     null,
   );
+  const [activeAdminSection, setActiveAdminSection] = useState("fleet");
 
   const slug = initialSlug?.trim() || "vip-bike";
+  const currentScopeRef = useRef({ slug, userId: dbUser?.user_id });
+
+  useEffect(() => {
+    currentScopeRef.current = { slug, userId: dbUser?.user_id };
+  }, [slug, dbUser?.user_id]);
+
+  useEffect(() => {
+    selectedVehicleRef.current = selectedVehicle;
+  }, [selectedVehicle]);
+
+  // Route params can change while Next reuses this client component. Clear the
+  // previous crew's data and invalidate its in-flight reads before new loaders
+  // start; never briefly show crew A's admin data under crew B's heading.
+  useEffect(() => {
+    fleetRequestIdRef.current += 1;
+    failedNotificationsRequestRef.current += 1;
+    reviewsRequestRef.current += 1;
+    successfulRentalsRequestRef.current += 1;
+    selectedVehicleRef.current = null;
+    setSelectedVehicle(null);
+    setFleet([]);
+    setFleetLoaded(false);
+    setLoadingFleet(false);
+    setFleetAccessDenied(false);
+    setFailedNotifications([]);
+    setReviews([]);
+    setReviewsTotalCount(0);
+    setReviewsPendingCount(0);
+    setSuccessfulRentals([]);
+    setSuccessfulRentalsTotalCount(0);
+    setLastRefreshedAt(null);
+    setLastDashboardRefreshAt(null);
+    setActiveAdminSection("fleet");
+  }, [slug, dbUser?.user_id]);
+
+  useEffect(() => {
+    if (editId) setIsVehicleEditorExpanded(true);
+  }, [editId]);
 
   // Is current user a crew admin (can edit fleet)?
   const isCrewFleetAdmin = useMemo(() => {
@@ -180,7 +227,7 @@ export function FranchizeAdminClient({
   const [fleetAccessDenied, setFleetAccessDenied] = useState(false);
 
   const loadFleet = useCallback(async () => {
-    if (!dbUser?.user_id || !crew?.slug) return;
+    if (!dbUser?.user_id || !crew?.slug) return false;
 
     if (!canManageCrewFleet) {
       if (userCrewMembershipsLoaded) {
@@ -191,7 +238,7 @@ export function FranchizeAdminClient({
         setFleetLoaded(true);
         setLoadingFleet(false);
       }
-      return;
+      return false;
     }
 
     const requestId = ++fleetRequestIdRef.current;
@@ -201,12 +248,12 @@ export function FranchizeAdminClient({
     try {
       // The server action independently verifies the signed actor and crew role.
       const res = await getCrewVehicles(crew.slug, dbUser.user_id, getTelegramInitData());
-      if (requestId !== fleetRequestIdRef.current) return;
+      if (requestId !== fleetRequestIdRef.current) return false;
 
       if (!res.success) {
         setFleetLoaded(true);
         toast.error(res.error || "Не удалось загрузить технику");
-        return;
+        return false;
       }
 
       const scoped = (res.data || []).filter(
@@ -216,20 +263,27 @@ export function FranchizeAdminClient({
       setFleet(scoped);
       setFleetLoaded(true);
 
-      if (editId) {
-        const found = scoped.find((item) => item.id === editId) || null;
+      const selectedId = editId || selectedVehicleRef.current?.id || null;
+      if (selectedId) {
+        const found = scoped.find((item) => item.id === selectedId) || null;
         setSelectedVehicle(found);
         if (!found) {
-          toast.info("Карточка из edit-параметра не найдена в текущем crew scope.");
+          toast.info(
+            editId === selectedId
+              ? "Карточка из edit-параметра не найдена в текущем crew scope."
+              : "Выбранная карточка больше не найдена в парке.",
+          );
         }
       } else {
         setSelectedVehicle(null);
       }
+      return true;
     } catch (error) {
       if (requestId === fleetRequestIdRef.current) {
         setFleetLoaded(true);
         toast.error(error instanceof Error ? error.message : "Не удалось загрузить технику");
       }
+      return false;
     } finally {
       if (requestId === fleetRequestIdRef.current) setLoadingFleet(false);
     }
@@ -267,22 +321,28 @@ export function FranchizeAdminClient({
   }, [userCrewMemberships, crew?.slug, dbUser?.user_id, loadFleet]);
 
   const loadFailedNotifications = useCallback(async () => {
-    if (!dbUser?.user_id) return;
+    if (!dbUser?.user_id) return false;
+    const requestId = ++failedNotificationsRequestRef.current;
     try {
       const result = await getFranchizeOrderNotificationFailures({
         slug,
         actorUserId: dbUser.user_id,
         initData: getTelegramInitData(),
       });
+      if (requestId !== failedNotificationsRequestRef.current) return false;
       if (!result.success) {
         toast.error(`Не удалось загрузить уведомления — ${result.error || "неизвестная ошибка"}`, {
           action: { label: "Попробовать снова", onClick: () => loadFailedNotifications() },
         });
-        return;
+        return false;
       }
       setFailedNotifications(result.items || []);
+      return true;
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Не удалось загрузить уведомления");
+      if (requestId === failedNotificationsRequestRef.current) {
+        toast.error(error instanceof Error ? error.message : "Не удалось загрузить уведомления");
+      }
+      return false;
     }
   }, [dbUser?.user_id, slug]);
 
@@ -297,6 +357,10 @@ export function FranchizeAdminClient({
           actorUserId: dbUser.user_id,
           initData: getTelegramInitData(),
         });
+        if (
+          currentScopeRef.current.slug !== slug ||
+          currentScopeRef.current.userId !== dbUser.user_id
+        ) return;
         if (!result.success) {
           toast.error(result.error || "Retry не выполнен");
           return;
@@ -304,7 +368,12 @@ export function FranchizeAdminClient({
         toast.success(`Retry отправлен для заказа #${orderId}`);
         void loadFailedNotifications();
       } catch (error) {
-        toast.error(error instanceof Error ? error.message : "Retry не выполнен");
+        if (
+          currentScopeRef.current.slug === slug &&
+          currentScopeRef.current.userId === dbUser.user_id
+        ) {
+          toast.error(error instanceof Error ? error.message : "Retry не выполнен");
+        }
       } finally {
         setRetryingOrderId(null);
       }
@@ -312,48 +381,80 @@ export function FranchizeAdminClient({
     [dbUser?.user_id, loadFailedNotifications, slug],
   );
   const loadSuccessfulRentals = useCallback(async () => {
-    if (!dbUser?.user_id) return;
+    if (!dbUser?.user_id) return false;
+    const requestId = ++successfulRentalsRequestRef.current;
     try {
       const result = await getFranchizeSuccessfulRentals({
         slug,
         actorUserId: dbUser.user_id,
         initData: getTelegramInitData(),
       });
+      if (requestId !== successfulRentalsRequestRef.current) return false;
       if (!result.success) {
         toast.error(`Не удалось загрузить завершённые аренды — ${result.error || "неизвестная ошибка"}`, {
           action: { label: "Попробовать снова", onClick: () => loadSuccessfulRentals() },
         });
-        return;
+        return false;
       }
       setSuccessfulRentals(result.items || []);
       setSuccessfulRentalsTotalCount(result.totalCount ?? result.items?.length ?? 0);
       setLastRefreshedAt(Date.now());
+      return true;
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Не удалось загрузить завершённые аренды");
+      if (requestId === successfulRentalsRequestRef.current) {
+        toast.error(error instanceof Error ? error.message : "Не удалось загрузить завершённые аренды");
+      }
+      return false;
     }
   }, [dbUser?.user_id, slug]);
 
   const loadReviews = useCallback(async () => {
-    if (!dbUser?.user_id) return;
+    if (!dbUser?.user_id) return false;
+    const requestId = ++reviewsRequestRef.current;
     try {
       const result = await getFranchizeRentalReviewsForModeration({
         slug,
         actorUserId: dbUser.user_id,
         initData: getTelegramInitData(),
       });
+      if (requestId !== reviewsRequestRef.current) return false;
       if (!result.success) {
         toast.error(`Не удалось загрузить отзывы — ${result.error || "неизвестная ошибка"}`, {
           action: { label: "Попробовать снова", onClick: () => loadReviews() },
         });
-        return;
+        return false;
       }
       setReviews(result.items || []);
       setReviewsTotalCount(result.totalCount ?? result.items?.length ?? 0);
       setReviewsPendingCount(result.pendingCount ?? 0);
+      return true;
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Не удалось загрузить отзывы");
+      if (requestId === reviewsRequestRef.current) {
+        toast.error(error instanceof Error ? error.message : "Не удалось загрузить отзывы");
+      }
+      return false;
     }
   }, [dbUser?.user_id, slug]);
+
+  const handleRefreshDashboard = useCallback(async () => {
+    if (dashboardRefreshLockRef.current) return;
+    dashboardRefreshLockRef.current = true;
+    setRefreshingDashboard(true);
+    try {
+      const results = await Promise.all([
+        loadFleet(),
+        loadSuccessfulRentals(),
+        loadReviews(),
+        loadFailedNotifications(),
+      ]);
+      if (results.every(Boolean)) {
+        setLastDashboardRefreshAt(Date.now());
+      }
+    } finally {
+      dashboardRefreshLockRef.current = false;
+      setRefreshingDashboard(false);
+    }
+  }, [loadFleet, loadSuccessfulRentals, loadReviews, loadFailedNotifications]);
 
   const handleModerateReview = useCallback(
     async (reviewId: string, hidden: boolean) => {
@@ -367,6 +468,10 @@ export function FranchizeAdminClient({
           reviewId,
           hidden,
         });
+        if (
+          currentScopeRef.current.slug !== slug ||
+          currentScopeRef.current.userId !== dbUser.user_id
+        ) return;
         if (!result.success) {
           toast.error(result.error || "Не удалось обновить отзыв");
           return;
@@ -374,7 +479,12 @@ export function FranchizeAdminClient({
         toast.success(hidden ? "Отзыв скрыт" : "Отзыв возвращён");
         void loadReviews();
       } catch (error) {
-        toast.error(error instanceof Error ? error.message : "Не удалось обновить отзыв");
+        if (
+          currentScopeRef.current.slug === slug &&
+          currentScopeRef.current.userId === dbUser.user_id
+        ) {
+          toast.error(error instanceof Error ? error.message : "Не удалось обновить отзыв");
+        }
       } finally {
         setModeratingReviewId(null);
       }
@@ -391,6 +501,16 @@ export function FranchizeAdminClient({
   }, [loadReviews]);
 
   useEffect(() => {
+    // Ignore responses that finish after this dashboard instance unmounts.
+    return () => {
+      failedNotificationsRequestRef.current += 1;
+      reviewsRequestRef.current += 1;
+      successfulRentalsRequestRef.current += 1;
+      fleetRequestIdRef.current += 1;
+    };
+  }, []);
+
+  useEffect(() => {
     void loadSuccessfulRentals();
     const intervalId = window.setInterval(() => {
       void loadSuccessfulRentals();
@@ -402,6 +522,29 @@ export function FranchizeAdminClient({
       window.clearInterval(tickId);
     };
   }, [loadSuccessfulRentals]);
+
+  useEffect(() => {
+    if (typeof IntersectionObserver === "undefined") return;
+    const sectionIds = ["fleet", "rentals", "vehicle-editor", "reviews", "delivery"];
+    const sections = sectionIds
+      .map((id) => document.getElementById(id))
+      .filter((section): section is HTMLElement => Boolean(section));
+    if (!sections.length) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
+        if (visible?.target instanceof HTMLElement) {
+          setActiveAdminSection(visible.target.id);
+        }
+      },
+      { rootMargin: "-120px 0px -65% 0px", threshold: 0 },
+    );
+    sections.forEach((section) => observer.observe(section));
+    return () => observer.disconnect();
+  }, [isLoading, canManageCrewFleet, userCrewMembershipsLoaded, dbUser?.user_id]);
 
   const visible = useMemo(
     () =>
@@ -464,6 +607,7 @@ export function FranchizeAdminClient({
   const handleQuickEditMissingVin = useCallback((vehicleId: string) => {
     const vehicle = fleet.find((v) => v.id === vehicleId) ?? null;
     setSelectedVehicle(vehicle);
+    setIsVehicleEditorExpanded(true);
     setTimeout(() => {
       const formEl = document.getElementById("vehicle-edit-form");
       if (formEl) {
@@ -574,6 +718,20 @@ export function FranchizeAdminClient({
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
+            <Button
+              type="button"
+              onClick={() => void handleRefreshDashboard()}
+              disabled={refreshingDashboard}
+              className="min-h-10 border px-4 py-2 text-sm font-semibold"
+              style={{
+                borderColor: "var(--fr-admin-accent)",
+                color: accentOn,
+                backgroundColor: "var(--fr-admin-accent)",
+                ...buttonFocus,
+              }}
+            >
+              {refreshingDashboard ? "Обновляем..." : "↻ Обновить всё"}
+            </Button>
             <FranchizeOperatorLinkButton href={`/franchize/${slug}/dashboard`} className="min-h-10 px-4 py-2">
               Заявки и продажи ↗
             </FranchizeOperatorLinkButton>
@@ -588,23 +746,42 @@ export function FranchizeAdminClient({
           <span><strong className="text-[var(--fr-admin-text)]">{successfulRentalsTotalCount}</strong> успешных аренд</span>
           <span><strong className="text-[var(--fr-admin-text)]">{reviewsPendingCount}</strong> отзывов на модерации</span>
           <span className="inline-flex items-center gap-1.5"><span className="h-1.5 w-1.5 rounded-full bg-emerald-400" /> Доступ к экипажу подтверждён</span>
+          {lastDashboardRefreshAt && (
+            <span>
+              Синхронизация: {new Intl.DateTimeFormat("ru-RU", { hour: "2-digit", minute: "2-digit" }).format(lastDashboardRefreshAt)}
+            </span>
+          )}
         </div>
       </section>
 
       <nav aria-label="Разделы админ-панели" className="flex gap-2 overflow-x-auto rounded-2xl border p-2"
         style={{ borderColor: "var(--fr-admin-border)", backgroundColor: "color-mix(in srgb, var(--fr-admin-bg) 88%, transparent)" }}>
         {[
-          ["#fleet", "Парк"],
-          ["#rentals", "Аренды"],
-          ["#vehicle-editor", "Редактор"],
-          ["#reviews", "Отзывы"],
-          ["#delivery", "Документы"],
-        ].map(([href, label]) => (
-          <a key={href} href={href} className="shrink-0 rounded-xl px-3 py-2 text-xs font-semibold transition hover:opacity-80 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
-            style={{ color: "var(--fr-admin-text)", backgroundColor: "color-mix(in srgb, var(--fr-admin-accent) 8%, transparent)", outlineColor: "var(--fr-admin-accent)" }}>
-            {label}
-          </a>
-        ))}
+          { id: "fleet", href: "#fleet", label: "Парк" },
+          { id: "rentals", href: "#rentals", label: "Аренды" },
+          { id: "vehicle-editor", href: "#vehicle-editor", label: "Редактор" },
+          { id: "reviews", href: "#reviews", label: "Отзывы" },
+          { id: "delivery", href: "#delivery", label: "Документы" },
+        ].map(({ id, href, label }) => {
+          const active = activeAdminSection === id;
+          return (
+            <a
+              key={id}
+              href={href}
+              aria-current={active ? "location" : undefined}
+              className="shrink-0 rounded-xl px-3 py-2 text-xs font-semibold transition hover:opacity-80 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+              style={{
+                color: active ? accentOn : "var(--fr-admin-text)",
+                backgroundColor: active
+                  ? "var(--fr-admin-accent)"
+                  : "color-mix(in srgb, var(--fr-admin-accent) 8%, transparent)",
+                outlineColor: "var(--fr-admin-accent)",
+              }}
+            >
+              {label}
+            </a>
+          );
+        })}
       </nav>
 
       <section id="fleet" className="scroll-mt-28 space-y-4">
@@ -690,28 +867,6 @@ export function FranchizeAdminClient({
         <FranchizeOperatorStatCard label="Экипировка" value={fleet.filter((v) => v.type === "equipment").length} compact />
         <FranchizeOperatorStatCard label="Услуги" value={fleet.filter((v) => v.type === "service").length} compact />
       </div>
-
-      {/* U1: "Last refreshed" + manual refresh button */}
-      {lastRefreshedAt && (
-        <div className="mt-1 flex items-center gap-2 text-[11px]" style={{ color: "var(--fr-admin-muted)" }}>
-          <span>
-            {(() => {
-              const secs = Math.floor((nowTick - lastRefreshedAt) / 1000);
-              if (secs < 60) return `Обновлено ${secs}с назад`;
-              const mins = Math.floor(secs / 60);
-              return `Обновлено ${mins}м назад`;
-            })()}
-          </span>
-          <button
-            type="button"
-            onClick={() => { void loadSuccessfulRentals(); void loadFleet(); }}
-            className="underline-offset-2 hover:underline"
-            style={{ color: "var(--fr-admin-accent)" }}
-          >
-            Обновить сейчас
-          </button>
-        </div>
-      )}
 
       {/* U2: Empty state when fleet is loaded but empty */}
       {fleetLoaded && fleet.length === 0 && !loadingFleet && (
@@ -913,6 +1068,26 @@ export function FranchizeAdminClient({
           </div>
         )}
       </FranchizeOperatorPanel>
+      {lastRefreshedAt && (
+        <div className="flex items-center gap-2 px-1 text-[11px]" style={{ color: "var(--fr-admin-muted)" }}>
+          <span>
+            {(() => {
+              const secs = Math.floor((nowTick - lastRefreshedAt) / 1000);
+              if (secs < 60) return `Аренды обновлены ${secs}с назад`;
+              const mins = Math.floor(secs / 60);
+              return `Аренды обновлены ${mins}м назад`;
+            })()}
+          </span>
+          <button
+            type="button"
+            onClick={() => void loadSuccessfulRentals()}
+            className="underline-offset-2 hover:underline"
+            style={{ color: "var(--fr-admin-accent)" }}
+          >
+            Обновить аренды
+          </button>
+        </div>
+      )}
       </section>
 
       <section id="vehicle-editor" className="scroll-mt-28 space-y-3">
@@ -929,13 +1104,14 @@ export function FranchizeAdminClient({
             <div className="mb-3 grid gap-2 sm:grid-cols-[minmax(0,1fr),auto]">
               <Select
                 value={selectedVehicle?.id ?? "new"}
-                onValueChange={(value) =>
+                onValueChange={(value) => {
                   setSelectedVehicle(
                     value === "new"
                       ? null
                       : (visible.find((vehicle) => vehicle.id === value) ?? null),
-                  )
-                }
+                  );
+                  setIsVehicleEditorExpanded(true);
+                }}
               >
                 <SelectTrigger
                   className="w-full border text-left"
@@ -960,7 +1136,10 @@ export function FranchizeAdminClient({
               <Button
                 type="button"
                 variant="outline"
-                onClick={() => setSelectedVehicle(null)}
+                onClick={() => {
+                  setSelectedVehicle(null);
+                  setIsVehicleEditorExpanded(true);
+                }}
                 className="w-full sm:w-auto"
               >
                 Новая запись
@@ -994,8 +1173,26 @@ export function FranchizeAdminClient({
                 </button>
               ))}
             </div>
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <p className="text-xs text-[var(--fr-admin-muted)]">
+                {selectedVehicle
+                  ? `Редактирование: ${selectedVehicle.make} ${selectedVehicle.model}`
+                  : "Новая карточка техники"}
+              </p>
+              <Button
+                type="button"
+                variant="outline"
+                className="h-9 text-xs"
+                aria-expanded={isVehicleEditorExpanded}
+                aria-controls="vehicle-edit-form"
+                onClick={() => setIsVehicleEditorExpanded((expanded) => !expanded)}
+              >
+                {isVehicleEditorExpanded ? "Свернуть форму" : "Открыть форму"}
+              </Button>
+            </div>
             <div
               id="vehicle-edit-form"
+              hidden={!isVehicleEditorExpanded}
               // FIX: Override Tailwind's CSS vars locally so CarSubmissionForm
               // (which uses bg-card/border-border/text-foreground classes) picks
               // up the crew's palette instead of the default dark theme.

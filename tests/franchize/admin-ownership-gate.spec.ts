@@ -37,7 +37,7 @@ describe("Task 45/46: ownership gate (slimmed)", () => {
     // membership check to settle and returns BEFORE the Supabase call
     expect(src).toContain("const canManageCrewFleet = isCrewFleetAdmin || userIsPlatformAdmin;");
     expect(src).toMatch(
-      /if \(!canManageCrewFleet\) \{[\s\S]{0,200}?if \(userCrewMembershipsLoaded\) \{[\s\S]{0,300}?setFleetAccessDenied\(true\);[\s\S]{0,200}?return;[\s\S]{0,200}?setFleetAccessDenied\(false\);[\s\S]{0,900}?await getCrewVehicles\(crew\.slug, dbUser\.user_id, getTelegramInitData\(\)\);/,
+      /if \(!canManageCrewFleet\) \{[\s\S]{0,200}?if \(userCrewMembershipsLoaded\) \{[\s\S]{0,300}?setFleetAccessDenied\(true\);[\s\S]{0,200}?return(?: false)?;[\s\S]{0,200}?setFleetAccessDenied\(false\);[\s\S]{0,900}?await getCrewVehicles\(crew\.slug, dbUser\.user_id, getTelegramInitData\(\)\);/,
     );
     // the gate text exists (renders instead of fleet data for non-admins)
     expect(src).toContain("Панель владельца экипажа недоступна");
@@ -57,8 +57,11 @@ describe("Task 45/46: ownership gate (slimmed)", () => {
     const navStart = src.indexOf('<nav aria-label="Разделы админ-панели"');
     const navEnd = src.indexOf("</nav>", navStart);
     const nav = src.slice(navStart, navEnd);
-    expect(nav.indexOf('["#fleet", "Парк"]')).toBeLessThan(nav.indexOf('["#rentals", "Аренды"]'));
-    expect(nav.indexOf('["#rentals", "Аренды"]')).toBeLessThan(nav.indexOf('["#vehicle-editor", "Редактор"]'));
+    expect(nav.indexOf('id: "fleet"')).toBeLessThan(nav.indexOf('id: "rentals"'));
+    expect(nav.indexOf('id: "rentals"')).toBeLessThan(nav.indexOf('id: "vehicle-editor"'));
+    expect(nav.indexOf('id: "vehicle-editor"')).toBeLessThan(nav.indexOf('id: "reviews"'));
+    expect(nav).toContain("aria-current={active ? \"location\" : undefined}");
+    expect(src).toContain("new IntersectionObserver(");
     expect(nav).toContain("focus-visible:outline");
     const loaderStart = src.indexOf("const loadFleet = useCallback");
     const loaderEnd = src.indexOf("\n  }, [crew?.id", loaderStart);
@@ -66,6 +69,31 @@ describe("Task 45/46: ownership gate (slimmed)", () => {
     expect(loader).toContain("try {");
     expect(loader).toContain("finally {");
     expect(loader).toContain("fleetRequestIdRef.current");
+  });
+
+  it("admin dashboard refreshes all panels and ignores stale panel responses", () => {
+    const src = read("app/franchize/components/FranchizeAdminClient.tsx");
+    expect(src).toContain("const handleRefreshDashboard = useCallback(async () => {");
+    expect(src).toContain("dashboardRefreshLockRef.current");
+    expect(src).toContain("Promise.all([");
+    expect(src).toContain("results.every(Boolean)");
+    expect(src).toContain("requestId !== failedNotificationsRequestRef.current");
+    expect(src).toContain("requestId !== reviewsRequestRef.current");
+    expect(src).toContain("requestId !== successfulRentalsRequestRef.current");
+    expect(src).toContain("currentScopeRef.current.slug !== slug");
+    expect(src).toContain("currentScopeRef.current.userId !== dbUser.user_id");
+    expect(src).toContain("aria-label=\"Разделы админ-панели\"");
+  });
+
+  it("vehicle editor is compact by default but opens for deep links and quick-fix actions", () => {
+    const src = read("app/franchize/components/FranchizeAdminClient.tsx");
+    expect(src).toContain("useState(Boolean(editId))");
+    expect(src).toContain("hidden={!isVehicleEditorExpanded}");
+    expect(src).toContain("setIsVehicleEditorExpanded(true)");
+    expect(src).toContain("const selectedId = editId || selectedVehicleRef.current?.id || null;");
+    expect(src).toContain("}, [slug, dbUser?.user_id]);");
+    expect(src).toContain("if (editId) setIsVehicleEditorExpanded(true);");
+    expect(src).toContain("aria-expanded={isVehicleEditorExpanded}");
   });
 
   it("vehicle API writes require signed identity and owner/crew authorization", () => {
@@ -77,6 +105,18 @@ describe("Task 45/46: ownership gate (slimmed)", () => {
     expect(src).toContain("owner_id/crew_id are never patchable");
     expect(src).toContain('const allowedKeys = ["make", "model", "description", "image_url", "rent_link", "daily_price", "specs", "is_test_result", "type"] as const;');
     expect(src).not.toContain("upsertRow");
+  });
+
+  it("admin item editing preserves jsonb specs and sends structured values through PATCH", () => {
+    const form = read("components/CarSubmissionForm.tsx");
+    const api = read("app/api/cars/route.ts");
+    expect(form).toContain("specToEditable(value)");
+    expect(form).toContain("rawValue: value, isComplex: ed.isComplex, isDirty: false");
+    expect(form).toContain("specFromEditable({");
+    expect(form).toContain("JSON.stringify({ ...payload, actorUserId: ownerId, initData: getTelegramInitData() })");
+    expect(form).toContain("specs: specsObject");
+    expect(api).toContain('if (!patch.specs || typeof patch.specs !== "object" || Array.isArray(patch.specs))');
+    expect(api).toContain("patch.specs = { ...existingSpecs, ...(patch.specs as Record<string, unknown>) };");
   });
 
   it("vehicle image uploads are limited to approved buckets and authorized resources", () => {
