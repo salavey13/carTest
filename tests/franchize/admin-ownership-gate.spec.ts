@@ -107,6 +107,18 @@ describe("Task 45/46: ownership gate (slimmed)", () => {
     expect(src).not.toContain("upsertRow");
   });
 
+  it("admin item editing preserves jsonb specs and sends structured values through PATCH", () => {
+    const form = read("components/CarSubmissionForm.tsx");
+    const api = read("app/api/cars/route.ts");
+    expect(form).toContain("specToEditable(value)");
+    expect(form).toContain("rawValue: value, isComplex: ed.isComplex, isDirty: false");
+    expect(form).toContain("specFromEditable({");
+    expect(form).toContain("JSON.stringify({ ...payload, actorUserId: ownerId, initData: getTelegramInitData() })");
+    expect(form).toContain("specs: specsObject");
+    expect(api).toContain('if (!patch.specs || typeof patch.specs !== "object" || Array.isArray(patch.specs))');
+    expect(api).toContain("patch.specs = { ...existingSpecs, ...(patch.specs as Record<string, unknown>) };");
+  });
+
   it("vehicle image uploads are limited to approved buckets and authorized resources", () => {
     const upload = read("app/api/cars/upload-image/route.ts");
     const form = read("components/CarSubmissionForm.tsx");
