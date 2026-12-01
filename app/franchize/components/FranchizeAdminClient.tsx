@@ -166,6 +166,7 @@ export function FranchizeAdminClient({
   const [moderatingReviewId, setModeratingReviewId] = useState<string | null>(
     null,
   );
+  const [activeAdminSection, setActiveAdminSection] = useState("fleet");
 
   const slug = initialSlug?.trim() || "vip-bike";
 
@@ -392,6 +393,26 @@ export function FranchizeAdminClient({
     }
   }, [dbUser?.user_id, slug]);
 
+  const handleRefreshDashboard = useCallback(async () => {
+    if (dashboardRefreshLockRef.current) return;
+    dashboardRefreshLockRef.current = true;
+    setRefreshingDashboard(true);
+    try {
+      const results = await Promise.all([
+        loadFleet(),
+        loadSuccessfulRentals(),
+        loadReviews(),
+        loadFailedNotifications(),
+      ]);
+      if (results.every(Boolean)) {
+        setLastDashboardRefreshAt(Date.now());
+      }
+    } finally {
+      dashboardRefreshLockRef.current = false;
+      setRefreshingDashboard(false);
+    }
+  }, [loadFleet, loadSuccessfulRentals, loadReviews, loadFailedNotifications]);
+
   const handleModerateReview = useCallback(
     async (reviewId: string, hidden: boolean) => {
       if (!dbUser?.user_id) return;
@@ -428,6 +449,16 @@ export function FranchizeAdminClient({
   }, [loadReviews]);
 
   useEffect(() => {
+    // Ignore responses that finish after this dashboard instance unmounts.
+    return () => {
+      failedNotificationsRequestRef.current += 1;
+      reviewsRequestRef.current += 1;
+      successfulRentalsRequestRef.current += 1;
+      fleetRequestIdRef.current += 1;
+    };
+  }, []);
+
+  useEffect(() => {
     void loadSuccessfulRentals();
     const intervalId = window.setInterval(() => {
       void loadSuccessfulRentals();
@@ -439,6 +470,29 @@ export function FranchizeAdminClient({
       window.clearInterval(tickId);
     };
   }, [loadSuccessfulRentals]);
+
+  useEffect(() => {
+    if (typeof IntersectionObserver === "undefined") return;
+    const sectionIds = ["fleet", "rentals", "vehicle-editor", "reviews", "delivery"];
+    const sections = sectionIds
+      .map((id) => document.getElementById(id))
+      .filter((section): section is HTMLElement => Boolean(section));
+    if (!sections.length) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
+        if (visible?.target instanceof HTMLElement) {
+          setActiveAdminSection(visible.target.id);
+        }
+      },
+      { rootMargin: "-120px 0px -65% 0px", threshold: 0 },
+    );
+    sections.forEach((section) => observer.observe(section));
+    return () => observer.disconnect();
+  }, []);
 
   const visible = useMemo(
     () =>
