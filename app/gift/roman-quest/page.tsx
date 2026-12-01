@@ -211,7 +211,7 @@ export default function RomanQuestOverviewPage() {
               <div>
                 <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-sky-400/75">Панель владельца</p>
                 <h2 className="mt-1 font-serif text-lg font-semibold text-sky-100">
-                  Меню экипажа
+                  Активация для экипажа
                 </h2>
                 <p className="mt-1 max-w-xl text-sm leading-relaxed text-stone-400">
                   Выберите экипаж — настройки меню и переключатели ниже относятся только к нему.
