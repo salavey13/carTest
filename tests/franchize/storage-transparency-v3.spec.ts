@@ -525,7 +525,9 @@ describe("admin/crewowner config — editor, pipeline, section links", () => {
 
   it("CreateFranchizeForm has the «Зимнее хранение» section and the fixed draft-clear", () => {
     const src = read("app/franchize/create/CreateFranchizeForm.tsx");
-    expect(src.includes("Зимнее хранение (metadata.franchize.storage)")).toBe(true);
+    // The UI label is concise; persistence is covered by config/action tests.
+    expect(src.includes(">Зимнее хранение</summary>")).toBe(true);
+    expect(src.includes("Включить услугу «Зимнее хранение»")).toBe(true);
     expect(src.includes("checked={form.storageEnabled}")).toBe(true);
     expect(src.includes("updateField(\"storageAddress\"")).toBe(true);
     expect(src.includes("updateField(\"storageDefaultMonthlyPriceRub\"")).toBe(true);
