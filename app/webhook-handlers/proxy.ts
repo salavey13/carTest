@@ -209,6 +209,34 @@ export async function handleWebhookProxy(update: any) {
         }
       }
 
+      // Feature-tour payments need an atomic claim. The earlier read-only
+      // "already paid" check is not sufficient: Telegram may redeliver the same
+      // successful_payment concurrently, allowing two handlers to grant/write
+      // the same entitlement before either marks the invoice paid. Claim only
+      // pending feature-tour invoices with a conditional UPDATE; the handler
+      // moves processing → paid after the receipt/activation writes complete.
+      // Other invoice families retain their existing lifecycle.
+      if (isFeatureTourInvoice) {
+        const { data: claimedInvoice, error: claimError } = await supabaseAdmin
+          .from("invoices")
+          .update({ status: "processing", updated_at: new Date().toISOString() })
+          .eq("id", invoice_payload)
+          .eq("status", "pending")
+          .select("id")
+          .maybeSingle();
+
+        if (claimError) {
+          throw new Error(`Feature-tour invoice claim failed: ${claimError.message}`);
+        }
+        if (!claimedInvoice) {
+          logger.warn("Webhook Proxy: feature-tour invoice already claimed or processed", {
+            invoice_payload,
+            status: invoice.status,
+          });
+          return;
+        }
+      }
+
       // B. Fetch User Data
       const { data: userData, error: userError } = await supabaseAdmin
         .from("users")
