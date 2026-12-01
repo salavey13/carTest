@@ -174,6 +174,30 @@ export function FranchizeAdminClient({
     selectedVehicleRef.current = selectedVehicle;
   }, [selectedVehicle]);
 
+  // Route params can change while Next reuses this client component. Clear the
+  // previous crew's data and invalidate its in-flight reads before new loaders
+  // start; never briefly show crew A's admin data under crew B's heading.
+  useEffect(() => {
+    fleetRequestIdRef.current += 1;
+    failedNotificationsRequestRef.current += 1;
+    reviewsRequestRef.current += 1;
+    successfulRentalsRequestRef.current += 1;
+    selectedVehicleRef.current = null;
+    setSelectedVehicle(null);
+    setIsVehicleEditorExpanded(Boolean(editId));
+    setFleet([]);
+    setFleetLoaded(false);
+    setFailedNotifications([]);
+    setReviews([]);
+    setReviewsTotalCount(0);
+    setReviewsPendingCount(0);
+    setSuccessfulRentals([]);
+    setSuccessfulRentalsTotalCount(0);
+    setLastRefreshedAt(null);
+    setLastDashboardRefreshAt(null);
+    setActiveAdminSection("fleet");
+  }, [slug, dbUser?.user_id, editId]);
+
   // Is current user a crew admin (can edit fleet)?
   const isCrewFleetAdmin = useMemo(() => {
     if (!crew?.slug) return false;
@@ -492,7 +516,7 @@ export function FranchizeAdminClient({
     );
     sections.forEach((section) => observer.observe(section));
     return () => observer.disconnect();
-  }, []);
+  }, [isLoading, canManageCrewFleet, userCrewMembershipsLoaded, dbUser?.user_id]);
 
   const visible = useMemo(
     () =>
