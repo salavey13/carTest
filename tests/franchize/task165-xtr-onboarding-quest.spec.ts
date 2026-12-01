@@ -163,6 +163,12 @@ describe("task165 · webhook grant (app/webhook-handlers/feature-tour.ts)", () =
     expect(proxy).toContain("answerPreCheckoutQuery");
     expect(proxy).toContain("query.total_amount");
     expect(proxy).toContain('invoice.status === "pending"');
+    // successful_payment delivery can race/retry: only one worker may move
+    // pending → processing, with a stale-claim recovery path after a crash.
+    expect(proxy).toContain('.eq("status", "pending")');
+    expect(proxy).toContain('status: "processing"');
+    expect(proxy).toContain('.eq("status", "processing")');
+    expect(proxy).toContain('.lt("updated_at", staleBefore)');
   });
 
   it("owner toggles target the selected crew required by the activation API", () => {
