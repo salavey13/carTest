@@ -286,22 +286,28 @@ export function FranchizeAdminClient({
   }, [userCrewMemberships, crew?.slug, dbUser?.user_id, loadFleet]);
 
   const loadFailedNotifications = useCallback(async () => {
-    if (!dbUser?.user_id) return;
+    if (!dbUser?.user_id) return false;
+    const requestId = ++failedNotificationsRequestRef.current;
     try {
       const result = await getFranchizeOrderNotificationFailures({
         slug,
         actorUserId: dbUser.user_id,
         initData: getTelegramInitData(),
       });
+      if (requestId !== failedNotificationsRequestRef.current) return false;
       if (!result.success) {
         toast.error(`Не удалось загрузить уведомления — ${result.error || "неизвестная ошибка"}`, {
           action: { label: "Попробовать снова", onClick: () => loadFailedNotifications() },
         });
-        return;
+        return false;
       }
       setFailedNotifications(result.items || []);
+      return true;
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Не удалось загрузить уведомления");
+      if (requestId === failedNotificationsRequestRef.current) {
+        toast.error(error instanceof Error ? error.message : "Не удалось загрузить уведомления");
+      }
+      return false;
     }
   }, [dbUser?.user_id, slug]);
 
@@ -331,46 +337,58 @@ export function FranchizeAdminClient({
     [dbUser?.user_id, loadFailedNotifications, slug],
   );
   const loadSuccessfulRentals = useCallback(async () => {
-    if (!dbUser?.user_id) return;
+    if (!dbUser?.user_id) return false;
+    const requestId = ++successfulRentalsRequestRef.current;
     try {
       const result = await getFranchizeSuccessfulRentals({
         slug,
         actorUserId: dbUser.user_id,
         initData: getTelegramInitData(),
       });
+      if (requestId !== successfulRentalsRequestRef.current) return false;
       if (!result.success) {
         toast.error(`Не удалось загрузить завершённые аренды — ${result.error || "неизвестная ошибка"}`, {
           action: { label: "Попробовать снова", onClick: () => loadSuccessfulRentals() },
         });
-        return;
+        return false;
       }
       setSuccessfulRentals(result.items || []);
       setSuccessfulRentalsTotalCount(result.totalCount ?? result.items?.length ?? 0);
       setLastRefreshedAt(Date.now());
+      return true;
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Не удалось загрузить завершённые аренды");
+      if (requestId === successfulRentalsRequestRef.current) {
+        toast.error(error instanceof Error ? error.message : "Не удалось загрузить завершённые аренды");
+      }
+      return false;
     }
   }, [dbUser?.user_id, slug]);
 
   const loadReviews = useCallback(async () => {
-    if (!dbUser?.user_id) return;
+    if (!dbUser?.user_id) return false;
+    const requestId = ++reviewsRequestRef.current;
     try {
       const result = await getFranchizeRentalReviewsForModeration({
         slug,
         actorUserId: dbUser.user_id,
         initData: getTelegramInitData(),
       });
+      if (requestId !== reviewsRequestRef.current) return false;
       if (!result.success) {
         toast.error(`Не удалось загрузить отзывы — ${result.error || "неизвестная ошибка"}`, {
           action: { label: "Попробовать снова", onClick: () => loadReviews() },
         });
-        return;
+        return false;
       }
       setReviews(result.items || []);
       setReviewsTotalCount(result.totalCount ?? result.items?.length ?? 0);
       setReviewsPendingCount(result.pendingCount ?? 0);
+      return true;
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Не удалось загрузить отзывы");
+      if (requestId === reviewsRequestRef.current) {
+        toast.error(error instanceof Error ? error.message : "Не удалось загрузить отзывы");
+      }
+      return false;
     }
   }, [dbUser?.user_id, slug]);
 
