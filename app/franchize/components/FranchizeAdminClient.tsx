@@ -666,6 +666,20 @@ export function FranchizeAdminClient({
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
+            <Button
+              type="button"
+              onClick={() => void handleRefreshDashboard()}
+              disabled={refreshingDashboard}
+              className="min-h-10 border px-4 py-2 text-sm font-semibold"
+              style={{
+                borderColor: "var(--fr-admin-accent)",
+                color: accentOn,
+                backgroundColor: "var(--fr-admin-accent)",
+                ...buttonFocus,
+              }}
+            >
+              {refreshingDashboard ? "Обновляем..." : "↻ Обновить всё"}
+            </Button>
             <FranchizeOperatorLinkButton href={`/franchize/${slug}/dashboard`} className="min-h-10 px-4 py-2">
               Заявки и продажи ↗
             </FranchizeOperatorLinkButton>
@@ -680,23 +694,42 @@ export function FranchizeAdminClient({
           <span><strong className="text-[var(--fr-admin-text)]">{successfulRentalsTotalCount}</strong> успешных аренд</span>
           <span><strong className="text-[var(--fr-admin-text)]">{reviewsPendingCount}</strong> отзывов на модерации</span>
           <span className="inline-flex items-center gap-1.5"><span className="h-1.5 w-1.5 rounded-full bg-emerald-400" /> Доступ к экипажу подтверждён</span>
+          {lastDashboardRefreshAt && (
+            <span>
+              Синхронизация: {new Intl.DateTimeFormat("ru-RU", { hour: "2-digit", minute: "2-digit" }).format(lastDashboardRefreshAt)}
+            </span>
+          )}
         </div>
       </section>
 
       <nav aria-label="Разделы админ-панели" className="flex gap-2 overflow-x-auto rounded-2xl border p-2"
         style={{ borderColor: "var(--fr-admin-border)", backgroundColor: "color-mix(in srgb, var(--fr-admin-bg) 88%, transparent)" }}>
         {[
-          ["#fleet", "Парк"],
-          ["#rentals", "Аренды"],
-          ["#vehicle-editor", "Редактор"],
-          ["#reviews", "Отзывы"],
-          ["#delivery", "Документы"],
-        ].map(([href, label]) => (
-          <a key={href} href={href} className="shrink-0 rounded-xl px-3 py-2 text-xs font-semibold transition hover:opacity-80 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
-            style={{ color: "var(--fr-admin-text)", backgroundColor: "color-mix(in srgb, var(--fr-admin-accent) 8%, transparent)", outlineColor: "var(--fr-admin-accent)" }}>
-            {label}
-          </a>
-        ))}
+          { id: "fleet", href: "#fleet", label: "Парк" },
+          { id: "rentals", href: "#rentals", label: "Аренды" },
+          { id: "vehicle-editor", href: "#vehicle-editor", label: "Редактор" },
+          { id: "reviews", href: "#reviews", label: "Отзывы" },
+          { id: "delivery", href: "#delivery", label: "Документы" },
+        ].map(({ id, href, label }) => {
+          const active = activeAdminSection === id;
+          return (
+            <a
+              key={id}
+              href={href}
+              aria-current={active ? "location" : undefined}
+              className="shrink-0 rounded-xl px-3 py-2 text-xs font-semibold transition hover:opacity-80 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+              style={{
+                color: active ? accentOn : "var(--fr-admin-text)",
+                backgroundColor: active
+                  ? "var(--fr-admin-accent)"
+                  : "color-mix(in srgb, var(--fr-admin-accent) 8%, transparent)",
+                outlineColor: "var(--fr-admin-accent)",
+              }}
+            >
+              {label}
+            </a>
+          );
+        })}
       </nav>
 
       <section id="fleet" className="scroll-mt-28 space-y-4">
@@ -782,28 +815,6 @@ export function FranchizeAdminClient({
         <FranchizeOperatorStatCard label="Экипировка" value={fleet.filter((v) => v.type === "equipment").length} compact />
         <FranchizeOperatorStatCard label="Услуги" value={fleet.filter((v) => v.type === "service").length} compact />
       </div>
-
-      {/* U1: "Last refreshed" + manual refresh button */}
-      {lastRefreshedAt && (
-        <div className="mt-1 flex items-center gap-2 text-[11px]" style={{ color: "var(--fr-admin-muted)" }}>
-          <span>
-            {(() => {
-              const secs = Math.floor((nowTick - lastRefreshedAt) / 1000);
-              if (secs < 60) return `Обновлено ${secs}с назад`;
-              const mins = Math.floor(secs / 60);
-              return `Обновлено ${mins}м назад`;
-            })()}
-          </span>
-          <button
-            type="button"
-            onClick={() => { void loadSuccessfulRentals(); void loadFleet(); }}
-            className="underline-offset-2 hover:underline"
-            style={{ color: "var(--fr-admin-accent)" }}
-          >
-            Обновить сейчас
-          </button>
-        </div>
-      )}
 
       {/* U2: Empty state when fleet is loaded but empty */}
       {fleetLoaded && fleet.length === 0 && !loadingFleet && (
@@ -1005,6 +1016,26 @@ export function FranchizeAdminClient({
           </div>
         )}
       </FranchizeOperatorPanel>
+      {lastRefreshedAt && (
+        <div className="flex items-center gap-2 px-1 text-[11px]" style={{ color: "var(--fr-admin-muted)" }}>
+          <span>
+            {(() => {
+              const secs = Math.floor((nowTick - lastRefreshedAt) / 1000);
+              if (secs < 60) return `Аренды обновлены ${secs}с назад`;
+              const mins = Math.floor(secs / 60);
+              return `Аренды обновлены ${mins}м назад`;
+            })()}
+          </span>
+          <button
+            type="button"
+            onClick={() => void loadSuccessfulRentals()}
+            className="underline-offset-2 hover:underline"
+            style={{ color: "var(--fr-admin-accent)" }}
+          >
+            Обновить аренды
+          </button>
+        </div>
+      )}
       </section>
 
       <section id="vehicle-editor" className="scroll-mt-28 space-y-3">
@@ -1021,13 +1052,14 @@ export function FranchizeAdminClient({
             <div className="mb-3 grid gap-2 sm:grid-cols-[minmax(0,1fr),auto]">
               <Select
                 value={selectedVehicle?.id ?? "new"}
-                onValueChange={(value) =>
+                onValueChange={(value) => {
                   setSelectedVehicle(
                     value === "new"
                       ? null
                       : (visible.find((vehicle) => vehicle.id === value) ?? null),
-                  )
-                }
+                  );
+                  setIsVehicleEditorExpanded(true);
+                }}
               >
                 <SelectTrigger
                   className="w-full border text-left"
@@ -1052,7 +1084,10 @@ export function FranchizeAdminClient({
               <Button
                 type="button"
                 variant="outline"
-                onClick={() => setSelectedVehicle(null)}
+                onClick={() => {
+                  setSelectedVehicle(null);
+                  setIsVehicleEditorExpanded(true);
+                }}
                 className="w-full sm:w-auto"
               >
                 Новая запись
@@ -1086,8 +1121,26 @@ export function FranchizeAdminClient({
                 </button>
               ))}
             </div>
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <p className="text-xs text-[var(--fr-admin-muted)]">
+                {selectedVehicle
+                  ? `Редактирование: ${selectedVehicle.make} ${selectedVehicle.model}`
+                  : "Новая карточка техники"}
+              </p>
+              <Button
+                type="button"
+                variant="outline"
+                className="h-9 text-xs"
+                aria-expanded={isVehicleEditorExpanded}
+                aria-controls="vehicle-edit-form"
+                onClick={() => setIsVehicleEditorExpanded((expanded) => !expanded)}
+              >
+                {isVehicleEditorExpanded ? "Свернуть форму" : "Открыть форму"}
+              </Button>
+            </div>
             <div
               id="vehicle-edit-form"
+              hidden={!isVehicleEditorExpanded}
               // FIX: Override Tailwind's CSS vars locally so CarSubmissionForm
               // (which uses bg-card/border-border/text-foreground classes) picks
               // up the crew's palette instead of the default dark theme.
