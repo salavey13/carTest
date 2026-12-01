@@ -527,6 +527,7 @@ describe("admin/crewowner config — editor, pipeline, section links", () => {
     const src = read("app/franchize/create/CreateFranchizeForm.tsx");
     // The UI label is concise; persistence is covered by config/action tests.
     expect(src.includes(">Зимнее хранение</summary>")).toBe(true);
+    expect(src).not.toContain("metadata.franchize.storage"); // internal schema path stays out of operator UI
     expect(src.includes("Включить услугу «Зимнее хранение»")).toBe(true);
     expect(src.includes("checked={form.storageEnabled}")).toBe(true);
     expect(src.includes("updateField(\"storageAddress\"")).toBe(true);
