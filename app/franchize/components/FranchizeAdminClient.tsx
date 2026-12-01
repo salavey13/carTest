@@ -184,7 +184,6 @@ export function FranchizeAdminClient({
     successfulRentalsRequestRef.current += 1;
     selectedVehicleRef.current = null;
     setSelectedVehicle(null);
-    setIsVehicleEditorExpanded(Boolean(editId));
     setFleet([]);
     setFleetLoaded(false);
     setFailedNotifications([]);
@@ -196,7 +195,11 @@ export function FranchizeAdminClient({
     setLastRefreshedAt(null);
     setLastDashboardRefreshAt(null);
     setActiveAdminSection("fleet");
-  }, [slug, dbUser?.user_id, editId]);
+  }, [slug, dbUser?.user_id]);
+
+  useEffect(() => {
+    if (editId) setIsVehicleEditorExpanded(true);
+  }, [editId]);
 
   // Is current user a crew admin (can edit fleet)?
   const isCrewFleetAdmin = useMemo(() => {
@@ -253,7 +256,7 @@ export function FranchizeAdminClient({
       setFleet(scoped);
       setFleetLoaded(true);
 
-      const selectedId = selectedVehicleRef.current?.id || editId || null;
+      const selectedId = editId || selectedVehicleRef.current?.id || null;
       if (selectedId) {
         const found = scoped.find((item) => item.id === selectedId) || null;
         setSelectedVehicle(found);
