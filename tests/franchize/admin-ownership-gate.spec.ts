@@ -80,6 +80,8 @@ describe("Task 45/46: ownership gate (slimmed)", () => {
     expect(src).toContain("requestId !== failedNotificationsRequestRef.current");
     expect(src).toContain("requestId !== reviewsRequestRef.current");
     expect(src).toContain("requestId !== successfulRentalsRequestRef.current");
+    expect(src).toContain("currentScopeRef.current.slug !== slug");
+    expect(src).toContain("currentScopeRef.current.userId !== dbUser.user_id");
     expect(src).toContain("aria-label=\"Разделы админ-панели\"");
   });
 
