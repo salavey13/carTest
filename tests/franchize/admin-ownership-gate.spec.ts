@@ -88,7 +88,9 @@ describe("Task 45/46: ownership gate (slimmed)", () => {
     expect(src).toContain("useState(Boolean(editId))");
     expect(src).toContain("hidden={!isVehicleEditorExpanded}");
     expect(src).toContain("setIsVehicleEditorExpanded(true)");
-    expect(src).toContain("selectedVehicleRef.current?.id || editId || null");
+    expect(src).toContain("const selectedId = editId || selectedVehicleRef.current?.id || null;");
+    expect(src).toContain("}, [slug, dbUser?.user_id]);");
+    expect(src).toContain("if (editId) setIsVehicleEditorExpanded(true);");
     expect(src).toContain("aria-expanded={isVehicleEditorExpanded}");
   });
 
