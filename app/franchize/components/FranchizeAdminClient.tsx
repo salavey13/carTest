@@ -125,11 +125,19 @@ export function FranchizeAdminClient({
   const [fleet, setFleet] = useState<Vehicle[]>([]);
   const fleetRequestIdRef = useRef(0);
   const [selectedVehicle, setSelectedVehicle] = useState<Vehicle | null>(null);
+  const selectedVehicleRef = useRef<Vehicle | null>(null);
+  const [isVehicleEditorExpanded, setIsVehicleEditorExpanded] = useState(Boolean(editId));
   const [filterType, setFilterType] = useState<"all" | "bike" | "car" | "equipment" | "service">("all");
   const [loadingFleet, setLoadingFleet] = useState(false);
   // U1: track last refresh time for "обновлено Xс назад" display
   const [lastRefreshedAt, setLastRefreshedAt] = useState<number | null>(null);
+  const [lastDashboardRefreshAt, setLastDashboardRefreshAt] = useState<number | null>(null);
+  const [refreshingDashboard, setRefreshingDashboard] = useState(false);
+  const dashboardRefreshLockRef = useRef(false);
   const [nowTick, setNowTick] = useState(Date.now());
+  const failedNotificationsRequestRef = useRef(0);
+  const reviewsRequestRef = useRef(0);
+  const successfulRentalsRequestRef = useRef(0);
   // U2: track whether fleet load has completed (for empty state)
   const [fleetLoaded, setFleetLoaded] = useState(false);
   // M4: debounced fleet search
@@ -161,6 +169,10 @@ export function FranchizeAdminClient({
 
   const slug = initialSlug?.trim() || "vip-bike";
 
+  useEffect(() => {
+    selectedVehicleRef.current = selectedVehicle;
+  }, [selectedVehicle]);
+
   // Is current user a crew admin (can edit fleet)?
   const isCrewFleetAdmin = useMemo(() => {
     if (!crew?.slug) return false;
@@ -180,7 +192,7 @@ export function FranchizeAdminClient({
   const [fleetAccessDenied, setFleetAccessDenied] = useState(false);
 
   const loadFleet = useCallback(async () => {
-    if (!dbUser?.user_id || !crew?.slug) return;
+    if (!dbUser?.user_id || !crew?.slug) return false;
 
     if (!canManageCrewFleet) {
       if (userCrewMembershipsLoaded) {
@@ -191,7 +203,7 @@ export function FranchizeAdminClient({
         setFleetLoaded(true);
         setLoadingFleet(false);
       }
-      return;
+      return false;
     }
 
     const requestId = ++fleetRequestIdRef.current;
@@ -201,12 +213,12 @@ export function FranchizeAdminClient({
     try {
       // The server action independently verifies the signed actor and crew role.
       const res = await getCrewVehicles(crew.slug, dbUser.user_id, getTelegramInitData());
-      if (requestId !== fleetRequestIdRef.current) return;
+      if (requestId !== fleetRequestIdRef.current) return false;
 
       if (!res.success) {
         setFleetLoaded(true);
         toast.error(res.error || "Не удалось загрузить технику");
-        return;
+        return false;
       }
 
       const scoped = (res.data || []).filter(
@@ -216,20 +228,27 @@ export function FranchizeAdminClient({
       setFleet(scoped);
       setFleetLoaded(true);
 
-      if (editId) {
-        const found = scoped.find((item) => item.id === editId) || null;
+      const selectedId = selectedVehicleRef.current?.id || editId || null;
+      if (selectedId) {
+        const found = scoped.find((item) => item.id === selectedId) || null;
         setSelectedVehicle(found);
         if (!found) {
-          toast.info("Карточка из edit-параметра не найдена в текущем crew scope.");
+          toast.info(
+            editId === selectedId
+              ? "Карточка из edit-параметра не найдена в текущем crew scope."
+              : "Выбранная карточка больше не найдена в парке.",
+          );
         }
       } else {
         setSelectedVehicle(null);
       }
+      return true;
     } catch (error) {
       if (requestId === fleetRequestIdRef.current) {
         setFleetLoaded(true);
         toast.error(error instanceof Error ? error.message : "Не удалось загрузить технику");
       }
+      return false;
     } finally {
       if (requestId === fleetRequestIdRef.current) setLoadingFleet(false);
     }
@@ -464,6 +483,7 @@ export function FranchizeAdminClient({
   const handleQuickEditMissingVin = useCallback((vehicleId: string) => {
     const vehicle = fleet.find((v) => v.id === vehicleId) ?? null;
     setSelectedVehicle(vehicle);
+    setIsVehicleEditorExpanded(true);
     setTimeout(() => {
       const formEl = document.getElementById("vehicle-edit-form");
       if (formEl) {
