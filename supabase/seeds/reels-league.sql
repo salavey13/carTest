@@ -195,21 +195,14 @@ set metadata = jsonb_set(
         'guide','https://scalepost.pro/guides/',
         'registration','https://scalepost.pro/r/basalt777',
         'capabilities', jsonb_build_array('trial_reels','scheduled_publishing','autopilot','cross_posting','analytics','instagram_telegram_bots','ai_assistant'),
-        'pricingFromMaterials', jsonb_build_array(
-          jsonb_build_object('name','Неделя','price','790 ₽','period','7 дней','reelsLimit','до 40 Reels'),
-          jsonb_build_object('name','Pro','price','3 990 ₽/мес.','reelsLimit','до 300 Reels'),
-          jsonb_build_object('name','Business','price','5 690 ₽/мес.','reelsLimit','до 600 Reels')
-        )
+        'pricingPage','https://scalepost.pro/'
       ),
       'scaleStudio', jsonb_build_object(
         'name','Scale Studio',
         'website','https://scalepost.pro',
         'registration','https://scalepost.pro/s/basalt777',
         'models', jsonb_build_array('Kling','Veo','Seedance','Wan','Gemini','Grok','GPT Image','ElevenLabs','Suno'),
-        'pricingFromMaterials', jsonb_build_array(
-          jsonb_build_object('name','Start','price','790 ₽/мес.','credits',200),
-          jsonb_build_object('name','Creator','price','1 690 ₽/мес.','credits',500)
-        )
+        'pricingPage','https://scalepost.pro/s/basalt777'
       )
     ),
     'developer', jsonb_build_object(
@@ -355,6 +348,32 @@ set logo_url = 'https://v0-car-test.vercel.app/images/reels/reels-league-logo.we
     updated_at = now()
 where slug = 'reels-league';
 
+
+-- community-first metadata copy; pricing is linked live, not frozen in seed data.
+update public.crews
+set     metadata = jsonb_set(
+      jsonb_set(
+        jsonb_set(
+          jsonb_set(
+            jsonb_set(
+              metadata,
+              '{franchize,branding,tagline}',
+              to_jsonb('Идеи, челленджи и практика коротких видео вместе с командой.'::text), true
+            ),
+            '{franchize,cta,title}',
+            to_jsonb('Есть идея для ролика? Давай попробуем вместе.'::text), true
+          ),
+          '{franchize,cta,description}',
+          to_jsonb('Присоединяйся к команде, участвуй в челленджах и делись первыми результатами.'::text), true
+        ),
+        '{franchize,cta,buttonLabel}',
+        to_jsonb('Войти в команду'::text), true
+      ),
+      '{franchize,about,heroTitle}',
+      to_jsonb('Создавай контент вместе с командой'::text), true
+    ),
+    updated_at = now()
+where slug = 'reels-league';
 
 -- Illustrated, non-motorcycle service cards for the Reels League catalogue.
 update public.cars
