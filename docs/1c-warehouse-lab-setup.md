@@ -36,6 +36,30 @@ By the end, the learner should be able to:
 - expose read-only balances through OData / HTTP services;
 - export a configuration for Git-based, AI-assisted investigation.
 
+## Automation-first route: what should be imported vs done by hand
+
+The intended workflow is to automate setup and repetition, while keeping business decisions and the few important platform checks in your hands.
+
+| Mission | Automate / import | Strictly manual or human-approved |
+|---|---|---|
+| 00 Requirements discovery | AI can turn interview notes into a decision table, acceptance criteria and edge-case list. | The owner/operator chooses the fulfilment rule, warehouse priority, reservation semantics and customer promise. |
+| 01 Navigate metadata | Import a prepared configuration XML / 1C:EDT project; AI can inventory catalogs, documents, registers and references from the export. | Open the configuration tree once and verify the important objects on the installed platform. This is orientation, not repetitive setup. |
+| 02 Build data model | Import the starter configuration; a BSL fixture loader or controlled CSV import seeds the product, warehouses and receipts. | Review dimensions/resources and confirm the 3 / 10 balances inside 1C. |
+| 03 Reproduce defect | Import the deliberately broken configuration variant; reset stock using a repeatable fixture script; assert the resulting balances. | Post the first order manually to understand the document lifecycle and inspect its movements. |
+| 04 Debug execution | AI can statically map XML metadata and BSL references, locate posting procedures and trace query/movement paths. | Use the 1C debugger when runtime state, call order or platform behaviour must be observed directly. |
+| 05 Implement repair | Generate a BSL patch or updated EDT/XML project; import it into the disposable infobase; run regression tests. | Approve the business rule, review the diff and verify version-specific transaction/locking behaviour. |
+| 06 Test edge cases | A BSL test runner should reset fixtures, execute the acceptance matrix and assert register balances automatically. | Review failures and perform a real two-session concurrency check on the target platform. |
+| 07 Expose OData | Service metadata can be part of the imported configuration; a Node/TypeScript smoke test verifies the endpoint contract. | Publish the local infobase and validate authentication/access in the actual environment. |
+| 08 AI-assisted debugging | Export XML/EDT, commit the export to Git, generate a metadata map, ask AI to trace the path and draft a patch/tests. | A human reviews evidence and changes, imports into a disposable base and signs off before any production deployment. |
+
+### What is automated today, and what is still a follow-up
+
+This first lab iteration includes the interactive browser simulator and this implementation guide. It does **not** yet include a version-tested XML/EDT starter package, a fixture-import processor, or an automated BSL test runner. Those are the next artefacts to generate together.
+
+We should create those against the actual installed 1C platform version and compatibility mode. A configuration export can be imported far faster than hand-creating every metadata object, but a blindly generated XML package is not a safe substitute for checking compatibility. Likewise, CSV/BSL fixture loading can eliminate manual data entry without making the platform's own posting and locking behaviour magically tested.
+
+**Target experience:** one-time import of the configuration → one command or processor to seed the demo data → one click/script to reproduce the defect → AI-assisted source investigation → import the repair → automated regression run. Keep manual work for business choices, runtime observations that static analysis cannot prove, and final review.
+
 ## 0. Safety and starting point
 
 1. Use the local developer/community 1C environment described in [docs/1c-demo-setup.md](./1c-demo-setup.md).
