@@ -227,6 +227,26 @@ export default function ReelsLandingPage() {
             <div className="rounded-2xl border border-white/10 bg-white/[0.035] p-5"><Globe2 className="h-5 w-5 text-cyan-200" /><p className="mt-4 font-bold">Больше одной площадки</p><p className="mt-2 text-xs leading-6 text-white/50">Изучи перенос контента в YouTube Shorts, TikTok, Facebook и Threads — там, где доступны нужные интеграции.</p></div>
             <div className="rounded-2xl border border-white/10 bg-white/[0.035] p-5"><ChartNoAxesCombined className="h-5 w-5 text-violet-200" /><p className="mt-4 font-bold">Решения по данным</p><p className="mt-2 text-xs leading-6 text-white/50">Сравнивай гипотезы и метрики, а не ориентируйся на обещания гарантированных охватов или вирусности.</p></div>
           </div>
+          <div className="mt-8 grid gap-4 lg:grid-cols-2">
+            <div className="rounded-2xl border border-fuchsia-300/15 bg-fuchsia-300/[0.045] p-5">
+              <p className="text-xs font-bold uppercase tracking-[0.2em] text-fuchsia-200">ScalePost · тарифы из материалов лиги</p>
+              <div className="mt-4 grid grid-cols-3 gap-3">
+                {[["Неделя","790 ₽","7 дней · до 40 Reels"],["Pro","3 990 ₽/мес.","до 300 Reels"],["Business","5 690 ₽/мес.","до 600 Reels"]].map(([name,price,detail])=><div key={name}><p className="text-xs text-white/45">{name}</p><p className="mt-1 text-lg font-black">{price}</p><p className="mt-1 text-[10px] leading-4 text-white/40">{detail}</p></div>)}
+              </div>
+              <a href="https://scalepost.pro/r/basalt777" target="_blank" rel="noreferrer" className="mt-5 inline-flex items-center gap-2 text-sm font-bold text-fuchsia-200 hover:text-white">Регистрация в ScalePost <ArrowRight className="h-4 w-4" /></a>
+            </div>
+            <div className="rounded-2xl border border-cyan-300/15 bg-cyan-300/[0.04] p-5">
+              <p className="text-xs font-bold uppercase tracking-[0.2em] text-cyan-200">Scale Studio · тарифы из материалов лиги</p>
+              <div className="mt-4 grid grid-cols-2 gap-3">
+                {[["Start","790 ₽/мес.","200 кредитов"],["Creator","1 690 ₽/мес.","500 кредитов"]].map(([name,price,detail])=><div key={name}><p className="text-xs text-white/45">{name}</p><p className="mt-1 text-lg font-black">{price}</p><p className="mt-1 text-[10px] leading-4 text-white/40">{detail}</p></div>)}
+              </div>
+              <a href="https://scalepost.pro/s/basalt777" target="_blank" rel="noreferrer" className="mt-5 inline-flex items-center gap-2 text-sm font-bold text-cyan-200 hover:text-white">Регистрация в Scale Studio <ArrowRight className="h-4 w-4" /></a>
+            </div>
+          </div>
+          <div className="mt-5 flex flex-col gap-4 rounded-2xl border border-white/10 bg-white/[0.025] p-5 sm:flex-row sm:items-center sm:justify-between">
+            <div><p className="text-xs font-bold uppercase tracking-[0.2em] text-white/40">О разработчике экосистемы</p><p className="mt-2 font-bold">Стивен Осенья · ScalePost и Scale Studio</p><p className="mt-1 text-xs leading-6 text-white/45">В материалах лиги указан как основатель сервисов и специалист с 11-летним опытом в digital-маркетинге.</p></div>
+            <div className="flex flex-wrap gap-3 text-xs font-bold"><a href="https://www.instagram.com/steven2go" target="_blank" rel="noreferrer" className="text-fuchsia-200 hover:text-white">Instagram</a><a href="https://t.me/osenya_marketing" target="_blank" rel="noreferrer" className="text-cyan-200 hover:text-white">Telegram</a><a href="https://www.instagram.com/scalepost.pro" target="_blank" rel="noreferrer" className="text-white/65 hover:text-white">ScalePost</a></div>
+          </div>
           <p className="mt-7 text-xs leading-6 text-white/35">Описание функций и тарифов подготовлено по материалам, переданным участниками лиги. Доступность отдельных возможностей, лимиты, цены и условия сервисов могут меняться. Автомонтаж в предоставленной методичке обозначен как бета-функция, поэтому здесь не представлен как гарантированно доступный инструмент.</p>
         </div>
       </section>
