@@ -206,7 +206,7 @@ export default function LeorusLandingClient() {
           <div className="hero__top">
             <span className="hero__chip">
               <span className="hero__chip-dot" aria-hidden="true"></span>
-              Агентство мероприятий · Нижний Новгород
+              Рустам Оруджов × LEORUS · Нижний Новгород
             </span>
             <span className="hero__chip hero__chip--ghost">
               <span className="hero__chip-line"></span>
@@ -220,7 +220,7 @@ export default function LeorusLandingClient() {
           </h1>
 
           <p className="hero__sub">
-            Топовые мероприятия и&nbsp;крупные корпоративы для&nbsp;больших компаний. 20&nbsp;лет проводим фестивали, шоу и&nbsp;корпоративные события — от&nbsp;идеи до&nbsp;финального аккорда, под&nbsp;ключ.
+            Рустам Оруджов и команда LEORUS создают события, в которых продумана каждая деталь: от первой идеи и драматургии до сцены, света, звука и финального аккорда.
           </p>
 
           <div className="hero__cta-row">
@@ -656,7 +656,7 @@ export default function LeorusLandingClient() {
             единообразно — СНАЧАЛА только логотипы, название раскрывается на
             hover/долгом тапе (PartnerLogoGrid, сквозной компонент). */}
         <div className="crew-links">
-          <p className="crew-links__eyebrow">витрина платформы · экипажи на одном софте</p>
+          <p className="crew-links__eyebrow">партнёрская сеть · команды на одной платформе</p>
           <PartnerLogoGrid
             accent="#00F0FF"
             columns={5}
@@ -1015,6 +1015,8 @@ export default function LeorusLandingClient() {
   </div>
 
   
+  <div className="leorus-mobile-cta" role="region" aria-label="Быстрая связь"><a href="tel:+79877453737" className="leorus-mobile-cta__call">Позвонить</a><a href="#cta" className="leorus-mobile-cta__brief">Обсудить событие <span aria-hidden="true">↗</span></a></div>
+
   <footer className="footer">
     <div className="container footer__inner">
       <div className="footer__top">
