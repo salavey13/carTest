@@ -88,13 +88,13 @@ export default function ReelsLandingPage() {
           <a href="#community" className="transition hover:text-white">Команда</a>
         </nav>
         <Link href={CATALOG_URL} className="ml-auto mr-2 inline-flex min-h-10 items-center rounded-full border border-fuchsia-200/25 bg-fuchsia-400/10 px-3 py-2 text-xs font-bold text-fuchsia-100 transition hover:bg-fuchsia-400/20 sm:px-4 sm:text-sm">Каталог</Link>
-        <a href={CHAT_URL} target="_blank" rel="noreferrer" className="rounded-full border border-white/15 bg-white/[0.06] px-4 py-2.5 text-xs font-bold text-white transition hover:border-fuchsia-300/50 hover:bg-fuchsia-400/10 sm:text-sm">
-          Вступить в лигу <ArrowRight className="ml-1 inline h-4 w-4" />
+        <a href={CHAT_URL} target="_blank" rel="noreferrer" className="rounded-full border border-white/15 bg-white/[0.06] px-3 py-2.5 text-xs font-bold text-white transition hover:border-fuchsia-300/50 hover:bg-fuchsia-400/10 sm:px-4 sm:text-sm">
+          <span className="sm:hidden">Вступить</span><span className="hidden sm:inline">Вступить в лигу</span> <ArrowRight className="ml-1 inline h-4 w-4" />
         </a>
       </header>
 
       <section className="reels-reveal relative z-10 mx-auto grid min-h-[min(850px,calc(100svh-80px))] w-full max-w-7xl items-center gap-12 overflow-hidden px-5 pb-20 pt-14 md:grid-cols-[1.05fr_0.95fr] md:px-8 md:pb-28 md:pt-20">
-        <Image src="/images/reels/ekaterina-bykova.jpg" alt="" fill priority sizes="100vw" className="pointer-events-none absolute inset-0 z-0 object-cover object-[68%_22%] opacity-25 md:opacity-35" />
+        <Image src="/images/reels/ekaterina-bykova.jpg" alt="" fill priority sizes="100vw" className="reels-hero-art pointer-events-none absolute inset-0 z-0 object-cover object-[68%_22%] opacity-25 md:opacity-35" />
         <div className="pointer-events-none absolute inset-0 z-0 bg-[linear-gradient(90deg,#08050d_0%,rgba(8,5,13,.96)_34%,rgba(8,5,13,.58)_68%,rgba(8,5,13,.28)_100%),linear-gradient(0deg,#08050d_0%,transparent_38%,rgba(8,5,13,.18)_100%)]" />
         <div className="relative z-10">
           <div className="inline-flex max-w-full flex-wrap items-center gap-2 rounded-2xl border border-fuchsia-300/30 bg-[#170817]/75 px-3 py-2 text-[clamp(9px,2.5vw,11px)] font-bold leading-tight tracking-[0.06em] text-fuchsia-100 shadow-[0_8px_32px_rgba(190,35,255,.16)] backdrop-blur-xl sm:rounded-full sm:px-4 sm:tracking-[0.12em]">
