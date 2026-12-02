@@ -316,6 +316,10 @@ const getThemeForPath = (pathname: string) => {
   if (pathname === "/vpr-tests" || pathname.startsWith("/vpr-test/") || pathname.startsWith("/vpr/") || pathname.startsWith("/vpr-matrix")) {
     return THEME_CONFIG.vpr;
   }
+  // Reels League is a standalone landing with its own header and footer.
+  if (pathname.startsWith("/reels")) {
+    return THEME_CONFIG.reelsLeague;
+  }
   if (pathname.startsWith("/mototehnn")) {
     return THEME_CONFIG.mototehnn;
   }
@@ -477,7 +481,8 @@ function shouldShowGlobalHeaderAndFooter(pathname: string) {
     pathname.startsWith("/rules") ||
     pathname.startsWith("/svarprofi") ||
     pathname === "/" ||
-    pathname === "/admin/map-routes"
+    pathname === "/admin/map-routes" ||
+    pathname.startsWith("/reels")
   );
 }
 
