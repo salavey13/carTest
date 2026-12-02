@@ -230,7 +230,8 @@ export default function ReelsLandingPage() {
           <p className="mt-4 text-[11px] leading-5 text-white/35">Примеры интерфейса ScalePost. Возможности и условия сервисов могут меняться.</p>
         </div>
       </section>
-\n      <section id="automation" className="reels-reveal relative z-10 border-y border-white/[0.07] bg-[#100713]/90">
+
+      <section id="automation" className="reels-reveal relative z-10 border-y border-white/[0.07] bg-[#100713]/90">
         <div className="mx-auto max-w-7xl px-5 py-20 md:px-8 md:py-24">
           <div className="grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-end">
             <div><p className="text-xs font-bold uppercase tracking-[0.24em] text-fuchsia-200">Контентная экосистема</p><h2 className="mt-4 text-3xl font-black tracking-tight sm:text-5xl">Не только придумать ролик. Настроить весь процесс.</h2></div>
