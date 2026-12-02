@@ -460,6 +460,7 @@ export default function OneCWarehouseLabPage() {
                 <strong className="text-amber-200">Important:</strong> the existing <code>docs/1c-demo-setup.md</code> builds a simpler parts catalogue and HTTP service. This lab intentionally extends that demo with warehouses, an accumulation register, receipt/order documents and a broken posting handler. The current page is a guided training plan and browser-side simulator; it does not connect to a running 1C infobase.
               </div>
               <div className="mt-5 flex flex-wrap gap-3">
+                <Link href="https://github.com/salavey13/carTest/blob/codex/onec-warehouse-lab-cheatsheet-20261202/docs/1c-warehouse-lab-setup.md" target="_blank" className="inline-flex items-center gap-2 rounded-lg bg-emerald-400 px-4 py-2 text-xs font-bold text-black hover:bg-emerald-300"><ClipboardCheck size={14}/> Warehouse lab build guide</Link>
                 <Link href="https://github.com/salavey13/carTest/blob/main/docs/1c-demo-setup.md" target="_blank" className="inline-flex items-center gap-2 rounded-lg border border-white/10 px-4 py-2 text-xs text-slate-300 hover:bg-white/5"><Search size={14}/> Existing demo setup</Link>
                 <Link href="https://github.com/salavey13/carTest/blob/main/docs/1c-integration-plan.md" target="_blank" className="inline-flex items-center gap-2 rounded-lg border border-white/10 px-4 py-2 text-xs text-slate-300 hover:bg-white/5"><GitBranch size={14}/> Integration roadmap</Link>
               </div>
