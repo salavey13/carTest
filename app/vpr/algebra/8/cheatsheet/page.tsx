@@ -84,7 +84,7 @@ export default function Algebra8FriendlyCheatsheet() {
     `Состояние проверки формулы: ${status}.`,
     "Объясни, что именно нужно понять на этом шаге, покажи один похожий пример и задай один короткий проверочный вопрос. Если я ошибся, сначала помоги найти ошибку, а не исправляй всё за меня.",
     "Пиши на русском, дружелюбно и понятно восьмикласснику. Не используй сложные термины без объяснения.",
-  ].join("\\n\\n");
+  ].join("\n\n");
 
   return (
     <div className="min-h-screen bg-[#030303] text-zinc-300 font-sans p-4 md:p-8 selection:bg-brand-cyan/30 relative overflow-hidden">
