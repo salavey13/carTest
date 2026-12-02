@@ -235,7 +235,7 @@ export function CrewHeader({
           ) : (
             <button
               type="button"
-              aria-label="Открыть меню экипажа"
+              aria-label={crew.slug === "reels-league" ? "Открыть меню команды" : "Открыть меню экипажа"}
               aria-expanded={menuOpen}
               aria-controls="franchize-header-menu"
               onClick={() => setMenuOpen(true)}
@@ -410,7 +410,7 @@ export function CrewHeader({
                 room on both sides while the negative margins keep the pills
                 aligned with the header content above (centering moved to the
                 wrapper — mx-auto would fight -mx-3 on the scroller itself). */}
-            <div className="-mx-3 -mb-1.5 -mt-2.5 flex gap-2 overflow-x-auto px-3 [overflow-y:clip] [touch-action:pan-y_pan-x] overscroll-behavior-x-contain pb-2.5 pt-2.5 [scrollbar-width:thin] [&::-webkit-scrollbar]:h-1.5 [&::-webkit-scrollbar-track]:rounded-full [&::-webkit-scrollbar-track:bg-transparent] [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-current/20 [&::-webkit-scrollbar-thumb:hover]:bg-current/30" role="tablist" aria-label="Навигация экипажа" style={{ WebkitOverflowScrolling: 'touch' }}>
+            <div className="-mx-3 -mb-1.5 -mt-2.5 flex gap-2 overflow-x-auto px-3 [overflow-y:clip] [touch-action:pan-y_pan-x] overscroll-behavior-x-contain pb-2.5 pt-2.5 [scrollbar-width:thin] [&::-webkit-scrollbar]:h-1.5 [&::-webkit-scrollbar-track]:rounded-full [&::-webkit-scrollbar-track:bg-transparent] [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-current/20 [&::-webkit-scrollbar-thumb:hover]:bg-current/30" role="tablist" aria-label={crew.slug === "reels-league" ? "Навигация команды" : "Навигация экипажа"} style={{ WebkitOverflowScrolling: 'touch' }}>
             {([
               { key: "rent" as const, label: tabLabels.rent, count: items?.filter(hasRentPrice).length ?? 0 },
               { key: "sale" as const, label: tabLabels.sale, count: items?.filter(hasSalePrice).length ?? 0 },

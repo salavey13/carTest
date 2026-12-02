@@ -72,7 +72,7 @@ export default async function FranchizeSlugPage({ params }: FranchizeSlugPagePro
         resetKey={slug}
         fallbackTitle="Шапка недоступна"
         fallbackHref={`/franchize/${crew.slug || slug}`}
-        fallbackLinkLabel="Обновить страницу экипажа"
+        fallbackLinkLabel={slug === "reels-league" ? "Обновить страницу команды" : "Обновить страницу экипажа"}
       >
         <CrewHeader
           crew={crew}
@@ -88,7 +88,7 @@ export default async function FranchizeSlugPage({ params }: FranchizeSlugPagePro
         resetKey={slug}
         fallbackTitle="Каталог недоступен"
         fallbackHref={`/franchize/${crew.slug || slug}`}
-        fallbackLinkLabel="Обновить каталог экипажа"
+        fallbackLinkLabel={slug === "reels-league" ? "Обновить каталог команды" : "Обновить каталог экипажа"}
       >
         <CatalogClient crew={crew} slug={slug} items={items} ctaPolicy={ctaPolicy} />
       </FranchizeErrorBoundary>

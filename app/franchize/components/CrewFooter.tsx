@@ -158,7 +158,7 @@ export function CrewFooter({ crew }: CrewFooterProps) {
         {socialLinks.length > 0 && (
           <section>
             <h3 className="text-xl font-semibold leading-none text-[var(--footer-text)]">
-              Онлайн-каналы экипажа
+              {crew.slug === "reels-league" ? "Каналы команды" : "Онлайн-каналы экипажа"}
             </h3>
             <ul className="mt-3 grid gap-1 text-sm">
               {socialLinks.map((item) => (
@@ -199,7 +199,7 @@ export function CrewFooter({ crew }: CrewFooterProps) {
               className="inline-flex items-center gap-1 rounded-full border px-2.5 py-1 font-semibold transition hover:opacity-90"
               style={{ borderColor: footerBorder }}
             >
-              Сеть экипажей
+              {crew.slug === "reels-league" ? "Команда" : "Сеть экипажей"}
             </Link>
             <span>Версия: FR-PEP-02</span>
           </span>

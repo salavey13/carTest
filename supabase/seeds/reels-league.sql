@@ -12,8 +12,8 @@ insert into public.crews (
 )
 values (
   'REELS LEAGUE',
-  'Reels-лига · факультет «Мастерская контента с ИИ». Идеи для Reels, развитие блога, современные форматы, AI-инструменты и командная поддержка.',
-  '',
+  'Команда для тех, кто хочет чаще создавать короткие видео: идеи, челленджи, разборы, AI-инструменты и поддержка.',
+  'https://v0-car-test.vercel.app/images/reels/reels-league-logo.webp',
   '413553377',
   'reels-league',
   '{
@@ -29,7 +29,7 @@ values (
         "bot": "https://t.me/mediadvizh_bot",
         "chat": "https://t.me/+Cm8UjLPriCwwMDEy"
       },
-      "positioning": "Команда для тех, кто хочет развивать блог, создавать Reels и осваивать AI-инструменты на практике."
+      "positioning": "Творческое сообщество: челленджи, идеи, разборы и совместная практика коротких видео. Инструменты помогают участникам экспериментировать и расти."
     },
     "franchize": {
       "enabled": true,
@@ -38,26 +38,36 @@ values (
       "branding": {
         "name": "REELS LEAGUE",
         "shortName": "REELS",
-        "tagline": "Мастерская контента с ИИ — идеи, Reels и AI-инструменты для развития блога.",
-        "logoUrl": ""
+        "tagline": "Идеи, челленджи и практика коротких видео вместе с командой.",
+        "logoUrl": "/images/reels/reels-league-logo.webp"
       },
       "theme": {
-        "mode": "dark",
+        "mode": "auto",
+        "isAuto": true,
         "palette": {
-          "bgBase": "#090711",
-          "bgCard": "#151020",
-          "accentMain": "#D946EF",
-          "accentMainHover": "#E879F9",
-          "borderSoft": "#382744",
-          "textPrimary": "#F8F5FF",
-          "textSecondary": "#B8ADC9"
+          "bgBase": "#100713",
+          "bgCard": "#1B1020",
+          "accentMain": "#D52BE8",
+          "accentMainHover": "#F06AE2",
+          "borderSoft": "#48264F",
+          "textPrimary": "#FFF8FF",
+          "textSecondary": "#C2AFC9"
+        },
+        "palettes": {
+          "dark": {
+            "bgBase": "#100713", "bgCard": "#1B1020", "accentMain": "#D52BE8", "accentMainHover": "#F06AE2", "borderSoft": "#48264F", "textPrimary": "#FFF8FF", "textSecondary": "#C2AFC9"
+          },
+          "light": {
+            "bgBase": "#FFF7FC", "bgCard": "#FFFFFF", "accentMain": "#A91FBD", "accentMainHover": "#C42BD7", "borderSoft": "#E8D5EC", "textPrimary": "#29152D", "textSecondary": "#755F7A"
+          }
         }
       },
       "header": {
+        "logoUrl": "/images/reels/reels-league-logo.webp",
         "menuLinks": [
           {"href": "/reels", "label": "О лиге"},
           {"href": "/franchize/reels-league?mode=service", "label": "Направления"},
-          {"href": "/franchize/reels-league/community", "label": "Сообщество"}
+          {"href": "/franchize/reels-league/community", "label": "Команда"}
         ]
       },
       "footer": {
@@ -76,14 +86,14 @@ values (
         "workingHours": "По расписанию лиги"
       },
       "cta": {
-        "title": "Готов создавать контент по-новому?",
-        "description": "Присоединяйся к Reels-лиге: знакомься с командой, задавай вопросы и пробуй AI-инструменты на практике.",
-        "buttonLabel": "Вступить в чат",
+        "title": "Есть идея для ролика? Давай попробуем вместе.",
+        "description": "Присоединяйся к команде, участвуй в челленджах и делись первыми результатами.",
+        "buttonLabel": "Войти в команду",
         "buttonHref": "https://t.me/+Cm8UjLPriCwwMDEy"
       },
       "about": {
-        "heroTitle": "Мастерская контента с ИИ",
-        "heroSubtitle": "Приручи свой блог, научись находить идеи для Reels и используй AI-инструменты с пользой.",
+        "heroTitle": "Создавай контент вместе с командой",
+        "heroSubtitle": "Идеи, челленджи, разборы и новые форматы коротких видео. ИИ — один из инструментов для экспериментов.",
         "features": [
           "Развитие блога и контент-система",
           "Идеи, сценарии и актуальные форматы Reels",
@@ -185,21 +195,14 @@ set metadata = jsonb_set(
         'guide','https://scalepost.pro/guides/',
         'registration','https://scalepost.pro/r/basalt777',
         'capabilities', jsonb_build_array('trial_reels','scheduled_publishing','autopilot','cross_posting','analytics','instagram_telegram_bots','ai_assistant'),
-        'pricingFromMaterials', jsonb_build_array(
-          jsonb_build_object('name','Неделя','price','790 ₽','period','7 дней','reelsLimit','до 40 Reels'),
-          jsonb_build_object('name','Pro','price','3 990 ₽/мес.','reelsLimit','до 300 Reels'),
-          jsonb_build_object('name','Business','price','5 690 ₽/мес.','reelsLimit','до 600 Reels')
-        )
+        'pricingPage','https://scalepost.pro/'
       ),
       'scaleStudio', jsonb_build_object(
         'name','Scale Studio',
         'website','https://scalepost.pro',
         'registration','https://scalepost.pro/s/basalt777',
         'models', jsonb_build_array('Kling','Veo','Seedance','Wan','Gemini','Grok','GPT Image','ElevenLabs','Suno'),
-        'pricingFromMaterials', jsonb_build_array(
-          jsonb_build_object('name','Start','price','790 ₽/мес.','credits',200),
-          jsonb_build_object('name','Creator','price','1 690 ₽/мес.','credits',500)
-        )
+        'pricingPage','https://scalepost.pro/s/basalt777'
       )
     ),
     'developer', jsonb_build_object(
@@ -316,5 +319,71 @@ set make=excluded.make, model=excluded.model, description=excluded.description,
     image_url=excluded.image_url, daily_price=excluded.daily_price,
     type=excluded.type, crew_id=excluded.crew_id, specs=excluded.specs
 where public.cars.crew_id = excluded.crew_id;
+
+-- Reels League brand refresh: community-first positioning, logo and adaptive neon palette.
+update public.crews
+set logo_url = 'https://v0-car-test.vercel.app/images/reels/reels-league-logo.webp',
+    metadata = jsonb_set(
+      jsonb_set(
+        jsonb_set(
+          metadata,
+          '{franchize,branding,logoUrl}',
+          to_jsonb('/images/reels/reels-league-logo.webp'::text), true
+        ),
+        '{franchize,header,logoUrl}',
+        to_jsonb('/images/reels/reels-league-logo.webp'::text), true
+      ),
+      '{franchize,theme}',
+      '{
+        "mode":"auto","isAuto":true,
+        "palette":{"bgBase":"#100713","bgCard":"#1B1020","accentMain":"#D52BE8","accentMainHover":"#F06AE2","borderSoft":"#48264F","textPrimary":"#FFF8FF","textSecondary":"#C2AFC9"},
+        "palettes":{
+          "dark":{"bgBase":"#100713","bgCard":"#1B1020","accentMain":"#D52BE8","accentMainHover":"#F06AE2","borderSoft":"#48264F","textPrimary":"#FFF8FF","textSecondary":"#C2AFC9"},
+          "light":{"bgBase":"#FFF7FC","bgCard":"#FFFFFF","accentMain":"#A91FBD","accentMainHover":"#C42BD7","borderSoft":"#E8D5EC","textPrimary":"#29152D","textSecondary":"#755F7A"}
+        }
+      }'::jsonb, true
+    ) || jsonb_build_object('reelsLeague', coalesce(metadata->'reelsLeague','{}'::jsonb) || jsonb_build_object(
+      'positioning','Творческое сообщество: челленджи, идеи, разборы и совместная практика коротких видео. Инструменты помогают участникам экспериментировать и расти.'
+    )),
+    updated_at = now()
+where slug = 'reels-league';
+
+
+-- community-first metadata copy; pricing is linked live, not frozen in seed data.
+update public.crews
+set     metadata = jsonb_set(
+      jsonb_set(
+        jsonb_set(
+          jsonb_set(
+            jsonb_set(
+              metadata,
+              '{franchize,branding,tagline}',
+              to_jsonb('Идеи, челленджи и практика коротких видео вместе с командой.'::text), true
+            ),
+            '{franchize,cta,title}',
+            to_jsonb('Есть идея для ролика? Давай попробуем вместе.'::text), true
+          ),
+          '{franchize,cta,description}',
+          to_jsonb('Присоединяйся к команде, участвуй в челленджах и делись первыми результатами.'::text), true
+        ),
+        '{franchize,cta,buttonLabel}',
+        to_jsonb('Войти в команду'::text), true
+      ),
+      '{franchize,about,heroTitle}',
+      to_jsonb('Создавай контент вместе с командой'::text), true
+    ),
+    updated_at = now()
+where slug = 'reels-league';
+
+-- Illustrated, non-motorcycle service cards for the Reels League catalogue.
+update public.cars
+set image_url = case
+  when specs->>'subtype' in ('Блог и стратегия','Стратегия и ЦА') then '/images/reels/reels-visual-strategy.svg'
+  when specs->>'subtype' in ('Идеи и сценарии','Сценарии Reels') then '/images/reels/reels-visual-reels.svg'
+  when specs->>'subtype' in ('Аналитика','Чат-боты и воронки','Автоматизация публикаций') then '/images/reels/reels-visual-growth.svg'
+  else '/images/reels/reels-visual-ai.svg'
+end
+where crew_id = (select id from public.crews where slug = 'reels-league')
+  and type = 'service';
 
 commit;
