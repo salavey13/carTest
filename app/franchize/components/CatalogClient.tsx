@@ -1513,8 +1513,8 @@ export function CatalogClient({ crew, slug, items, mode = "rental", ctaPolicy }:
               Сбросить всё
             </button>
           )}
-        )}
         </div>
+        )}
 
         {isTransitioning && (
           <div className="absolute inset-0 z-10 flex items-center justify-center bg-[var(--catalog-bg,#0b0c10)]/80 backdrop-blur-sm">
