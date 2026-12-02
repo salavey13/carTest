@@ -1528,7 +1528,7 @@ export function CatalogClient({ crew, slug, items, mode = "rental", ctaPolicy }:
         {items.length === 0 ? (
           <section aria-label="Загружаем каталог" className="space-y-4">
             <div className="flex items-center justify-between gap-3">
-              <h2 className="text-2xl font-bold uppercase leading-tight tracking-tight text-[var(--catalog-text,#f2f2f3)]">Каталог готовых выездов</h2>
+              <h2 className="text-2xl font-bold uppercase leading-tight tracking-tight text-[var(--catalog-text,#f2f2f3)]">{displayMode === "service" ? "Каталог услуг" : "Каталог готовых выездов"}</h2>
               <span className="inline-flex rounded-full bg-[var(--catalog-card-bg,#111217)] px-2.5 py-1 text-[11px] font-medium text-[var(--catalog-muted,#a7abb4)]">синхронизируем наличие</span>
             </div>
             <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6 2xl:grid-cols-7">
