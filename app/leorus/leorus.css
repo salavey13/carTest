@@ -1528,3 +1528,16 @@
 @media(prefers-reduced-motion:reduce) {
   .leorus-root *,.leorus-root *::before,.leorus-root *::after { scroll-behavior:auto!important; animation-duration:.01ms!important; animation-iteration-count:1!important; transition-duration:.01ms!important; }
 }
+
+.leorus-root.motion-ready .sec-head,.leorus-root.motion-ready .duet-card,.leorus-root.motion-ready .dir-card,
+.leorus-root.motion-ready .port-card,.leorus-root.motion-ready .proc-step,.leorus-root.motion-ready .contact-tile,
+.leorus-root.motion-ready .partner-card {
+  opacity:0; transform:translateY(22px);
+  transition:opacity .7s ease var(--reveal-delay,0ms),transform .7s cubic-bezier(.2,.7,.2,1) var(--reveal-delay,0ms);
+}
+.leorus-root.motion-ready .is-visible { opacity:1; transform:translateY(0); }
+@media(prefers-reduced-motion:reduce) {
+ .leorus-root.motion-ready .sec-head,.leorus-root.motion-ready .duet-card,.leorus-root.motion-ready .dir-card,
+ .leorus-root.motion-ready .port-card,.leorus-root.motion-ready .proc-step,.leorus-root.motion-ready .contact-tile,
+ .leorus-root.motion-ready .partner-card { opacity:1; transform:none; }
+}
