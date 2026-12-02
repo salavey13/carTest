@@ -1849,7 +1849,7 @@ export function CatalogClient({ crew, slug, items, mode = "rental", ctaPolicy }:
                             />
                           ) : isService ? (
                             <div className="flex h-full w-full flex-col items-center justify-center gap-2 px-3 text-center transition-colors duration-300 group-hover:bg-[var(--catalog-accent,#d99a00)]" style={{ backgroundColor: withAlpha(accentColor, 0.06), color: surface.mutedText.color }}>
-                              <Wrench className="h-10 w-10 opacity-40 transition-colors duration-300 group-hover:text-[var(--catalog-accent-contrast,#16130a)]" />
+                              <span className="text-5xl leading-none opacity-75 transition-transform duration-300 group-hover:scale-110" aria-hidden="true">✨</span>
                               <span className="text-[10px] font-medium opacity-40 transition-colors duration-300 group-hover:text-[var(--catalog-accent-contrast,#16130a)]">{item.title}</span>
                             </div>
                           ) : (
