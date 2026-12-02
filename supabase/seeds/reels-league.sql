@@ -2,7 +2,7 @@
 -- Safe to re-run: crew is inserted once by slug; membership and service
 -- catalog rows are upserted by their stable IDs.
 -- Initial technical owner: salavey13 (Telegram chat ID 413553377).
--- Екатерина Быкова is recorded as the intended league president/contact,
+-- Дмитрий Белов is recorded as the intended league president/contact,
 -- not as a platform owner or member until she accepts an invitation.
 
 begin;
@@ -20,8 +20,7 @@ values (
     "reelsLeague": {
       "faculty": "Мастерская контента с ИИ",
       "president": {
-        "name": "Екатерина Быкова",
-        "telegram": "https://t.me/katyaPRO_smm",
+        "name": "Дмитрий Белов",
         "role": "Президент лиги",
         "platformInviteStatus": "not_invited"
       },
@@ -74,14 +73,13 @@ values (
         "socialLinks": [
           {"href": "https://t.me/+Cm8UjLPriCwwMDEy", "label": "Чат лиги"},
           {"href": "https://t.me/mediadvizh_bot", "label": "Бот лиги"},
-          {"href": "https://t.me/katyaPRO_smm", "label": "Президент"}
+          {"href": "/reels#president", "label": "Президент"}
         ]
       },
       "contacts": {
         "phone": "",
         "email": "",
         "address": "",
-        "telegram": "https://t.me/katyaPRO_smm",
         "telegramBotUsername": "mediadvizh_bot",
         "workingHours": "По расписанию лиги"
       },
