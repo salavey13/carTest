@@ -16,9 +16,9 @@ A customer orders 5 units. The order is accepted, but the operator cannot explai
 
 The bug is not necessarily “1C chose the wrong warehouse”. The first discovery task is to establish the business rule. Three plausible policies exist:
 
-1. **Single warehouse:** one warehouse must fulfil the whole order; try A, otherwise B.
+1. **Single selected warehouse:** the operator selected A; if A cannot fulfil the whole line, reject it. Do not silently switch to B.
 2. **Split allocation:** use A first, then fulfil the remainder from B.
-3. **Preferred with fallback:** try A; if it cannot fulfil the entire line, use B for the entire line.
+3. **Preferred with fallback:** automatically try A; if it cannot fulfil the entire line, use B for the entire line.
 
 The lab uses **split allocation, A-first** as its final acceptance policy. The learner must still identify that this is a business decision, not something a developer should silently assume.
 
@@ -179,15 +179,16 @@ For an order of 5 with A = 3 and B = 10:
 
 The repair should:
 
-1. Read current balances for the requested Product across eligible warehouses.
-2. Apply a deterministic priority (A before B).
-3. Build allocation rows; do not infer fulfilment from a single order-header warehouse.
-4. Check the total available quantity before writing any movements.
-5. If stock is insufficient, reject the posting with a useful message and write **no partial movements**.
-6. Write one expense movement per allocation row.
-7. Persist the allocation rows on the document so an operator can explain the decision later.
-8. Ensure reposting replaces/rebuilds movements instead of consuming stock twice.
-9. Ensure unposting reverses the movements exactly once.
+1. Aggregate repeated order lines by Product before checking availability, so two lines for the same product cannot each spend the same starting balance.
+2. Read current balances for each requested Product across eligible warehouses.
+3. Apply a deterministic priority (A before B).
+4. Build allocation rows; do not infer fulfilment from a single order-header warehouse.
+5. Check the total available quantity before writing any movements.
+6. If stock is insufficient, reject the posting with a useful message and write **no partial movements**.
+7. Write one expense movement per allocation row.
+8. Persist the allocation rows on the document so an operator can explain the decision later.
+9. Ensure reposting replaces/rebuilds movements instead of consuming stock twice.
+10. Ensure unposting reverses the movements exactly once.
 
 ### Important production-grade concerns
 
