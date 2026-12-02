@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import Image from "next/image";
 import {
   ArrowDownRight,
   ArrowRight,
@@ -60,7 +61,7 @@ const principles = [
 
 export default function ReelsLandingPage() {
   return (
-    <main className="reels-page min-h-screen scroll-smooth overflow-hidden bg-[#090711] text-[#f8f5ff]">
+    <main className="reels-page min-h-screen scroll-smooth overflow-hidden bg-[#08050d] text-[#fff9ff] selection:bg-pink-500/40 selection:text-white" style={{ backgroundImage: "radial-gradient(ellipse at 12% 14%, rgba(190,35,255,.20), transparent 34%), radial-gradient(ellipse at 88% 28%, rgba(255,103,30,.14), transparent 34%), radial-gradient(ellipse at 55% 76%, rgba(255,30,125,.13), transparent 38%), linear-gradient(180deg,#090510 0%,#100716 48%,#08050d 100%)" }}>
       <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden>
         <div className="absolute -left-48 -top-40 h-[34rem] w-[34rem] rounded-full bg-fuchsia-600/20 blur-[130px]" />
         <div className="absolute -right-48 top-[28rem] h-[38rem] w-[38rem] rounded-full bg-violet-600/20 blur-[150px]" />
@@ -90,15 +91,15 @@ export default function ReelsLandingPage() {
         </a>
       </header>
 
-      <section className="relative z-10 mx-auto grid min-h-[690px] w-full max-w-7xl items-center gap-12 px-5 pb-20 pt-14 md:grid-cols-[1.05fr_0.95fr] md:px-8 md:pb-28 md:pt-20">
+      <section className="relative z-10 mx-auto grid min-h-[min(850px,calc(100svh-80px))] w-full max-w-7xl items-center gap-12 px-5 pb-20 pt-14 md:grid-cols-[1.05fr_0.95fr] md:px-8 md:pb-28 md:pt-20">
         <div>
           <div className="inline-flex items-center gap-2 rounded-full border border-fuchsia-300/25 bg-fuchsia-300/[0.08] px-4 py-2 text-[11px] font-bold uppercase tracking-[0.2em] text-fuchsia-200">
             <Sparkles className="h-3.5 w-3.5" />
             Факультет · Мастерская контента с ИИ
           </div>
-          <h1 className="mt-7 max-w-3xl text-5xl font-black leading-[0.98] tracking-[-0.055em] sm:text-6xl lg:text-[5.3rem]">
+          <h1 className="mt-7 max-w-3xl text-[clamp(2.8rem,8vw,5.3rem)] font-black leading-[0.94] tracking-[-0.06em]">
             Твой блог.
-            <span className="block bg-gradient-to-r from-fuchsia-300 via-violet-300 to-cyan-200 bg-clip-text text-transparent">Твои правила.</span>
+            <span className="block bg-gradient-to-r from-[#ff4bc4] via-[#d66cff] to-[#ff9b55] bg-clip-text text-transparent">Твои правила.</span>
             <span className="block text-white/90">Новые возможности.</span>
           </h1>
           <p className="mt-7 max-w-xl text-base leading-8 text-white/65 sm:text-lg">
@@ -106,10 +107,10 @@ export default function ReelsLandingPage() {
             чтобы создавать контент увереннее, находить свой стиль и развивать блог без вечного «с чего начать?».
           </p>
           <div className="mt-9 flex flex-col gap-3 sm:flex-row">
-            <a href={CHAT_URL} target="_blank" rel="noreferrer" className="inline-flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-fuchsia-500 to-violet-500 px-6 py-4 text-sm font-extrabold text-white shadow-[0_14px_45px_rgba(192,38,211,0.25)] transition hover:-translate-y-0.5 hover:shadow-[0_18px_55px_rgba(192,38,211,0.36)]">
+            <a href={CHAT_URL} target="_blank" rel="noreferrer" className="inline-flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#ed2cba] via-[#b82cff] to-[#ff7a32] px-6 py-4 text-sm font-extrabold text-white shadow-[0_14px_45px_rgba(192,38,211,0.25)] transition hover:-translate-y-0.5 hover:shadow-[0_18px_55px_rgba(192,38,211,0.36)]">
               <Users className="h-4 w-4" /> Войти в команду <ArrowRight className="h-4 w-4" />
             </a>
-            <a href={BOT_URL} target="_blank" rel="noreferrer" className="inline-flex items-center justify-center gap-2 rounded-2xl border border-white/15 bg-white/[0.05] px-6 py-4 text-sm font-bold text-white/85 transition hover:border-cyan-200/40 hover:bg-cyan-300/[0.08]">
+            <a href={BOT_URL} target="_blank" rel="noreferrer" className="inline-flex items-center justify-center gap-2 rounded-2xl border border-white/15 bg-white/[0.05] px-6 py-4 text-sm font-bold text-white/85 transition hover:border-orange-200/40 hover:bg-orange-300/[0.08]">
               <Bot className="h-4 w-4" /> Открыть Telegram-бота
             </a>
           </div>
@@ -121,7 +122,7 @@ export default function ReelsLandingPage() {
 
         <div className="relative mx-auto w-full max-w-[510px]">
           <div className="absolute inset-8 rounded-[3rem] bg-gradient-to-br from-fuchsia-500/25 via-violet-500/15 to-cyan-400/20 blur-3xl" />
-          <div className="relative overflow-hidden rounded-[2rem] border border-white/15 bg-[#151020]/90 p-5 shadow-[0_35px_100px_rgba(0,0,0,0.48)] backdrop-blur-xl sm:p-7">
+          <div className="relative overflow-hidden rounded-[2rem] border border-white/15 bg-[#170b1b]/90 p-5 shadow-[0_35px_100px_rgba(0,0,0,0.48)] backdrop-blur-xl sm:p-7">
             <div className="flex items-center justify-between border-b border-white/10 pb-5">
               <div>
                 <p className="text-[10px] font-bold uppercase tracking-[0.28em] text-fuchsia-300">Creator mode</p>
@@ -143,15 +144,15 @@ export default function ReelsLandingPage() {
                 <p className="mt-5 text-lg font-bold">ИИ</p>
                 <p className="mt-1 text-xs leading-5 text-white/45">Инструмент, а не волшебная кнопка</p>
               </div>
-              <div className="rounded-2xl border border-cyan-300/15 bg-cyan-400/[0.07] p-4">
-                <Clapperboard className="h-5 w-5 text-cyan-200" />
+              <div className="rounded-2xl border border-orange-300/15 bg-orange-400/[0.07] p-4">
+                <Clapperboard className="h-5 w-5 text-[#ffb3d5]" />
                 <p className="mt-5 text-lg font-bold">Reels</p>
                 <p className="mt-1 text-xs leading-5 text-white/45">История в коротком формате</p>
               </div>
             </div>
             <div className="mt-3 rounded-2xl border border-white/10 bg-white/[0.035] p-4">
               <div className="flex items-center gap-3">
-                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-fuchsia-400/20 to-cyan-300/20"><Lightbulb className="h-4 w-4 text-amber-200" /></div>
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#f52bbd]/25 to-[#ff8a42]/20"><Lightbulb className="h-4 w-4 text-amber-200" /></div>
                 <div className="min-w-0 flex-1">
                   <p className="text-xs font-bold text-white/80">Идея → сценарий → публикация</p>
                   <p className="mt-1 text-[11px] text-white/40">Экспериментируй. Анализируй. Повторяй.</p>
@@ -160,14 +161,14 @@ export default function ReelsLandingPage() {
               </div>
             </div>
           </div>
-          <div className="absolute -bottom-5 -left-5 hidden rounded-2xl border border-cyan-200/20 bg-[#101c25]/95 px-4 py-3 shadow-xl sm:block">
+          <div className="absolute -bottom-5 -left-5 hidden rounded-2xl border border-orange-200/20 bg-[#1b1118]/95 px-4 py-3 shadow-xl sm:block">
             <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-cyan-200">Team energy</p>
             <p className="mt-1 text-sm font-bold">Вместе сильнее ❤️</p>
           </div>
         </div>
       </section>
 
-      <section id="faculty" className="relative z-10 scroll-mt-24 border-y border-white/[0.07] bg-white/[0.025]">
+      <section id="faculty" className="relative z-10 scroll-mt-24 border-y border-white/[0.07] bg-white/[0.035]">
         <div className="mx-auto max-w-7xl px-5 py-20 md:px-8 md:py-24">
           <div className="max-w-2xl">
             <p className="text-xs font-bold uppercase tracking-[0.24em] text-cyan-200">Твой факультет</p>
@@ -178,7 +179,7 @@ export default function ReelsLandingPage() {
             {tracks.map((track) => {
               const Icon = track.icon;
               return (
-                <article key={track.number} className="group rounded-3xl border border-white/10 bg-[#151020]/75 p-6 transition hover:-translate-y-1 hover:border-fuchsia-300/30 hover:bg-[#1b1428] sm:p-8">
+                <article key={track.number} className="group rounded-3xl border border-white/10 bg-[#170b1b]/75 p-6 transition hover:-translate-y-1 hover:border-fuchsia-300/30 hover:bg-[#1b1428] sm:p-8">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-bold tracking-[0.2em] text-white/30">{track.number} / 04</span>
                     <Icon className="h-6 w-6 text-fuchsia-200 transition group-hover:scale-110" />
@@ -193,7 +194,7 @@ export default function ReelsLandingPage() {
         </div>
       </section>
 
-      <section id="automation" className="relative z-10 border-y border-white/[0.07] bg-[#100c19]/85">
+      <section id="automation" className="relative z-10 border-y border-white/[0.07] bg-[#100713]/90">
         <div className="mx-auto max-w-7xl px-5 py-20 md:px-8 md:py-24">
           <div className="grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-end">
             <div><p className="text-xs font-bold uppercase tracking-[0.24em] text-fuchsia-200">Контентная экосистема</p><h2 className="mt-4 text-3xl font-black tracking-tight sm:text-5xl">Не только придумать ролик. Настроить весь процесс.</h2></div>
@@ -215,11 +216,11 @@ export default function ReelsLandingPage() {
               </div>
               <a href="https://scalepost.pro/guides/" target="_blank" rel="noreferrer" className="mt-6 inline-flex items-center gap-2 text-sm font-bold text-fuchsia-200 hover:text-white">Методичка ScalePost <ArrowRight className="h-4 w-4" /></a>
             </article>
-            <article className="rounded-[2rem] border border-cyan-300/20 bg-gradient-to-br from-cyan-500/[0.10] to-violet-500/[0.06] p-6 sm:p-8">
-              <div className="flex items-center gap-3"><div className="flex h-11 w-11 items-center justify-center rounded-xl bg-cyan-300/10 text-cyan-200"><WandSparkles className="h-5 w-5" /></div><div><p className="text-xs font-bold uppercase tracking-[0.2em] text-cyan-200">AI-контент-студия</p><h3 className="mt-1 text-2xl font-black">Scale Studio</h3></div></div>
+            <article className="rounded-[2rem] border border-orange-300/20 bg-gradient-to-br from-orange-500/[0.10] to-fuchsia-500/[0.07] p-6 sm:p-8">
+              <div className="flex items-center gap-3"><div className="flex h-11 w-11 items-center justify-center rounded-xl bg-orange-300/10 text-orange-200"><WandSparkles className="h-5 w-5" /></div><div><p className="text-xs font-bold uppercase tracking-[0.2em] text-cyan-200">AI-контент-студия</p><h3 className="mt-1 text-2xl font-black">Scale Studio</h3></div></div>
               <p className="mt-5 text-sm leading-7 text-white/65">Единое пространство для генерации изображений, видео, озвучки и музыки. Можно создавать персонажей, оживлять фотографии, собирать ролики из сцен и менять отдельные фрагменты.</p>
               <div className="mt-6 grid grid-cols-2 gap-3">{["Kling · Veo · Seedance · Wan","Gemini · Grok · GPT Image","ElevenLabs · озвучка","Suno · музыка","Видео из нескольких сцен","Субтитры и визуальные идеи"].map(item=><div key={item} className="rounded-xl border border-white/10 bg-black/15 px-3 py-3 text-xs font-semibold text-white/65">{item}</div>)}</div>
-              <a href="https://scalepost.pro/s/basalt777" target="_blank" rel="noreferrer" className="mt-6 inline-flex items-center gap-2 text-sm font-bold text-cyan-200 hover:text-white">Открыть Scale Studio <ArrowRight className="h-4 w-4" /></a>
+              <a href="https://scalepost.pro/s/basalt777" target="_blank" rel="noreferrer" className="mt-6 inline-flex items-center gap-2 text-sm font-bold text-orange-200 hover:text-white">Открыть Scale Studio <ArrowRight className="h-4 w-4" /></a>
             </article>
           </div>
           <div className="mt-5 grid gap-4 md:grid-cols-3">
@@ -235,7 +236,7 @@ export default function ReelsLandingPage() {
               </div>
               <a href="https://scalepost.pro/r/basalt777" target="_blank" rel="noreferrer" className="mt-5 inline-flex items-center gap-2 text-sm font-bold text-fuchsia-200 hover:text-white">Регистрация в ScalePost <ArrowRight className="h-4 w-4" /></a>
             </div>
-            <div className="rounded-2xl border border-cyan-300/15 bg-cyan-300/[0.04] p-5">
+            <div className="rounded-2xl border border-cyan-300/15 bg-orange-300/[0.04] p-5">
               <p className="text-xs font-bold uppercase tracking-[0.2em] text-cyan-200">Scale Studio · тарифы из материалов лиги</p>
               <div className="mt-4 grid grid-cols-2 gap-3">
                 {[["Start","790 ₽/мес.","200 кредитов"],["Creator","1 690 ₽/мес.","500 кредитов"]].map(([name,price,detail])=><div key={name}><p className="text-xs text-white/45">{name}</p><p className="mt-1 text-lg font-black">{price}</p><p className="mt-1 text-[10px] leading-4 text-white/40">{detail}</p></div>)}
@@ -254,8 +255,8 @@ export default function ReelsLandingPage() {
       <section id="prompts" className="relative z-10 mx-auto max-w-7xl px-5 py-20 md:px-8 md:py-24">
         <div className="max-w-2xl"><p className="text-xs font-bold uppercase tracking-[0.24em] text-cyan-200">AI-мастерская</p><h2 className="mt-4 text-3xl font-black tracking-tight sm:text-5xl">Не проси ИИ «сделать вирусно». Дай ему контекст.</h2><p className="mt-4 leading-7 text-white/55">В основе сильного контента — понимание человека по ту сторону экрана. В лиге собраны подходы и промпты, которые помогают исследовать аудиторию, находить смыслы и превращать идеи в сценарии.</p></div>
         <div className="mt-10 grid gap-4 md:grid-cols-3">
-          <article className="rounded-3xl border border-white/10 bg-[#151020]/80 p-6"><Target className="h-6 w-6 text-fuchsia-200" /><h3 className="mt-5 text-xl font-extrabold">Исследование аудитории</h3><p className="mt-3 text-sm leading-7 text-white/55">Боли, желания, сомнения, возражения и мотивы. Смотри на продукт глазами потенциального клиента, проверяй гипотезы и не путай предположения ИИ с реальными интервью.</p></article>
-          <article className="rounded-3xl border border-white/10 bg-[#151020]/80 p-6"><Clapperboard className="h-6 w-6 text-cyan-200" /><h3 className="mt-5 text-xl font-extrabold">Сценарий Reels</h3><p className="mt-3 text-sm leading-7 text-white/55">Сначала бриф: ниша, аудитория, цель, продукт, главная мысль, стиль, формат и длина. Затем — хук, развитие, усиление, финал и CTA, подписи, идеи съёмки и альтернативные заходы.</p></article>
+          <article className="rounded-3xl border border-white/10 bg-[#170b1b]/80 p-6"><Target className="h-6 w-6 text-fuchsia-200" /><h3 className="mt-5 text-xl font-extrabold">Исследование аудитории</h3><p className="mt-3 text-sm leading-7 text-white/55">Боли, желания, сомнения, возражения и мотивы. Смотри на продукт глазами потенциального клиента, проверяй гипотезы и не путай предположения ИИ с реальными интервью.</p></article>
+          <article className="rounded-3xl border border-white/10 bg-[#170b1b]/80 p-6"><Clapperboard className="h-6 w-6 text-cyan-200" /><h3 className="mt-5 text-xl font-extrabold">Сценарий Reels</h3><p className="mt-3 text-sm leading-7 text-white/55">Сначала бриф: ниша, аудитория, цель, продукт, главная мысль, стиль, формат и длина. Затем — хук, развитие, усиление, финал и CTA, подписи, идеи съёмки и альтернативные заходы.</p></article>
           <article className="rounded-3xl border border-white/10 bg-[#151020]/80 p-6"><BrainCircuit className="h-6 w-6 text-violet-200" /><h3 className="mt-5 text-xl font-extrabold">Проверка качества</h3><p className="mt-3 text-sm leading-7 text-white/55">Проверяй, звучит ли текст по-человечески, можно ли произнести его в кадре, есть ли конкретика и не обещает ли сценарий того, чего продукт не даёт.</p></article>
         </div>
         <div className="mt-5 rounded-3xl border border-fuchsia-300/15 bg-fuchsia-400/[0.06] p-6 sm:p-8"><p className="text-sm font-bold text-fuchsia-200">Рабочая формула сценария</p><div className="mt-4 flex flex-wrap items-center gap-2 text-sm font-extrabold">{["Бриф","Сильный хук","Развитие мысли","Усиление","Финал + CTA"].map((item,i)=><span key={item} className="contents"><span className="rounded-xl border border-white/10 bg-black/20 px-3 py-2">{item}</span>{i!==4&&<ArrowRight className="h-4 w-4 text-fuchsia-200/60" />}</span>)}</div><p className="mt-4 text-xs leading-6 text-white/45">Это структура для работы над вниманием и ясностью, а не гарантия вирусного результата. Проверяй идеи на своей аудитории и актуальных данных аккаунта.</p></div>
@@ -278,21 +279,25 @@ export default function ReelsLandingPage() {
         </div>
       </section>
 
-      <section id="president" className="relative z-10 border-y border-white/[0.07] bg-gradient-to-r from-fuchsia-500/[0.08] via-violet-500/[0.07] to-cyan-400/[0.06]">
+      <section id="president" className="relative z-10 border-y border-white/[0.07] bg-gradient-to-r from-fuchsia-500/[0.08] via-violet-500/[0.07] to-orange-400/[0.07]">
         <div className="mx-auto grid max-w-7xl gap-8 px-5 py-20 md:grid-cols-[0.7fr_1.3fr] md:items-center md:px-8 md:py-24">
-          <div className="relative flex min-h-[260px] items-center justify-center overflow-hidden rounded-[2rem] border border-white/10 bg-[#151020]">
-            <div className="absolute h-48 w-48 rounded-full bg-fuchsia-500/25 blur-3xl" />
-            <div className="relative text-center">
-              <div className="mx-auto flex h-24 w-24 items-center justify-center rounded-full border border-fuchsia-200/30 bg-gradient-to-br from-fuchsia-400/20 to-cyan-300/20 text-3xl font-black text-white">ЕБ</div>
-              <p className="mt-5 text-[10px] font-bold uppercase tracking-[0.25em] text-fuchsia-200">Президент лиги</p>
-              <p className="mt-2 text-xl font-extrabold">Екатерина Быкова</p>
+          <div className="group relative isolate min-h-[520px] overflow-hidden rounded-[2rem] border border-fuchsia-200/20 bg-[#170817] shadow-[0_28px_90px_rgba(0,0,0,.48)] sm:min-h-[620px]">
+            <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_15%_20%,rgba(221,35,255,.35),transparent_42%),radial-gradient(ellipse_at_85%_70%,rgba(255,102,32,.26),transparent_44%)]" />
+            <Image src="/images/reels/ekaterina-bykova.jpg" alt="Екатерина Быкова — президент факультета Reels League" fill priority sizes="(max-width: 768px) 100vw, 42vw" className="relative z-0 object-cover object-[center_24%] transition duration-700 group-hover:scale-[1.025]" />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#100511] via-[#100511]/10 to-transparent" />
+            <div className="absolute inset-x-0 bottom-0 z-10 p-6 sm:p-8">
+              <span className="inline-flex rounded-full border border-white/25 bg-black/25 px-4 py-2 text-[10px] font-bold uppercase tracking-[0.22em] text-white/90 backdrop-blur-md">Президент факультета</span>
+              <h3 className="mt-4 text-4xl font-black leading-[.95] tracking-[-.04em] text-white sm:text-5xl">Екатерина<br />Быкова</h3>
+              <p className="mt-3 text-sm font-semibold text-white/75">Reels League · Мастерская контента с ИИ</p>
             </div>
+            <div className="pointer-events-none absolute -right-12 top-12 z-10 h-36 w-36 rounded-full border border-fuchsia-200/30 shadow-[0_0_55px_rgba(255,46,198,.22)]" />
+            <div className="pointer-events-none absolute -left-10 bottom-28 z-10 h-28 w-28 rounded-full border border-orange-200/30 shadow-[0_0_55px_rgba(255,126,50,.2)]" />
           </div>
           <div>
             <p className="text-xs font-bold uppercase tracking-[0.24em] text-cyan-200">Знакомься с президентом</p>
             <h2 className="mt-4 text-3xl font-black tracking-tight sm:text-4xl">Опыт онлайн-проектов. Любопытство к технологиям. Желание делиться.</h2>
             <p className="mt-5 leading-8 text-white/65">За плечами Екатерины — более 10 лет работы в онлайне: от MLM и технического сопровождения онлайн-проектов до освоения современных AI-технологий. Теперь этот опыт становится частью общего пути Reels-лиги.</p>
-            <a href={PRESIDENT_URL} target="_blank" rel="noreferrer" className="mt-7 inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/[0.06] px-5 py-3 text-sm font-bold transition hover:border-cyan-200/35 hover:bg-cyan-300/[0.08]">
+            <a href={PRESIDENT_URL} target="_blank" rel="noreferrer" className="mt-7 inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/[0.06] px-5 py-3 text-sm font-bold transition hover:border-orange-200/35 hover:bg-orange-300/[0.08]">
               <MessageCircle className="h-4 w-4" /> Написать Екатерине <ArrowRight className="h-4 w-4" />
             </a>
           </div>
