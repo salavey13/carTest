@@ -16,6 +16,12 @@ import {
   Sparkles,
   Users,
   WandSparkles,
+  ChartNoAxesCombined,
+  Repeat2,
+  MessagesSquare,
+  CalendarDays,
+  Globe2,
+  Target,
 } from "lucide-react";
 import { crewLandingMetadata } from "@/app/franchize/lib/landing-meta";
 
@@ -29,43 +35,21 @@ export const metadata: Metadata = crewLandingMetadata({
   siteName: "REELS LEAGUE",
   title: "REELS LEAGUE — Мастерская контента с ИИ",
   description:
-    "Факультет Мастерская контента с ИИ: идеи для Reels, развитие блога, современные форматы и AI-инструменты. Вступай в команду Reels-лиги.",
-  ogTitle: "REELS LEAGUE — приручи свой блог",
+    "Мастерская контента с ИИ: стратегия блога, анализ аудитории, сценарии Reels, AI-производство видео, автопубликация, кросспостинг и аналитика.",
+  ogTitle: "REELS LEAGUE — от идеи до автоматической публикации",
   ogDescription:
-    "Творчество, эксперименты, Reels и AI-инструменты. Учимся, пробуем новое и поддерживаем друг друга.",
+    "Создавай Reels с ИИ, автоматизируй публикации, анализируй охваты и развивай блог вместе с командой.",
   ogImage: "/favicon.png",
   ogImageAlt: "REELS LEAGUE — Мастерская контента с ИИ",
 });
 
 const tracks = [
-  {
-    number: "01",
-    icon: Compass,
-    title: "Приручи свой блог",
-    text: "Разберись, для кого ты создаёшь контент, какие темы раскрывать и как превратить блог в понятный инструмент развития.",
-    tag: "Блог и стратегия",
-  },
-  {
-    number: "02",
-    icon: Clapperboard,
-    title: "Создавай Reels с идеей",
-    text: "Ищи темы, разбирай актуальные форматы и собирай короткие видео из сильного начала, понятной истории и точного финала.",
-    tag: "Идеи и сценарии",
-  },
-  {
-    number: "03",
-    icon: BrainCircuit,
-    title: "Подружись с ИИ",
-    text: "Осваивай AI-инструменты и технические приёмы, которые помогают быстрее проходить путь от задумки до готового контента.",
-    tag: "AI-инструменты",
-  },
-  {
-    number: "04",
-    icon: Users,
-    title: "Расти вместе с командой",
-    text: "Обсуждай сложные моменты, делись находками, задавай вопросы и помогай другим находить решения.",
-    tag: "Практика и поддержка",
-  },
+  { number: "01", icon: Target, title: "Пойми свою аудиторию", text: "Разбирай боли, желания, сомнения и мотивы людей. Учись смотреть на блог глазами потенциального клиента и находить темы, которые действительно ему важны.", tag: "Стратегия и ЦА" },
+  { number: "02", icon: Clapperboard, title: "Пиши сценарии, которые хочется досмотреть", text: "Собирай Reels вокруг конкретного хука, живого развития мысли, усиления и естественного CTA. Получай идеи, варианты заходов, подписи и рекомендации по съёмке.", tag: "Сценарии Reels" },
+  { number: "03", icon: BrainCircuit, title: "Создавай контент с ИИ", text: "Используй нейросети для идей, текстов, изображений, видео, озвучки, музыки и субтитров. Осваивай разные модели и собирай цельный ролик из сцен.", tag: "AI-производство" },
+  { number: "04", icon: Repeat2, title: "Автоматизируй публикации", text: "Изучай пробные Reels, создание вариаций, расписание, автопилот и перенос контента в другие социальные сети — с контролем результатов и правил платформ.", tag: "ScalePost и автопостинг" },
+  { number: "05", icon: ChartNoAxesCombined, title: "Анализируй, что работает", text: "Смотри на охваты, активность и динамику аудитории, сравнивай публикации и превращай наблюдения в следующие контент-гипотезы.", tag: "Аналитика" },
+  { number: "06", icon: MessagesSquare, title: "Превращай внимание в диалог", text: "Знакомься с автоматизацией комментариев и Direct, Instagram- и Telegram-воронками, которые помогают отвечать аудитории и собирать обращения.", tag: "Чат-боты и воронки" },
 ];
 
 const principles = [
@@ -96,6 +80,8 @@ export default function ReelsLandingPage() {
         </Link>
         <nav className="hidden items-center gap-8 text-sm text-white/65 md:flex">
           <a href="#faculty" className="transition hover:text-white">Факультет</a>
+          <a href="#automation" className="transition hover:text-white">Автоматизация</a>
+          <a href="#prompts" className="transition hover:text-white">AI-мастерская</a>
           <a href="#president" className="transition hover:text-white">Президент</a>
           <a href="#community" className="transition hover:text-white">Команда</a>
         </nav>
@@ -205,6 +191,54 @@ export default function ReelsLandingPage() {
             })}
           </div>
         </div>
+      </section>
+
+      <section id="automation" className="relative z-10 border-y border-white/[0.07] bg-[#100c19]/85">
+        <div className="mx-auto max-w-7xl px-5 py-20 md:px-8 md:py-24">
+          <div className="grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-end">
+            <div><p className="text-xs font-bold uppercase tracking-[0.24em] text-fuchsia-200">Контентная экосистема</p><h2 className="mt-4 text-3xl font-black tracking-tight sm:text-5xl">Не только придумать ролик. Настроить весь процесс.</h2></div>
+            <p className="max-w-2xl leading-8 text-white/60">В материалах лиги особое место занимает ScalePost — инструменты для продвижения и автоматизации публикаций — и Scale Studio, студия AI-производства. Разбираемся, как связать стратегию, создание контента, публикацию и аналитику в одну систему.</p>
+          </div>
+          <div className="mt-12 grid gap-5 lg:grid-cols-2">
+            <article className="rounded-[2rem] border border-fuchsia-300/20 bg-gradient-to-br from-fuchsia-500/[0.12] to-violet-500/[0.06] p-6 sm:p-8">
+              <div className="flex items-center gap-3"><div className="flex h-11 w-11 items-center justify-center rounded-xl bg-fuchsia-300/10 text-fuchsia-200"><Repeat2 className="h-5 w-5" /></div><div><p className="text-xs font-bold uppercase tracking-[0.2em] text-fuchsia-200">Продвижение и автоматизация</p><h3 className="mt-1 text-2xl font-black">ScalePost</h3></div></div>
+              <p className="mt-5 text-sm leading-7 text-white/65">Инструменты для работы с уже созданными роликами и аккаунтом: тестовые варианты Reels, планирование публикаций, автопилот, кросспостинг и сводки по результатам.</p>
+              <div className="mt-6 grid gap-3 sm:grid-cols-2">
+                {[
+                  ["Пробные Reels","Подготовка нескольких вариантов ролика и публикация по расписанию."],
+                  ["Автопилот","Повторная публикация выбранных роликов в автоматическом режиме."],
+                  ["Кросспостинг","Перенос контента в дополнительные социальные сети."],
+                  ["Аналитика","Сводки по охватам, подписчикам и активности."],
+                  ["Чат-боты","Автоматизация комментариев и Direct, сценарии для Instagram и Telegram."],
+                  ["AI-помощник","Идеи, сценарии, тексты, заголовки и анализ блога."]
+                ].map(([title,body])=><div key={title} className="rounded-2xl border border-white/10 bg-black/15 p-4"><p className="text-sm font-bold text-white/90">{title}</p><p className="mt-1 text-xs leading-6 text-white/50">{body}</p></div>)}
+              </div>
+              <a href="https://scalepost.pro/guides/" target="_blank" rel="noreferrer" className="mt-6 inline-flex items-center gap-2 text-sm font-bold text-fuchsia-200 hover:text-white">Методичка ScalePost <ArrowRight className="h-4 w-4" /></a>
+            </article>
+            <article className="rounded-[2rem] border border-cyan-300/20 bg-gradient-to-br from-cyan-500/[0.10] to-violet-500/[0.06] p-6 sm:p-8">
+              <div className="flex items-center gap-3"><div className="flex h-11 w-11 items-center justify-center rounded-xl bg-cyan-300/10 text-cyan-200"><WandSparkles className="h-5 w-5" /></div><div><p className="text-xs font-bold uppercase tracking-[0.2em] text-cyan-200">AI-контент-студия</p><h3 className="mt-1 text-2xl font-black">Scale Studio</h3></div></div>
+              <p className="mt-5 text-sm leading-7 text-white/65">Единое пространство для генерации изображений, видео, озвучки и музыки. Можно создавать персонажей, оживлять фотографии, собирать ролики из сцен и менять отдельные фрагменты.</p>
+              <div className="mt-6 grid grid-cols-2 gap-3">{["Kling · Veo · Seedance · Wan","Gemini · Grok · GPT Image","ElevenLabs · озвучка","Suno · музыка","Видео из нескольких сцен","Субтитры и визуальные идеи"].map(item=><div key={item} className="rounded-xl border border-white/10 bg-black/15 px-3 py-3 text-xs font-semibold text-white/65">{item}</div>)}</div>
+              <a href="https://scalepost.pro/s/basalt777" target="_blank" rel="noreferrer" className="mt-6 inline-flex items-center gap-2 text-sm font-bold text-cyan-200 hover:text-white">Открыть Scale Studio <ArrowRight className="h-4 w-4" /></a>
+            </article>
+          </div>
+          <div className="mt-5 grid gap-4 md:grid-cols-3">
+            <div className="rounded-2xl border border-white/10 bg-white/[0.035] p-5"><CalendarDays className="h-5 w-5 text-fuchsia-200" /><p className="mt-4 font-bold">Планирование и автопилот</p><p className="mt-2 text-xs leading-6 text-white/50">Настрой публикации и следи за результатами. Автоматизация не отменяет проверку качества, правил и реакции аудитории.</p></div>
+            <div className="rounded-2xl border border-white/10 bg-white/[0.035] p-5"><Globe2 className="h-5 w-5 text-cyan-200" /><p className="mt-4 font-bold">Больше одной площадки</p><p className="mt-2 text-xs leading-6 text-white/50">Изучи перенос контента в YouTube Shorts, TikTok, Facebook и Threads — там, где доступны нужные интеграции.</p></div>
+            <div className="rounded-2xl border border-white/10 bg-white/[0.035] p-5"><ChartNoAxesCombined className="h-5 w-5 text-violet-200" /><p className="mt-4 font-bold">Решения по данным</p><p className="mt-2 text-xs leading-6 text-white/50">Сравнивай гипотезы и метрики, а не ориентируйся на обещания гарантированных охватов или вирусности.</p></div>
+          </div>
+          <p className="mt-7 text-xs leading-6 text-white/35">Описание функций и тарифов подготовлено по материалам, переданным участниками лиги. Доступность отдельных возможностей, лимиты, цены и условия сервисов могут меняться. Автомонтаж в предоставленной методичке обозначен как бета-функция, поэтому здесь не представлен как гарантированно доступный инструмент.</p>
+        </div>
+      </section>
+
+      <section id="prompts" className="relative z-10 mx-auto max-w-7xl px-5 py-20 md:px-8 md:py-24">
+        <div className="max-w-2xl"><p className="text-xs font-bold uppercase tracking-[0.24em] text-cyan-200">AI-мастерская</p><h2 className="mt-4 text-3xl font-black tracking-tight sm:text-5xl">Не проси ИИ «сделать вирусно». Дай ему контекст.</h2><p className="mt-4 leading-7 text-white/55">В основе сильного контента — понимание человека по ту сторону экрана. В лиге собраны подходы и промпты, которые помогают исследовать аудиторию, находить смыслы и превращать идеи в сценарии.</p></div>
+        <div className="mt-10 grid gap-4 md:grid-cols-3">
+          <article className="rounded-3xl border border-white/10 bg-[#151020]/80 p-6"><Target className="h-6 w-6 text-fuchsia-200" /><h3 className="mt-5 text-xl font-extrabold">Исследование аудитории</h3><p className="mt-3 text-sm leading-7 text-white/55">Боли, желания, сомнения, возражения и мотивы. Смотри на продукт глазами потенциального клиента, проверяй гипотезы и не путай предположения ИИ с реальными интервью.</p></article>
+          <article className="rounded-3xl border border-white/10 bg-[#151020]/80 p-6"><Clapperboard className="h-6 w-6 text-cyan-200" /><h3 className="mt-5 text-xl font-extrabold">Сценарий Reels</h3><p className="mt-3 text-sm leading-7 text-white/55">Сначала бриф: ниша, аудитория, цель, продукт, главная мысль, стиль, формат и длина. Затем — хук, развитие, усиление, финал и CTA, подписи, идеи съёмки и альтернативные заходы.</p></article>
+          <article className="rounded-3xl border border-white/10 bg-[#151020]/80 p-6"><BrainCircuit className="h-6 w-6 text-violet-200" /><h3 className="mt-5 text-xl font-extrabold">Проверка качества</h3><p className="mt-3 text-sm leading-7 text-white/55">Проверяй, звучит ли текст по-человечески, можно ли произнести его в кадре, есть ли конкретика и не обещает ли сценарий того, чего продукт не даёт.</p></article>
+        </div>
+        <div className="mt-5 rounded-3xl border border-fuchsia-300/15 bg-fuchsia-400/[0.06] p-6 sm:p-8"><p className="text-sm font-bold text-fuchsia-200">Рабочая формула сценария</p><div className="mt-4 flex flex-wrap items-center gap-2 text-sm font-extrabold">{["Бриф","Сильный хук","Развитие мысли","Усиление","Финал + CTA"].map((item,i)=><span key={item} className="contents"><span className="rounded-xl border border-white/10 bg-black/20 px-3 py-2">{item}</span>{i!==4&&<ArrowRight className="h-4 w-4 text-fuchsia-200/60" />}</span>)}</div><p className="mt-4 text-xs leading-6 text-white/45">Это структура для работы над вниманием и ясностью, а не гарантия вирусного результата. Проверяй идеи на своей аудитории и актуальных данных аккаунта.</p></div>
       </section>
 
       <section className="relative z-10 mx-auto grid max-w-7xl gap-12 px-5 py-20 md:grid-cols-[0.85fr_1.15fr] md:px-8 md:py-24">
