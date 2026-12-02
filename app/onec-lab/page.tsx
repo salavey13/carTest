@@ -32,6 +32,8 @@ type Module = {
   tasks: string[];
   concepts: string[];
   checkpoint: string;
+  automation: string;
+  manualFocus: string;
 };
 
 const modules: Module[] = [
@@ -49,6 +51,8 @@ const modules: Module[] = [
     ],
     concepts: ["Business requirement", "Acceptance criteria", "Do not guess policy from existing code"],
     checkpoint: "You can explain the expected allocation for 5 units without saying “the system should figure it out”.",
+    automation: "AI can turn the interview into acceptance criteria, a decision table and an edge-case checklist.",
+    manualFocus: "The owner or operator must choose the real policy: split vs single warehouse, priority, reservations and customer promise. AI must not invent this decision.",
   },
   {
     id: "map",
@@ -65,6 +69,8 @@ const modules: Module[] = [
     ],
     concepts: ["Infobase vs platform vs configuration", "Metadata", "Catalog references", "Register dimensions and resources"],
     checkpoint: "You can point to the object that stores stock by product AND warehouse.",
+    automation: "A configuration XML / 1C:EDT project can be imported instead of hand-creating metadata; AI can map the object graph from that export.",
+    manualFocus: "Open the configuration tree at least once and verify the imported objects in your installed platform version. This is orientation, not hours of data entry.",
   },
   {
     id: "model",
@@ -82,6 +88,8 @@ const modules: Module[] = [
     ],
     concepts: ["Accumulation register", "Dimensions = how balances are separated", "Resources = what is accumulated", "Posting movements"],
     checkpoint: "A stock query grouped by product and warehouse returns A = 3 and B = 10, not just total = 13.",
+    automation: "The target is one importable XML / EDT starter configuration plus a fixture loader that seeds product, warehouses, receipts and the 3 / 10 balances. Those package files are not bundled in this first draft yet.",
+    manualFocus: "Review the dimensions and resource once, then confirm the imported test balances inside 1C. No need to create every metadata object by hand once the starter package exists.",
   },
   {
     id: "reproduce",
@@ -98,6 +106,8 @@ const modules: Module[] = [
     ],
     concepts: ["Document lifecycle", "Posting handler", "Expense movement", "Reproduction before repair"],
     checkpoint: "You can reproduce A = -2 and B = 10 from a clean starting state.",
+    automation: "Import the deliberately broken configuration variant and reset fixtures with a script; a BSL test can verify the resulting balances.",
+    manualFocus: "Post the first sample order yourself so you can see the 1C document lifecycle and movement records. Later repetitions can be scripted.",
   },
   {
     id: "debug",
@@ -115,6 +125,8 @@ const modules: Module[] = [
     ],
     concepts: ["Client vs server code", "Query parameters", "Posting event", "Debugger and call stack"],
     checkpoint: "You can explain why the app accepted the order and exactly where the wrong warehouse was chosen.",
+    automation: "AI can statically trace XML metadata, BSL procedures, queries and register references, then prepare a source map and likely call path.",
+    manualFocus: "Runtime breakpoints and observing actual values in the 1C debugger remain hands-on when static analysis cannot prove what happened at runtime.",
   },
   {
     id: "fix",
@@ -131,6 +143,8 @@ const modules: Module[] = [
     ],
     concepts: ["Business invariant", "Server-side validation", "Atomic posting", "Idempotency", "Compensating movements"],
     checkpoint: "The same order produces the same allocation every time and never creates an unexplained negative balance.",
+    automation: "Generate the BSL changes as a patch or updated XML / EDT project, import them into the disposable infobase, and run the regression suite.",
+    manualFocus: "Approve the business policy and review the diff. Concurrency and locking behaviour must be verified on the actual 1C platform version.",
   },
   {
     id: "verify",
@@ -148,6 +162,8 @@ const modules: Module[] = [
     ],
     concepts: ["Boundary tests", "Concurrency", "Transactions", "Reposting", "Auditability"],
     checkpoint: "Every test has an expected allocation or a precise rejection reason.",
+    automation: "Turn the acceptance matrix into a repeatable BSL test runner that resets fixtures, posts cases and asserts balances. Most happy-path and boundary cases should need no clicking.",
+    manualFocus: "Review failures and perform at least one real two-session concurrency check on the target platform; do not treat a mocked test as proof of locking.",
   },
   {
     id: "integrate",
@@ -164,6 +180,8 @@ const modules: Module[] = [
     ],
     concepts: ["OData", "HTTP services", "Authentication", "Stable references", "Contract tests"],
     checkpoint: "A local Node/TypeScript smoke test can read the same warehouse balances shown in 1C.",
+    automation: "Service metadata can travel in the XML / EDT import; a Node / TypeScript smoke test can continuously verify the OData contract.",
+    manualFocus: "Publishing the infobase and configuring local credentials / access must be checked in the actual environment. Never expose credentials in browser code.",
   },
   {
     id: "ai",
@@ -181,6 +199,8 @@ const modules: Module[] = [
     ],
     concepts: ["1C:EDT / XML export", "BSL", "Git diffs", "AI code review", "Sandbox-first changes"],
     checkpoint: "Another engineer can reproduce the diagnosis from the exported configuration and test data.",
+    automation: "Export XML / EDT, version it in Git, generate a metadata map and ask AI to trace the posting path, propose a patch and draft tests.",
+    manualFocus: "A human reviews evidence and the diff, imports into a disposable infobase, and signs off after the acceptance suite passes. Production deployment is never an AI-only step.",
   },
 ];
 
@@ -226,6 +246,7 @@ export default function OneCWarehouseLabPage() {
   const [stockB, setStockB] = useState(10);
   const [policy, setPolicy] = useState<Policy>("split");
   const [showHint, setShowHint] = useState(false);
+  const [aiCopied, setAiCopied] = useState(false);
 
   const activeIndex = modules.findIndex((item) => item.id === activeId);
   const active = modules[activeIndex];
@@ -251,6 +272,35 @@ export default function OneCWarehouseLabPage() {
 
     return { a, b, error, fulfilled: a + b, remainingA: stockA - a, remainingB: stockB - b };
   }, [policy, quantity, stockA, stockB]);
+
+  const copyAiHelpPrompt = async () => {
+    const prompt = [
+      "Act as my patient, technically rigorous 1C mentor. I am learning by doing. Explain the CURRENT mission step-by-step, in plain language, without skipping the underlying concepts.",
+      "",
+      `Current mission: ${active.phase} — ${active.title}`,
+      `Mission goal: ${active.outcome}`,
+      `Tasks in this mission:\n${active.tasks.map((task, index) => `${index + 1}. ${task}`).join("\n")}`,
+      `Concepts: ${active.concepts.join(", ")}`,
+      `Exit checkpoint: ${active.checkpoint}`,
+      "",
+      "Automation-first constraint: identify what can be done by importing a configuration XML / 1C:EDT project, running a BSL or CSV fixture loader, generating a patch, or running automated tests. Clearly separate those actions from genuinely manual work.",
+      "Do not assume my 1C platform version or edition. Flag version-specific details instead of guessing. When a task can be automated, provide the import/script artefact or exact next step to create it.",
+      "Teach only the current step first: give exact clicks or commands, explain why they matter, and tell me what result I should see. Keep the next action small; wait for my result before advancing.",
+      "",
+      "Current demo test data:",
+      `Product SRG-BR-001; Warehouse A stock=${stockA}; Warehouse B stock=${stockB}; order quantity=${quantity}.`,
+      `Selected allocation policy: ${policies.find((item) => item.id === policy)?.label}.`,
+      `Browser simulator output: allocate A=${allocation.a}, B=${allocation.b}, fulfilled=${allocation.fulfilled}; error=${allocation.error || "none"}.`,
+      "Important: the browser simulator is illustrative and is not connected to the live 1C infobase.",
+    ].join("\n");
+
+    try {
+      await navigator.clipboard.writeText(prompt);
+      setAiCopied(true);
+    } catch {
+      setAiCopied(false);
+    }
+  };
 
   const markComplete = () => {
     setCompleted((current) => current.includes(activeId) ? current : [...current, activeId]);
@@ -359,7 +409,18 @@ export default function OneCWarehouseLabPage() {
               </div>
 
               <div className="mt-7">
-                <h3 className="mb-3 flex items-center gap-2 text-sm font-bold text-white"><ClipboardCheck size={16} className="text-emerald-300"/> Field checklist</h3>
+                <div className="mt-6 grid gap-3 md:grid-cols-2">
+                <div className="rounded-xl border border-cyan-500/20 bg-cyan-500/5 p-4">
+                  <p className="mb-2 text-xs font-bold uppercase tracking-wider text-cyan-300">Automate / import</p>
+                  <p className="text-xs leading-6 text-slate-200">{active.automation}</p>
+                </div>
+                <div className="rounded-xl border border-amber-500/20 bg-amber-500/5 p-4">
+                  <p className="mb-2 text-xs font-bold uppercase tracking-wider text-amber-300">Human / hands-on</p>
+                  <p className="text-xs leading-6 text-slate-200">{active.manualFocus}</p>
+                </div>
+              </div>
+
+              <h3 className="mb-3 flex items-center gap-2 text-sm font-bold text-white"><ClipboardCheck size={16} className="text-emerald-300"/> Field checklist</h3>
                 <div className="space-y-3">
                   {active.tasks.map((task, index) => <div key={task} className="flex gap-3 text-sm leading-6 text-slate-300"><span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded border border-emerald-500/30 font-mono text-[10px] text-emerald-400">{index + 1}</span>{task}</div>)}
                 </div>
@@ -377,7 +438,7 @@ export default function OneCWarehouseLabPage() {
               </div>
 
               <div className="mt-7 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-5">
-                <button onClick={() => setShowHint((value) => !value)} className="inline-flex items-center gap-2 text-xs text-amber-300 transition hover:text-amber-200"><Lightbulb size={15}/>{showHint ? "Hide lab notes" : "Show lab notes"}</button>
+                <div className="flex flex-wrap items-center gap-4"><button onClick={() => setShowHint((value) => !value)} className="inline-flex items-center gap-2 text-xs text-amber-300 transition hover:text-amber-200"><Lightbulb size={15}/>{showHint ? "Hide lab notes" : "Show lab notes"}</button><button onClick={copyAiHelpPrompt} className="inline-flex items-center gap-2 rounded-lg border border-cyan-400/30 bg-cyan-400/10 px-3 py-2 text-xs font-semibold text-cyan-200 transition hover:bg-cyan-400/20"><Code2 size={14}/>{aiCopied ? "AI request copied" : "AI help · copy current step"}</button></div>
                 <div className="flex gap-2">
                   {activeIndex > 0 && <button onClick={() => setActiveId(modules[activeIndex - 1].id)} className="rounded-lg border border-white/10 px-3 py-2 text-xs text-slate-300 hover:bg-white/5">Previous</button>}
                   <button onClick={markComplete} className="inline-flex items-center gap-2 rounded-lg bg-emerald-400 px-4 py-2 text-xs font-bold text-black transition hover:bg-emerald-300"><Check size={14}/>{completed.includes(activeId) ? "Completed" : "Mark mission complete"}</button>
