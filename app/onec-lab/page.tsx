@@ -1,10 +1,9 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
 import {
   AlertTriangle,
-  ArrowDown,
   ArrowLeft,
   ArrowRight,
   Boxes,
@@ -12,19 +11,16 @@ import {
   CheckCircle2,
   ChevronDown,
   ChevronRight,
-  CircleHelp,
   ClipboardCheck,
   Code2,
   Database,
   GitBranch,
   Layers3,
   Lightbulb,
-  Play,
   RotateCcw,
   Search,
   ShieldCheck,
   Warehouse,
-  Wrench,
 } from "lucide-react";
 
 type Module = {
@@ -208,7 +204,7 @@ const policies = [
 
 type Policy = (typeof policies)[number]["id"];
 
-function Panel({ children, className = "" }: { children: React.ReactNode; className?: string }) {
+function Panel({ children, className = "" }: { children: ReactNode; className?: string }) {
   return <section className={`rounded-2xl border border-emerald-900/60 bg-[#07130f]/90 shadow-[0_12px_50px_rgba(0,0,0,.25)] ${className}`}>{children}</section>;
 }
 
