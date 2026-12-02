@@ -187,8 +187,8 @@ const modules: Module[] = [
 const policies = [
   {
     id: "single" as const,
-    label: "Single warehouse",
-    description: "One warehouse must fulfil the whole line. Prefer A, otherwise use B.",
+    label: "Single selected warehouse (A)",
+    description: "The operator selected A. If A cannot fulfil all 5, reject; do not silently switch warehouses.",
   },
   {
     id: "split" as const,
@@ -238,8 +238,7 @@ export default function OneCWarehouseLabPage() {
 
     if (policy === "single") {
       if (stockA >= quantity) a = quantity;
-      else if (stockB >= quantity) b = quantity;
-      else error = `No single warehouse can fulfil ${quantity}. A has ${stockA}; B has ${stockB}.`;
+      else error = `Selected warehouse A cannot fulfil ${quantity}. A has ${stockA}; B has ${stockB}, but B was not selected.`;
     } else if (policy === "split") {
       a = Math.min(stockA, quantity);
       b = Math.min(stockB, quantity - a);
