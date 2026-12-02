@@ -1713,3 +1713,17 @@ path.mr-spot-popup {
   .reels-page .reels-reveal, .reels-page .reels-float, .reels-page .reels-glow { animation: none !important; }
   .reels-page * { scroll-behavior: auto !important; transition-duration: .01ms !important; }
 }
+
+
+/* Reels League hero artwork: slow cinematic drift, never competing with copy. */
+@keyframes reels-hero-drift {
+  from { transform: scale(1.015) translate3d(0, 0, 0); }
+  to { transform: scale(1.075) translate3d(-1.2%, 0.6%, 0); }
+}
+.reels-page .reels-hero-art {
+  animation: reels-hero-drift 24s ease-in-out infinite alternate;
+  transform-origin: 68% 22%;
+}
+@media (prefers-reduced-motion: reduce) {
+  .reels-page .reels-hero-art { animation: none !important; }
+}
