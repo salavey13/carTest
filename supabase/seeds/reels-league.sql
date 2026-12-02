@@ -13,7 +13,7 @@ insert into public.crews (
 values (
   'REELS LEAGUE',
   'Команда для тех, кто хочет чаще создавать короткие видео: идеи, челленджи, разборы, AI-инструменты и поддержка.',
-  'https://v0-car-test.vercel.app/images/reels/reels-league-mark.svg',
+  'https://v0-car-test.vercel.app/images/reels/reels-league-logo.webp',
   '413553377',
   'reels-league',
   '{
@@ -39,7 +39,7 @@ values (
         "name": "REELS LEAGUE",
         "shortName": "REELS",
         "tagline": "Идеи, челленджи и практика коротких видео вместе с командой.",
-        "logoUrl": "/images/reels/reels-league-mark.svg"
+        "logoUrl": "/images/reels/reels-league-logo.webp"
       },
       "theme": {
         "mode": "auto",
@@ -63,7 +63,7 @@ values (
         }
       },
       "header": {
-        "logoUrl": "/images/reels/reels-league-mark.svg",
+        "logoUrl": "/images/reels/reels-league-logo.webp",
         "menuLinks": [
           {"href": "/reels", "label": "О лиге"},
           {"href": "/franchize/reels-league?mode=service", "label": "Направления"},
@@ -329,16 +329,16 @@ where public.cars.crew_id = excluded.crew_id;
 
 -- Reels League brand refresh: community-first positioning, logo and adaptive neon palette.
 update public.crews
-set logo_url = 'https://v0-car-test.vercel.app/images/reels/reels-league-mark.svg',
+set logo_url = 'https://v0-car-test.vercel.app/images/reels/reels-league-logo.webp',
     metadata = jsonb_set(
       jsonb_set(
         jsonb_set(
           metadata,
           '{franchize,branding,logoUrl}',
-          to_jsonb('/images/reels/reels-league-mark.svg'::text), true
+          to_jsonb('/images/reels/reels-league-logo.webp'::text), true
         ),
         '{franchize,header,logoUrl}',
-        to_jsonb('/images/reels/reels-league-mark.svg'::text), true
+        to_jsonb('/images/reels/reels-league-logo.webp'::text), true
       ),
       '{franchize,theme}',
       '{
