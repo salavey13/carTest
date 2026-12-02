@@ -59,6 +59,27 @@ export default function LeorusLandingClient() {
     },
   });
 
+  // Reveal key sections as they enter the viewport; gracefully degrade without JS support.
+  useEffect(() => {
+    const root = document.querySelector(".leorus-root");
+    if (!root || !("IntersectionObserver" in window)) return;
+    const targets = root.querySelectorAll(".sec-head, .duet-card, .dir-card, .port-card, .proc-step, .contact-tile, .partner-card");
+    root.classList.add("motion-ready");
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("is-visible");
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: "0px 0px -48px 0px" });
+    targets.forEach((target, index) => {
+      target.style.setProperty("--reveal-delay", String(Math.min(index % 4, 3) * 70) + "ms");
+      observer.observe(target);
+    });
+    return () => observer.disconnect();
+  }, []);
+
   // sticky nav state (original: onScroll → is-scrolled)
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 12);
