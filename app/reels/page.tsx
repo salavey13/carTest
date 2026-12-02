@@ -50,7 +50,7 @@ const tracks = [
   { number: "01", icon: Target, title: "Пойми свою аудиторию", text: "Разбирай боли, желания, сомнения и мотивы людей. Учись смотреть на блог глазами потенциального клиента и находить темы, которые действительно ему важны.", tag: "Стратегия и ЦА" },
   { number: "02", icon: Clapperboard, title: "Пиши сценарии, которые хочется досмотреть", text: "Собирай Reels вокруг конкретного хука, живого развития мысли, усиления и естественного CTA. Получай идеи, варианты заходов, подписи и рекомендации по съёмке.", tag: "Сценарии Reels" },
   { number: "03", icon: BrainCircuit, title: "Создавай контент с ИИ", text: "Используй нейросети для идей, текстов, изображений, видео, озвучки, музыки и субтитров. Осваивай разные модели и собирай цельный ролик из сцен.", tag: "AI-производство" },
-  { number: "04", icon: Repeat2, title: "Автоматизируй публикации", text: "Изучай пробные Reels, создание вариаций, расписание, автопилот и перенос контента в другие социальные сети — с контролем результатов и правил платформ.", tag: "ScalePost и автопостинг" },
+  { number: "04", icon: Repeat2, title: "Автоматизируй публикации", text: "Знакомься с инструментами, которые помогают тестировать форматы, планировать публикации и не терять результаты экспериментов.", tag: "Инструменты по желанию" },
   { number: "05", icon: ChartNoAxesCombined, title: "Анализируй, что работает", text: "Смотри на охваты, активность и динамику аудитории, сравнивай публикации и превращай наблюдения в следующие контент-гипотезы.", tag: "Аналитика" },
   { number: "06", icon: MessagesSquare, title: "Превращай внимание в диалог", text: "Знакомься с автоматизацией комментариев и Direct, Instagram- и Telegram-воронками, которые помогают отвечать аудитории и собирать обращения.", tag: "Чат-боты и воронки" },
 ];
@@ -231,11 +231,17 @@ export default function ReelsLandingPage() {
         </div>
       </section>
 
+      <section className="reels-reveal relative z-10 border-y border-fuchsia-200/15 bg-gradient-to-r from-fuchsia-500/[0.12] via-violet-500/[0.08] to-orange-400/[0.10]">
+        <div className="mx-auto flex max-w-7xl flex-col gap-5 px-5 py-8 sm:flex-row sm:items-center sm:justify-between md:px-8">
+          <div><p className="text-xs font-bold uppercase tracking-[0.2em] text-pink-200">Первый шаг — простой</p><h2 className="mt-2 text-2xl font-black sm:text-3xl">Начни с одного челленджа.</h2><p className="mt-2 max-w-2xl text-sm leading-6 text-white/60">Зайди в чат, познакомься с командой и выбери тему, которую хочется попробовать.</p></div>
+          <div className="flex shrink-0 flex-col gap-2 sm:flex-row"><a href={CHAT_URL} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#ed2cba] via-[#a82cff] to-[#ff7a32] px-5 py-3 text-sm font-extrabold text-white shadow-lg transition hover:-translate-y-0.5">Войти в команду <ArrowRight className="h-4 w-4" /></a><Link href={CATALOG_URL} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-white/20 bg-black/15 px-5 py-3 text-sm font-bold text-white/85 transition hover:bg-white/10">Посмотреть форматы <ArrowRight className="h-4 w-4" /></Link></div>
+        </div>
+      </section>
       <section id="automation" className="reels-reveal relative z-10 border-y border-white/[0.07] bg-[#100713]/90">
         <div className="mx-auto max-w-7xl px-5 py-20 md:px-8 md:py-24">
           <div className="grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-end">
-            <div><p className="text-xs font-bold uppercase tracking-[0.24em] text-fuchsia-200">Контентная экосистема</p><h2 className="mt-4 text-3xl font-black tracking-tight sm:text-5xl">Не только придумать ролик. Настроить весь процесс.</h2></div>
-            <p className="max-w-2xl leading-8 text-white/60">В качестве дополнительных инструментов можно использовать ScalePost — инструменты для продвижения и автоматизации публикаций — и Scale Studio, студия AI-производства. Разбираемся, как связать стратегию, создание контента, публикацию и аналитику в одну систему.</p>
+            <div><p className="text-xs font-bold uppercase tracking-[0.24em] text-fuchsia-200">Инструменты на подхвате</p><h2 className="mt-4 text-3xl font-black tracking-tight sm:text-5xl">Когда захочется ускориться — подключай инструменты.</h2></div>
+            <p className="max-w-2xl leading-8 text-white/60">Сначала — идеи, практика и команда. А если захочется ускорить отдельные этапы, можно познакомиться с инструментами для тестирования роликов, публикаций, аналитики и AI-производства.</p>
           </div>
           <div className="mt-12 grid gap-5 lg:grid-cols-2">
             <article className="rounded-[2rem] border border-fuchsia-300/20 bg-gradient-to-br from-fuchsia-500/[0.12] to-violet-500/[0.06] p-6 sm:p-8">
@@ -265,21 +271,9 @@ export default function ReelsLandingPage() {
             <div className="rounded-2xl border border-white/10 bg-white/[0.035] p-5"><Globe2 className="h-5 w-5 text-cyan-200" /><p className="mt-4 font-bold">Больше одной площадки</p><p className="mt-2 text-xs leading-6 text-white/50">Изучи перенос контента в YouTube Shorts, TikTok, Facebook и Threads — там, где доступны нужные интеграции.</p></div>
             <div className="rounded-2xl border border-white/10 bg-white/[0.035] p-5"><ChartNoAxesCombined className="h-5 w-5 text-violet-200" /><p className="mt-4 font-bold">Решения по данным</p><p className="mt-2 text-xs leading-6 text-white/50">Сравнивай гипотезы и метрики, а не ориентируйся на обещания гарантированных охватов или вирусности.</p></div>
           </div>
-          <div className="mt-8 grid gap-4 lg:grid-cols-2">
-            <div className="rounded-2xl border border-fuchsia-300/15 bg-fuchsia-300/[0.045] p-5">
-              <p className="text-xs font-bold uppercase tracking-[0.2em] text-fuchsia-200">ScalePost · тарифы из материалов лиги</p>
-              <div className="mt-4 grid grid-cols-3 gap-3">
-                {[["Неделя","790 ₽","7 дней · до 40 Reels"],["Pro","3 990 ₽/мес.","до 300 Reels"],["Business","5 690 ₽/мес.","до 600 Reels"]].map(([name,price,detail])=><div key={name}><p className="text-xs text-white/45">{name}</p><p className="mt-1 text-lg font-black">{price}</p><p className="mt-1 text-[10px] leading-4 text-white/40">{detail}</p></div>)}
-              </div>
-              <a href="https://scalepost.pro/r/basalt777" target="_blank" rel="noreferrer" className="mt-5 inline-flex items-center gap-2 text-sm font-bold text-fuchsia-200 hover:text-white">Регистрация в ScalePost <ArrowRight className="h-4 w-4" /></a>
-            </div>
-            <div className="rounded-2xl border border-cyan-300/15 bg-orange-300/[0.04] p-5">
-              <p className="text-xs font-bold uppercase tracking-[0.2em] text-cyan-200">Scale Studio · тарифы из материалов лиги</p>
-              <div className="mt-4 grid grid-cols-2 gap-3">
-                {[["Start","790 ₽/мес.","200 кредитов"],["Creator","1 690 ₽/мес.","500 кредитов"]].map(([name,price,detail])=><div key={name}><p className="text-xs text-white/45">{name}</p><p className="mt-1 text-lg font-black">{price}</p><p className="mt-1 text-[10px] leading-4 text-white/40">{detail}</p></div>)}
-              </div>
-              <a href="https://scalepost.pro/s/basalt777" target="_blank" rel="noreferrer" className="mt-5 inline-flex items-center gap-2 text-sm font-bold text-cyan-200 hover:text-white">Регистрация в Scale Studio <ArrowRight className="h-4 w-4" /></a>
-            </div>
+          <div className="mt-8 flex flex-col gap-4 rounded-2xl border border-white/10 bg-white/[0.025] p-5 sm:flex-row sm:items-center sm:justify-between">
+            <div><p className="text-xs font-bold uppercase tracking-[0.2em] text-fuchsia-200">Хочешь попробовать?</p><p className="mt-2 text-sm leading-6 text-white/60">Возможности, доступность и стоимость могут меняться. Актуальные условия лучше проверить на официальной странице перед регистрацией.</p></div>
+            <div className="flex shrink-0 flex-wrap gap-3"><a href="https://scalepost.pro/" target="_blank" rel="noreferrer" className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-fuchsia-200/25 bg-fuchsia-400/10 px-4 py-2 text-xs font-bold text-fuchsia-100 hover:bg-fuchsia-400/20">ScalePost <ArrowRight className="h-3.5 w-3.5" /></a><a href="https://scalepost.pro/s/basalt777" target="_blank" rel="noreferrer" className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-orange-200/25 bg-orange-400/10 px-4 py-2 text-xs font-bold text-orange-100 hover:bg-orange-400/20">Scale Studio <ArrowRight className="h-3.5 w-3.5" /></a></div>
           </div>
           <div className="mt-5 flex flex-col gap-4 rounded-2xl border border-white/10 bg-white/[0.025] p-5 sm:flex-row sm:items-center sm:justify-between">
             <div><p className="text-xs font-bold uppercase tracking-[0.2em] text-white/40">О разработчике экосистемы</p><p className="mt-2 font-bold">Стивен Осенья · ScalePost и Scale Studio</p><p className="mt-1 text-xs leading-6 text-white/45">В материалах лиги указан как основатель сервисов и специалист с 11-летним опытом в digital-маркетинге.</p></div>
