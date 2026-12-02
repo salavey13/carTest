@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Check, ClipboardCopy, AlertCircle, Sparkles } from "lucide-react";
+import { Check, ClipboardCopy, AlertCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 type AiHelpCopyButtonProps = {
@@ -34,7 +34,7 @@ export function AiHelpCopyButton({
   return (
     <div className="flex flex-wrap items-center gap-2">
       <Button type="button" variant="outline" onClick={copyPrompt} className={className}>
-        {status === "copied" ? <Check className="mr-2 h-4 w-4" /> : <Sparkles className="mr-2 h-4 w-4" />}
+        {status === "copied" ? <Check className="mr-2 h-4 w-4" /> : <ClipboardCopy className="mr-2 h-4 w-4" />}
         {status === "copied" ? copiedLabel : label}
       </Button>
       {status === "error" && (
