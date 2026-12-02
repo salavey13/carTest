@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { ReadProgress } from "@/components/vpr/ReadProgress";
+import { AiHelpCopyButton } from "@/components/vpr/AiHelpCopyButton";
 import { VprCtaTest } from "@/components/vpr/VprCtaTest";
 import Link from "next/link";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -73,6 +74,18 @@ export default function Algebra8FriendlyCheatsheet() {
     setStepIndex(prev => Math.max(prev - 1, 0));
   };
 
+  const aiHelpPrompt = [
+    "Ты — терпеливый репетитор по математике для ученика 8 класса. Помоги разобраться самому: объясняй маленькими шагами, не выдавай сразу готовое решение.",
+    "Раздел: Алгебра 8 класс — линейные уравнения и дискриминант.",
+    `Текущий интерактивный шаг: ${stepIndex + 1} из ${EQUATION_STEPS.length}.`,
+    `Пример: ${EQUATION_STEPS[stepIndex].eq}.`,
+    `Подсказка к текущему шагу: ${EQUATION_STEPS[stepIndex].action}.`,
+    `Собранные фрагменты формулы дискриминанта: ${seq.map(id => FRAGMENTS.find(item => item.id === id)?.text ?? id).join(" ")}.`,
+    `Состояние проверки формулы: ${status}.`,
+    "Объясни, что именно нужно понять на этом шаге, покажи один похожий пример и задай один короткий проверочный вопрос. Если я ошибся, сначала помоги найти ошибку, а не исправляй всё за меня.",
+    "Пиши на русском, дружелюбно и понятно восьмикласснику. Не используй сложные термины без объяснения.",
+  ].join("\n\n");
+
   return (
     <div className="min-h-screen bg-[#030303] text-zinc-300 font-sans p-4 md:p-8 selection:bg-brand-cyan/30 relative overflow-hidden">
       <ReadProgress />
@@ -120,7 +133,7 @@ export default function Algebra8FriendlyCheatsheet() {
             />
             <div className="absolute inset-0 bg-gradient-to-t from-[#030712] via-transparent to-transparent" />
           </div>
-          <p className="text-zinc-500 text-lg">Всё, что нужно для контрольных и ВПР, в одном месте.</p>
+          <p className="text-zinc-500 text-lg">Всё, что нужно для контрольных и ВПР, в одном месте.</p>\n          <div className="mt-5 flex justify-center"><AiHelpCopyButton prompt={aiHelpPrompt} className="border-cyan-500/40 text-cyan-300 hover:bg-cyan-500/10" /></div>
         </header>
 
         {/* TOPIC 0: LINEAR EQUATIONS (НОВЫЙ РАЗДЕЛ) */}
