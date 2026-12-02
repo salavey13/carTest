@@ -157,6 +157,16 @@ const THEME_CONFIG = {
     isTransparent: false,
     hideStickyChat: true,   // Standalone landing — no chat needed
   },
+  // PATCH: Reels League (2026-12-02) — standalone AI content faculty landing.
+  // It owns its own navigation, sections and footer; hide platform chrome.
+  reelsLeague: {
+    paths: ["/reels"],
+    Header: null,
+    Footer: null,
+    BottomNav: null,
+    isTransparent: false,
+    hideStickyChat: true,
+  },
   // PATCH: comicBook theme (2026-11-12, task179) — standalone comic-book page
   // at /comic-book («Как Рустам свой экипаж собрал»): AI-generated panels +
   // code-overlaid lettering. Renders its own nav/footer — svarprofi/leorus
