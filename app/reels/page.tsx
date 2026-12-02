@@ -28,7 +28,6 @@ import { crewLandingMetadata } from "@/app/franchize/lib/landing-meta";
 
 const CHAT_URL = "https://t.me/+Cm8UjLPriCwwMDEy";
 const BOT_URL = "https://t.me/mediadvizh_bot";
-const PRESIDENT_URL = "https://t.me/katyaPRO_smm";
 const CATALOG_URL = "/franchize/reels-league?mode=service";
 const HERO_ART_URL = "https://scalepost.pro/shots/step-2-v2.webp";
 
@@ -41,7 +40,7 @@ export const metadata: Metadata = crewLandingMetadata({
   ogTitle: "REELS LEAGUE — идеи, практика и команда",
   ogDescription:
     "Присоединяйся к творческой команде, участвуй в челленджах, пробуй форматы и создавай контент вместе.",
-  ogImage: "/images/reels/ekaterina-bykova.jpg",
+  ogImage: "/images/reels/dmitry-belov.svg",
   ogImageAlt: "REELS LEAGUE — Мастерская контента с ИИ",
 });
 
@@ -94,7 +93,7 @@ export default function ReelsLandingPage() {
       </header>
 
       <section className="reels-reveal relative z-10 mx-auto grid min-h-[min(850px,calc(100svh-80px))] w-full max-w-7xl items-center gap-12 overflow-hidden px-5 pb-20 pt-14 md:grid-cols-[1.05fr_0.95fr] md:px-8 md:pb-28 md:pt-20">
-        <Image src="/images/reels/ekaterina-bykova.jpg" alt="" fill priority sizes="100vw" className="reels-hero-art pointer-events-none absolute inset-0 z-0 object-cover object-[68%_22%] opacity-25 md:opacity-35" />
+        <Image src="/images/reels/dmitry-belov.svg" alt="" fill priority sizes="100vw" className="reels-hero-art pointer-events-none absolute inset-0 z-0 object-cover object-[68%_22%] opacity-25 md:opacity-35" />
         <div className="pointer-events-none absolute inset-0 z-0 bg-[linear-gradient(90deg,#08050d_0%,rgba(8,5,13,.96)_34%,rgba(8,5,13,.58)_68%,rgba(8,5,13,.28)_100%),linear-gradient(0deg,#08050d_0%,transparent_38%,rgba(8,5,13,.18)_100%)]" />
         <div className="relative z-10">
           <div className="inline-flex max-w-full flex-wrap items-center gap-2 rounded-2xl border border-fuchsia-300/30 bg-[#170817]/75 px-3 py-2 text-[clamp(9px,2.5vw,11px)] font-bold leading-tight tracking-[0.06em] text-fuchsia-100 shadow-[0_8px_32px_rgba(190,35,255,.16)] backdrop-blur-xl sm:rounded-full sm:px-4 sm:tracking-[0.12em]">
@@ -144,7 +143,7 @@ export default function ReelsLandingPage() {
               <div className="bg-[#170817] p-3 sm:p-4"><ChartNoAxesCombined className="h-5 w-5 text-orange-300" /><p className="mt-2 text-xs font-bold">Анализируй</p><p className="mt-1 text-[10px] text-white/45">Смотри результат</p></div>
             </div>
           </div>
-          <div className="absolute -bottom-6 -left-4 hidden w-40 overflow-hidden rounded-2xl border border-fuchsia-200/30 shadow-2xl sm:block"><img src="/images/reels/ekaterina-bykova.jpg" alt="Екатерина Быкова" className="h-44 w-full object-cover object-top" loading="lazy" /><span className="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/80 to-transparent px-3 pb-2 pt-7 text-xs font-bold text-white">Екатерина Быкова</span></div>
+          <div className="absolute -bottom-6 -left-4 hidden w-40 overflow-hidden rounded-2xl border border-fuchsia-200/30 shadow-2xl sm:block"><img src="/images/reels/ekaterina-bykova.jpg" alt="Дмитрий Белов" className="h-44 w-full object-cover object-top" loading="lazy" /><span className="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/80 to-transparent px-3 pb-2 pt-7 text-xs font-bold text-white">Дмитрий Белов</span></div>
         </div>
       </section>
 
@@ -275,11 +274,11 @@ export default function ReelsLandingPage() {
         <div className="mx-auto grid max-w-7xl gap-8 px-5 py-20 md:grid-cols-[0.7fr_1.3fr] md:items-center md:px-8 md:py-24">
           <div className="group relative isolate min-h-[520px] overflow-hidden rounded-[2rem] border border-fuchsia-200/20 bg-[#170817] shadow-[0_28px_90px_rgba(0,0,0,.48)] sm:min-h-[620px]">
             <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_15%_20%,rgba(221,35,255,.35),transparent_42%),radial-gradient(ellipse_at_85%_70%,rgba(255,102,32,.26),transparent_44%)]" />
-            <Image src="/images/reels/ekaterina-bykova.jpg" alt="Екатерина Быкова — президент факультета Reels League" fill priority sizes="(max-width: 768px) 100vw, 42vw" className="relative z-0 object-cover object-[center_24%] transition duration-700 group-hover:scale-[1.025]" />
+            <Image src="/images/reels/ekaterina-bykova.jpg" alt="Дмитрий Белов — президент факультета Reels League" fill priority sizes="(max-width: 768px) 100vw, 42vw" className="relative z-0 object-cover object-[center_24%] transition duration-700 group-hover:scale-[1.025]" />
             <div className="absolute inset-0 bg-gradient-to-t from-[#100511] via-[#100511]/10 to-transparent" />
             <div className="absolute inset-x-0 bottom-0 z-10 p-6 sm:p-8">
               <span className="inline-flex rounded-full border border-white/25 bg-black/25 px-4 py-2 text-[10px] font-bold uppercase tracking-[0.22em] text-white/90 backdrop-blur-md">Президент факультета</span>
-              <h3 className="mt-4 text-4xl font-black leading-[.95] tracking-[-.04em] text-white sm:text-5xl">Екатерина<br />Быкова</h3>
+              <h3 className="mt-4 text-4xl font-black leading-[.95] tracking-[-.04em] text-white sm:text-5xl">Дмитрий<br />Белов</h3>
               <p className="mt-3 text-sm font-semibold text-white/75">Reels League · Мастерская контента с ИИ</p>
             </div>
             <div className="pointer-events-none absolute -right-12 top-12 z-10 h-36 w-36 rounded-full border border-fuchsia-200/30 shadow-[0_0_55px_rgba(255,46,198,.22)]" />
@@ -287,10 +286,10 @@ export default function ReelsLandingPage() {
           </div>
           <div>
             <p className="text-xs font-bold uppercase tracking-[0.24em] text-cyan-200">Знакомься с президентом</p>
-            <h2 className="mt-4 text-3xl font-black tracking-tight sm:text-4xl">Опыт онлайн-проектов. Любопытство к технологиям. Желание делиться.</h2>
-            <p className="mt-5 leading-8 text-white/65">За плечами Екатерины — более 10 лет работы в онлайне: от MLM и технического сопровождения онлайн-проектов до освоения современных AI-технологий. Теперь этот опыт становится частью общего пути Reels-лиги.</p>
-            <a href={PRESIDENT_URL} target="_blank" rel="noreferrer" className="mt-7 inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/[0.06] px-5 py-3 text-sm font-bold transition hover:border-orange-200/35 hover:bg-orange-300/[0.08]">
-              <MessageCircle className="h-4 w-4" /> Написать Екатерине <ArrowRight className="h-4 w-4" />
+            <h2 className="mt-4 text-3xl font-black tracking-tight sm:text-4xl">Команда, идеи и практика — вместе.</h2>
+            <p className="mt-5 leading-8 text-white/65">Дмитрий Белов — президент Reels League. Здесь объединяются люди, которым интересно создавать контент, экспериментировать с ИИ и помогать друг другу расти. Знакомься с командой и присоединяйся к общему движению.</p>
+            <a href={CHAT_URL} target="_blank" rel="noreferrer" className="mt-7 inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/[0.06] px-5 py-3 text-sm font-bold transition hover:border-orange-200/35 hover:bg-orange-300/[0.08]">
+              <MessageCircle className="h-4 w-4" /> Присоединиться к лиге <ArrowRight className="h-4 w-4" />
             </a>
           </div>
         </div>
@@ -326,7 +325,7 @@ export default function ReelsLandingPage() {
           <div className="flex flex-wrap justify-center gap-5">
             <a href={CHAT_URL} target="_blank" rel="noreferrer" className="hover:text-white">Чат лиги</a>
             <a href={BOT_URL} target="_blank" rel="noreferrer" className="hover:text-white">Telegram-бот</a>
-            <a href={PRESIDENT_URL} target="_blank" rel="noreferrer" className="hover:text-white">Екатерина Быкова</a>
+            <a href="#president" className="hover:text-white">Дмитрий Белов</a>
             <Link href={CATALOG_URL} className="hover:text-white">Каталог направлений</Link>
           </div>
         </div>
