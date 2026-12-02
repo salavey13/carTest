@@ -142,49 +142,6 @@ export default function ReelsLandingPage() {
           </div>
           <div className="absolute -bottom-6 -left-4 hidden w-40 overflow-hidden rounded-2xl border border-fuchsia-200/30 shadow-2xl sm:block"><img src="/images/reels/ekaterina-bykova.jpg" alt="Екатерина Быкова" className="h-44 w-full object-cover object-top" loading="lazy" /><span className="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/80 to-transparent px-3 pb-2 pt-7 text-xs font-bold text-white">Екатерина Быкова</span></div>
         </div>
-            <div className="flex items-center justify-between border-b border-white/10 pb-5">
-              <div>
-                <p className="text-[10px] font-bold uppercase tracking-[0.28em] text-fuchsia-300">Creator mode</p>
-                <p className="mt-1 text-sm font-semibold text-white/85">Контент начинается с идеи</p>
-              </div>
-              <span className="rounded-full border border-emerald-300/20 bg-emerald-300/10 px-3 py-1 text-[10px] font-bold text-emerald-200">ON AIR</span>
-            </div>
-            <div className="mt-6 grid grid-cols-2 gap-3">
-              <div className="col-span-2 rounded-2xl border border-fuchsia-300/20 bg-gradient-to-br from-fuchsia-500/15 to-violet-500/10 p-5">
-                <div className="flex items-center justify-between">
-                  <Camera className="h-6 w-6 text-fuchsia-200" />
-                  <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/35">01 / idea</span>
-                </div>
-                <p className="mt-7 text-2xl font-black tracking-tight">Зацепи внимание.</p>
-                <p className="mt-1 text-sm text-white/50">Найди тему, которая важна твоей аудитории.</p>
-              </div>
-              <div className="rounded-2xl border border-violet-300/15 bg-violet-400/[0.08] p-4">
-                <WandSparkles className="h-5 w-5 text-violet-200" />
-                <p className="mt-5 text-lg font-bold">ИИ</p>
-                <p className="mt-1 text-xs leading-5 text-white/45">Инструмент, а не волшебная кнопка</p>
-              </div>
-              <div className="rounded-2xl border border-orange-300/15 bg-orange-400/[0.07] p-4">
-                <Clapperboard className="h-5 w-5 text-[#ffb3d5]" />
-                <p className="mt-5 text-lg font-bold">Reels</p>
-                <p className="mt-1 text-xs leading-5 text-white/45">История в коротком формате</p>
-              </div>
-            </div>
-            <div className="mt-3 rounded-2xl border border-white/10 bg-white/[0.035] p-4">
-              <div className="flex items-center gap-3">
-                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#f52bbd]/25 to-[#ff8a42]/20"><Lightbulb className="h-4 w-4 text-amber-200" /></div>
-                <div className="min-w-0 flex-1">
-                  <p className="text-xs font-bold text-white/80">Идея → сценарий → публикация</p>
-                  <p className="mt-1 text-[11px] text-white/40">Экспериментируй. Анализируй. Повторяй.</p>
-                </div>
-                <ArrowDownRight className="h-5 w-5 text-fuchsia-200" />
-              </div>
-            </div>
-          </div>
-          <div className="absolute -bottom-5 -left-5 hidden rounded-2xl border border-orange-200/20 bg-[#1b1118]/95 px-4 py-3 shadow-xl sm:block">
-            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#ffb3d5]">Team energy</p>
-            <p className="mt-1 text-sm font-bold">Вместе сильнее ❤️</p>
-          </div>
-        </div>
       </section>
 
       <section id="faculty" className="reels-reveal relative z-10 scroll-mt-24 border-y border-white/[0.07] bg-white/[0.035]">
