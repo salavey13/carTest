@@ -76,12 +76,12 @@ const principles = [
 
 export default function ReelsLandingPage() {
   return (
-    <main className="reels-page min-h-screen overflow-hidden bg-[#090711] text-[#f8f5ff]">
+    <main className="reels-page min-h-screen scroll-smooth overflow-hidden bg-[#090711] text-[#f8f5ff]">
       <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden>
         <div className="absolute -left-48 -top-40 h-[34rem] w-[34rem] rounded-full bg-fuchsia-600/20 blur-[130px]" />
         <div className="absolute -right-48 top-[28rem] h-[38rem] w-[38rem] rounded-full bg-violet-600/20 blur-[150px]" />
         <div className="absolute bottom-[-18rem] left-[25%] h-[34rem] w-[34rem] rounded-full bg-cyan-500/10 blur-[140px]" />
-        <div className="reels-grid absolute inset-0 opacity-[0.14]" />
+        <div className="absolute inset-0 opacity-[0.14]" style={{ backgroundImage: "linear-gradient(rgba(255,255,255,.045) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.045) 1px, transparent 1px)", backgroundSize: "48px 48px", maskImage: "linear-gradient(to bottom, black, transparent 88%)" }} />
       </div>
 
       <header className="relative z-10 mx-auto flex w-full max-w-7xl items-center justify-between px-5 py-5 md:px-8">
@@ -275,17 +275,6 @@ export default function ReelsLandingPage() {
         </div>
       </footer>
 
-      <style jsx global>{`
-        .reels-grid {
-          background-image: linear-gradient(rgba(255,255,255,.045) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.045) 1px, transparent 1px);
-          background-size: 48px 48px;
-          mask-image: linear-gradient(to bottom, black, transparent 88%);
-        }
-        html { scroll-behavior: smooth; }
-        @media (prefers-reduced-motion: reduce) {
-          html { scroll-behavior: auto; }
-        }
-      `}</style>
     </main>
   );
 }
