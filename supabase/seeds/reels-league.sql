@@ -355,4 +355,16 @@ set logo_url = 'https://v0-car-test.vercel.app/images/reels/reels-league-mark.sv
     updated_at = now()
 where slug = 'reels-league';
 
+
+-- Illustrated, non-motorcycle service cards for the Reels League catalogue.
+update public.cars
+set image_url = case
+  when specs->>'subtype' in ('Блог и стратегия','Стратегия и ЦА') then '/images/reels/reels-visual-strategy.svg'
+  when specs->>'subtype' in ('Идеи и сценарии','Сценарии Reels') then '/images/reels/reels-visual-reels.svg'
+  when specs->>'subtype' in ('Аналитика','Чат-боты и воронки','Автоматизация публикаций') then '/images/reels/reels-visual-growth.svg'
+  else '/images/reels/reels-visual-ai.svg'
+end
+where crew_id = (select id from public.crews where slug = 'reels-league')
+  and type = 'service';
+
 commit;
