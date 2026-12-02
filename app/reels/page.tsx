@@ -30,7 +30,7 @@ const CHAT_URL = "https://t.me/+Cm8UjLPriCwwMDEy";
 const BOT_URL = "https://t.me/mediadvizh_bot";
 const PRESIDENT_URL = "https://t.me/katyaPRO_smm";
 const CATALOG_URL = "/franchize/reels-league?mode=service";
-const LOGO_URL = "/images/reels/reels-league-mark.svg";
+const LOGO_URL = "/images/reels/reels-league-logo.webp";
 const HERO_ART_URL = "https://scalepost.pro/shots/step-2-v2.webp";
 
 export const metadata: Metadata = crewLandingMetadata({
