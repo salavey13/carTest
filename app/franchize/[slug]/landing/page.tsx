@@ -267,7 +267,39 @@ export default async function CrewPublicLandingPage({ params }: LandingPageProps
                 <section key={`children-${index}`} id="faculties" className="py-14 sm:py-20">
                   <SectionHeading eyebrow={section.eyebrow || "Найди своё направление"} title={sectionTitle(section, "Наши факультеты")} subtitle={section.subtitle || "У каждого направления — своя тема и руководитель. Вместе мы остаёмся частью одной команды."} />
                   <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                    {children.map((child: PublicChildCrewCard) => <Link key={child.id} href={child.href} className="group rounded-3xl border p-5 transition hover:-translate-y-1" style={{ borderColor: "var(--franchize-border-soft)", background: "var(--franchize-bg-card)" }}><div className="flex items-center gap-4">{child.logoUrl ? <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl border p-2" style={{ borderColor: "var(--franchize-border-soft)" }}><PublicImage src={child.logoUrl} alt="" className="h-full w-full object-contain" /></div> : <div className="flex h-14 w-14 items-center justify-center rounded-2xl" style={{ background: "var(--franchize-accent-main)", color: "#fff" }}><Users className="h-6 w-6" /></div>}<div><h3 className="font-bold" style={{ color: "var(--franchize-text-primary)" }}>{child.name}</h3>{child.directorName && <p className="mt-1 text-xs" style={{ color: "var(--franchize-text-secondary)" }}>{child.directorRole || "Руководитель"} · {child.directorName}</p>}</div></div>{child.description && <p className="mt-4 text-sm leading-6" style={{ color: "var(--franchize-text-secondary)" }}>{child.description}</p>}<span className="mt-5 inline-flex items-center gap-2 text-sm font-bold" style={{ color: "var(--franchize-accent-main)" }}>Подробнее <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" /></span></Link>)}
+                    {children.map((child: PublicChildCrewCard) => {
+                      const card = (
+                        <div className="group h-full rounded-3xl border p-5 transition hover:-translate-y-1" style={{ borderColor: "var(--franchize-border-soft)", background: "var(--franchize-bg-card)" }}>
+                          <div className="flex items-center gap-4">
+                            {child.logoUrl ? (
+                              <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl border p-2" style={{ borderColor: "var(--franchize-border-soft)" }}>
+                                <PublicImage src={child.logoUrl} alt="" className="h-full w-full object-contain" />
+                              </div>
+                            ) : child.directorImage ? (
+                              <div className="h-14 w-14 shrink-0 overflow-hidden rounded-2xl">
+                                <PublicImage src={child.directorImage} alt={child.directorName || child.name} className="h-full w-full object-cover" />
+                              </div>
+                            ) : (
+                              <div className="flex h-14 w-14 items-center justify-center rounded-2xl" style={{ background: "var(--franchize-accent-main)", color: "#fff" }}>
+                                <Users className="h-6 w-6" />
+                              </div>
+                            )}
+                            <div className="min-w-0">
+                              <h3 className="font-bold" style={{ color: "var(--franchize-text-primary)" }}>{child.name}</h3>
+                              {child.directorName && <p className="mt-1 text-xs" style={{ color: "var(--franchize-text-secondary)" }}>{child.directorRole || "Руководитель"} · {child.directorName}</p>}
+                            </div>
+                          </div>
+                          {child.description && <p className="mt-4 text-sm leading-6" style={{ color: "var(--franchize-text-secondary)" }}>{child.description}</p>}
+                          <span className="mt-5 inline-flex items-center gap-2 text-sm font-bold" style={{ color: "var(--franchize-accent-main)" }}>
+                            {child.status === "planned" ? "Скоро" : "Подробнее"}
+                            {child.status === "active" && <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" />}
+                          </span>
+                        </div>
+                      );
+                      return child.href
+                        ? <Link key={child.id} href={child.href}>{card}</Link>
+                        : <article key={child.id}>{card}</article>;
+                    })}
                   </div>
                 </section>
               );
