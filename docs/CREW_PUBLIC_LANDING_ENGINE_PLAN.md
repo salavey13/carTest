@@ -298,3 +298,9 @@ Example:
 ```
 
 Only authored review text and explicitly supplied rating labels are rendered; the section does not borrow the rental-review subsystem or infer aggregate scores.
+
+## Phase 4 progress — visual quality and theme boundaries
+
+The shared landing renderer now uses a more editorial hero composition: layered crew-accent lighting, a subtle grid texture, a responsive display heading, a framed logo treatment, and a deeper card surface. Featured catalogue cards use image-led layouts, restrained hover motion, clearer hierarchy, and a direct path to the full crew catalogue. These treatments remain token-driven so they adapt to each crew's light/dark palette rather than imposing a single brand skin.
+
+The legacy `/reels` page is intentionally a fixed dark editorial surface. Its headings now keep the same light foreground as the rest of that surface when the global app theme is switched to light; the fix is scoped to `.reels-page` and does not alter global heading colors or the crew landing engine's theme tokens.
