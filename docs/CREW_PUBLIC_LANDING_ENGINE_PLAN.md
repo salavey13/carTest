@@ -401,3 +401,28 @@ Limits of this audit:
 3. Prepare the REELS LEAGUE presentation and speaking kit; use a formal register for leadership-facing copy and a natural register for community-facing Telegram videos.
 4. Extend the Bobr report from a single-site comparison to a network-of-faculties and platform-parity cost model. Keep unknown third-party CRM/backend/development costs explicitly unpriced.
 5. Keep screenshot-based mobile/desktop and light/dark QA open until a non-billable visual route is available or the user explicitly authorizes a billable sandbox.
+
+## Presentation v2 — platform capability map and external visual QA handoff (2026-12-03)
+
+The first presentation draft focused too heavily on the REELS LEAGUE community concept and did not sufficiently explain the existing oneSitePls product behind the public landings. The expanded 13-slide deck now separates:
+
+- REELS LEAGUE as the community and organisational structure.
+- oneSitePls as the reusable multi-tenant platform and operational infrastructure.
+- Public landing pages as one presentation layer, not the whole product.
+- Existing modules from other business domains versus modules that are immediately applicable to the league.
+
+The capability map is grounded in repository modules and documentation: crew hierarchy and public landing engine; catalogues; CRM leads and intent tracking; cart/order/checkout flows; Telegram integrations; crew roles and tasks; contacts/maps; community/onboarding; rental lifecycle; deposit and cash ledgers; equipment; shifts; commissions/salary; rental photos; operational analytics and reporting.
+
+**Applicability guardrail:** existence in the platform does not mean activation for REELS LEAGUE or immediate suitability. The presentation marks CRM/catalogue/crew hierarchy/contacts/Telegram as high-fit; events, participation history, organizer tools and activity analytics as future adaptation; and rental contracts, deposits, payroll and equipment accounting as specialized modules not to be copied into the league without a domain model.
+
+The Bobr comparison now explicitly distinguishes the cost of nine public sites (57,600 ₽/year on Agency annual prepayment) from the unknown additional cost of external CRM, shared data, roles, workflows and custom application logic. No invented price is assigned to those external components.
+
+### Visual QA handoff
+
+The user can delegate screenshot capture to GLM using the capture brief in docs/REELS_LEAGUE_PRESENTATION_KIT_RU.md. Requested states:
+- Umbrella and AI Factory, desktop 1440×900, dark theme.
+- Both pages, mobile 390×844, dark and light themes.
+- First viewport and full-page captures, plus lead modal, mobile navigation, catalogue cards and footer.
+- Include URL, viewport, theme and commit SHA in QA notes; do not enter real personal data.
+
+This avoids creating a billable Vercel desktop sandbox. The screenshot QA status remains open until the captures are reviewed and defects triaged.
