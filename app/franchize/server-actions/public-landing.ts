@@ -111,9 +111,17 @@ export async function getPublicChildCrews(parentSlug: string): Promise<PublicChi
 
     const liveBySlug = new Map(liveCards.map((card) => [card.slug, card]));
     const parentMetadata = record(parentResult.data?.metadata);
+    const parentFranchize = record(parentMetadata.franchize);
+    const parentLanding = record(parentFranchize.landing);
     const parentLeague = record(parentMetadata.reelsLeague);
-    const editorialFaculties = Array.isArray(parentLeague.faculties) ? parentLeague.faculties : [];
-    const directoryCards: PublicChildCrewCard[] = editorialFaculties.flatMap((entry) => {
+    const editorialDirectory = Array.isArray(parentLanding.directory)
+      ? parentLanding.directory
+      : Array.isArray(parentLanding.children)
+        ? parentLanding.children
+        : Array.isArray(parentLeague.faculties)
+          ? parentLeague.faculties
+          : [];
+    const directoryCards: PublicChildCrewCard[] = editorialDirectory.flatMap((entry) => {
       const faculty = record(entry);
       const slug = normalizeSlug(faculty.slug);
       const name = stringValue(faculty.name, 120);
@@ -126,7 +134,7 @@ export async function getPublicChildCrews(parentSlug: string): Promise<PublicChi
       }
 
       const status = stringValue(faculty.status, 40).toLowerCase();
-      if (["hidden", "archived", "inactive"].includes(status)) return [];
+      if (["hidden", "archived", "inactive", "draft", "private"].includes(status)) return [];
       const directorName = stringValue(faculty.director, 100);
       const directorImage = safeCardHref(stringValue(faculty.directorImage, 500));
       return [{
