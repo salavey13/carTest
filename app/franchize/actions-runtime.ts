@@ -277,7 +277,7 @@ export interface FranchizeCrewVM {
   /** Public-facing composition config; presentation only, never permissions. */
   publicLanding?: {
     template?: string;
-    sections?: Array<{ type: string; enabled?: boolean; [key: string]: unknown }>;
+    sections?: Array<{ type: string; enabled?: boolean; title?: string; subtitle?: string; eyebrow?: string; limit?: number; variant?: string; [key: string]: unknown }>;
   };
   /** Explicit public leadership profile, independent from crew membership roles. */
   publicProfile?: { name?: string; role?: string; image?: string; bio?: string };
