@@ -101,10 +101,10 @@ describe("discovery page — howtos + useful links", () => {
   // this contract is about the ORGANIC surface, so strip the quest block.
   const organicPage = page.replace(/\{\/\* task[\s\S]*?nextLabel=[\s\S]*?\/>/g, "") // task165: marker-agnostic (any taskNNN quest block);
 
-  it("carries the howto strip: six real answers with deep-links", () => {
+  it("carries the howto strip: ten real answers with deep-links", () => {
     expect(page).toContain('id="howto"');
     expect(page).toContain('aria-label="Как это работает"');
-    // The current network guide has nine actionable cards.
+    // The current network guide has ten actionable cards.
     expect((page.match(/<HowtoCard/g) ?? []).length).toBe(10);
     // horizontal snap-scroll on phones, grid from sm up
     expect(page).toContain("snap-x snap-mandatory");
