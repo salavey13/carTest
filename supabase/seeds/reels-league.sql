@@ -99,7 +99,8 @@ values (
     },
     "franchize": {
       "enabled": true,
-      "slug": "reels-league",
+      "slug": "reels-ai-factory",
+      "hierarchy": {"kind":"faculty","parentSlug":"reels-league"},
       "version": "2026-12-03-reels-ai-factory-v1",
       "branding": {
         "name": "Мастерская контента с ИИ",
@@ -140,7 +141,7 @@ values (
         "socialLinks": [
           {"href": "https://t.me/+Cm8UjLPriCwwMDEy", "label": "Чат лиги"},
           {"href": "https://t.me/mediadvizh_bot", "label": "Бот лиги"},
-          {"href": "/reels#president", "label": "Президент"}
+          {"href": "/franchize/reels-league/landing#president", "label": "Президент лиги"}
         ]
       },
       "contacts": {
@@ -184,6 +185,13 @@ on conflict (slug) do update set
   logo_url = excluded.logo_url,
   metadata = coalesce(public.crews.metadata,'{}'::jsonb) || excluded.metadata,
   updated_at = now();
+
+-- Preserve the existing catalogue rows and stable IDs, but move their ownership
+-- from the former single Reels crew to the new AI-factory child crew.
+update public.cars
+set crew_id = (select id from public.crews where slug = 'reels-ai-factory')
+where crew_id = (select id from public.crews where slug = 'reels-league')
+  and type = 'service';
 
 insert into public.crew_members (crew_id, user_id, role, membership_status)
 select id, '413553377', 'owner', 'active'
