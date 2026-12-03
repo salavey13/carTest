@@ -1,0 +1,33 @@
+import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { dirname, join } from "node:path";
+
+const here = dirname(fileURLToPath(import.meta.url));
+const repo = join(here, "..", "..");
+const read = (path: string) => readFileSync(join(repo, path), "utf8");
+
+describe("public crew landing section registry", () => {
+  const page = read("app/franchize/[slug]/landing/page.tsx");
+  const runtime = read("app/franchize/actions-runtime.ts");
+
+  it("renders the reusable editorial sections from explicitly configured public content", () => {
+    for (const section of ["portfolio", "gallery", "faq", "partners", "reviews"]) {
+      expect(page).toContain(`case "${section}"`);
+    }
+    expect(page).toContain('publicSectionItems(section, ["items", "projects", "gallery"])');
+    expect(page).toContain('publicSectionItems(section, ["items", "questions", "faq"])');
+    expect(page).toContain('publicSectionItems(section, ["items", "reviews", "testimonials"])');
+  });
+
+  it("does not turn absent section configuration into an explicitly empty configuration", () => {
+    expect(runtime).toContain("sections: sections?.map");
+    expect(page).toContain("const sections = configured ? configured.filter");
+    expect(page).toContain("Defaults apply only to legacy crews that have no landing section config");
+  });
+
+  it("sanitizes public image and link destinations before rendering", () => {
+    expect(page).toContain("safeCardHref(publicText(project, [\"image\", \"imageUrl\", \"src\"], 500))");
+    expect(page).toContain("return safeCardHref(record.href ?? record.url ?? record.link)");
+  });
+});
