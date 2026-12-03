@@ -1,5 +1,5 @@
-import { permanentRedirect } from "next/navigation";
+import { redirectLegacyReelsRoute } from "./legacy-redirect";
 
-export default function ReelsLegacyRedirect() {
-  permanentRedirect("/franchize/reels-league/landing");
+export default async function ReelsLegacyRedirect() {
+  await redirectLegacyReelsRoute("reels-league");
 }
