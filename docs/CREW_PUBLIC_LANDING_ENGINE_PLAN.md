@@ -304,3 +304,8 @@ Only authored review text and explicitly supplied rating labels are rendered; th
 The shared landing renderer now uses a more editorial hero composition: layered crew-accent lighting, a subtle grid texture, a responsive display heading, a framed logo treatment, and a deeper card surface. Featured catalogue cards use image-led layouts, restrained hover motion, clearer hierarchy, and a direct path to the full crew catalogue. These treatments remain token-driven so they adapt to each crew's light/dark palette rather than imposing a single brand skin.
 
 The legacy `/reels` page is intentionally a fixed dark editorial surface. Its headings now keep the same light foreground as the rest of that surface when the global app theme is switched to light; the fix is scoped to `.reels-page` and does not alter global heading colors or the crew landing engine's theme tokens.
+
+
+## Phase 4 progress — editorial leadership and faculty cards
+
+The leadership and child-faculty sections now have a stronger editorial treatment: framed portrait panels, accent lighting, clearer role/name hierarchy, image-led faculty cards, planned/live status labels and more deliberate mobile-friendly spacing. All colors continue to use the crew theme tokens. The section remains data-driven: it does not invent portraits, bios or faculty content, and planned entries remain non-clickable.
