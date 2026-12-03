@@ -223,9 +223,15 @@ export default async function CrewPublicLandingPage({ params }: LandingPageProps
       <div data-crew-landing-content className="mx-auto w-full max-w-7xl px-4 pb-12 pt-6 sm:px-6 lg:px-8">
         {sections.map((section, index) => {
           switch (section.type) {
-            case "hero":
+            case "hero": {
+              const rawHeroImage = safeCardHref(publicText(asPublicRecord(section), ["backgroundImage", "image", "imageUrl"], 500));
+              const heroImage = rawHeroImage && rawHeroImage.startsWith("/") && !rawHeroImage.startsWith("//") && !rawHeroImage.includes("..") ? rawHeroImage : "";
               return (
                 <section key={`hero-${index}`} className="group relative isolate overflow-hidden rounded-[2rem] border px-5 py-12 shadow-[0_24px_90px_rgba(0,0,0,0.10)] sm:px-10 sm:py-16 lg:px-14 lg:py-20" style={{ borderColor: "var(--franchize-border-soft)", background: "linear-gradient(135deg, var(--franchize-bg-card) 0%, color-mix(in srgb, var(--franchize-bg-card) 88%, var(--franchize-accent-main)) 58%, var(--franchize-bg-base) 100%)" }}>
+                  {heroImage && <>
+                    <PublicImage src={heroImage} alt="" className="absolute inset-0 h-full w-full object-cover opacity-30 transition duration-700 group-hover:scale-[1.02]" />
+                    <div className="pointer-events-none absolute inset-0" style={{ background: "linear-gradient(90deg, var(--franchize-bg-card) 0%, color-mix(in srgb, var(--franchize-bg-card) 90%, transparent) 48%, color-mix(in srgb, var(--franchize-bg-base) 52%, transparent) 100%)" }} />
+                  </>}
                   <div className="pointer-events-none absolute inset-0 opacity-[0.22]" style={{ backgroundImage: "linear-gradient(to right, var(--franchize-border-soft) 1px, transparent 1px), linear-gradient(to bottom, var(--franchize-border-soft) 1px, transparent 1px)", backgroundSize: "42px 42px", maskImage: "linear-gradient(115deg, black, transparent 78%)" }} />
                   <div className="pointer-events-none absolute -right-24 -top-28 h-96 w-96 rounded-full opacity-25 blur-[90px] transition duration-700 group-hover:opacity-40" style={{ background: accent }} />
                   <div className="pointer-events-none absolute -bottom-36 left-[28%] h-80 w-80 rounded-full opacity-15 blur-[90px]" style={{ background: accentSoft }} />
@@ -267,6 +273,7 @@ export default async function CrewPublicLandingPage({ params }: LandingPageProps
                   </div>
                 </section>
               );
+            }
             case "rest-break":
             case "interlude": {
               const image = safeCardHref(publicText(asPublicRecord(section), ["src", "image", "imageUrl"], 500));
