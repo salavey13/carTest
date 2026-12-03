@@ -344,7 +344,23 @@ export default async function CrewPublicLandingPage({ params }: LandingPageProps
       </div>
 
       <CrewFooter crew={crew} />
-      <CrewLeadModal slug={resolvedSlug} name={crew.header.brandName} accent={accent} accentSoft={accentSoft} />
+      <CrewLeadModal
+        slug={resolvedSlug}
+        name={crew.header.brandName}
+        accent={accent}
+        accentSoft={accentSoft}
+        landingPath={`/franchize/${resolvedSlug}/landing`}
+        copy={{
+          eyebrow: profile?.role ? `${profile.role} · ${profile.name || crew.header.brandName}` : crew.header.brandName,
+          title: "Оставить заявку",
+          description: "Оставьте имя и телефон — команда свяжется с вами и поможет разобраться с дальнейшими шагами.",
+          successTitle: "Спасибо! Заявка отправлена",
+          successMessage: "Команда свяжется с вами по указанным контактам.",
+          submitLabel: "Отправить заявку",
+          consentLabel: "Соглашаюсь на обработку персональных данных для связи по моему запросу.",
+          telegramHint: telegramHref ? "Можно также присоединиться к сообществу в Telegram." : "",
+        }}
+      />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
     </main>
   );
