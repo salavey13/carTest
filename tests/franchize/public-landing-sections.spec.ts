@@ -13,6 +13,7 @@ describe("public crew landing section registry", () => {
   const css = read("app/globals.css");
   const motion = read("components/landings/CrewLandingMotion.tsx");
   const restBreak = read("components/landings/RestBreak.tsx");
+  const metadata = read("app/franchize/[slug]/metadata.ts");
   const legacyRedirect = read("app/reels/legacy-redirect.ts");
   const reelsRoute = read("app/reels/page.tsx");
   const aiFactoryRoute = read("app/reels/ai-factory/page.tsx");
@@ -68,6 +69,12 @@ describe("public crew landing section registry", () => {
     expect(page).toContain('"Открыть факультет"');
     expect(css).toContain(".reels-page :is(h1, h2, h3, h4, h5, h6, .heading)");
 
+  });
+
+  it("does not repeat the crew name when the landing title already equals the brand name", () => {
+    expect(metadata).toContain('sectionTitle.trim().toLocaleLowerCase("ru-RU") === crew.header.brandName.trim().toLocaleLowerCase("ru-RU")');
+    expect(metadata).toContain('`${sectionTitle} | oneSitePls`');
+    expect(metadata).toContain('`${sectionTitle} · ${crew.header.brandName} | oneSitePls`');
   });
 
   it("keeps legacy Reels URLs safe until their crew data is available", () => {

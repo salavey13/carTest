@@ -375,3 +375,29 @@ Do not infer visual success from HTTP status or server-rendered HTML. The deskto
 #### Bobr comparison refresh
 
 The internal report `docs/bobr-site-comparison-ru.html` now includes current public tariff tiers, annual prepayment totals, AI-credit add-ons, the free-trial/publishing distinction, and example cost scenarios. It explicitly avoids claiming a price-equivalent comparison for oneSitePls because no public platform price has been approved.
+
+
+## Phase 4 follow-up — production HTML audit and presentation readiness (2026-12-03)
+
+A non-visual production audit was performed against the READY production deployment after the docs-only billing clarification shipped.
+
+Confirmed from server-rendered HTML:
+- Both canonical landing routes return HTTP 200.
+- Canonical URLs, Russian descriptions, OpenGraph/Twitter/VK metadata and the expected public profile imagery are present.
+- The umbrella page exposes the President-led league identity; the AI Factory page exposes Екатерина Быкова as faculty director.
+- The AI Factory CTA and Telegram destinations are present in the rendered response.
+
+**Issue found:** both landing document titles repeat the crew name because the section title and crew brand name are identical (for example, “REELS LEAGUE · REELS LEAGUE | oneSitePls”). The metadata helper now has a targeted fix in branch codex/reels-presentation-bobr-platform-tco-20261203; a regression assertion is being added. Do not mark this fixed in production until the PR is merged and its deployment is READY.
+
+Limits of this audit:
+- HTML inspection does not establish visual quality, actual image loading, responsive layout, theme switching, sticky navigation behavior, modal interaction, keyboard accessibility or form submission.
+- No billable desktop sandbox was created. Screenshot QA remains explicitly open.
+- The page content is suitable for a guided demonstration, but the PDF and spoken materials must distinguish existing functionality from roadmap items.
+
+### Updated next implementation slice
+
+1. Merge and production-verify the duplicate-title metadata fix.
+2. Continue code-level review of the public landing renderer, section resolver, CTA/modal and metadata boundaries; prioritize real defects found over speculative styling changes.
+3. Prepare the REELS LEAGUE presentation and speaking kit; use a formal register for leadership-facing copy and a natural register for community-facing Telegram videos.
+4. Extend the Bobr report from a single-site comparison to a network-of-faculties and platform-parity cost model. Keep unknown third-party CRM/backend/development costs explicitly unpriced.
+5. Keep screenshot-based mobile/desktop and light/dark QA open until a non-billable visual route is available or the user explicitly authorizes a billable sandbox.

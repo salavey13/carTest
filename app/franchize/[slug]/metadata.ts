@@ -144,7 +144,10 @@ export async function buildFranchizeSectionMetadata(slug: string, options: Metad
     const context = { crew, items, slug, resolvedSlug };
     const sectionTitle = resolveTextOption(options.sectionTitle, context);
     const description = resolveTextOption(options.sectionDescription, context);
-    const title = `${sectionTitle} · ${crew.header.brandName} | oneSitePls`;
+    const sameCrewTitle = sectionTitle.trim().toLocaleLowerCase("ru-RU") === crew.header.brandName.trim().toLocaleLowerCase("ru-RU");
+    const title = sameCrewTitle
+      ? `${sectionTitle} | oneSitePls`
+      : `${sectionTitle} · ${crew.header.brandName} | oneSitePls`;
     const canonicalPath = `/franchize/${resolvedSlug}${options.pathSuffix}`;
 
     return buildMetadata({
