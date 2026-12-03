@@ -62,7 +62,7 @@ export async function getPublicChildCrews(parentSlug: string): Promise<PublicChi
       const franchize = record(metadata.franchize ?? metadata);
       const hierarchy = record(franchize.hierarchy);
       const landing = record(franchize.landing);
-      const profile = record(franchize.publicProfile ?? franchize.director ?? metadata.publicProfile);
+      const profile = record(franchize.publicProfile ?? franchize.director ?? metadata.publicProfile ?? record(metadata.reelsLeague).director);
       const slug = stringValue(row.slug, 80);
       const status = stringValue(landing.status ?? hierarchy.status ?? metadata.status, 40).toLowerCase();
 
@@ -71,7 +71,7 @@ export async function getPublicChildCrews(parentSlug: string): Promise<PublicChi
       if (landing.public === false || hierarchy.public === false || metadata.public === false) return [];
       if (["draft", "hidden", "archived", "inactive"].includes(status)) return [];
 
-      const director = record(franchize.director);
+      const legacyLeague = record(metadata.reelsLeague);\n      const director = record(franchize.director ?? legacyLeague.director);
       const publicProfile = Object.keys(profile).length ? profile : director;
       const image = safeCardHref(stringValue(publicProfile.image ?? publicProfile.imageUrl, 500));
       const logo = safeCardHref(stringValue(franchize.branding && record(franchize.branding).logoUrl, 500) || stringValue(row.logo_url, 500));
