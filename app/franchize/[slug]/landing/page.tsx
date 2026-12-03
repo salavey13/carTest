@@ -10,6 +10,7 @@ import {
   MapPin,
   MessageCircle,
   Phone,
+  type LucideIcon,
   Sparkles,
   Users,
 } from "lucide-react";
@@ -78,7 +79,7 @@ function SectionHeading({ eyebrow, title, subtitle }: { eyebrow?: string; title:
   );
 }
 
-function PublicContactLink({ href, label, icon: Icon }: { href: string; label: string; icon: typeof Phone }) {
+function PublicContactLink({ href, label, icon: Icon }: { href: string; label: string; icon: LucideIcon }) {
   if (!href) return null;
   const external = /^https?:\/\//i.test(href);
   return (
@@ -101,7 +102,7 @@ export async function generateMetadata({ params }: LandingPageProps): Promise<Me
     sectionTitle: ({ crew }) => crew.publicLanding?.sections?.find((section) => section.type === "hero")?.title || crew.header.brandName,
     sectionDescription: ({ crew }) => crew.description || crew.header.tagline || `Публичная страница ${crew.header.brandName}.`,
     pathSuffix: "/landing",
-    image: ({ crew }) => crew.publicProfile?.image || crew.header.logoUrl || crew.logoUrl,
+    image: ({ crew }) => crew.header.logoUrl || crew.logoUrl || crew.publicProfile?.image,
     imageAlt: ({ crew }) => crew.publicProfile?.name ? `${crew.publicProfile.name} · ${crew.header.brandName}` : crew.header.brandName,
   });
 }
@@ -116,12 +117,12 @@ export default async function CrewPublicLandingPage({ params }: LandingPageProps
   const configured = crew.publicLanding?.sections?.filter((section) => section.enabled !== false) ?? [];
   const sections = configured.length ? configured : DEFAULT_SECTIONS;
   const hasSection = (type: string) => sections.some((section) => section.type === type);
-  const getSection = (type: string) => sections.find((section) => section.type === type) ?? { type };
+  const getSection = (type: string): LandingSection => sections.find((section) => section.type === type) ?? { type };
   const featuredLimit = Math.max(1, Math.min(12, Number(getSection("services").limit) || 6));
   const services = items.filter((item) => item.type === "service").slice(0, featuredLimit);
   const steps = crew.contentBlocks.aboutWorkSteps;
   const capabilities = crew.contentBlocks.aboutCapabilities;
-  const profile = crew.publicProfile;
+  const profile = crew.publicProfile;\n  const showLeaderInHero = !sections.some((section) => section.type === "director" || section.type === "president");
   const children: PublicChildCrewCard[] = hasSection("child-crews") && crew.hierarchy?.childrenEnabled
     ? await getPublicChildCrews(resolvedSlug)
     : [];
@@ -190,7 +191,7 @@ export default async function CrewPublicLandingPage({ params }: LandingPageProps
                         {items.length > 0 && <Link href={`/franchize/${resolvedSlug}?mode=service`} className="inline-flex min-h-12 items-center justify-center rounded-2xl border px-6 py-3 text-sm font-bold transition hover:-translate-y-0.5" style={{ borderColor: "var(--franchize-border-soft)", color: "var(--franchize-text-primary)" }}>Все услуги</Link>}
                       </div>
                     </div>
-                    {profile?.image ? (
+                    {profile?.image && showLeaderInHero ? (
                       <div className="relative mx-auto aspect-[4/5] w-full max-w-sm overflow-hidden rounded-[1.7rem] border shadow-2xl" style={{ borderColor: "var(--franchize-border-soft)" }}>
                         <PublicImage src={profile.image} alt={profile.name || crew.header.brandName} className="h-full w-full object-cover" />
                         <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent" />
