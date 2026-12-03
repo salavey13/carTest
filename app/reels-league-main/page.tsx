@@ -278,7 +278,7 @@ export default function ReelsLandingPage() {
             <div className="absolute inset-0 bg-gradient-to-t from-[#100511] via-[#100511]/10 to-transparent" />
             <div className="absolute inset-x-0 bottom-0 z-10 p-6 sm:p-8">
               <span className="inline-flex rounded-full border border-white/25 bg-black/25 px-4 py-2 text-[10px] font-bold uppercase tracking-[0.22em] text-white/90 backdrop-blur-md">Президент лиги</span>
-              <h3 className="mt-4 text-4xl font-black leading-[.95] tracking-[-.04em] text-white sm:text-5xl">Екатерина<br />Быкова</h3>
+              <h3 className="mt-4 text-4xl font-black leading-[.95] tracking-[-.04em] text-white sm:text-5xl">Дмитрий<br />Белов</h3>
               <p className="mt-3 text-sm font-semibold text-white/75">REELS LEAGUE · Сообщество авторов и создателей</p>
             </div>
             <div className="pointer-events-none absolute -right-12 top-12 z-10 h-36 w-36 rounded-full border border-fuchsia-200/30 shadow-[0_0_55px_rgba(255,46,198,.22)]" />
@@ -287,7 +287,7 @@ export default function ReelsLandingPage() {
           <div>
             <p className="text-xs font-bold uppercase tracking-[0.24em] text-cyan-200">Знакомься с президентом лиги</p>
             <h2 className="mt-4 text-3xl font-black tracking-tight sm:text-4xl">Команда, идеи и практика — вместе.</h2>
-            <p className="mt-5 leading-8 text-white/65">Дмитрий Белов — директор факультета «Мастерская контента с ИИ». Здесь объединяются люди, которым интересно создавать контент, экспериментировать с ИИ и помогать друг другу расти. Знакомься с командой и присоединяйся к общему движению.</p>
+            <p className="mt-5 leading-8 text-white/65">Дмитрий Белов — президент REELS LEAGUE. Лига объединяет авторов и создателей из разных направлений: каждый факультет развивает свою тему, а общее пространство помогает участникам обмениваться опытом, участвовать в челленджах и расти вместе.</p>
             <a href={CHAT_URL} target="_blank" rel="noreferrer" className="mt-7 inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/[0.06] px-5 py-3 text-sm font-bold transition hover:border-orange-200/35 hover:bg-orange-300/[0.08]">
               <MessageCircle className="h-4 w-4" /> Присоединиться к лиге <ArrowRight className="h-4 w-4" />
             </a>
