@@ -13,7 +13,7 @@ describe("public crew landing section registry", () => {
   const css = read("app/globals.css");
 
   it("renders the reusable editorial sections from explicitly configured public content", () => {
-    for (const section of ["portfolio", "gallery", "faq", "partners", "reviews"]) {
+    for (const section of ["portfolio", "gallery", "faq", "partners", "reviews", "rest-break", "interlude"]) {
       expect(page).toContain(`case "${section}"`);
     }
     expect(page).toContain('publicSectionItems(section, ["items", "projects", "gallery"])');
@@ -34,6 +34,11 @@ describe("public crew landing section registry", () => {
     expect(page).toContain("const partners = hasPartnerConfig ? configuredPartners");
     expect(page).toContain("group relative isolate overflow-hidden rounded-[2rem]");
     expect(page).toContain("hover:-translate-y-2");
+    expect(page).toContain("const image = safeCardHref(publicText(asPublicRecord(section), [\"src\", \"image\", \"imageUrl\"], 500))");
+    expect(page).toContain("image.startsWith(\"//\") || image.includes(\"..\")");
+    expect(page).toContain("case \"rest-break\":");
+    expect(page).toContain("linear-gradient(155deg, var(--franchize-bg-card)");
+    expect(page).toContain("CAPABILITY /");
     expect(page).toContain('const accent = "var(--franchize-accent-main, #7c3aed)"');
     expect(page).toContain('rounded-[2rem] border p-5 shadow-[0_24px_80px_rgba(0,0,0,0.08)]');
     expect(page).toContain('const visual = child.directorImage || child.logoUrl');
