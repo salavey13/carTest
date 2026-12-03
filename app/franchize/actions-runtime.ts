@@ -1158,7 +1158,7 @@ export async function getFranchizeBySlug(slug: string): Promise<FranchizeBySlugR
         };
       })(),
       publicProfile: (() => {
-        const raw = readPath<unknown>(franchize, ["publicProfile"], readPath(franchize, ["director"], readPath(metadata, ["publicProfile"], null)));
+        const raw = readPath<unknown>(franchize, ["publicProfile"], readPath(franchize, ["director"], readPath(metadata, ["publicProfile"], readPath(metadata, ["reelsLeague", "director"], readPath(metadata, ["reelsLeague", "president"], null)))));
         if (!raw || typeof raw !== "object" || Array.isArray(raw)) return undefined;
         const profile = raw as UnknownRecord;
         const clean = (value: unknown, max: number) => typeof value === "string" ? value.trim().slice(0, max) : undefined;
