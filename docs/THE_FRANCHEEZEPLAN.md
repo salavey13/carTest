@@ -664,9 +664,14 @@ This root file stays intentionally compact so operators and agents can load it q
 
 ### 2026-12-03 — Public crew landing engine + REELS LEAGUE rollout
 
-- `status`: in_progress
-- `updated_at`: 2026-12-03T14:15:00Z
+- `status`: production_released
+- `updated_at`: 2026-12-03T14:55:00Z
 - `owner`: codex
-- `notes`: Public landing engine foundation and editorial sections are implemented and merged through PRs #1372–#1375. The current PR #1376 preserves the previous Reels page at `/reels-orig`, adds a Dmitry Belov / President-led demo at `/reels-league-main`, and routes legacy Reels URLs to canonical umbrella/faculty landings. Crew-aware hero art, RestBreak interludes, reduced-motion-safe section reveals and stronger CTA/community panels are configured through crew metadata. Supabase reset config now loads the Reels seed after the baseline seed; guarded legacy redirects fall back to `/reels-orig` when target crew data is absent or lookup fails. Regression assertions cover the seed path and both legacy routes. The live Supabase project already contains both crew rows and the landing metadata.
-- `next_step`: Complete CI and current-head Codex review, wait for a READY Vercel preview, inspect both generated landings plus preserved/demo/redirect routes, then merge PR #1376 and verify production.
-- `risks`: A fresh production Supabase project still requires explicit application of the Reels seed before permanent canonical redirects can be considered provisioned. Latest preview and visual QA across mobile/desktop and light/dark remain outstanding; route HTML checks alone are not visual verification.
+- `pull_request`: [#1376](https://github.com/salavey13/carTest/pull/1376) — merged
+- `release_commit`: `5609dc70c53ba91717ce2f9959e82eb271b7f30e`
+- `production_deployment`: `dpl_AVUx6NCmPU8nh2hNAr6YVmwS7ZE1` — READY; `https://v0-car-test.vercel.app`
+- `ci_run`: `47129396378` — ESLint and Vitest passed.
+- `notes`: Public landing engine foundation and editorial sections shipped through PRs #1372–#1375. PR #1376 preserves the previous Reels page at `/reels-orig`, adds the Dmitry Belov / President-led presentation page at `/reels-league-main`, and routes legacy Reels URLs to canonical umbrella/faculty landings. Crew-aware hero art, RestBreak interludes, reduced-motion-safe section reveals and stronger CTA/community panels are configured through crew metadata. Supabase reset config loads the Reels seed after the baseline seed; guarded legacy redirects fall back to `/reels-orig` when target crew data is absent or lookup fails. Regression assertions cover the seed path and both legacy routes. The connected live Supabase project already contains both crew rows and landing metadata.
+- `production_smoke`: Both canonical landings, `/reels-orig` and `/reels-league-main` returned HTTP 200; `/reels` and `/reels/ai-factory` emitted 308 redirects to their canonical landing destinations.
+- `next_step`: Complete screenshot-based mobile/desktop and light/dark QA, then fix any visual or interaction issues found.
+- `risks`: A fresh or restored Supabase project still requires explicit application of the Reels seed before relying on permanent canonical redirects. Production route HTML checks do not replace screenshot-based visual QA.
