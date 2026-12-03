@@ -148,12 +148,12 @@ export default async function CrewPublicLandingPage({ params }: LandingPageProps
   const accent = palette.accentMain || "#7c3aed";
   const accentSoft = palette.accentMainHover || accent;
   const phoneRaw = crew.contacts.phone.trim();
-  const phoneDigits = phoneRaw.replace(/\\D/g, "");
+  const phoneDigits = phoneRaw.replace(/\D/g, "");
   const phoneHref = phoneDigits.length >= 7 ? `tel:${phoneRaw.startsWith("+") ? "+" : ""}${phoneDigits}` : "";
   const telegramHref = resolvePublicTelegramHref(crew.contacts.telegram, crew.contacts.telegramBotUsername);
   const emailHref = crew.contacts.email ? `mailto:${crew.contacts.email}` : "";
-  const ctaHref = crew.cta.buttonHref?.trim() || "";
-  const ctaExternal = /^https?:\/\//i.test(ctaHref);
+  const ctaHref = safeCardHref(crew.cta.buttonHref);
+  const ctaExternal = /^https:\/\//i.test(ctaHref);
   const siteUrl = resolveFranchizeSiteUrl();
   const canonical = `${siteUrl}/franchize/${encodeURIComponent(resolvedSlug)}/landing`;
   const jsonLd = {
