@@ -43,6 +43,10 @@ describe("public crew landing section registry", () => {
     expect(page).toContain("case \"rest-break\":");
     expect(page).toContain("linear-gradient(155deg, var(--franchize-bg-card)");
     expect(page).toContain("CAPABILITY /");
+    expect(page).toContain("elevate community");
+    expect(page).toContain("Следующий шаг");
+    expect(page).toContain("shadow-[0_28px_90px_rgba(0,0,0,0.10)]");
+    expect(page).toContain("linear-gradient(125deg, var(--franchize-bg-card)");
     expect(page).toContain("<CrewLandingMotion />");
     expect(motion).toContain("IntersectionObserver");
     expect(motion).toContain("prefers-reduced-motion");
