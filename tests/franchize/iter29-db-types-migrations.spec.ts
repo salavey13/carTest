@@ -39,33 +39,42 @@ describe("iter29: gen:db-types — wired and truthful", () => {
   });
 
   it("rental_photos exists with a strict shape (the stale file lacked the table entirely)", () => {
-    expect(TYPES).toMatch(/rental_photos: \{\n        Row: \{/);
+    expect(TYPES).toMatch(/rental_photos: \{
+        Row: \{/);
     expect(TYPES).toMatch(/storage_path: string/);
     expect(TYPES).toMatch(/photo_type: string/);
   });
 
   it("cars.status does NOT exist — the old hand-typed types lied, live DB has no such column", () => {
-    const carsBlock = TYPES.match(/cars: \{\n        Row: \{[\s\S]*?\n        \}/)?.[0] ?? "";
+    const carsBlock = TYPES.match(/cars: \{
+        Row: \{[\s\S]*?
+        \}/)?.[0] ?? "";
     expect(carsBlock).not.toMatch(/^\s+status: /m);
     expect(carsBlock).toMatch(/is_test_result: boolean \| null/); // iter28's unverified column — now verified
     expect(carsBlock).toMatch(/daily_price: number \| null/);
   });
 
   it("rentals has Json metadata and FK relationships for embedded joins", () => {
-    expect(TYPES).toMatch(/rentals: \{\n        Row: \{/);
-    const rentalsBlock = TYPES.match(/^      rentals: \{[\s\S]*?\n      \}/m)?.[0] ?? "";
+    expect(TYPES).toMatch(/rentals: \{
+        Row: \{/);
+    const rentalsBlock = TYPES.match(/^      rentals: \{[\s\S]*?
+      \}/m)?.[0] ?? "";
     expect(rentalsBlock).toMatch(/metadata: Json \| null/);
     expect(rentalsBlock).toMatch(/referencedRelation: "cars"/);
     expect(rentalsBlock).toMatch(/referencedRelation: "users"/);
   });
 
   it("strict/loose boundary: product tables strict, sandbox tables + views loose", () => {
-    expect(TYPES).toMatch(/      rentals: \{\n        Row: \{/);
-    expect(TYPES).toMatch(/      crews: \{\n        Row: \{/);
-    expect(TYPES).toMatch(/      crew_members: \{\n        Row: \{/);
+    expect(TYPES).toMatch(/      rentals: \{
+        Row: \{/);
+    expect(TYPES).toMatch(/      crews: \{
+        Row: \{/);
+    expect(TYPES).toMatch(/      crew_members: \{
+        Row: \{/);
     expect(TYPES).toMatch(/      lobbies: LooseSupabaseTable/);
     expect(TYPES).toMatch(/      chemicals: LooseSupabaseTable/);
-    expect(TYPES).toMatch(/      daily_cash_flow: \{\n        Row: LooseSupabaseRow/);
+    expect(TYPES).toMatch(/      daily_cash_flow: \{
+        Row: LooseSupabaseRow/);
   });
 
   it("strict-listed tables missing from the REST spec are kept loose WITH a documenting comment", () => {
@@ -115,7 +124,8 @@ describe("iter29: migrations apply path is cloner-safe", () => {
     // 181 → 182: 20260928110000_rentals_updated_at_trigger.sql (boss R3: BEFORE UPDATE trigger — CAS на metadata в rental-odometer непроницаем для всех писателей)
     // 182 → 183: 20260929100000_crew_posts_metadata.sql (wall v7: metadata jsonb на crew_posts — серверный ledger рассылки «прошлым арендаторам», chat_id не хранятся)
     // 183 → 184: 20260929120000_storage_bikes_updated_at.sql (winter storage gap parity: BEFORE UPDATE trigger — updated_at живёт как у rentals)
-    // 184 → 185: xxxx_update_crews_with_slug.sql (legacy crew slug bootstrap retained for clean installs)\n    expect(files.length).toBe(185);
+    // 184 → 185: xxxx_update_crews_with_slug.sql (legacy crew slug bootstrap retained for clean installs)
+    expect(files.length).toBe(185);
     expect(files.every((f) => f.endsWith(".sql"))).toBe(true);
     expect(files.some((f) => /cron/i.test(f))).toBe(false);
     expect(files.some((f) => /NOTAPPLIED/i.test(f))).toBe(false);
