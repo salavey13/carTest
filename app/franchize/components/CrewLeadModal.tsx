@@ -65,11 +65,13 @@ export default function CrewLeadModal({
   const nameRef = useRef<HTMLInputElement>(null);
 
   const close = useCallback(() => {
+    if (phase === "sending") return;
     setOpen(false);
-    if (phase === "error") {
-      setPhase("idle");
-      setErrorMsg("");
-    }
+    setPhase("idle");
+    setErrorMsg("");
+    setUser("");
+    setPhone("");
+    setConsent(false);
   }, [phase]);
 
   // Триггер открытия: клик-делегация на [data-lead-modal-open] (RSC-кнопки).
@@ -88,7 +90,7 @@ export default function CrewLeadModal({
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") close();
+      if (e.key === "Escape" && phase !== "sending") close();
     };
     document.addEventListener("keydown", onKey);
     const prev = document.body.style.overflow;
@@ -99,7 +101,7 @@ export default function CrewLeadModal({
       document.body.style.overflow = prev;
       window.clearTimeout(t);
     };
-  }, [open, close]);
+  }, [open, close, phase]);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
