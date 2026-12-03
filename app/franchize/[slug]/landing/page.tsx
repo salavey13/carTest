@@ -147,11 +147,10 @@ export default async function CrewPublicLandingPage({ params }: LandingPageProps
   const palette = crew.theme.palette;
   const accent = palette.accentMain || "#7c3aed";
   const accentSoft = palette.accentMainHover || accent;
-  const phoneHref = crew.contacts.phone ? `tel:${crew.contacts.phone.replace(/[^+\\d]/g, "")}` : "";
-  const telegramValue = crew.contacts.telegram.trim();
-  const telegramHref = telegramValue
-    ? (telegramValue.startsWith("http") ? telegramValue : `https://t.me/${telegramValue.replace(/^@/, "")}`)
-    : crew.contacts.telegramBotUsername ? `https://t.me/${crew.contacts.telegramBotUsername}` : "";
+  const phoneRaw = crew.contacts.phone.trim();
+  const phoneDigits = phoneRaw.replace(/\\D/g, "");
+  const phoneHref = phoneDigits.length >= 7 ? `tel:${phoneRaw.startsWith("+") ? "+" : ""}${phoneDigits}` : "";
+  const telegramHref = resolvePublicTelegramHref(crew.contacts.telegram, crew.contacts.telegramBotUsername);
   const emailHref = crew.contacts.email ? `mailto:${crew.contacts.email}` : "";
   const ctaHref = crew.cta.buttonHref?.trim() || "";
   const ctaExternal = /^https?:\/\//i.test(ctaHref);
