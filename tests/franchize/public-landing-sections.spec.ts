@@ -36,6 +36,9 @@ describe("public crew landing section registry", () => {
     expect(page).toContain("group relative isolate overflow-hidden rounded-[2rem]");
     expect(page).toContain("hover:-translate-y-2");
     expect(page).toContain("const image = safeCardHref(publicText(asPublicRecord(section), [\"src\", \"image\", \"imageUrl\"], 500))");
+    expect(page).toContain("const rawHeroImage = safeCardHref(publicText(asPublicRecord(section), [\"backgroundImage\", \"image\", \"imageUrl\"], 500))");
+    expect(page).toContain("const heroImage = rawHeroImage && rawHeroImage.startsWith(\"/\")");
+    expect(page).toContain("backgroundImage");
     expect(page).toContain("image.startsWith(\"//\") || image.includes(\"..\")");
     expect(page).toContain("case \"rest-break\":");
     expect(page).toContain("linear-gradient(155deg, var(--franchize-bg-card)");
