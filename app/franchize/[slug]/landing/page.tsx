@@ -22,6 +22,7 @@ import CrewLeadModal from "../../components/CrewLeadModal";
 import { DisplayModeProvider } from "../../components/DisplayModeContext";
 import { ThemeInitializer } from "../../components/ThemeInitializer";
 import { crewPaletteWithCssVars } from "../../lib/theme";
+import { safeCardHref } from "../../lib/catalog-cards-shared";
 import { buildFranchizeSectionMetadata, resolveFranchizeSiteUrl, toAbsoluteFranchizeUrl } from "../metadata";
 import { getPublicChildCrews, type PublicChildCrewCard } from "../../server-actions/public-landing";
 
@@ -79,6 +80,21 @@ function SectionHeading({ eyebrow, title, subtitle }: { eyebrow?: string; title:
   );
 }
 
+function resolvePublicTelegramHref(value: string, botUsername: string) {
+  const raw = value.trim();
+  const candidate = raw || botUsername.trim();
+  if (!candidate) return "";
+  if (/^https:\/\//i.test(candidate)) {
+    try {
+      const url = new URL(candidate);
+      if (url.protocol === "https:" && ["t.me", "www.t.me", "telegram.me", "www.telegram.me"].includes(url.hostname.toLowerCase())) return url.toString();
+    } catch { /* Invalid public contact URL. */ }
+    return "";
+  }
+  const username = candidate.replace(/^@/, "");
+  return /^[A-Za-z0-9_]{5,32}$/.test(username) ? `https://t.me/${username}` : "";
+}
+
 function PublicContactLink({ href, label, icon: Icon }: { href: string; label: string; icon: LucideIcon }) {
   if (!href) return null;
   const external = /^https?:\/\//i.test(href);
@@ -125,7 +141,7 @@ export default async function CrewPublicLandingPage({ params }: LandingPageProps
   const capabilities = crew.contentBlocks.aboutCapabilities;
   const profile = crew.publicProfile;
   const showLeaderInHero = !sections.some((section) => section.type === "director" || section.type === "president");
-  const children: PublicChildCrewCard[] = hasSection("child-crews") && crew.hierarchy?.childrenEnabled
+  const children: PublicChildCrewCard[] = (hasSection("child-crews") || hasSection("faculties")) && crew.hierarchy?.childrenEnabled
     ? await getPublicChildCrews(resolvedSlug)
     : [];
   const palette = crew.theme.palette;
