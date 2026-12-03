@@ -178,9 +178,10 @@ export default async function CrewPublicLandingPage({ params }: LandingPageProps
   const children: PublicChildCrewCard[] = (hasSection("child-crews") || hasSection("faculties")) && crew.hierarchy?.childrenEnabled
     ? await getPublicChildCrews(resolvedSlug)
     : [];
-  const palette = crew.theme.palette;
-  const accent = palette.accentMain || "#7c3aed";
-  const accentSoft = palette.accentMainHover || accent;
+  // Keep decorative accents bound to the active CSS palette so auto-theme
+  // crews switch their hero glow and CTA gradient together with the surfaces.
+  const accent = "var(--franchize-accent-main, #7c3aed)";
+  const accentSoft = "var(--franchize-accent-hover, var(--franchize-accent-main, #7c3aed))";
   const phoneRaw = crew.contacts.phone.trim();
   const phoneDigits = phoneRaw.replace(/\D/g, "");
   const phoneHref = phoneDigits.length >= 7 ? `tel:${phoneRaw.startsWith("+") ? "+" : ""}${phoneDigits}` : "";
@@ -221,21 +222,23 @@ export default async function CrewPublicLandingPage({ params }: LandingPageProps
           switch (section.type) {
             case "hero":
               return (
-                <section key={`hero-${index}`} className="relative isolate overflow-hidden rounded-[2rem] border px-5 py-12 sm:px-10 sm:py-16 lg:px-14" style={{ borderColor: "var(--franchize-border-soft)", background: "var(--franchize-bg-card)" }}>
-                  <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full opacity-20 blur-3xl" style={{ background: accent }} />
-                  <div className="pointer-events-none absolute -bottom-28 left-1/3 h-64 w-64 rounded-full opacity-10 blur-3xl" style={{ background: accentSoft }} />
-                  <div className="relative z-10 grid items-center gap-10 lg:grid-cols-[1.2fr_.8fr]">
+                <section key={`hero-${index}`} className="group relative isolate overflow-hidden rounded-[2rem] border px-5 py-12 shadow-[0_24px_90px_rgba(0,0,0,0.10)] sm:px-10 sm:py-16 lg:px-14 lg:py-20" style={{ borderColor: "var(--franchize-border-soft)", background: "linear-gradient(135deg, var(--franchize-bg-card) 0%, color-mix(in srgb, var(--franchize-bg-card) 88%, var(--franchize-accent-main)) 58%, var(--franchize-bg-base) 100%)" }}>
+                  <div className="pointer-events-none absolute inset-0 opacity-[0.22]" style={{ backgroundImage: "linear-gradient(to right, var(--franchize-border-soft) 1px, transparent 1px), linear-gradient(to bottom, var(--franchize-border-soft) 1px, transparent 1px)", backgroundSize: "42px 42px", maskImage: "linear-gradient(115deg, black, transparent 78%)" }} />
+                  <div className="pointer-events-none absolute -right-24 -top-28 h-96 w-96 rounded-full opacity-25 blur-[90px] transition duration-700 group-hover:opacity-40" style={{ background: accent }} />
+                  <div className="pointer-events-none absolute -bottom-36 left-[28%] h-80 w-80 rounded-full opacity-15 blur-[90px]" style={{ background: accentSoft }} />
+                  <div className="pointer-events-none absolute inset-x-10 top-0 h-px" style={{ background: `linear-gradient(90deg, transparent, ${accent}, transparent)` }} />
+                  <div className="relative z-10 grid items-center gap-10 lg:grid-cols-[1.12fr_.88fr]">
                     <div>
-                      <p className="inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-bold uppercase tracking-[0.16em]" style={{ borderColor: "var(--franchize-border-soft)", color: "var(--franchize-accent-main)" }}>
+                      <p className="inline-flex items-center gap-2 rounded-full border px-4 py-2 text-[11px] font-extrabold uppercase tracking-[0.2em] shadow-sm backdrop-blur-md" style={{ borderColor: "var(--franchize-border-soft)", color: "var(--franchize-accent-main)", background: "color-mix(in srgb, var(--franchize-bg-base) 72%, transparent)" }}>
                         <Sparkles className="h-3.5 w-3.5" /> {section.eyebrow || crew.header.tagline || "Знакомьтесь"}
                       </p>
-                      <h1 className="mt-6 max-w-4xl text-4xl font-black leading-[1.02] tracking-tight sm:text-6xl lg:text-7xl" style={{ color: "var(--franchize-text-primary)" }}>
+                      <h1 className="mt-7 max-w-4xl text-4xl font-black leading-[0.98] tracking-[-0.045em] sm:text-6xl lg:text-[5.25rem]" style={{ color: "var(--franchize-text-primary)", textWrap: "balance" }}>
                         {section.title || crew.header.brandName || crew.name}
                       </h1>
-                      <p className="mt-5 max-w-2xl text-base leading-8 sm:text-lg" style={{ color: "var(--franchize-text-secondary)" }}>
+                      <p className="mt-6 max-w-2xl text-base leading-8 sm:text-lg" style={{ color: "var(--franchize-text-secondary)", textWrap: "pretty" }}>
                         {section.subtitle || crew.description || crew.header.tagline}
                       </p>
-                      <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+                      <div className="mt-9 flex flex-col gap-3 sm:flex-row">
                         <button data-lead-modal-open type="button" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl px-6 py-3 text-sm font-bold text-white shadow-lg transition hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4" style={{ background: `linear-gradient(110deg, ${accent}, ${accentSoft})` }}>
                           Обсудить участие <ArrowRight className="h-4 w-4" />
                         </button>
@@ -249,8 +252,13 @@ export default async function CrewPublicLandingPage({ params }: LandingPageProps
                         {profile.name && <div className="absolute inset-x-0 bottom-0 p-5 text-white"><p className="text-xs font-bold uppercase tracking-widest text-white/70">{profile.role || "Команда"}</p><p className="mt-2 text-2xl font-black">{profile.name}</p></div>}
                       </div>
                     ) : crew.header.logoUrl ? (
-                      <div className="mx-auto flex aspect-square w-full max-w-xs items-center justify-center rounded-[2rem] border p-10" style={{ borderColor: "var(--franchize-border-soft)", background: "var(--franchize-bg-base)" }}>
-                        <PublicImage src={crew.header.logoUrl} alt={crew.header.brandName} className="max-h-full w-full object-contain" />
+                      <div className="relative mx-auto flex aspect-square w-full max-w-[25rem] items-center justify-center">
+                        <div className="absolute inset-[8%] rounded-full border opacity-50" style={{ borderColor: "var(--franchize-accent-main)" }} />
+                        <div className="absolute inset-0 rounded-full opacity-20 blur-3xl" style={{ background: accent }} />
+                        <div className="relative flex h-[78%] w-[78%] items-center justify-center overflow-hidden rounded-[2.5rem] border p-10 shadow-[0_24px_80px_rgba(0,0,0,0.18)] backdrop-blur-xl" style={{ borderColor: "var(--franchize-border-soft)", background: "color-mix(in srgb, var(--franchize-bg-base) 72%, transparent)" }}>
+                          <PublicImage src={crew.header.logoUrl} alt={crew.header.brandName} className="max-h-full w-full object-contain drop-shadow-2xl" />
+                        </div>
+                        <span className="absolute bottom-[2%] right-[2%] rounded-full border px-4 py-2 text-[10px] font-black uppercase tracking-[0.22em] backdrop-blur-xl" style={{ borderColor: "var(--franchize-border-soft)", color: "var(--franchize-text-secondary)", background: "var(--franchize-bg-card)" }}>CREW · {resolvedSlug}</span>
                       </div>
                     ) : null}
                   </div>
@@ -281,10 +289,22 @@ export default async function CrewPublicLandingPage({ params }: LandingPageProps
                   <div className="flex flex-wrap items-end justify-between gap-4"><SectionHeading eyebrow={section.eyebrow || "Выбери направление"} title={sectionTitle(section, "Услуги и форматы")} subtitle={section.subtitle} /><Link href={`/franchize/${resolvedSlug}?mode=service`} className="inline-flex items-center gap-2 text-sm font-bold" style={{ color: "var(--franchize-accent-main)" }}>Все услуги <ArrowRight className="h-4 w-4" /></Link></div>
                   <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                     {services.map((item) => (
-                      <article key={item.id} className="overflow-hidden rounded-3xl border transition hover:-translate-y-1" style={{ borderColor: "var(--franchize-border-soft)", background: "var(--franchize-bg-card)" }}>
-                        {item.imageUrl && <div className="aspect-[16/10] overflow-hidden"><PublicImage src={item.imageUrl} alt={item.title} className="h-full w-full object-cover transition duration-500 hover:scale-105" /></div>}
-                        <div className="p-5"><p className="text-xs font-semibold uppercase tracking-widest" style={{ color: "var(--franchize-accent-main)" }}>{item.category}</p><h3 className="mt-2 text-lg font-bold" style={{ color: "var(--franchize-text-primary)" }}>{item.title}</h3>{item.description && <p className="mt-2 line-clamp-3 text-sm leading-6" style={{ color: "var(--franchize-text-secondary)" }}>{item.description}</p>}<p className="mt-4 text-sm font-bold" style={{ color: "var(--franchize-text-primary)" }}>{(item.rentPriceLabel && item.rentPriceLabel !== "—" ? item.rentPriceLabel : item.pricePerDay > 0 ? `${item.pricePerDay.toLocaleString("ru-RU")} ₽` : "Уточнить условия")}</p></div>
-                      </article>
+                      <Link key={item.id} href={`/franchize/${resolvedSlug}?mode=service`} className="group relative block h-full overflow-hidden rounded-[1.65rem] border transition duration-500 hover:-translate-y-2 hover:shadow-[0_24px_60px_rgba(0,0,0,0.16)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4" style={{ borderColor: "var(--franchize-border-soft)", background: "linear-gradient(155deg, var(--franchize-bg-card), var(--franchize-bg-base))" }}>
+                        <div className="relative aspect-[16/10] overflow-hidden" style={{ background: "color-mix(in srgb, var(--franchize-accent-main) 9%, var(--franchize-bg-base))" }}>
+                          {item.imageUrl ? <PublicImage src={item.imageUrl} alt={item.title} className="h-full w-full object-cover transition duration-700 group-hover:scale-[1.06]" /> : <div className="flex h-full items-center justify-center"><Sparkles className="h-12 w-12" style={{ color: "var(--franchize-accent-main)" }} /></div>}
+                          <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent opacity-70" />
+                          <span className="absolute left-4 top-4 rounded-full border border-white/20 bg-black/35 px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-[0.18em] text-white backdrop-blur-md">{item.category || "Направление"}</span>
+                          <span className="absolute bottom-4 right-4 flex h-10 w-10 translate-y-2 items-center justify-center rounded-full border border-white/25 bg-black/35 text-white opacity-0 backdrop-blur-md transition duration-300 group-hover:translate-y-0 group-hover:opacity-100"><ArrowUpRight className="h-5 w-5" /></span>
+                        </div>
+                        <div className="flex min-h-[235px] flex-col p-5 sm:p-6">
+                          <h3 className="text-lg font-bold tracking-tight sm:text-xl" style={{ color: "var(--franchize-text-primary)" }}>{item.title}</h3>
+                          {item.description && <p className="mt-3 line-clamp-3 flex-1 text-sm leading-6" style={{ color: "var(--franchize-text-secondary)" }}>{item.description}</p>}
+                          <div className="mt-5 flex items-center justify-between gap-3 border-t pt-4" style={{ borderColor: "var(--franchize-border-soft)" }}>
+                            <span className="text-xs font-bold" style={{ color: "var(--franchize-accent-main)" }}>{item.rentPriceLabel && item.rentPriceLabel !== "—" ? item.rentPriceLabel : item.pricePerDay > 0 ? `${item.pricePerDay.toLocaleString("ru-RU")} ₽` : "Уточнить условия"}</span>
+                            <span className="inline-flex items-center gap-1 text-xs font-bold" style={{ color: "var(--franchize-text-primary)" }}>Открыть <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-1" /></span>
+                          </div>
+                        </div>
+                      </Link>
                     ))}
                   </div>
                 </section>
