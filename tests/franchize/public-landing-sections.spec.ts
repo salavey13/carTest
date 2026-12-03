@@ -10,6 +10,7 @@ const read = (path: string) => readFileSync(join(repo, path), "utf8");
 describe("public crew landing section registry", () => {
   const page = read("app/franchize/[slug]/landing/page.tsx");
   const runtime = read("app/franchize/actions-runtime.ts");
+  const css = read("app/globals.css");
 
   it("renders the reusable editorial sections from explicitly configured public content", () => {
     for (const section of ["portfolio", "gallery", "faq", "partners", "reviews"]) {
@@ -31,5 +32,9 @@ describe("public crew landing section registry", () => {
     expect(page).toContain("return safeCardHref(record.href ?? record.url ?? record.link)");
     expect(page).toContain("const hasPartnerConfig = Array.isArray(section.items) || Array.isArray(section.partners)");
     expect(page).toContain("const partners = hasPartnerConfig ? configuredPartners");
+    expect(page).toContain("group relative isolate overflow-hidden rounded-[2rem]");
+    expect(page).toContain("hover:-translate-y-2");
+    expect(css).toContain(".reels-page :is(h1, h2, h3, h4, h5, h6, .heading)");
+
   });
 });
