@@ -13,6 +13,10 @@ describe("public crew landing section registry", () => {
   const css = read("app/globals.css");
   const motion = read("components/landings/CrewLandingMotion.tsx");
   const restBreak = read("components/landings/RestBreak.tsx");
+  const legacyRedirect = read("app/reels/legacy-redirect.ts");
+  const reelsRoute = read("app/reels/page.tsx");
+  const aiFactoryRoute = read("app/reels/ai-factory/page.tsx");
+  const supabaseConfig = read("supabase/config.toml");
 
   it("renders the reusable editorial sections from explicitly configured public content", () => {
     for (const section of ["portfolio", "gallery", "faq", "partners", "reviews", "rest-break", "interlude"]) {
@@ -64,5 +68,14 @@ describe("public crew landing section registry", () => {
     expect(page).toContain('"Открыть факультет"');
     expect(css).toContain(".reels-page :is(h1, h2, h3, h4, h5, h6, .heading)");
 
+  });
+
+  it("keeps legacy Reels URLs safe until their crew data is available", () => {
+    expect(supabaseConfig).toContain('sql_paths = ["./seed.sql", "./seeds/reels-league.sql"]');
+    expect(legacyRedirect).toContain("getFranchizeBySlug(slug)");
+    expect(legacyRedirect).toContain("result?.crew?.id");
+    expect(legacyRedirect).toContain('redirect("/reels-orig")');
+    expect(reelsRoute).toContain('redirectLegacyReelsRoute("reels-league")');
+    expect(aiFactoryRoute).toContain('redirectLegacyReelsRoute("reels-ai-factory")');
   });
 });
