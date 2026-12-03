@@ -49,6 +49,9 @@ jobs:
       # does full type checking (and passes on Vercel). Running tsc
       # standalone produces false positives from .next/types not being
       # generated yet. The build step below catches real type errors.
+      - name: Run franchize strict typecheck
+        run: bun run typecheck:franchize
+
       - name: Run vitest
         run: bun run test
         env:
