@@ -1690,6 +1690,13 @@ path.mr-spot-popup {
 }
 
 
+/* Reels League is an intentionally dark editorial surface. Keep its headings
+   inside that palette even when the site-wide theme is switched to light;
+   global h1–h6 foreground tokens must not create dark-on-dark headings. */
+.reels-page :is(h1, h2, h3, h4, h5, h6, .heading) {
+  color: #fff9ff;
+}
+
 /* Reels League — restrained motion system. Respects reduced-motion preferences. */
 @keyframes reels-rise {
   from { opacity: 0; transform: translate3d(0, 22px, 0); }
