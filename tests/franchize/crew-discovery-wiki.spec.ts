@@ -101,7 +101,7 @@ describe("discovery page — howtos + useful links", () => {
   // this contract is about the ORGANIC surface, so strip the quest block.
   const organicPage = page.replace(/\{\/\* task[\s\S]*?nextLabel=[\s\S]*?\/>/g, "") // task165: marker-agnostic (any taskNNN quest block);
 
-  it("carries the howto strip: six real answers with deep-links", () => {
+  it("carries the howto strip: ten real answers with deep-links", () => {
     expect(page).toContain('id="howto"');
     expect(page).toContain('aria-label="Как это работает"');
     // The current network guide has nine actionable cards.
@@ -111,7 +111,7 @@ describe("discovery page — howtos + useful links", () => {
     expect(page).toContain("sm:grid-cols-3");
     for (const title of [
       // Current howto set: expanded to cover the live business verticals.
-      "Взять авто напрокат",
+      "Арендовать мото",\n      "Взять авто напрокат",
       "Квартира посуточно",
       "Снегоходы и зимовка",
       "Сервис и запчасти",
