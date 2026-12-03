@@ -43,12 +43,9 @@ jobs:
         run: bun run lint
         continue-on-error: false  # Block on lint errors
 
-      # Note: we skip standalone `tsc --noEmit` because the repo's tsconfig
-      # uses `jsx: "preserve"` + Next.js plugin which requires the Next.js
-      # build pipeline for correct type resolution. `next build` already
-      # does full type checking (and passes on Vercel). Running tsc
-      # standalone produces false positives from .next/types not being
-      # generated yet. The build step below catches real type errors.
+      # Keep the strict, allowlisted franchize slice explicit: the repo has
+      # legacy transitive TypeScript debt, so a repo-wide tsc gate is noisy.
+      # New shared landing-engine files are added to tsconfig.franchize.json.
       - name: Run franchize strict typecheck
         run: bun run typecheck:franchize
 
