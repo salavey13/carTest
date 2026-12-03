@@ -1,6 +1,6 @@
 # Crew Public Landing Engine — conversion plan
 
-**Status (2026-12-03):** core public landing engine implemented and merged in PRs #1372–#1375; Reels-specific art direction, legacy-route preservation and redirects are in PR #1376. ESLint + Vitest pass on the current PR head. Release is **blocked pending seed/bootstrap hardening, latest preview verification and review closure**.  
+**Status (2026-12-03):** public landing engine and Reels rollout are merged to `main` (PRs #1372–#1376). Production deployment `dpl_AVUx6NCmPU8nh2hNAr6YVmwS7ZE1` is **READY** on commit `5609dc70c53ba91717ce2f9959e82eb271b7f30e`; post-merge ESLint + Vitest pass. All six canonical/legacy routes have production HTML smoke checks. Screenshot-based visual QA across mobile/desktop and light/dark remains open.  
 **Objective:** make each crew's public landing a configurable composition of the same crew domain model, catalogue, reusable sections and feature registry that already power its franchise workspace.
 
 ## Executive decision
@@ -338,13 +338,14 @@ Community and conversion endings now use the same art direction as the custom LE
 - [x] Provide `/reels-league-main` as the presentation/demo copy with Дмитрий Белов consistently shown as President of REELS LEAGUE.
 - [x] Configure legacy `/reels` → `/franchize/reels-league/landing` and `/reels/ai-factory` → `/franchize/reels-ai-factory/landing`.
 - [x] Reels umbrella and AI Factory crew rows/configuration are present in the live Supabase project; the seed SQL is idempotent and uses stable crew/service IDs.
-- [x] Earlier PR head `a69b1fd7354ccaf52229667bb273d18579e20f87`: ESLint and Vitest passed; the new redirect guard and regression assertion are now committed and require a fresh CI pass.
+- [x] Post-merge CI run `47129396378` passed ESLint and Vitest on production commit `5609dc70c53ba91717ce2f9959e82eb271b7f30e`.
 - [x] Added `supabase/seeds/reels-league.sql` after the baseline `seed.sql` in `supabase/config.toml`, so a clean `supabase db reset` provisions both crews before route smoke tests.
 - [x] Added a shared guarded legacy redirect: permanent redirect only when the target crew resolves; missing rows or lookup failures fall back to the preserved `/reels-orig` page.
 - [x] Added a regression assertion covering the reset seed path and both guarded legacy routes.
 - [x] Recorded the landing-engine rollout, test state, release risks and next actions in `docs/THE_FRANCHEEZEPLAN_STATUS.MD`.
-- [ ] Wait for a READY preview of the current head; verify both generated landings, `/reels-orig`, `/reels-league-main`, and both redirects.
-- [ ] Merge only after the latest Codex findings are resolved and the preview is ready; then verify production routes.
+- [x] Latest preview was READY and its canonical landings, preserved/demo pages and both 308 redirects were checked before merge.
+- [x] PR #1376 merged to `main`; production deployment is READY and all six routes were HTML-smoke-checked on `https://v0-car-test.vercel.app`.
+- [ ] Complete screenshot-based mobile/desktop and light/dark visual QA; route HTML checks do not establish visual correctness.
 
 ### Release checklist and guardrails
 
@@ -356,4 +357,4 @@ Community and conversion endings now use the same art direction as the custom LE
 
 ### Next implementation slice
 
-The seed inclusion, missing-crew redirect fallback and both living-plan updates are now committed on this PR branch. Fresh CI and Codex review are now running against the updated head. Wait for a READY preview; then smoke the canonical and legacy routes, resolve any remaining findings, and merge.
+Release is live on production. Next slice: complete screenshot-based responsive/theme QA, then address any visual or interaction defects found. Keep the seed/bootstrap and missing-crew fallback safeguards in place.
