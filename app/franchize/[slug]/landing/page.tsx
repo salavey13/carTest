@@ -178,9 +178,10 @@ export default async function CrewPublicLandingPage({ params }: LandingPageProps
   const children: PublicChildCrewCard[] = (hasSection("child-crews") || hasSection("faculties")) && crew.hierarchy?.childrenEnabled
     ? await getPublicChildCrews(resolvedSlug)
     : [];
-  const palette = crew.theme.palette;
-  const accent = palette.accentMain || "#7c3aed";
-  const accentSoft = palette.accentMainHover || accent;
+  // Keep decorative accents bound to the active CSS palette so auto-theme
+  // crews switch their hero glow and CTA gradient together with the surfaces.
+  const accent = "var(--franchize-accent-main, #7c3aed)";
+  const accentSoft = "var(--franchize-accent-hover, var(--franchize-accent-main, #7c3aed))";
   const phoneRaw = crew.contacts.phone.trim();
   const phoneDigits = phoneRaw.replace(/\D/g, "");
   const phoneHref = phoneDigits.length >= 7 ? `tel:${phoneRaw.startsWith("+") ? "+" : ""}${phoneDigits}` : "";
