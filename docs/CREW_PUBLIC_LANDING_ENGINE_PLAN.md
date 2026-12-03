@@ -1,0 +1,252 @@
+# Crew Public Landing Engine — conversion plan
+
+**Status:** repository + live-data discovery completed; implementation plan and Reels hierarchy seed prepared  
+**Objective:** make each crew's public landing a configurable composition of the same crew domain model, catalogue, reusable sections and feature registry that already power its franchise workspace.
+
+## Executive decision
+
+Do not create a second landing product or a parallel CMS.
+
+The existing franchise system is the domain engine. A public landing is a **public, intentionally curated projection** of one crew:
+- It reads the same crew identity, branding, theme, contacts, CTA, catalogue and content metadata.
+- It reuses the same domain data and section components as operational subpages.
+- It renders only public-safe sections enabled for that crew and ordered by its landing configuration.
+- It does not expose operator tools, private data, internal routes or feature entitlements merely because a section is visible.
+
+Route contract:
+- `/franchize/[slug]` — existing catalogue / primary workspace surface; preserve behavior.
+- `/franchize/[slug]/landing` — composed public landing.
+- `/franchize/[slug]/about`, `contacts`, `community`, `onboarding`, feature pages — focused subpages and operational surfaces.
+- Legacy marketing routes (for example `/reels`) become redirects only after their canonical destination is live and verified.
+
+This is **one engine, multiple projections**, not one generic page forced onto every business.
+
+## What the repository already contains
+
+### Existing landing implementations
+
+1. **`CrewLandingClient.tsx`** is a substantial server-rendered landing for legacy root routes (`/renta-car`, `/renta-flat`, `/motoprokat1`, `/snowmobile-nn`, `/snegoprokat-nn`). It reads the live crew VM and catalogue, uses crew theme tokens, includes image-led hero/catalog strips, a working `CrewLeadModal`, Telegram deep links, partner grid, footer, JSON-LD and reduced-motion-aware CSS. Valuable source, but it still needs per-route `copy`/`fallback` objects and includes rental assumptions (e.g. “Как проходит аренда”, fixed platform stats and Telegram booking flow).
+2. **`/moto-selection`** is the current visual gold standard: art-directed hero, portfolio imagery, service cards, detailed service/price blocks, partners, contacts, SEO/JSON-LD and a working lead modal. Its content is intentionally bespoke and some service data is hard-coded alongside the crew catalogue.
+3. **`/franchize/[slug]/about`** hydrates crew-specific `aboutCapabilities`, `aboutWorkSteps` and `aboutHeroTitle`, but fallback and some copy still assume bikes, rentals, operators and rider flows. Sparse metadata must not silently produce motorcycle language for a non-motorcycle crew.
+4. **`/franchize/[slug]/contacts`** is a strong source for a reusable contacts section: Telegram/phone/email, address, GPS validation, directions, copy-address interaction, intent tracking and map. Its explanatory copy still leans toward rental/crew operations.
+5. **`/franchize/[slug]/community`** is a focused live community wall. Embed only a public-safe summary/preview on a landing; the full wall remains its own route and preserves auth/visibility behavior.
+6. **`/franchize/[slug]/onboarding`** is a partner onboarding workflow, not a universal public “how we work” section. Reuse checklist data and primitives where appropriate, but do not expose subrent/partner operations as public marketing by default.
+7. **Feature pages and feature tour** already define a capability ecosystem. The tour registry is a source for capability labels, descriptions, dependencies and destinations. Feature flags currently also influence menu visibility. Public visibility must never grant authorization or activate a feature.
+
+### Live crew examples inspected
+
+Live `public.crews` data confirms materially different business types:
+- `vip-bike`, `vip-cross`, `motoprokat1`, `renta-car`, `snowmobile-nn`: vehicle rental / experience flows.
+- `renta-flat`: flat rental — catalogue, enquiry and booking are not vehicle-specific.
+- `moto-selection`: multi-service moto business; rich FAQ, service catalogue and hero story.
+- `djorudjov` (`LEORUS`): event agency with festival, DJ/show, video and corporate services.
+- `georg-electro`, `nnvolt`: specialist services; value proposition is expertise and work examples, not rental.
+- `svarprofi`: fabrication / project portfolio with guarantees, process, FAQ and service cards.
+- `reels-league`: community/faculty product; value is people, practice, challenges and belonging, not a transactional rental catalogue.
+
+Hydration SQL references are under `docs/crewDocs` (including VIP BIKE, SLY13, Moto Selection, network services, renta-flat and landing parity). The inspected default branch has `docs/crewDocs`, not a literal `docs/crewDocs/sql` directory.
+
+## Domain and metadata model
+
+### Crew hierarchy
+
+Use existing `public.crews`. Do not add a second organization table for this use case.
+
+Canonical relationship contract:
+
+```json
+{
+  "franchize": {
+    "hierarchy": {
+      "kind": "umbrella | faculty | branch | partner",
+      "parentSlug": "reels-league",
+      "childrenEnabled": true
+    },
+    "landing": {
+      "template": "crew-public-v1",
+      "sections": [
+        { "type": "hero", "enabled": true },
+        { "type": "services", "enabled": true, "limit": 6 },
+        { "type": "child-crews", "enabled": true }
+      ]
+    }
+  }
+}
+```
+
+Rules:
+- Child crews declare `franchize.hierarchy.parentSlug`.
+- Parent pages query active child crews by that metadata path. Parent-side faculty arrays may provide ordering/editorial labels, but must not be the only relationship source.
+- A crew has at most one direct parent in v1. Detect self-parenting and cycles; do not recursively render arbitrary trees without a depth limit.
+- Parent cards use child public branding, public director profile, short description and canonical landing URL.
+- Missing/disabled children are omitted.
+- Platform `owner_id` and `crew_members.role` remain authorization/ownership facts. Public `director`/`president` metadata is presentation, not authorization.
+
+### Landing configuration
+
+`metadata.franchize.landing` is an editorial composition, not a copy of the whole franchise config.
+
+Recommended fields:
+- `template`: visual composition preset (e.g. `crew-public-v1`, `editorial-service-v1`, `community-v1`).
+- `sections[]`: ordered allow-list of section descriptors.
+- Descriptor fields: `type`, `enabled`, optional `id`, `title`, `subtitle`, `limit`, `variant`, `source`, `cta`, presentation options.
+- Resolve content from canonical sources (crew VM, services/catalogue, contentBlocks, contacts, related crews, reviews). Do not duplicate service/contact records in landing JSON.
+- Copy is crew-authored and optional. If absent, hide the section or use neutral type-aware fallback; never fabricate guarantees, prices, ratings, hours or outcomes.
+
+Candidate section registry:
+
+| Section | Canonical source | Reuse / behavior |
+|---|---|---|
+| Hero | branding, about, hero media, public director | Shared responsive hero; media optional |
+| Trust / stats | verified rating, catalogue and explicit metadata facts | Only grounded values |
+| Services / partial catalogue | `public.cars` service rows + `CatalogItemVM` | Reuse catalogue mapping; limit and select featured items |
+| Process / steps | `contentBlocks.aboutWorkSteps` or onboarding checklist | Crew-specific workflow; no rental assumptions |
+| Capabilities | feature-tour registry + enabled flags | Capability cards; authorization remains separate |
+| Story / about | description + about metadata | Crew-type vocabulary |
+| Portfolio / gallery | media/content blocks and catalogue image URLs | Existing assets; no invented media |
+| FAQ | about FAQ blocks | Normalize `q/a` and `question/answer` legacy shapes |
+| Partners | partner registry / relationship metadata | Avoid hardcoded global partners on every crew |
+| Child crews | `franchize.hierarchy.parentSlug` query | Parent-only by default |
+| Community preview | public-safe community summary | Link to full community route |
+| Contacts | crew contacts VM | Reuse contact actions, intent tracking and map |
+| Lead form / CTA | crew CTA + existing callback flow | Reuse `CrewLeadModal` / callback API |
+| Reviews | review summary + configured external link | Only real data |
+| Footer | crew footer metadata | Shared renderer |
+
+## Crew-type profiles
+
+Introduce a small explicit profile resolver based on `provider_type` / business metadata. Profiles provide section defaults and vocabulary; crew metadata can override them.
+
+Initial profiles:
+- `rental_vehicle`: catalogue, availability, booking steps, location, rental FAQ.
+- `rental_property`: property cards, stay details, booking/enquiry, location.
+- `service_business`: services, expertise, process, portfolio, declared guarantees, enquiry.
+- `event_agency`: event formats, portfolio, production process, partners, enquiry.
+- `community`: people/faculties, activities, events, community CTA; services optional.
+- `marketplace` / `retail`: product catalogue, categories, delivery/payment information.
+- `umbrella_organization`: identity, leadership, child crew directory, shared community and join CTA.
+
+Unknown type gets a conservative neutral profile: hero, authored about text, real services if any, contacts and CTA. No vehicle-specific fallback.
+
+## Reuse boundaries: sections vs pages
+
+Reuse the **section component and domain resolver**, not entire route files.
+- Contacts page and landing call the same `CrewContactsSection` with different density/variant.
+- About page and landing share story/capability/work-step sections.
+- Catalogue page and landing share `CrewServiceShowcase` / `CatalogItemCard`; landing shows a featured subset, full catalogue remains canonical.
+- Community route keeps its interactive wall; landing shows a read-only preview.
+- Feature pages remain destinations; landing shows applicable capability cards.
+- Onboarding remains a partner workflow; only its data-driven checklist is reusable when explicitly opted in.
+
+## Conversion form standard
+
+Unify the common CTA around existing `CrewLeadModal` → `POST /api/franchize/callback-lead` → `franchize_intents` and notification path.
+
+Normalize:
+- Required/optional fields by profile (desired service, dates, location, budget, message).
+- Consent copy and privacy link.
+- Source route/section attribution and campaign parameters.
+- Telegram-first / phone-first fallbacks only when configured.
+- Loading, success, failure, retry, duplicate submission and mobile keyboard behavior.
+- Server-side validation and spam/rate controls; client-only validation is insufficient.
+- No landing form silently routes every vertical into rental-specific fields.
+
+## Feature tour and capability registry
+
+Treat feature tour as a capability catalogue with explicit fields: `key`, `label`, `description`, `category`, `href`, `publicPresentation`, `crewProfiles[]`, `dependencies[]`, `requiresActivation`, `permission`.
+
+Keep these concepts separate:
+1. Feature exists in platform.
+2. Feature is activated for a crew.
+3. Feature is allowed for current user/role.
+4. Feature is suitable to advertise publicly.
+5. Feature is included in public landing composition.
+
+A public card is marketing only. Route/action authorization stays in server actions and permission guards.
+
+## Migration sequence
+
+### Phase 0 — Inventory and contract (this document)
+- Record landing implementations and reuse boundaries.
+- Identify live crew types and metadata variations.
+- Establish parent/child and landing composition contracts.
+
+### Phase 1 — Reels League data split
+- Keep `reels-league` as umbrella crew (Дмитрий Белов, president).
+- Create `reels-ai-factory` as child faculty crew (Екатерина Быкова, director).
+- Move existing Reels faculty service catalogue to the child without changing stable service IDs where possible.
+- Keep technical platform owner/member roles separate from public leadership.
+- Record the other seven faculties as planned directory entries only; create their crew rows when directors/content are ready.
+- Verify parent/child lookup and catalogue ownership.
+
+### Phase 2 — Canonical public landing route
+- Implement `/franchize/[slug]/landing` with server-side crew hydration and metadata.
+- Redirect `/reels` to `/franchize/reels-league/landing` only after destination is production-ready.
+- Add `/reels/ai-factory` legacy redirect to child landing and intentionally preserve share/canonical SEO.
+- Add `landing` to section-link resolver only when public landing is enabled.
+- Keep `/franchize/[slug]` behavior unchanged.
+
+### Phase 3 — Engine foundations
+- Add typed, validated section descriptors and a renderer registry.
+- Extract contact, CTA, service-card, process, FAQ, gallery, partners and review sections from best current implementations.
+- Make order, visibility and density data-driven.
+- Use crew theme tokens; support light/dark, mobile safe areas, keyboard and reduced motion.
+- Normalize legacy metadata at boundary; do not bulk rewrite persisted JSONB without explicit migration.
+
+### Phase 4 — Crew-type adaptation
+- Implement profiles and neutral fallbacks.
+- Remove rental-specific text from shared about/contacts/CTA paths.
+- Add portfolio-first profiles for Moto Selection, LEORUS, Georg Electro, NN Volt and SvarProfi.
+- Add community/umbrella profile for Reels League.
+- Add non-vehicle rental profile for Renta-Flat.
+
+### Phase 5 — Conversion, catalogue and capabilities
+- Reuse the same working lead form on landing and contacts/about sections.
+- Add featured catalogue subsets with `limit`, ordering and featured flags; full catalogue remains source of truth.
+- Compose capability cards from feature registry and applicable features.
+- Keep feature pages as destinations and preserve authorization.
+
+### Phase 6 — Legacy landing convergence
+- Convert root standalone routes to thin crew adapters or redirects only after parity tests.
+- Preserve exceptional art direction (Moto Selection, SvarProfi, LEORUS) through section variants and crew media, not separate data engines.
+- Retain an escape hatch for truly bespoke experiences until the shared sections can represent them.
+
+### Phase 7 — Verification and rollout
+- Unit-test section resolver, hierarchy, type profiles, FAQ normalization and featured catalogue filtering.
+- Integration-test representative crew types.
+- Verify SEO canonical/OG/JSON-LD, contact intent tracking, lead persistence, Telegram deep links, empty/error states.
+- Visual QA mobile/tablet/desktop and light/dark.
+- Roll out by crew; retain rollback routes.
+
+## Representative acceptance matrix
+
+| Crew | Type | Landing priorities | Must not inherit |
+|---|---|---|---|
+| reels-league | umbrella/community | president, faculty directory, community | AI faculty-specific copy |
+| reels-ai-factory | community/faculty | Екатерина, content practice, services, league membership | league presidency |
+| vip-bike | vehicle rental | bike catalogue, booking, location, rental process | event/service copy |
+| renta-flat | property rental | properties, stay details, enquiry/booking | motorcycle language |
+| moto-selection | service portfolio | service lines, imagery, trust, contacts | rental-first stats |
+| leorus | event agency | events, formats, portfolio, Rustam, enquiry | vehicle catalogue |
+| georg-electro / nnvolt | specialist service | expertise, service cards, proof, contact | rental flow |
+| svarprofi | fabrication | portfolio, production process, declared guarantees | generic rental FAQ |
+
+## Risks and safeguards
+
+- **Data migration:** never overwrite crew metadata wholesale; use JSONB path merges and stable slug upserts.
+- **Service ownership:** transfer existing service rows by crew ownership only; verify before/after. Do not duplicate stable IDs.
+- **Legacy links:** redirects must not target an unshipped route.
+- **SEO:** define canonical and preserve OG/social previews.
+- **Feature security:** public visibility is not feature authorization.
+- **Content truth:** no invented stats, guarantees, reviews, hours, prices or biographies.
+- **Fallbacks:** sparse metadata hides optional sections; no motorcycle vocabulary injection.
+- **Hierarchy:** bounded server-side child lookup; don't trust arbitrary parent slug arrays as sole relationship source.
+- **Performance:** bounded server queries; avoid N+1 child loads.
+- **Privacy:** publish only explicitly public director/contact fields.
+
+## Immediate next implementation slice
+
+1. Verify and apply the Reels parent/child seed.
+2. Add typed public landing view model with public child summaries and normalized section descriptors.
+3. Implement canonical `/landing` route using shared section renderers.
+4. Only then switch `/reels` to the umbrella and expose AI Factory under its child slug.
