@@ -12,6 +12,7 @@ describe("public crew landing section registry", () => {
   const runtime = read("app/franchize/actions-runtime.ts");
   const css = read("app/globals.css");
   const motion = read("components/landings/CrewLandingMotion.tsx");
+  const restBreak = read("components/landings/RestBreak.tsx");
 
   it("renders the reusable editorial sections from explicitly configured public content", () => {
     for (const section of ["portfolio", "gallery", "faq", "partners", "reviews", "rest-break", "interlude"]) {
@@ -49,8 +50,12 @@ describe("public crew landing section registry", () => {
     expect(page).toContain("shadow-[0_28px_90px_rgba(0,0,0,0.10)]");
     expect(page).toContain("linear-gradient(125deg, var(--franchize-bg-card)");
     expect(page).toContain("<CrewLandingMotion />");
+    expect(page).toContain("data-crew-landing-content");
+    expect(page).toContain('crew.header.tagline || "Сообщество"');
     expect(motion).toContain("IntersectionObserver");
     expect(motion).toContain("prefers-reduced-motion");
+    expect(restBreak).toContain("useReducedMotion");
+    expect(restBreak).toContain("color-mix(in srgb, ${bg} 12%, transparent)");
     expect(css).toContain(".crew-public-landing.landing-motion-ready > div > section[data-landing-reveal]");
     expect(css).toContain("@media (prefers-reduced-motion: reduce)");
     expect(page).toContain('const accent = "var(--franchize-accent-main, #7c3aed)"');
