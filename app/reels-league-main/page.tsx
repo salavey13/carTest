@@ -41,7 +41,7 @@ export const metadata: Metadata = crewLandingMetadata({
   ogDescription:
     "Присоединяйся к творческой команде, участвуй в челленджах, пробуй форматы и создавай контент вместе.",
   ogImage: "/images/reels/dmitry-belov.svg",
-  ogImageAlt: "REELS LEAGUE — Мастерская контента с ИИ",
+  ogImageAlt: "Дмитрий Белов — президент REELS LEAGUE",
 });
 
 const tracks = [
@@ -80,10 +80,10 @@ export default function ReelsLandingPage() {
           </span>
         </Link>
         <nav className="hidden items-center gap-8 text-sm text-white/65 md:flex">
-          <a href="#faculty" className="transition hover:text-white">Мастерская</a>
+          <a href="#faculty" className="transition hover:text-white">Факультеты</a>
           <a href="#automation" className="transition hover:text-white">Автоматизация</a>
           <a href="#prompts" className="transition hover:text-white">AI-мастерская</a>
-          <a href="#president" className="transition hover:text-white">Директор</a>
+          <a href="#president" className="transition hover:text-white">Президент</a>
           <a href="#community" className="transition hover:text-white">Команда</a>
         </nav>
         <Link href={CATALOG_URL} className="ml-auto mr-2 inline-flex min-h-10 items-center rounded-full border border-fuchsia-200/25 bg-fuchsia-400/10 px-3 py-2 text-xs font-bold text-fuchsia-100 transition hover:bg-fuchsia-400/20 sm:px-4 sm:text-sm">Все услуги</Link>
@@ -98,7 +98,7 @@ export default function ReelsLandingPage() {
         <div className="relative z-10">
           <div className="inline-flex max-w-full flex-wrap items-center gap-2 rounded-2xl border border-fuchsia-300/30 bg-[#170817]/75 px-3 py-2 text-[clamp(9px,2.5vw,11px)] font-bold leading-tight tracking-[0.06em] text-fuchsia-100 shadow-[0_8px_32px_rgba(190,35,255,.16)] backdrop-blur-xl sm:rounded-full sm:px-4 sm:tracking-[0.12em]">
             <Sparkles className="h-3.5 w-3.5 shrink-0" />
-            <span>Факультет · Сообщество авторов и создателей</span>
+            <span>Сообщество · REELS LEAGUE</span>
           </div>
           <h1 className="mt-7 max-w-3xl text-[clamp(2.8rem,8vw,5.3rem)] font-black leading-[0.94] tracking-[-0.06em]">
             Твой блог.
@@ -150,12 +150,12 @@ export default function ReelsLandingPage() {
       <section id="faculty" className="reels-reveal relative z-10 scroll-mt-24 border-y border-white/[0.07] bg-white/[0.035]">
         <div className="mx-auto max-w-7xl px-5 py-20 md:px-8 md:py-24">
           <div className="max-w-2xl">
-            <p className="text-xs font-bold uppercase tracking-[0.24em] text-cyan-200">Твой факультет</p>
+            <p className="text-xs font-bold uppercase tracking-[0.24em] text-cyan-200">Факультеты лиги</p>
             <h2 className="mt-4 text-3xl font-black tracking-tight sm:text-5xl">От первой идеи до готового Reels.</h2>
             <p className="mt-4 leading-7 text-white/55">Не нужно быть блогером-миллионником или знать все нейросети. Начинаем с твоих задач и постепенно собираем рабочую систему контента.</p>
           </div>
           <div className="mt-9 flex flex-wrap gap-3">
-            <Link href={CATALOG_URL} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-fuchsia-200/30 bg-fuchsia-400/10 px-5 py-3 text-sm font-bold text-white transition hover:-translate-y-0.5 hover:bg-fuchsia-400/20">Все форматы мастерской <ArrowRight className="h-4 w-4" /></Link>
+            <Link href={CATALOG_URL} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-fuchsia-200/30 bg-fuchsia-400/10 px-5 py-3 text-sm font-bold text-white transition hover:-translate-y-0.5 hover:bg-fuchsia-400/20">Направления лиги <ArrowRight className="h-4 w-4" /></Link>
             <a href={BOT_URL} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/15 px-5 py-3 text-sm font-bold text-white/75 transition hover:text-white">Выбрать направление в боте <Bot className="h-4 w-4" /></a>
           </div>
           <div className="mt-12 grid gap-4 md:grid-cols-2">
@@ -279,7 +279,7 @@ export default function ReelsLandingPage() {
             <div className="absolute inset-x-0 bottom-0 z-10 p-6 sm:p-8">
               <span className="inline-flex rounded-full border border-white/25 bg-black/25 px-4 py-2 text-[10px] font-bold uppercase tracking-[0.22em] text-white/90 backdrop-blur-md">Президент лиги</span>
               <h3 className="mt-4 text-4xl font-black leading-[.95] tracking-[-.04em] text-white sm:text-5xl">Екатерина<br />Быкова</h3>
-              <p className="mt-3 text-sm font-semibold text-white/75">Reels League · Мастерская контента с ИИ</p>
+              <p className="mt-3 text-sm font-semibold text-white/75">REELS LEAGUE · Сообщество авторов и создателей</p>
             </div>
             <div className="pointer-events-none absolute -right-12 top-12 z-10 h-36 w-36 rounded-full border border-fuchsia-200/30 shadow-[0_0_55px_rgba(255,46,198,.22)]" />
             <div className="pointer-events-none absolute -left-10 bottom-28 z-10 h-28 w-28 rounded-full border border-orange-200/30 shadow-[0_0_55px_rgba(255,126,50,.2)]" />
@@ -321,7 +321,7 @@ export default function ReelsLandingPage() {
       </div>
       <footer className="relative z-10 border-t border-white/10 px-5 py-8 md:px-8">
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 text-xs text-white/40 sm:flex-row">
-          <p><span className="font-black tracking-[0.18em] text-white/70">REELS LEAGUE</span> · Мастерская контента с ИИ</p>
+          <p><span className="font-black tracking-[0.18em] text-white/70">REELS LEAGUE</span> · Сообщество авторов и создателей</p>
           <div className="flex flex-wrap justify-center gap-5">
             <a href={CHAT_URL} target="_blank" rel="noreferrer" className="hover:text-white">Чат лиги</a>
             <a href={BOT_URL} target="_blank" rel="noreferrer" className="hover:text-white">Telegram-бот</a>
