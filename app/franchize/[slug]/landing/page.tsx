@@ -26,6 +26,7 @@ import { safeCardHref } from "../../lib/catalog-cards-shared";
 import { buildFranchizeSectionMetadata, resolveFranchizeSiteUrl, toAbsoluteFranchizeUrl } from "../metadata";
 import { getPublicChildCrews, type PublicChildCrewCard } from "../../server-actions/public-landing";
 import { RestBreak } from "@/components/landings/RestBreak";
+import { CrewLandingMotion } from "@/components/landings/CrewLandingMotion";
 
 interface LandingPageProps {
   params: Promise<{ slug: string }>;
@@ -206,8 +207,9 @@ export default async function CrewPublicLandingPage({ params }: LandingPageProps
   };
 
   return (
-    <main className="min-h-screen overflow-x-clip" style={surface.page}>
+    <main className="crew-public-landing min-h-screen overflow-x-clip" style={surface.page}>
       <ThemeInitializer defaultTheme="dark" />
+      <CrewLandingMotion />
       <DisplayModeProvider initialMode="service">
         <CrewHeader
           crew={crew}
