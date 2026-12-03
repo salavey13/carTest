@@ -188,7 +188,7 @@ export default async function CrewPublicLandingPage({ params }: LandingPageProps
                       </p>
                       <div className="mt-8 flex flex-col gap-3 sm:flex-row">
                         <button data-lead-modal-open type="button" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl px-6 py-3 text-sm font-bold text-white shadow-lg transition hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4" style={{ background: `linear-gradient(110deg, ${accent}, ${accentSoft})` }}>
-                          {crew.cta.buttonLabel || "Оставить заявку"} <ArrowRight className="h-4 w-4" />
+                          Обсудить участие <ArrowRight className="h-4 w-4" />
                         </button>
                         {items.length > 0 && <Link href={`/franchize/${resolvedSlug}?mode=service`} className="inline-flex min-h-12 items-center justify-center rounded-2xl border px-6 py-3 text-sm font-bold transition hover:-translate-y-0.5" style={{ borderColor: "var(--franchize-border-soft)", color: "var(--franchize-text-primary)" }}>Все услуги</Link>}
                       </div>
@@ -332,7 +332,7 @@ export default async function CrewPublicLandingPage({ params }: LandingPageProps
                   <h2 className="mx-auto mt-3 max-w-3xl text-3xl font-black sm:text-4xl" style={{ color: "var(--franchize-text-primary)" }}>{section.title || crew.cta.title || "Давай обсудим задачу"}</h2>
                   <p className="mx-auto mt-3 max-w-2xl text-sm leading-7" style={{ color: "var(--franchize-text-secondary)" }}>{section.subtitle || crew.cta.description}</p>
                   <div className="mt-7 flex flex-col justify-center gap-3 sm:flex-row">
-                    <button data-lead-modal-open type="button" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl px-6 py-3 text-sm font-bold text-white" style={{ background: `linear-gradient(110deg, ${accent}, ${accentSoft})` }}>{crew.cta.buttonLabel || "Оставить заявку"} <ArrowRight className="h-4 w-4" /></button>
+                    <button data-lead-modal-open type="button" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl px-6 py-3 text-sm font-bold text-white" style={{ background: `linear-gradient(110deg, ${accent}, ${accentSoft})` }}>Оставить заявку <ArrowRight className="h-4 w-4" /></button>
                     {ctaHref && <a href={ctaHref} {...(ctaExternal ? { target: "_blank", rel: "noreferrer noopener" } : {})} className="inline-flex min-h-12 items-center justify-center rounded-2xl border px-6 py-3 text-sm font-bold" style={{ borderColor: "var(--franchize-border-soft)", color: "var(--franchize-text-primary)" }}>{crew.cta.buttonLabel || "Подробнее"}</a>}
                   </div>
                 </section>
