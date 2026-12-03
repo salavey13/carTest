@@ -339,9 +339,9 @@ Community and conversion endings now use the same art direction as the custom LE
 - [x] Configure legacy `/reels` → `/franchize/reels-league/landing` and `/reels/ai-factory` → `/franchize/reels-ai-factory/landing`.
 - [x] Reels umbrella and AI Factory crew rows/configuration are present in the live Supabase project; the seed SQL is idempotent and uses stable crew/service IDs.
 - [x] Current PR head `a69b1fd7354ccaf52229667bb273d18579e20f87`: ESLint and Vitest passed.
-- [ ] Add `supabase/seeds/reels-league.sql` to the ordered local reset seed list so a clean `supabase db reset` provisions both crews before route smoke tests.
-- [ ] Keep redirects resilient: if a target crew row is absent or the crew lookup fails, temporarily fall back to the preserved `/reels-orig` page instead of redirecting visitors into a landing that returns 404.
-- [ ] Record this work in the franchise status board (`docs/THE_FRANCHEEZEPLAN_STATUS.MD`).
+- [x] Added `supabase/seeds/reels-league.sql` after the baseline `seed.sql` in `supabase/config.toml`, so a clean `supabase db reset` provisions both crews before route smoke tests.
+- [x] Added a shared guarded legacy redirect: permanent redirect only when the target crew resolves; missing rows or lookup failures fall back to the preserved `/reels-orig` page.
+- [x] Recorded the landing-engine rollout, test state, release risks and next actions in `docs/THE_FRANCHEEZEPLAN_STATUS.MD`.
 - [ ] Wait for a READY preview of the current head; verify both generated landings, `/reels-orig`, `/reels-league-main`, and both redirects.
 - [ ] Merge only after the latest Codex findings are resolved and the preview is ready; then verify production routes.
 
@@ -355,4 +355,4 @@ Community and conversion endings now use the same art direction as the custom LE
 
 ### Next implementation slice
 
-Resolve the two review blockers (seed inclusion and missing-crew redirect fallback), update this plan and the franchise status board in the same PR, then rerun CI and wait for a READY preview before merge.
+The seed inclusion, missing-crew redirect fallback and both living-plan updates are now committed on this PR branch. Rerun CI and wait for a READY preview; then resolve any remaining review findings, smoke the canonical and legacy routes, and merge.
