@@ -104,8 +104,8 @@ describe("discovery page — howtos + useful links", () => {
   it("carries the howto strip: ten real answers with deep-links", () => {
     expect(page).toContain('id="howto"');
     expect(page).toContain('aria-label="Как это работает"');
-    // The current network guide has nine actionable cards.
-    expect((page.match(/<HowtoCard/g) ?? []).length).toBe(9);
+    // The current network guide has ten actionable cards.
+    expect((page.match(/<HowtoCard/g) ?? []).length).toBe(10);
     // horizontal snap-scroll on phones, grid from sm up
     expect(page).toContain("snap-x snap-mandatory");
     expect(page).toContain("sm:grid-cols-3");
