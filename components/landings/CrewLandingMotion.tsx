@@ -13,7 +13,7 @@ export function CrewLandingMotion() {
     if (!root || !("IntersectionObserver" in window)) return;
 
     const content = root.querySelector("[data-crew-landing-content]");
-    const targets = content?.querySelectorAll(":scope > section");
+    const targets = content?.querySelectorAll<HTMLElement>(":scope > section");
     if (!targets?.length) return;
 
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
