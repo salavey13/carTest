@@ -1147,10 +1147,10 @@ export async function getFranchizeBySlug(slug: string): Promise<FranchizeBySlugR
         const config = raw as UnknownRecord;
         const sections = Array.isArray(config.sections)
           ? config.sections.filter((section): section is UnknownRecord => Boolean(section) && typeof section === "object" && !Array.isArray(section))
-          : [];
+          : undefined;
         return {
           template: typeof config.template === "string" ? config.template : undefined,
-          sections: sections.map((section) => ({
+          sections: sections?.map((section) => ({
             ...section,
             type: typeof section.type === "string" ? section.type : "",
             enabled: section.enabled !== false,

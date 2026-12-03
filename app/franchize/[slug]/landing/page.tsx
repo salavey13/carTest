@@ -38,7 +38,39 @@ type LandingSection = {
   eyebrow?: string;
   limit?: number;
   variant?: string;
+  [key: string]: unknown;
 };
+
+type PublicLandingCard = Record<string, unknown>;
+
+function asPublicRecord(value: unknown): PublicLandingCard {
+  return value && typeof value === "object" && !Array.isArray(value)
+    ? value as PublicLandingCard
+    : {};
+}
+
+function publicText(record: PublicLandingCard, keys: string[], maxLength = 600): string {
+  for (const key of keys) {
+    const value = record[key];
+    if (typeof value === "string" && value.trim()) return value.trim().slice(0, maxLength);
+    if (typeof value === "number" && Number.isFinite(value)) return String(value);
+  }
+  return "";
+}
+
+function publicSectionItems(section: LandingSection, keys: string[]): PublicLandingCard[] {
+  for (const key of keys) {
+    const value = section[key];
+    if (Array.isArray(value)) {
+      return value.slice(0, 24).map(asPublicRecord).filter((item) => Object.keys(item).length > 0);
+    }
+  }
+  return [];
+}
+
+function publicCardHref(record: PublicLandingCard): string {
+  return safeCardHref(record.href ?? record.url ?? record.link);
+}
 
 const DEFAULT_SECTIONS: LandingSection[] = [
   { type: "hero", enabled: true },
@@ -130,8 +162,10 @@ export default async function CrewPublicLandingPage({ params }: LandingPageProps
 
   const resolvedSlug = crew.slug || slug;
   const surface = crewPaletteWithCssVars(crew.theme);
-  const configured = crew.publicLanding?.sections?.filter((section) => section.enabled !== false) ?? [];
-  const sections = configured.length ? configured : DEFAULT_SECTIONS;
+  const configured = crew.publicLanding?.sections;
+  // An explicitly supplied empty/fully-disabled section list is intentional.
+  // Defaults apply only to legacy crews that have no landing section config.
+  const sections = configured ? configured.filter((section) => section.enabled !== false) : DEFAULT_SECTIONS;
   const hasSection = (type: string) => sections.some((section) => section.type === type);
   const getSection = (type: string): LandingSection => sections.find((section) => section.type === type) ?? { type };
   const featuredLimit = Math.max(1, Math.min(12, Number(getSection("services").limit) || 6));
@@ -318,6 +352,90 @@ export default async function CrewPublicLandingPage({ params }: LandingPageProps
                   </div>
                 </section>
               );
+            case "portfolio":
+            case "gallery": {
+              const projects = publicSectionItems(section, ["items", "projects", "gallery"]);
+              if (!projects.length) return null;
+              return (
+                <section key={`portfolio-${index}`} id="portfolio" className="py-14 sm:py-20">
+                  <SectionHeading eyebrow={section.eyebrow || "Примеры работ"} title={sectionTitle(section, "Портфолио")} subtitle={section.subtitle} />
+                  <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                    {projects.map((project, projectIndex) => {
+                      const title = publicText(project, ["title", "name"], 140);
+                      const description = publicText(project, ["description", "text", "summary"], 500);
+                      const image = safeCardHref(publicText(project, ["image", "imageUrl", "src"], 500));
+                      const href = publicCardHref(project);
+                      if (!title && !image) return null;
+                      const card = (
+                        <article className="h-full overflow-hidden rounded-3xl border" style={{ borderColor: "var(--franchize-border-soft)", background: "var(--franchize-bg-card)" }}>
+                          {image && <div className="aspect-[16/10] overflow-hidden"><PublicImage src={image} alt={title || crew.header.brandName} className="h-full w-full object-cover transition duration-500 hover:scale-105" /></div>}
+                          <div className="p-5">{title && <h3 className="font-bold" style={{ color: "var(--franchize-text-primary)" }}>{title}</h3>}{description && <p className="mt-2 text-sm leading-6" style={{ color: "var(--franchize-text-secondary)" }}>{description}</p>}{href && <span className="mt-4 inline-flex items-center gap-2 text-sm font-bold" style={{ color: "var(--franchize-accent-main)" }}>Подробнее <ArrowUpRight className="h-4 w-4" /></span>}</div>
+                        </article>
+                      );
+                      return href ? <a key={`project-${projectIndex}`} href={href} {...(/^https:\/\//i.test(href) ? { target: "_blank", rel: "noreferrer noopener" } : {})}>{card}</a> : <div key={`project-${projectIndex}`}>{card}</div>;
+                    })}
+                  </div>
+                </section>
+              );
+            }
+            case "faq": {
+              const questions = publicSectionItems(section, ["items", "questions", "faq"]);
+              if (!questions.length) return null;
+              return (
+                <section key={`faq-${index}`} id="faq" className="py-14 sm:py-20">
+                  <SectionHeading eyebrow={section.eyebrow || "Частые вопросы"} title={sectionTitle(section, "Вопросы и ответы")} subtitle={section.subtitle} />
+                  <div className="mt-8 grid gap-3">
+                    {questions.map((item, questionIndex) => {
+                      const question = publicText(item, ["question", "q", "title", "name"], 240);
+                      const answer = publicText(item, ["answer", "a", "text", "description"], 1600);
+                      if (!question || !answer) return null;
+                      return <details key={`faq-${questionIndex}`} className="group rounded-2xl border p-5" style={{ borderColor: "var(--franchize-border-soft)", background: "var(--franchize-bg-card)" }}><summary className="cursor-pointer list-none pr-6 font-bold marker:hidden" style={{ color: "var(--franchize-text-primary)" }}>{question}</summary><p className="mt-3 whitespace-pre-line text-sm leading-7" style={{ color: "var(--franchize-text-secondary)" }}>{answer}</p></details>;
+                    })}
+                  </div>
+                </section>
+              );
+            }
+            case "partners": {
+              const configuredPartners = publicSectionItems(section, ["items", "partners"]);
+              const hasPartnerConfig = Array.isArray(section.items) || Array.isArray(section.partners);
+              const partners = hasPartnerConfig ? configuredPartners : crew.contentBlocks.partnerCards.map((partner) => ({ name: partner.name, role: partner.role, description: partner.perk }));
+              if (!partners.length) return null;
+              return (
+                <section key={`partners-${index}`} id="partners" className="py-14 sm:py-20">
+                  <SectionHeading eyebrow={section.eyebrow || "Вместе сильнее"} title={sectionTitle(section, "Партнёры")} subtitle={section.subtitle} />
+                  <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                    {partners.map((partner, partnerIndex) => {
+                      const name = publicText(partner, ["name", "title"], 140);
+                      const role = publicText(partner, ["role", "type", "badge"], 140);
+                      const description = publicText(partner, ["description", "perk", "text"], 500);
+                      const logo = safeCardHref(publicText(partner, ["logo", "logoUrl", "image"], 500));
+                      const href = publicCardHref(partner);
+                      if (!name) return null;
+                      return <article key={`partner-${partnerIndex}`} className="rounded-2xl border p-5" style={{ borderColor: "var(--franchize-border-soft)", background: "var(--franchize-bg-card)" }}><div className="flex items-center gap-3">{logo && <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl"><PublicImage src={logo} alt="" className="h-full w-full object-contain" /></div>}<div><h3 className="font-bold" style={{ color: "var(--franchize-text-primary)" }}>{name}</h3>{role && <p className="mt-1 text-xs" style={{ color: "var(--franchize-accent-main)" }}>{role}</p>}</div></div>{description && <p className="mt-4 text-sm leading-6" style={{ color: "var(--franchize-text-secondary)" }}>{description}</p>}{href && <a href={href} {...(/^https:\/\//i.test(href) ? { target: "_blank", rel: "noreferrer noopener" } : {})} className="mt-4 inline-flex items-center gap-2 text-sm font-bold" style={{ color: "var(--franchize-accent-main)" }}>Сайт партнёра <ArrowUpRight className="h-4 w-4" /></a>}</article>;
+                    })}
+                  </div>
+                </section>
+              );
+            }
+            case "reviews": {
+              const reviews = publicSectionItems(section, ["items", "reviews", "testimonials"]);
+              if (!reviews.length) return null;
+              return (
+                <section key={`reviews-${index}`} id="reviews" className="py-14 sm:py-20">
+                  <SectionHeading eyebrow={section.eyebrow || "Обратная связь"} title={sectionTitle(section, "Отзывы")} subtitle={section.subtitle} />
+                  <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                    {reviews.map((review, reviewIndex) => {
+                      const quote = publicText(review, ["quote", "text", "review", "message"], 1200);
+                      const author = publicText(review, ["author", "name", "client"], 140);
+                      const detail = publicText(review, ["detail", "role", "date"], 140);
+                      const rating = publicText(review, ["rating", "score"], 20);
+                      if (!quote) return null;
+                      return <article key={`review-${reviewIndex}`} className="flex h-full flex-col rounded-3xl border p-5" style={{ borderColor: "var(--franchize-border-soft)", background: "var(--franchize-bg-card)" }}>{rating && <p className="text-sm font-bold" style={{ color: "var(--franchize-accent-main)" }}>{rating}</p>}<blockquote className="mt-3 flex-1 text-sm leading-7" style={{ color: "var(--franchize-text-primary)" }}>“{quote}”</blockquote>{(author || detail) && <div className="mt-5 border-t pt-4" style={{ borderColor: "var(--franchize-border-soft)" }}>{author && <p className="text-sm font-bold" style={{ color: "var(--franchize-text-primary)" }}>{author}</p>}{detail && <p className="mt-1 text-xs" style={{ color: "var(--franchize-text-secondary)" }}>{detail}</p>}</div>}</article>;
+                    })}
+                  </div>
+                </section>
+              );
+            }
             case "community":
               if (!crew.contacts.telegram && !crew.contacts.telegramBotUsername) return null;
               return (
