@@ -276,9 +276,28 @@ export default async function CrewPublicLandingPage({ params }: LandingPageProps
             case "president":
               if (!profile?.name) return null;
               return (
-                <section key={`leader-${index}`} className="grid items-center gap-8 py-12 md:grid-cols-[.7fr_1.3fr]">
-                  {profile.image && <div className="relative mx-auto aspect-[4/5] w-full max-w-xs overflow-hidden rounded-3xl"><PublicImage src={profile.image} alt={profile.name} className="h-full w-full object-cover" /></div>}
-                  <div><SectionHeading eyebrow={profile.role || "Руководитель"} title={sectionTitle(section, profile.name)} subtitle={profile.bio || section.subtitle} /></div>
+                <section key={`leader-${index}`} className="relative isolate grid items-center gap-8 overflow-hidden rounded-[2rem] border p-5 shadow-[0_24px_80px_rgba(0,0,0,0.08)] sm:p-8 md:grid-cols-[.72fr_1.28fr]" style={{ borderColor: "var(--franchize-border-soft)", background: "linear-gradient(135deg, var(--franchize-bg-card), color-mix(in srgb, var(--franchize-bg-card) 82%, var(--franchize-accent-main)))" }}>
+                  <div className="pointer-events-none absolute -right-20 -top-24 h-72 w-72 rounded-full opacity-15 blur-[80px]" style={{ background: accent }} />
+                  {profile.image ? (
+                    <div className="relative mx-auto w-full max-w-sm">
+                      <div className="absolute -inset-3 rounded-[2rem] opacity-20 blur-2xl" style={{ background: accent }} />
+                      <div className="relative aspect-[4/5] overflow-hidden rounded-[1.6rem] border shadow-2xl" style={{ borderColor: "var(--franchize-border-soft)" }}>
+                        <PublicImage src={profile.image} alt={profile.name} className="h-full w-full object-cover" />
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent" />
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="relative mx-auto flex aspect-square w-full max-w-xs items-center justify-center overflow-hidden rounded-[1.6rem] border" style={{ borderColor: "var(--franchize-border-soft)", background: "color-mix(in srgb, var(--franchize-accent-main) 12%, var(--franchize-bg-base))" }}>
+                      <Users className="h-20 w-20" style={{ color: "var(--franchize-accent-main)" }} />
+                    </div>
+                  )}
+                  <div className="relative z-10 py-2">
+                    <p className="inline-flex rounded-full border px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-[0.2em]" style={{ borderColor: "var(--franchize-border-soft)", color: "var(--franchize-accent-main)" }}>{profile.role || "Руководитель"}</p>
+                    <h2 className="mt-5 text-3xl font-black tracking-[-0.04em] sm:text-4xl lg:text-5xl" style={{ color: "var(--franchize-text-primary)", textWrap: "balance" }}>{sectionTitle(section, profile.name)}</h2>
+                    {profile.bio || section.subtitle ? <p className="mt-5 max-w-2xl text-base leading-8" style={{ color: "var(--franchize-text-secondary)" }}>{profile.bio || section.subtitle}</p> : null}
+                    <div className="mt-7 h-px w-24" style={{ background: "linear-gradient(90deg, var(--franchize-accent-main), transparent)" }} />
+                    <p className="mt-4 text-xs font-bold uppercase tracking-[0.18em]" style={{ color: "var(--franchize-text-secondary)" }}>{crew.header.brandName}</p>
+                  </div>
                 </section>
               );
             case "services":
@@ -335,34 +354,30 @@ export default async function CrewPublicLandingPage({ params }: LandingPageProps
               return (
                 <section key={`children-${index}`} id="faculties" className="py-14 sm:py-20">
                   <SectionHeading eyebrow={section.eyebrow || "Найди своё направление"} title={sectionTitle(section, "Наши факультеты")} subtitle={section.subtitle || "У каждого направления — своя тема и руководитель. Вместе мы остаёмся частью одной команды."} />
-                  <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                    {children.map((child: PublicChildCrewCard) => {
+                  <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                    {children.map((child: PublicChildCrewCard, childIndex) => {
+                      const visual = child.directorImage || child.logoUrl;
                       const card = (
-                        <div className="group h-full rounded-3xl border p-5 transition hover:-translate-y-1" style={{ borderColor: "var(--franchize-border-soft)", background: "var(--franchize-bg-card)" }}>
-                          <div className="flex items-center gap-4">
-                            {child.logoUrl ? (
-                              <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl border p-2" style={{ borderColor: "var(--franchize-border-soft)" }}>
-                                <PublicImage src={child.logoUrl} alt="" className="h-full w-full object-contain" />
-                              </div>
-                            ) : child.directorImage ? (
-                              <div className="h-14 w-14 shrink-0 overflow-hidden rounded-2xl">
-                                <PublicImage src={child.directorImage} alt={child.directorName || child.name} className="h-full w-full object-cover" />
-                              </div>
+                        <div className="group relative h-full overflow-hidden rounded-[1.7rem] border transition duration-500 hover:-translate-y-2 hover:shadow-[0_24px_60px_rgba(0,0,0,0.14)]" style={{ borderColor: "var(--franchize-border-soft)", background: "linear-gradient(155deg, var(--franchize-bg-card), var(--franchize-bg-base))" }}>
+                          <div className="absolute inset-x-0 top-0 h-1" style={{ background: "linear-gradient(90deg, var(--franchize-accent-main), transparent)" }} />
+                          <div className="relative aspect-[16/9] overflow-hidden" style={{ background: "radial-gradient(circle at 70% 30%, color-mix(in srgb, var(--franchize-accent-main) 28%, transparent), transparent 55%), color-mix(in srgb, var(--franchize-accent-main) 7%, var(--franchize-bg-base))" }}>
+                            {visual ? (
+                              <PublicImage src={visual} alt={child.directorImage ? child.directorName || child.name : child.name} className={child.directorImage ? "h-full w-full object-cover transition duration-700 group-hover:scale-105" : "h-full w-full object-contain p-10 transition duration-700 group-hover:scale-105"} />
                             ) : (
-                              <div className="flex h-14 w-14 items-center justify-center rounded-2xl" style={{ background: "var(--franchize-accent-main)", color: "#fff" }}>
-                                <Users className="h-6 w-6" />
-                              </div>
+                              <div className="flex h-full items-center justify-center"><span className="text-6xl font-black tracking-[-0.08em]" style={{ color: "var(--franchize-accent-main)", opacity: 0.65 }}>{String(childIndex + 1).padStart(2, "0")}</span></div>
                             )}
-                            <div className="min-w-0">
-                              <h3 className="font-bold" style={{ color: "var(--franchize-text-primary)" }}>{child.name}</h3>
-                              {child.directorName && <p className="mt-1 text-xs" style={{ color: "var(--franchize-text-secondary)" }}>{child.directorRole || "Руководитель"} · {child.directorName}</p>}
-                            </div>
+                            <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent" />
+                            <span className="absolute right-4 top-4 rounded-full border border-white/20 bg-black/35 px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-[0.16em] text-white backdrop-blur-md">{child.status === "planned" ? "Скоро" : "Факультет лиги"}</span>
                           </div>
-                          {child.description && <p className="mt-4 text-sm leading-6" style={{ color: "var(--franchize-text-secondary)" }}>{child.description}</p>}
-                          <span className="mt-5 inline-flex items-center gap-2 text-sm font-bold" style={{ color: "var(--franchize-accent-main)" }}>
-                            {child.status === "planned" ? "Скоро" : "Подробнее"}
-                            {child.status === "active" && <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" />}
-                          </span>
+                          <div className="p-5 sm:p-6">
+                            {child.directorName && <p className="text-[10px] font-extrabold uppercase tracking-[0.18em]" style={{ color: "var(--franchize-accent-main)" }}>{child.directorRole || "Руководитель"} · {child.directorName}</p>}
+                            <h3 className="mt-2 text-xl font-black tracking-tight" style={{ color: "var(--franchize-text-primary)" }}>{child.name}</h3>
+                            {child.description && <p className="mt-3 text-sm leading-6" style={{ color: "var(--franchize-text-secondary)" }}>{child.description}</p>}
+                            <span className="mt-5 inline-flex items-center gap-2 text-sm font-bold" style={{ color: "var(--franchize-accent-main)" }}>
+                              {child.status === "planned" ? "Скоро в лиге" : "Открыть факультет"}
+                              {child.status === "active" && <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" />}
+                            </span>
+                          </div>
                         </div>
                       );
                       return child.href
