@@ -34,6 +34,7 @@ describe("public crew landing section registry", () => {
     expect(page).toContain("const partners = hasPartnerConfig ? configuredPartners");
     expect(page).toContain("group relative isolate overflow-hidden rounded-[2rem]");
     expect(page).toContain("hover:-translate-y-2");
+    expect(page).toContain('const accent = "var(--franchize-accent-main, #7c3aed)"');
     expect(css).toContain(".reels-page :is(h1, h2, h3, h4, h5, h6, .heading)");
 
   });
