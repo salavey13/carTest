@@ -397,7 +397,8 @@ export default async function CrewPublicLandingPage({ params }: LandingPageProps
             }
             case "partners": {
               const configuredPartners = publicSectionItems(section, ["items", "partners"]);
-              const partners = configuredPartners.length ? configuredPartners : crew.contentBlocks.partnerCards.map((partner) => ({ name: partner.name, role: partner.role, description: partner.perk }));
+              const hasPartnerConfig = Array.isArray(section.items) || Array.isArray(section.partners);
+              const partners = hasPartnerConfig ? configuredPartners : crew.contentBlocks.partnerCards.map((partner) => ({ name: partner.name, role: partner.role, description: partner.perk }));
               if (!partners.length) return null;
               return (
                 <section key={`partners-${index}`} id="partners" className="py-14 sm:py-20">
