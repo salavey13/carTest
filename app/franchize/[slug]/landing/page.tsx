@@ -102,7 +102,7 @@ export async function generateMetadata({ params }: LandingPageProps): Promise<Me
     sectionTitle: ({ crew }) => crew.publicLanding?.sections?.find((section) => section.type === "hero")?.title || crew.header.brandName,
     sectionDescription: ({ crew }) => crew.description || crew.header.tagline || `Публичная страница ${crew.header.brandName}.`,
     pathSuffix: "/landing",
-    image: ({ crew }) => crew.header.logoUrl || crew.logoUrl || crew.publicProfile?.image,
+    image: ({ crew }) => crew.publicProfile?.image || crew.header.logoUrl || crew.logoUrl,
     imageAlt: ({ crew }) => crew.publicProfile?.name ? `${crew.publicProfile.name} · ${crew.header.brandName}` : crew.header.brandName,
   });
 }
@@ -119,10 +119,12 @@ export default async function CrewPublicLandingPage({ params }: LandingPageProps
   const hasSection = (type: string) => sections.some((section) => section.type === type);
   const getSection = (type: string): LandingSection => sections.find((section) => section.type === type) ?? { type };
   const featuredLimit = Math.max(1, Math.min(12, Number(getSection("services").limit) || 6));
-  const serviceCatalog = items.filter((item) => item.type === "service");\n  const services = (serviceCatalog.length ? serviceCatalog : items).slice(0, featuredLimit);
+  const serviceCatalog = items.filter((item) => item.type === "service");
+  const services = (serviceCatalog.length ? serviceCatalog : items).slice(0, featuredLimit);
   const steps = crew.contentBlocks.aboutWorkSteps;
   const capabilities = crew.contentBlocks.aboutCapabilities;
-  const profile = crew.publicProfile;\n  const showLeaderInHero = !sections.some((section) => section.type === "director" || section.type === "president");
+  const profile = crew.publicProfile;
+  const showLeaderInHero = !sections.some((section) => section.type === "director" || section.type === "president");
   const children: PublicChildCrewCard[] = hasSection("child-crews") && crew.hierarchy?.childrenEnabled
     ? await getPublicChildCrews(resolvedSlug)
     : [];
