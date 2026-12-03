@@ -283,9 +283,14 @@ import { createClient } from "@supabase/supabase-js";
 
 ## UPDATE 2026-12-03 (Public crew landing engine + REELS LEAGUE rollout)
 
-- `status`: in_progress
+- `status`: production_released
 - `updated_at`: 2026-12-03
 - `owner`: codex
-- `notes`: Shipped the shared metadata-driven public landing engine in PRs #1372–#1375: crew-aware theme/layout, leadership and child directory, catalogue/services, process/capabilities, editorial sections, contacts/CTA, visual interludes and reduced-motion-safe progressive reveals. PR #1376 preserves the previous REELS page at `/reels-orig`, adds the Dmitry-led `/reels-league-main` demo and redirects legacy routes to canonical umbrella/faculty landings. ESLint and Vitest passed on `a69b1fd`; seed/redirect regression assertions have since been added and a fresh CI run is required. Review surfaced two release safeguards. Both are now addressed in PR #1376: `supabase/config.toml` loads the Reels seed after the baseline seed, guarded legacy redirects fall back to `/reels-orig` when a crew row is missing or its lookup fails, and a regression assertion covers the seed path plus both redirects. The Reels crew rows and metadata are already present in the connected live database; this is not a claim that a fresh production database is automatically provisioned by the seed config.
-- `next_step`: Resolve any remaining review findings, wait for a READY latest preview, smoke both canonical landings and legacy routes, then merge and verify production.
-- `risks`: A fresh or restored Supabase project must apply the Reels crew seed before permanent redirects are relied upon. Latest preview was not yet READY at last check; prior route checks used an older preview and do not replace visual QA across mobile/desktop and light/dark themes.
+- `release_commit`: `5609dc70c53ba91717ce2f9959e82eb271b7f30e`
+- `pull_request`: [#1376](https://github.com/salavey13/carTest/pull/1376) — merged
+- `production_deployment`: `dpl_AVUx6NCmPU8nh2hNAr6YVmwS7ZE1` — READY; [production app](https://v0-car-test.vercel.app)
+- `ci_run`: `47129396378` — ESLint and Vitest passed on the release commit.
+- `notes`: Shared metadata-driven public landing engine shipped in PRs #1372–#1375: crew-aware theme/layout, leadership and child directory, catalogue/services, process/capabilities, editorial sections, contacts/CTA, visual interludes and reduced-motion-safe progressive reveals. PR #1376 preserves the previous REELS page at `/reels-orig`, adds the Dmitry Belov / President-led `/reels-league-main` demo, and redirects legacy routes to canonical umbrella/faculty landings. `supabase/config.toml` loads the Reels seed after the baseline seed; guarded legacy redirects fall back to `/reels-orig` if the target crew is missing or lookup fails. The connected live database already contains both crew rows and landing metadata.
+- `production_smoke`: HTTP 200 for both canonical landings, `/reels-orig`, and `/reels-league-main`; both legacy routes emit Next.js 308 redirects to their canonical landing destinations.
+- `next_step`: Complete screenshot-based mobile/desktop and light/dark QA; route HTML checks are not visual verification. Fix any issues found.
+- `risks`: A fresh or restored Supabase project still needs explicit application of the Reels crew seed before relying on permanent canonical redirects.
