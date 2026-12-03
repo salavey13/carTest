@@ -1,29 +1,96 @@
--- REELS LEAGUE — initial crew hydration
+-- REELS LEAGUE · AI FACTORY — faculty crew hydration
 -- Safe to re-run: crew is inserted once by slug; membership and service
 -- catalog rows are upserted by their stable IDs.
 -- Initial technical owner: salavey13 (Telegram chat ID 413553377).
--- Дмитрий Белов is recorded as the intended league president/contact,
--- not as a platform owner or member until she accepts an invitation.
+-- Екатерина Быкова is the AI-factory faculty director.
+-- Дмитрий Белов is president of the umbrella league; platform ownership is separate.
 
 begin;
+
+-- Umbrella organization. The original faculty payload below now seeds the child crew.
+insert into public.crews (name,description,logo_url,owner_id,slug,metadata)
+values (
+ 'REELS LEAGUE',
+ 'Лига авторов и создателей контента: восемь факультетов, общие челленджи, практика и взаимная поддержка.',
+ 'https://v0-car-test.vercel.app/images/reels/reels-league-logo.webp',
+ '413553377','reels-league',
+ jsonb_build_object(
+  'reelsLeague',jsonb_build_object(
+   'president',jsonb_build_object('name','Дмитрий Белов','role','Президент REELS LEAGUE'),
+   'telegram',jsonb_build_object('bot','https://t.me/mediadvizh_bot','chat','https://t.me/+Cm8UjLPriCwwMDEy'),
+   'positioning','Объединяем авторов разных направлений. Каждый факультет развивает свою тему, а лига даёт общую среду для челленджей, практики, обратной связи и роста.',
+   'faculties',jsonb_build_array(
+    jsonb_build_object('slug','reels-ai-factory','name','Мастерская контента с ИИ','director','Екатерина Быкова','status','active'),
+    jsonb_build_object('slug','reels-beauty-mamy','name','Beauty-мамы','status','planned'),
+    jsonb_build_object('slug','reels-beginner-bloggers','name','Начинающие блогеры','status','planned'),
+    jsonb_build_object('slug','reels-ugc','name','UGC','status','planned'),
+    jsonb_build_object('slug','reels-travel','name','Путешествий','status','planned'),
+    jsonb_build_object('slug','reels-lifestyle','name','Лайфстайл-блогеры','status','planned'),
+    jsonb_build_object('slug','reels-ai-reels','name','Нейросети Reels','status','planned'),
+    jsonb_build_object('slug','reels-yoga-fashion-marketing','name','Йога, мода и маркетинг','status','planned')
+   )
+  ),
+  'franchize',jsonb_build_object(
+   'enabled',true,'slug','reels-league','version','2026-12-03-parent-v1',
+   'hierarchy',jsonb_build_object('kind','umbrella','childrenSource','crew_metadata','childrenEnabled',true),
+   'landing',jsonb_build_object('template','crew-public-v1','sections',jsonb_build_array(
+    jsonb_build_object('type','hero','enabled',true),
+    jsonb_build_object('type','president','enabled',true),
+    jsonb_build_object('type','child-crews','enabled',true),
+    jsonb_build_object('type','community','enabled',true),
+    jsonb_build_object('type','cta','enabled',true),
+    jsonb_build_object('type','contacts','enabled',true)
+   )),
+   'branding',jsonb_build_object('name','REELS LEAGUE','shortName','REELS','tagline','Восемь факультетов. Одна лига. Много способов создавать.','logoUrl','/images/reels/reels-league-logo.webp'),
+   'theme',jsonb_build_object('mode','auto','isAuto',true,
+    'palette',jsonb_build_object('bgBase','#100713','bgCard','#1B1020','accentMain','#D52BE8','accentMainHover','#F06AE2','borderSoft','#48264F','textPrimary','#FFF8FF','textSecondary','#C2AFC9'),
+    'palettes',jsonb_build_object(
+     'dark',jsonb_build_object('bgBase','#100713','bgCard','#1B1020','accentMain','#D52BE8','accentMainHover','#F06AE2','borderSoft','#48264F','textPrimary','#FFF8FF','textSecondary','#C2AFC9'),
+     'light',jsonb_build_object('bgBase','#FFF7FC','bgCard','#FFFFFF','accentMain','#A91FBD','accentMainHover','#C42BD7','borderSoft','#E8D5EC','textPrimary','#29152D','textSecondary','#755F7A')
+    )
+   ),
+   'header',jsonb_build_object('title','REELS LEAGUE','subtitle','Факультеты, авторы и совместная практика','logoHref','/franchize/reels-league/landing',
+    'menuLinks',jsonb_build_array(
+     jsonb_build_object('href','/franchize/reels-league/landing','label','О лиге'),
+     jsonb_build_object('href','/franchize/reels-league/landing#faculties','label','Факультеты'),
+     jsonb_build_object('href','/franchize/reels-league/community','label','Сообщество')
+    )
+   ),
+   'footer',jsonb_build_object('socialLinks',jsonb_build_array(
+    jsonb_build_object('href','https://t.me/+Cm8UjLPriCwwMDEy','label','Чат лиги'),
+    jsonb_build_object('href','https://t.me/mediadvizh_bot','label','Бот лиги'),
+    jsonb_build_object('href','/franchize/reels-league/landing#president','label','Президент')
+   )),
+   'contacts',jsonb_build_object('telegram','https://t.me/+Cm8UjLPriCwwMDEy','telegramBotUsername','mediadvizh_bot','workingHours','По расписанию лиги'),
+   'cta',jsonb_build_object('title','Найди свой факультет','description','Выбери направление, познакомься с командой и присоединяйся к общей практике.','buttonLabel','Войти в команду','buttonHref','https://t.me/+Cm8UjLPriCwwMDEy'),
+   'about',jsonb_build_object('heroTitle','Создавай и развивайся вместе с лигой','heroSubtitle','Восемь факультетов объединяют авторов с разными интересами. Общая среда помогает пробовать идеи, получать обратную связь и расти.','features',jsonb_build_array('Восемь тематических факультетов','Челленджи и совместная практика','Обратная связь и поддержка','Обмен опытом между направлениями'))
+  ),
+  'contacts',jsonb_build_object('telegram','https://t.me/+Cm8UjLPriCwwMDEy','telegramBotUsername','mediadvizh_bot','working_hours','По расписанию лиги')
+ )
+)
+on conflict (slug) do update set
+ name=excluded.name, description=excluded.description, logo_url=excluded.logo_url,
+ metadata=coalesce(public.crews.metadata,'{}'::jsonb)||excluded.metadata, updated_at=now();
+
+insert into public.crew_members (crew_id,user_id,role,membership_status)
+select id,'413553377','owner','active' from public.crews where slug='reels-league'
+on conflict (crew_id,user_id) do update set role='owner',membership_status='active';
+
 
 insert into public.crews (
   name, description, logo_url, owner_id, slug, metadata
 )
 values (
-  'REELS LEAGUE',
-  'Команда для тех, кто хочет чаще создавать короткие видео: идеи, челленджи, разборы, AI-инструменты и поддержка.',
+  'Мастерская контента с ИИ',
+  'Факультет Reels League: практика коротких видео, AI-инструменты, сценарии, визуалы и совместное развитие.',
   'https://v0-car-test.vercel.app/images/reels/reels-league-logo.webp',
   '413553377',
-  'reels-league',
+  'reels-ai-factory',
   '{
     "reelsLeague": {
       "faculty": "Мастерская контента с ИИ",
-      "president": {
-        "name": "Дмитрий Белов",
-        "role": "Президент лиги",
-        "platformInviteStatus": "not_invited"
-      },
+      "director": {"name": "Екатерина Быкова", "role": "Директор факультета"},
+      "parentCrewSlug": "reels-league",
       "telegram": {
         "bot": "https://t.me/mediadvizh_bot",
         "chat": "https://t.me/+Cm8UjLPriCwwMDEy"
@@ -33,10 +100,10 @@ values (
     "franchize": {
       "enabled": true,
       "slug": "reels-league",
-      "version": "2026-12-02-reels-league-v1",
+      "version": "2026-12-03-reels-ai-factory-v1",
       "branding": {
-        "name": "REELS LEAGUE",
-        "shortName": "REELS",
+        "name": "Мастерская контента с ИИ",
+        "shortName": "AI FACTORY",
         "tagline": "Идеи, челленджи и практика коротких видео вместе с командой.",
         "logoUrl": "/images/reels/reels-league-logo.webp"
       },
@@ -64,9 +131,9 @@ values (
       "header": {
         "logoUrl": "/images/reels/reels-league-logo.webp",
         "menuLinks": [
-          {"href": "/reels", "label": "О лиге"},
-          {"href": "/franchize/reels-league?mode=service", "label": "Направления"},
-          {"href": "/franchize/reels-league/community", "label": "Команда"}
+          {"href": "/franchize/reels-league/landing", "label": "Лига"},
+          {"href": "/franchize/reels-ai-factory?mode=service", "label": "Направления"},
+          {"href": "/franchize/reels-ai-factory/community", "label": "Команда"}
         ]
       },
       "footer": {
@@ -111,12 +178,17 @@ values (
     }
   }'::jsonb
 )
-on conflict (slug) do nothing;
+on conflict (slug) do update set
+  name = excluded.name,
+  description = excluded.description,
+  logo_url = excluded.logo_url,
+  metadata = coalesce(public.crews.metadata,'{}'::jsonb) || excluded.metadata,
+  updated_at = now();
 
 insert into public.crew_members (crew_id, user_id, role, membership_status)
 select id, '413553377', 'owner', 'active'
 from public.crews
-where slug = 'reels-league'
+where slug = 'reels-ai-factory'
 on conflict (crew_id, user_id)
 do update set role = 'owner', membership_status = 'active';
 
@@ -165,7 +237,7 @@ cross join (values
     '{"service":true,"subtype":"Практика и поддержка","rent_price_label":"Формат уточняется","subtitle":"Растём вместе"}'::jsonb
   )
 ) as svc(id, model, description, specs)
-where c.slug = 'reels-league'
+where c.slug = 'reels-ai-factory'
 on conflict (id) do update
 set
   make = excluded.make,
@@ -228,7 +300,7 @@ set metadata = jsonb_set(
   true
 ),
 updated_at = now()
-where slug = 'reels-league';
+where slug = 'reels-ai-factory';
 
 update public.crews
 set metadata = jsonb_set(
@@ -248,7 +320,7 @@ set metadata = jsonb_set(
   true
 ),
 updated_at = now()
-where slug = 'reels-league';
+where slug = 'reels-ai-factory';
 
 insert into public.cars (
   id, make, model, description, image_url, daily_price, type, crew_id, specs
@@ -311,7 +383,7 @@ cross join (values
     '{"service":true,"subtype":"AI-производство","platform":"ScalePost","status":"beta_as_reported_in_community_materials","rent_price_label":"Формат уточняется","subtitle":"Обзор экспериментального AI-монтажа","availability":"Не гарантируется"}'::jsonb
   )
 ) as svc(id, model, description, specs)
-where c.slug = 'reels-league'
+where c.slug = 'reels-ai-factory'
 on conflict (id) do update
 set make=excluded.make, model=excluded.model, description=excluded.description,
     image_url=excluded.image_url, daily_price=excluded.daily_price,
@@ -344,7 +416,7 @@ set logo_url = 'https://v0-car-test.vercel.app/images/reels/reels-league-logo.we
       'positioning','Творческое сообщество: челленджи, идеи, разборы и совместная практика коротких видео. Инструменты помогают участникам экспериментировать и расти.'
     )),
     updated_at = now()
-where slug = 'reels-league';
+where slug = 'reels-ai-factory';
 
 
 -- community-first metadata copy; pricing is linked live, not frozen in seed data.
@@ -371,7 +443,7 @@ set     metadata = jsonb_set(
       to_jsonb('Создавай контент вместе с командой'::text), true
     ),
     updated_at = now()
-where slug = 'reels-league';
+where slug = 'reels-ai-factory';
 
 -- Illustrated, non-motorcycle service cards for the Reels League catalogue.
 update public.cars
@@ -381,7 +453,7 @@ set image_url = case
   when specs->>'subtype' in ('Аналитика','Чат-боты и воронки','Автоматизация публикаций') then '/images/reels/reels-visual-growth.svg'
   else '/images/reels/reels-visual-ai.svg'
 end
-where crew_id = (select id from public.crews where slug = 'reels-league')
+where crew_id = (select id from public.crews where slug = 'reels-ai-factory')
   and type = 'service';
 
 commit;
