@@ -206,7 +206,7 @@ export default function CrewLeadModal({
                 <Check className="h-8 w-8 text-white" aria-hidden />
               </span>
               <h3 className="mt-5 text-xl font-black uppercase tracking-tight text-white">
-                Заявка отправлена!
+                {copy?.successTitle || "Заявка отправлена!"}
               </h3>
               <p className="mt-2 text-sm leading-relaxed text-white/60">
                 {copy?.successMessage || `${name} перезвонит Вам в течение дня. Если вопрос срочный — напишите в Telegram, отвечаем быстрее.`}
@@ -224,7 +224,7 @@ export default function CrewLeadModal({
                 {copy?.eyebrow || `${name} · SLY13`}
               </p>
               <h3 className="mt-2 text-2xl font-black uppercase leading-tight tracking-tight text-white">
-                Оставить заявку
+                {copy?.title || "Оставить заявку"}
               </h3>
               <p className="mt-2 text-sm leading-relaxed text-white/60">
                 {copy?.description || "Оставьте имя и телефон — перезвоним и подберём вариант под Ваши даты."}
@@ -300,9 +300,11 @@ export default function CrewLeadModal({
                   )}
                 </button>
 
-                <p className="text-center text-[11px] text-white/35">
-                  {copy?.telegramHint || "Или сразу в Telegram — кнопка «Забронировать в Telegram» на странице"}
-                </p>
+                {(copy?.telegramHint ?? "Или сразу в Telegram — кнопка «Забронировать в Telegram» на странице") && (
+                  <p className="text-center text-[11px] text-white/35">
+                    {copy?.telegramHint ?? "Или сразу в Telegram — кнопка «Забронировать в Telegram» на странице"}
+                  </p>
+                )}
               </form>
             </>
           )}
