@@ -34,7 +34,7 @@ values (
    'enabled',true,'slug','reels-league','version','2026-12-03-parent-v1',
    'hierarchy',jsonb_build_object('kind','umbrella','childrenSource','crew_metadata','childrenEnabled',true),
    'landing',jsonb_build_object('template','crew-public-v1','sections',jsonb_build_array(
-    jsonb_build_object('type','hero','enabled',true),
+    jsonb_build_object('type','hero','enabled',true,'backgroundImage','/images/reels/reels-visual-reels.svg'),
     jsonb_build_object('type','president','enabled',true),
     jsonb_build_object('type','rest-break','enabled',true,'src','/images/reels/reels-visual-growth.svg','eyebrow','REELS LEAGUE · ОБЩЕЕ ДВИЖЕНИЕ','title','Расти и создавать','accentWord','вместе','subtitle','Челленджи, идеи и поддержка авторов разных направлений.'),
     jsonb_build_object('type','child-crews','enabled',true),
@@ -102,7 +102,7 @@ values (
       "enabled": true,
       "slug": "reels-ai-factory",
       "hierarchy": {"kind":"faculty","parentSlug":"reels-league"},
-      "landing": {"template":"crew-public-v1","sections":[{"type":"hero","enabled":true},{"type":"director","enabled":true},{"type":"story","enabled":true},{"type":"rest-break","enabled":true,"src":"/images/reels/reels-visual-ai.svg","eyebrow":"AI FACTORY · ТВОРЧЕСКАЯ ПРАКТИКА","title":"Идеи становятся","accentWord":"контентом","subtitle":"Экспериментируй с инструментами и собирай собственный творческий процесс."},{"type":"services","enabled":true,"limit":6},{"type":"process","enabled":true},{"type":"community","enabled":true},{"type":"cta","enabled":true},{"type":"contacts","enabled":true}]},
+      "landing": {"template":"crew-public-v1","sections":[{"type":"hero","enabled":true,"backgroundImage":"/images/reels/reels-visual-ai.svg"},{"type":"director","enabled":true},{"type":"story","enabled":true},{"type":"rest-break","enabled":true,"src":"/images/reels/reels-visual-ai.svg","eyebrow":"AI FACTORY · ТВОРЧЕСКАЯ ПРАКТИКА","title":"Идеи становятся","accentWord":"контентом","subtitle":"Экспериментируй с инструментами и собирай собственный творческий процесс."},{"type":"services","enabled":true,"limit":6},{"type":"process","enabled":true},{"type":"community","enabled":true},{"type":"cta","enabled":true},{"type":"contacts","enabled":true}]},
       "version": "2026-12-03-reels-ai-factory-v1",
       "branding": {
         "name": "Мастерская контента с ИИ",
