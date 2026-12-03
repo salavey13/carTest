@@ -13,7 +13,8 @@ export interface PublicChildCrewCard {
   directorName: string;
   directorRole: string;
   directorImage: string;
-  href: string;
+  status: "active" | "planned";
+  href?: string;
 }
 
 type UnknownRecord = Record<string, unknown>;
@@ -28,67 +29,121 @@ function stringValue(value: unknown, maxLength: number): string {
   return typeof value === "string" ? value.trim().slice(0, maxLength) : "";
 }
 
+function normalizeSlug(value: unknown): string {
+  return stringValue(value, 80).toLowerCase().replace(/[^a-z0-9-]/g, "");
+}
+
 /**
- * Public directory lookup for a crew's direct children.
+ * Public directory lookup for direct child crews.
  *
- * The relationship is read from each child's metadata.franchize.hierarchy.parentSlug,
- * not from an editable array on the parent. Authorization and membership are not
+ * Live child records are discovered through each child's hierarchy.parentSlug.
+ * Editorial directory entries on the parent can also represent planned faculties
+ * that do not have a crew record yet. Membership and authorization are never
  * inferred from this presentation relationship.
  */
 export async function getPublicChildCrews(parentSlug: string): Promise<PublicChildCrewCard[]> {
-  const safeParentSlug = parentSlug.trim().toLowerCase().replace(/[^a-z0-9-]/g, "").slice(0, 80);
+  const safeParentSlug = normalizeSlug(parentSlug);
   if (!safeParentSlug) return [];
 
   try {
-    const { data, error } = await supabaseAdmin
-      .from("crews")
-      .select("id, slug, name, description, logo_url, metadata")
-      .contains("metadata", {
-        franchize: { hierarchy: { parentSlug: safeParentSlug } },
-      })
-      .order("name", { ascending: true })
-      .limit(24);
+    const [childrenResult, parentResult] = await Promise.all([
+      supabaseAdmin
+        .from("crews")
+        .select("id, slug, name, description, logo_url, metadata")
+        .contains("metadata", {
+          franchize: { hierarchy: { parentSlug: safeParentSlug } },
+        })
+        .order("name", { ascending: true })
+        .limit(24),
+      supabaseAdmin
+        .from("crews")
+        .select("metadata")
+        .eq("slug", safeParentSlug)
+        .maybeSingle(),
+    ]);
 
-    if (error) {
+    if (childrenResult.error) {
       logger.warn("[public-landing] child crew lookup failed", {
         parentSlug: safeParentSlug,
-        error: error.message,
+        error: childrenResult.error.message,
       });
-      return [];
+    }
+    if (parentResult.error) {
+      logger.warn("[public-landing] parent directory lookup failed", {
+        parentSlug: safeParentSlug,
+        error: parentResult.error.message,
+      });
     }
 
-    return (data ?? []).flatMap((row) => {
+    const liveCards: PublicChildCrewCard[] = (childrenResult.data ?? []).flatMap((row) => {
       const metadata = record(row.metadata);
       const franchize = record(metadata.franchize ?? metadata);
       const hierarchy = record(franchize.hierarchy);
       const landing = record(franchize.landing);
-      const profile = record(franchize.publicProfile ?? franchize.director ?? metadata.publicProfile ?? record(metadata.reelsLeague).director);
-      const slug = stringValue(row.slug, 80);
+      const legacyLeague = record(metadata.reelsLeague);
+      const profile = record(franchize.publicProfile ?? franchize.director ?? metadata.publicProfile ?? legacyLeague.director);
+      const slug = normalizeSlug(row.slug);
       const status = stringValue(landing.status ?? hierarchy.status ?? metadata.status, 40).toLowerCase();
 
-      // Explicitly hidden, draft or archived children never appear publicly.
-      if (!slug || hierarchy.parentSlug !== safeParentSlug) return [];
+      if (!slug || normalizeSlug(hierarchy.parentSlug) !== safeParentSlug) return [];
       if (landing.public === false || hierarchy.public === false || metadata.public === false) return [];
       if (["draft", "hidden", "archived", "inactive"].includes(status)) return [];
 
-      const legacyLeague = record(metadata.reelsLeague);
       const director = record(franchize.director ?? legacyLeague.director);
       const publicProfile = Object.keys(profile).length ? profile : director;
+      const branding = record(franchize.branding);
       const image = safeCardHref(stringValue(publicProfile.image ?? publicProfile.imageUrl, 500));
-      const logo = safeCardHref(stringValue(franchize.branding && record(franchize.branding).logoUrl, 500) || stringValue(row.logo_url, 500));
+      const logo = safeCardHref(stringValue(branding.logoUrl, 500) || stringValue(row.logo_url, 500));
 
       return [{
         id: stringValue(row.id, 100),
         slug,
-        name: stringValue(franchize.branding && record(franchize.branding).name, 120) || stringValue(row.name, 120) || slug,
+        name: stringValue(branding.name, 120) || stringValue(row.name, 120) || slug,
         description: stringValue(row.description, 260),
         logoUrl: logo,
         directorName: stringValue(publicProfile.name, 100),
         directorRole: stringValue(publicProfile.role, 120),
         directorImage: image,
+        status: "active" as const,
         href: `/franchize/${encodeURIComponent(slug)}/landing`,
       }];
     });
+
+    const liveBySlug = new Map(liveCards.map((card) => [card.slug, card]));
+    const parentMetadata = record(parentResult.data?.metadata);
+    const parentLeague = record(parentMetadata.reelsLeague);
+    const editorialFaculties = Array.isArray(parentLeague.faculties) ? parentLeague.faculties : [];
+    const directoryCards: PublicChildCrewCard[] = editorialFaculties.flatMap((entry) => {
+      const faculty = record(entry);
+      const slug = normalizeSlug(faculty.slug);
+      const name = stringValue(faculty.name, 120);
+      if (!slug || !name) return [];
+
+      const live = liveBySlug.get(slug);
+      if (live) {
+        liveBySlug.delete(slug);
+        return [live];
+      }
+
+      const status = stringValue(faculty.status, 40).toLowerCase();
+      if (["hidden", "archived", "inactive"].includes(status)) return [];
+      const directorName = stringValue(faculty.director, 100);
+      const directorImage = safeCardHref(stringValue(faculty.directorImage, 500));
+      return [{
+        id: `planned:${slug}`,
+        slug,
+        name,
+        description: stringValue(faculty.description, 260),
+        logoUrl: "",
+        directorName,
+        directorRole: directorName ? "Директор факультета" : "",
+        directorImage,
+        status: "planned" as const,
+      }];
+    });
+
+    // Preserve live child crews omitted from the parent's editorial ordering.
+    return [...directoryCards, ...Array.from(liveBySlug.values())].slice(0, 24);
   } catch (error) {
     logger.warn("[public-landing] child crew lookup threw", {
       parentSlug: safeParentSlug,
