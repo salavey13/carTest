@@ -16,11 +16,11 @@ values (
  '413553377','reels-league',
  jsonb_build_object(
   'reelsLeague',jsonb_build_object(
-   'president',jsonb_build_object('name','Дмитрий Белов','role','Президент REELS LEAGUE'),
+   'president',jsonb_build_object('name','Дмитрий Белов','role','Президент REELS LEAGUE','image','/images/reels/dmitry-belov.svg'),
    'telegram',jsonb_build_object('bot','https://t.me/mediadvizh_bot','chat','https://t.me/+Cm8UjLPriCwwMDEy'),
    'positioning','Объединяем авторов разных направлений. Каждый факультет развивает свою тему, а лига даёт общую среду для челленджей, практики, обратной связи и роста.',
    'faculties',jsonb_build_array(
-    jsonb_build_object('slug','reels-ai-factory','name','Мастерская контента с ИИ','director','Екатерина Быкова','status','active'),
+    jsonb_build_object('slug','reels-ai-factory','name','Мастерская контента с ИИ','director','Екатерина Быкова','directorImage','/images/reels/ekaterina-bykova.jpg','status','active'),
     jsonb_build_object('slug','reels-beauty-mamy','name','Beauty-мамы','status','planned'),
     jsonb_build_object('slug','reels-beginner-bloggers','name','Начинающие блогеры','status','planned'),
     jsonb_build_object('slug','reels-ugc','name','UGC','status','planned'),
@@ -89,7 +89,7 @@ values (
   '{
     "reelsLeague": {
       "faculty": "Мастерская контента с ИИ",
-      "director": {"name": "Екатерина Быкова", "role": "Директор факультета"},
+      "director": {"name": "Екатерина Быкова", "role": "Директор факультета", "image": "/images/reels/ekaterina-bykova.jpg"},
       "parentCrewSlug": "reels-league",
       "telegram": {
         "bot": "https://t.me/mediadvizh_bot",
@@ -101,6 +101,7 @@ values (
       "enabled": true,
       "slug": "reels-ai-factory",
       "hierarchy": {"kind":"faculty","parentSlug":"reels-league"},
+      "landing": {"template":"crew-public-v1","sections":[{"type":"hero","enabled":true},{"type":"director","enabled":true},{"type":"story","enabled":true},{"type":"services","enabled":true,"limit":6},{"type":"process","enabled":true},{"type":"community","enabled":true},{"type":"cta","enabled":true},{"type":"contacts","enabled":true}]},
       "version": "2026-12-03-reels-ai-factory-v1",
       "branding": {
         "name": "Мастерская контента с ИИ",
