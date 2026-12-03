@@ -76,6 +76,8 @@ describe("public crew landing section registry", () => {
     expect(legacyRedirect).toContain("result?.crew?.id");
     expect(legacyRedirect).toContain('redirect("/reels-orig")');
     expect(reelsRoute).toContain('redirectLegacyReelsRoute("reels-league")');
+    expect(reelsRoute).toContain('dynamic = "force-dynamic"');
     expect(aiFactoryRoute).toContain('redirectLegacyReelsRoute("reels-ai-factory")');
+    expect(aiFactoryRoute).toContain('dynamic = "force-dynamic"');
   });
 });
