@@ -287,7 +287,7 @@ export default async function CrewPublicLandingPage({ params }: LandingPageProps
                 <section key={`services-${index}`} id="services" className="py-14 sm:py-20">
                   <div className="flex flex-wrap items-end justify-between gap-4"><SectionHeading eyebrow={section.eyebrow || "Выбери направление"} title={sectionTitle(section, "Услуги и форматы")} subtitle={section.subtitle} /><Link href={`/franchize/${resolvedSlug}?mode=service`} className="inline-flex items-center gap-2 text-sm font-bold" style={{ color: "var(--franchize-accent-main)" }}>Все услуги <ArrowRight className="h-4 w-4" /></Link></div>
                   <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                    {services.map((item, itemIndex) => (
+                    {services.map((item) => (
                       <Link key={item.id} href={`/franchize/${resolvedSlug}?mode=service`} className="group relative block h-full overflow-hidden rounded-[1.65rem] border transition duration-500 hover:-translate-y-2 hover:shadow-[0_24px_60px_rgba(0,0,0,0.16)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4" style={{ borderColor: "var(--franchize-border-soft)", background: "linear-gradient(155deg, var(--franchize-bg-card), var(--franchize-bg-base))" }}>
                         <div className="relative aspect-[16/10] overflow-hidden" style={{ background: "color-mix(in srgb, var(--franchize-accent-main) 9%, var(--franchize-bg-base))" }}>
                           {item.imageUrl ? <PublicImage src={item.imageUrl} alt={item.title} className="h-full w-full object-cover transition duration-700 group-hover:scale-[1.06]" /> : <div className="flex h-full items-center justify-center"><Sparkles className="h-12 w-12" style={{ color: "var(--franchize-accent-main)" }} /></div>}
@@ -295,7 +295,7 @@ export default async function CrewPublicLandingPage({ params }: LandingPageProps
                           <span className="absolute left-4 top-4 rounded-full border border-white/20 bg-black/35 px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-[0.18em] text-white backdrop-blur-md">{item.category || "Направление"}</span>
                           <span className="absolute bottom-4 right-4 flex h-10 w-10 translate-y-2 items-center justify-center rounded-full border border-white/25 bg-black/35 text-white opacity-0 backdrop-blur-md transition duration-300 group-hover:translate-y-0 group-hover:opacity-100"><ArrowUpRight className="h-5 w-5" /></span>
                         </div>
-                        <div className="flex h-[calc(100%-auto)] flex-col p-5 sm:p-6">
+                        <div className="flex min-h-[235px] flex-col p-5 sm:p-6">
                           <h3 className="text-lg font-bold tracking-tight sm:text-xl" style={{ color: "var(--franchize-text-primary)" }}>{item.title}</h3>
                           {item.description && <p className="mt-3 line-clamp-3 flex-1 text-sm leading-6" style={{ color: "var(--franchize-text-secondary)" }}>{item.description}</p>}
                           <div className="mt-5 flex items-center justify-between gap-3 border-t pt-4" style={{ borderColor: "var(--franchize-border-soft)" }}>
