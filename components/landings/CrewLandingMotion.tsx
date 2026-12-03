@@ -12,7 +12,7 @@ export function CrewLandingMotion() {
     const root = document.querySelector(".crew-public-landing");
     if (!root || !("IntersectionObserver" in window)) return;
 
-    const content = root.querySelector(":scope > div");
+    const content = root.querySelector("[data-crew-landing-content]");
     const targets = content?.querySelectorAll(":scope > section");
     if (!targets?.length) return;
 
