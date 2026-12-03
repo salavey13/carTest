@@ -111,7 +111,8 @@ describe("discovery page — howtos + useful links", () => {
     expect(page).toContain("sm:grid-cols-3");
     for (const title of [
       // Current howto set: expanded to cover the live business verticals.
-      "Арендовать мото",\n      "Взять авто напрокат",
+      "Арендовать мото",
+      "Взять авто напрокат",
       "Квартира посуточно",
       "Снегоходы и зимовка",
       "Сервис и запчасти",
