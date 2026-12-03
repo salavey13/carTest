@@ -220,7 +220,7 @@ export default async function CrewPublicLandingPage({ params }: LandingPageProps
         />
       </DisplayModeProvider>
 
-      <div className="mx-auto w-full max-w-7xl px-4 pb-12 pt-6 sm:px-6 lg:px-8">
+      <div data-crew-landing-content className="mx-auto w-full max-w-7xl px-4 pb-12 pt-6 sm:px-6 lg:px-8">
         {sections.map((section, index) => {
           switch (section.type) {
             case "hero":
