@@ -119,7 +119,7 @@ export default async function CrewPublicLandingPage({ params }: LandingPageProps
   const hasSection = (type: string) => sections.some((section) => section.type === type);
   const getSection = (type: string): LandingSection => sections.find((section) => section.type === type) ?? { type };
   const featuredLimit = Math.max(1, Math.min(12, Number(getSection("services").limit) || 6));
-  const services = items.filter((item) => item.type === "service").slice(0, featuredLimit);
+  const serviceCatalog = items.filter((item) => item.type === "service");\n  const services = (serviceCatalog.length ? serviceCatalog : items).slice(0, featuredLimit);
   const steps = crew.contentBlocks.aboutWorkSteps;
   const capabilities = crew.contentBlocks.aboutCapabilities;
   const profile = crew.publicProfile;\n  const showLeaderInHero = !sections.some((section) => section.type === "director" || section.type === "president");
@@ -232,7 +232,7 @@ export default async function CrewPublicLandingPage({ params }: LandingPageProps
                     {services.map((item) => (
                       <article key={item.id} className="overflow-hidden rounded-3xl border transition hover:-translate-y-1" style={{ borderColor: "var(--franchize-border-soft)", background: "var(--franchize-bg-card)" }}>
                         {item.imageUrl && <div className="aspect-[16/10] overflow-hidden"><PublicImage src={item.imageUrl} alt={item.title} className="h-full w-full object-cover transition duration-500 hover:scale-105" /></div>}
-                        <div className="p-5"><p className="text-xs font-semibold uppercase tracking-widest" style={{ color: "var(--franchize-accent-main)" }}>{item.category}</p><h3 className="mt-2 text-lg font-bold" style={{ color: "var(--franchize-text-primary)" }}>{item.title}</h3>{item.description && <p className="mt-2 line-clamp-3 text-sm leading-6" style={{ color: "var(--franchize-text-secondary)" }}>{item.description}</p>}<p className="mt-4 text-sm font-bold" style={{ color: "var(--franchize-text-primary)" }}>{item.rentPriceLabel || "Уточнить условия"}</p></div>
+                        <div className="p-5"><p className="text-xs font-semibold uppercase tracking-widest" style={{ color: "var(--franchize-accent-main)" }}>{item.category}</p><h3 className="mt-2 text-lg font-bold" style={{ color: "var(--franchize-text-primary)" }}>{item.title}</h3>{item.description && <p className="mt-2 line-clamp-3 text-sm leading-6" style={{ color: "var(--franchize-text-secondary)" }}>{item.description}</p>}<p className="mt-4 text-sm font-bold" style={{ color: "var(--franchize-text-primary)" }}>{(item.rentPriceLabel && item.rentPriceLabel !== "—" ? item.rentPriceLabel : item.pricePerDay > 0 ? `${item.pricePerDay.toLocaleString("ru-RU")} ₽` : "Уточнить условия")}</p></div>
                       </article>
                     ))}
                   </div>
