@@ -61,11 +61,7 @@
     "app/franchize/[slug]/storage/StoragePhotos.tsx",
     "app/api/franchize/storage-photo-upload/route.ts",
     "app/franchize/create/CreateFranchizeForm.tsx",
-    "app/franchize/components/WinterStorageModal.tsx",
-    "app/franchize/actions-runtime.ts",
-    "app/franchize/components/CrewLeadModal.tsx",
-    "app/franchize/server-actions/public-landing.ts",
-    "app/franchize/[slug]/landing/page.tsx"
+    "app/franchize/components/WinterStorageModal.tsx"
   ],
   "exclude": [
     "node_modules",
