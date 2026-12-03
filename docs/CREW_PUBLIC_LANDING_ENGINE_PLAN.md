@@ -358,3 +358,20 @@ Community and conversion endings now use the same art direction as the custom LE
 ### Next implementation slice
 
 Release is live on production. Next slice: complete screenshot-based responsive/theme QA, then address any visual or interaction defects found. Keep the seed/bootstrap and missing-crew fallback safeguards in place.
+
+#### Visual QA matrix (required before calling the landing engine visually complete)
+
+- [ ] Umbrella landing: desktop wide (1440px), laptop (1024px), mobile (390px).
+- [ ] AI Factory landing: same three widths; compare director card, faculty/parent context and service catalogue.
+- [ ] Light and dark theme at each width; verify hero image scrims, text contrast, cards, borders, CTA and footer.
+- [ ] Verify sticky header + mobile horizontal anchor nav do not cover section headings or trap horizontal page scrolling.
+- [ ] Verify portrait/image crop, SVG interlude sizing, no broken media, and no layout shift after fonts/images load.
+- [ ] Keyboard pass: visible focus, logical tab order, modal open/close, Escape, focus return and form validation.
+- [ ] Reduced-motion pass: no hidden sections, no parallax/reveal animation that ignores preference.
+- [ ] Capture screenshots for both canonical Reels landings and retain them with the QA notes.
+
+Do not infer visual success from HTTP status or server-rendered HTML. The desktop screenshot route uses a billable Vercel sandbox; obtain explicit approval before creating a new sandbox solely for this QA pass.
+
+#### Bobr comparison refresh
+
+The internal report `docs/bobr-site-comparison-ru.html` now includes current public tariff tiers, annual prepayment totals, AI-credit add-ons, the free-trial/publishing distinction, and example cost scenarios. It explicitly avoids claiming a price-equivalent comparison for oneSitePls because no public platform price has been approved.
