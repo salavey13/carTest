@@ -24,11 +24,24 @@ import { Check, Loader2, X } from "lucide-react";
 
 type Phase = "idle" | "sending" | "success" | "error";
 
+type CrewLeadModalCopy = {
+  eyebrow?: string;
+  title?: string;
+  description?: string;
+  successTitle?: string;
+  successMessage?: string;
+  submitLabel?: string;
+  consentLabel?: string;
+  telegramHint?: string;
+};
+
 export default function CrewLeadModal({
   slug,
   name,
   accent,
   accentSoft,
+  copy,
+  landingPath,
 }: {
   /** Crew slug — из него резолвятся получатели заявки. */
   slug: string;
@@ -38,6 +51,10 @@ export default function CrewLeadModal({
   accent: string;
   /** Мягкий стоп градиента кнопки (accentSoft лендинга). */
   accentSoft: string;
+  /** Optional vertical-specific copy for the shared landing engine. */
+  copy?: CrewLeadModalCopy;
+  /** Canonical page path recorded with the lead; legacy callers keep their old default. */
+  landingPath?: string;
 }) {
   const [open, setOpen] = useState(false);
   const [phase, setPhase] = useState<Phase>("idle");
@@ -48,11 +65,13 @@ export default function CrewLeadModal({
   const nameRef = useRef<HTMLInputElement>(null);
 
   const close = useCallback(() => {
+    if (phase === "sending") return;
     setOpen(false);
-    if (phase === "error") {
-      setPhase("idle");
-      setErrorMsg("");
-    }
+    setPhase("idle");
+    setErrorMsg("");
+    setUser("");
+    setPhone("");
+    setConsent(false);
   }, [phase]);
 
   // Триггер открытия: клик-делегация на [data-lead-modal-open] (RSC-кнопки).
@@ -71,7 +90,7 @@ export default function CrewLeadModal({
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") close();
+      if (e.key === "Escape" && phase !== "sending") close();
     };
     document.addEventListener("keydown", onKey);
     const prev = document.body.style.overflow;
@@ -82,7 +101,7 @@ export default function CrewLeadModal({
       document.body.style.overflow = prev;
       window.clearTimeout(t);
     };
-  }, [open, close]);
+  }, [open, close, phase]);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -115,7 +134,7 @@ export default function CrewLeadModal({
           phone: phone.trim(),
           consent: true,
           formSource: "crew-landing",
-          landingPath: `/${slug}`,
+          landingPath: landingPath || `/${slug}`,
         }),
       });
       const data = (await resp.json().catch(() => ({}))) as {
@@ -189,10 +208,10 @@ export default function CrewLeadModal({
                 <Check className="h-8 w-8 text-white" aria-hidden />
               </span>
               <h3 className="mt-5 text-xl font-black uppercase tracking-tight text-white">
-                Заявка отправлена!
+                {copy?.successTitle || "Заявка отправлена!"}
               </h3>
               <p className="mt-2 text-sm leading-relaxed text-white/60">
-                {name} перезвонит Вам в течение дня. Если вопрос срочный — напишите в Telegram, отвечаем быстрее.
+                {copy?.successMessage || `${name} перезвонит Вам в течение дня. Если вопрос срочный — напишите в Telegram, отвечаем быстрее.`}
               </p>
               <button
                 onClick={close}
@@ -204,13 +223,13 @@ export default function CrewLeadModal({
           ) : (
             <>
               <p className="text-[10px] font-bold uppercase tracking-[0.3em]" style={{ color: accent }}>
-                {name} · SLY13
+                {copy?.eyebrow || `${name} · SLY13`}
               </p>
               <h3 className="mt-2 text-2xl font-black uppercase leading-tight tracking-tight text-white">
-                Оставить заявку
+                {copy?.title || "Оставить заявку"}
               </h3>
               <p className="mt-2 text-sm leading-relaxed text-white/60">
-                Оставьте имя и телефон — перезвоним и подберём вариант под Ваши даты.
+                {copy?.description || "Оставьте имя и телефон — перезвоним и подберём вариант под Ваши даты."}
               </p>
 
               <form onSubmit={submit} className="mt-6 space-y-4" noValidate>
@@ -258,7 +277,7 @@ export default function CrewLeadModal({
                     className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer rounded border-white/20 bg-white/10"
                     style={{ accentColor: accent }}
                   />
-                  Соглашаюсь на обработку персональных данных для обратной связи
+                  {copy?.consentLabel || "Соглашаюсь на обработку персональных данных для обратной связи"}
                 </label>
 
                 {phase === "error" && errorMsg && (
@@ -279,13 +298,15 @@ export default function CrewLeadModal({
                       Отправляем…
                     </>
                   ) : (
-                    "Оставить заявку"
+                    copy?.submitLabel || "Оставить заявку"
                   )}
                 </button>
 
-                <p className="text-center text-[11px] text-white/35">
-                  Или сразу в Telegram — кнопка «Забронировать в Telegram» на странице
-                </p>
+                {(copy?.telegramHint ?? "Или сразу в Telegram — кнопка «Забронировать в Telegram» на странице") && (
+                  <p className="text-center text-[11px] text-white/35">
+                    {copy?.telegramHint ?? "Или сразу в Telegram — кнопка «Забронировать в Telegram» на странице"}
+                  </p>
+                )}
               </form>
             </>
           )}

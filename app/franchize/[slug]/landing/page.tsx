@@ -1,0 +1,382 @@
+import Image from "next/image";
+import Link from "next/link";
+import type { Metadata } from "next";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  CheckCircle2,
+  Clock3,
+  Mail,
+  MapPin,
+  MessageCircle,
+  Phone,
+  type LucideIcon,
+  Sparkles,
+  Users,
+} from "lucide-react";
+import { notFound } from "next/navigation";
+import { getFranchizeBySlug } from "../../actions";
+import { CrewFooter } from "../../components/CrewFooter";
+import { CrewHeader } from "../../components/CrewHeader";
+import CrewLeadModal from "../../components/CrewLeadModal";
+import { DisplayModeProvider } from "../../components/DisplayModeContext";
+import { ThemeInitializer } from "../../components/ThemeInitializer";
+import { crewPaletteWithCssVars } from "../../lib/theme";
+import { safeCardHref } from "../../lib/catalog-cards-shared";
+import { buildFranchizeSectionMetadata, resolveFranchizeSiteUrl, toAbsoluteFranchizeUrl } from "../metadata";
+import { getPublicChildCrews, type PublicChildCrewCard } from "../../server-actions/public-landing";
+
+interface LandingPageProps {
+  params: Promise<{ slug: string }>;
+}
+
+type LandingSection = {
+  type: string;
+  enabled?: boolean;
+  title?: string;
+  subtitle?: string;
+  eyebrow?: string;
+  limit?: number;
+  variant?: string;
+};
+
+const DEFAULT_SECTIONS: LandingSection[] = [
+  { type: "hero", enabled: true },
+  { type: "story", enabled: true },
+  { type: "services", enabled: true, limit: 6 },
+  { type: "process", enabled: true },
+  { type: "capabilities", enabled: true },
+  { type: "child-crews", enabled: true },
+  { type: "community", enabled: true },
+  { type: "contacts", enabled: true },
+  { type: "cta", enabled: true },
+];
+
+function sectionTitle(section: LandingSection, fallback: string) {
+  return section.title?.trim() || fallback;
+}
+
+function PublicImage({ src, alt, className = "" }: { src: string; alt: string; className?: string }) {
+  if (!src) return null;
+  return (
+    <Image
+      src={src}
+      alt={alt}
+      width={1200}
+      height={900}
+      unoptimized
+      className={className}
+    />
+  );
+}
+
+function SectionHeading({ eyebrow, title, subtitle }: { eyebrow?: string; title: string; subtitle?: string }) {
+  return (
+    <div className="max-w-3xl">
+      {eyebrow && <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--franchize-accent-main)]">{eyebrow}</p>}
+      <h2 className="mt-3 text-3xl font-black tracking-tight sm:text-4xl" style={{ color: "var(--franchize-text-primary)" }}>{title}</h2>
+      {subtitle && <p className="mt-3 text-sm leading-7 sm:text-base" style={{ color: "var(--franchize-text-secondary)" }}>{subtitle}</p>}
+    </div>
+  );
+}
+
+function resolvePublicTelegramHref(value: string, botUsername: string) {
+  const raw = value.trim();
+  const candidate = raw || botUsername.trim();
+  if (!candidate) return "";
+  if (/^https:\/\//i.test(candidate)) {
+    try {
+      const url = new URL(candidate);
+      if (url.protocol === "https:" && ["t.me", "www.t.me", "telegram.me", "www.telegram.me"].includes(url.hostname.toLowerCase())) return url.toString();
+    } catch { /* Invalid public contact URL. */ }
+    return "";
+  }
+  const username = candidate.replace(/^@/, "");
+  return /^[A-Za-z0-9_]{5,32}$/.test(username) ? `https://t.me/${username}` : "";
+}
+
+function PublicContactLink({ href, label, icon: Icon }: { href: string; label: string; icon: LucideIcon }) {
+  if (!href) return null;
+  const external = /^https?:\/\//i.test(href);
+  return (
+    <a
+      href={href}
+      {...(external ? { target: "_blank", rel: "noreferrer noopener" } : {})}
+      className="inline-flex min-h-12 items-center gap-3 rounded-2xl border px-4 py-3 text-sm font-semibold transition hover:-translate-y-0.5"
+      style={{ borderColor: "var(--franchize-border-soft)", background: "var(--franchize-bg-card)", color: "var(--franchize-text-primary)" }}
+    >
+      <Icon className="h-4 w-4 shrink-0" style={{ color: "var(--franchize-accent-main)" }} />
+      {label}
+      {external && <ArrowUpRight className="ml-auto h-4 w-4 opacity-50" />}
+    </a>
+  );
+}
+
+export async function generateMetadata({ params }: LandingPageProps): Promise<Metadata> {
+  const { slug } = await params;
+  return buildFranchizeSectionMetadata(slug, {
+    sectionTitle: ({ crew }) => crew.publicLanding?.sections?.find((section) => section.type === "hero")?.title || crew.header.brandName,
+    sectionDescription: ({ crew }) => crew.description || crew.header.tagline || `Публичная страница ${crew.header.brandName}.`,
+    pathSuffix: "/landing",
+    image: ({ crew }) => crew.publicProfile?.image || crew.header.logoUrl || crew.logoUrl,
+    imageAlt: ({ crew }) => crew.publicProfile?.name ? `${crew.publicProfile.name} · ${crew.header.brandName}` : crew.header.brandName,
+  });
+}
+
+export default async function CrewPublicLandingPage({ params }: LandingPageProps) {
+  const { slug } = await params;
+  const { crew, items } = await getFranchizeBySlug(slug);
+  if (!crew.isFound) notFound();
+
+  const resolvedSlug = crew.slug || slug;
+  const surface = crewPaletteWithCssVars(crew.theme);
+  const configured = crew.publicLanding?.sections?.filter((section) => section.enabled !== false) ?? [];
+  const sections = configured.length ? configured : DEFAULT_SECTIONS;
+  const hasSection = (type: string) => sections.some((section) => section.type === type);
+  const getSection = (type: string): LandingSection => sections.find((section) => section.type === type) ?? { type };
+  const featuredLimit = Math.max(1, Math.min(12, Number(getSection("services").limit) || 6));
+  const serviceCatalog = items.filter((item) => item.type === "service");
+  const services = (serviceCatalog.length ? serviceCatalog : items).slice(0, featuredLimit);
+  const steps = crew.contentBlocks.aboutWorkSteps;
+  const capabilities = crew.contentBlocks.aboutCapabilities;
+  const profile = crew.publicProfile;
+  const showLeaderInHero = !sections.some((section) => section.type === "director" || section.type === "president");
+  const children: PublicChildCrewCard[] = (hasSection("child-crews") || hasSection("faculties")) && crew.hierarchy?.childrenEnabled
+    ? await getPublicChildCrews(resolvedSlug)
+    : [];
+  const palette = crew.theme.palette;
+  const accent = palette.accentMain || "#7c3aed";
+  const accentSoft = palette.accentMainHover || accent;
+  const phoneRaw = crew.contacts.phone.trim();
+  const phoneDigits = phoneRaw.replace(/\D/g, "");
+  const phoneHref = phoneDigits.length >= 7 ? `tel:${phoneRaw.startsWith("+") ? "+" : ""}${phoneDigits}` : "";
+  const telegramHref = resolvePublicTelegramHref(crew.contacts.telegram, crew.contacts.telegramBotUsername);
+  const emailHref = crew.contacts.email ? `mailto:${crew.contacts.email}` : "";
+  const ctaHref = safeCardHref(crew.cta.buttonHref);
+  const ctaExternal = /^https:\/\//i.test(ctaHref);
+  const siteUrl = resolveFranchizeSiteUrl();
+  const canonical = `${siteUrl}/franchize/${encodeURIComponent(resolvedSlug)}/landing`;
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    name: crew.header.brandName,
+    description: crew.description || crew.header.tagline,
+    url: canonical,
+    logo: toAbsoluteFranchizeUrl(siteUrl, crew.header.logoUrl || crew.logoUrl || "/icon0.svg"),
+    ...(profile?.name ? { employee: { "@type": "Person", name: profile.name, jobTitle: profile.role || undefined, image: profile.image ? toAbsoluteFranchizeUrl(siteUrl, profile.image) : undefined } } : {}),
+    ...(crew.contacts.phone ? { telephone: crew.contacts.phone } : {}),
+    ...(crew.contacts.email ? { email: crew.contacts.email } : {}),
+    ...(crew.contacts.address ? { address: crew.contacts.address } : {}),
+  };
+
+  return (
+    <main className="min-h-screen overflow-x-clip" style={surface.page}>
+      <ThemeInitializer defaultTheme="dark" />
+      <DisplayModeProvider initialMode="service">
+        <CrewHeader
+          crew={crew}
+          activePath={`/franchize/${resolvedSlug}/landing`}
+          groupLinks={items.map((item) => item.category)}
+          items={items}
+          showRail={false}
+        />
+      </DisplayModeProvider>
+
+      <div className="mx-auto w-full max-w-7xl px-4 pb-12 pt-6 sm:px-6 lg:px-8">
+        {sections.map((section, index) => {
+          switch (section.type) {
+            case "hero":
+              return (
+                <section key={`hero-${index}`} className="relative isolate overflow-hidden rounded-[2rem] border px-5 py-12 sm:px-10 sm:py-16 lg:px-14" style={{ borderColor: "var(--franchize-border-soft)", background: "var(--franchize-bg-card)" }}>
+                  <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full opacity-20 blur-3xl" style={{ background: accent }} />
+                  <div className="pointer-events-none absolute -bottom-28 left-1/3 h-64 w-64 rounded-full opacity-10 blur-3xl" style={{ background: accentSoft }} />
+                  <div className="relative z-10 grid items-center gap-10 lg:grid-cols-[1.2fr_.8fr]">
+                    <div>
+                      <p className="inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-bold uppercase tracking-[0.16em]" style={{ borderColor: "var(--franchize-border-soft)", color: "var(--franchize-accent-main)" }}>
+                        <Sparkles className="h-3.5 w-3.5" /> {section.eyebrow || crew.header.tagline || "Знакомьтесь"}
+                      </p>
+                      <h1 className="mt-6 max-w-4xl text-4xl font-black leading-[1.02] tracking-tight sm:text-6xl lg:text-7xl" style={{ color: "var(--franchize-text-primary)" }}>
+                        {section.title || crew.header.brandName || crew.name}
+                      </h1>
+                      <p className="mt-5 max-w-2xl text-base leading-8 sm:text-lg" style={{ color: "var(--franchize-text-secondary)" }}>
+                        {section.subtitle || crew.description || crew.header.tagline}
+                      </p>
+                      <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+                        <button data-lead-modal-open type="button" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl px-6 py-3 text-sm font-bold text-white shadow-lg transition hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4" style={{ background: `linear-gradient(110deg, ${accent}, ${accentSoft})` }}>
+                          Обсудить участие <ArrowRight className="h-4 w-4" />
+                        </button>
+                        {items.length > 0 && <Link href={`/franchize/${resolvedSlug}?mode=service`} className="inline-flex min-h-12 items-center justify-center rounded-2xl border px-6 py-3 text-sm font-bold transition hover:-translate-y-0.5" style={{ borderColor: "var(--franchize-border-soft)", color: "var(--franchize-text-primary)" }}>Все услуги</Link>}
+                      </div>
+                    </div>
+                    {profile?.image && showLeaderInHero ? (
+                      <div className="relative mx-auto aspect-[4/5] w-full max-w-sm overflow-hidden rounded-[1.7rem] border shadow-2xl" style={{ borderColor: "var(--franchize-border-soft)" }}>
+                        <PublicImage src={profile.image} alt={profile.name || crew.header.brandName} className="h-full w-full object-cover" />
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent" />
+                        {profile.name && <div className="absolute inset-x-0 bottom-0 p-5 text-white"><p className="text-xs font-bold uppercase tracking-widest text-white/70">{profile.role || "Команда"}</p><p className="mt-2 text-2xl font-black">{profile.name}</p></div>}
+                      </div>
+                    ) : crew.header.logoUrl ? (
+                      <div className="mx-auto flex aspect-square w-full max-w-xs items-center justify-center rounded-[2rem] border p-10" style={{ borderColor: "var(--franchize-border-soft)", background: "var(--franchize-bg-base)" }}>
+                        <PublicImage src={crew.header.logoUrl} alt={crew.header.brandName} className="max-h-full w-full object-contain" />
+                      </div>
+                    ) : null}
+                  </div>
+                </section>
+              );
+            case "story":
+            case "about":
+              if (!crew.description && !section.subtitle) return null;
+              return (
+                <section key={`story-${index}`} className="py-14 sm:py-20">
+                  <SectionHeading eyebrow={section.eyebrow || "О команде"} title={sectionTitle(section, "Здесь начинается наша история")} subtitle={section.subtitle || crew.description} />
+                </section>
+              );
+            case "director":
+            case "president":
+              if (!profile?.name) return null;
+              return (
+                <section key={`leader-${index}`} className="grid items-center gap-8 py-12 md:grid-cols-[.7fr_1.3fr]">
+                  {profile.image && <div className="relative mx-auto aspect-[4/5] w-full max-w-xs overflow-hidden rounded-3xl"><PublicImage src={profile.image} alt={profile.name} className="h-full w-full object-cover" /></div>}
+                  <div><SectionHeading eyebrow={profile.role || "Руководитель"} title={sectionTitle(section, profile.name)} subtitle={profile.bio || section.subtitle} /></div>
+                </section>
+              );
+            case "services":
+            case "catalog":
+              if (!services.length) return null;
+              return (
+                <section key={`services-${index}`} id="services" className="py-14 sm:py-20">
+                  <div className="flex flex-wrap items-end justify-between gap-4"><SectionHeading eyebrow={section.eyebrow || "Выбери направление"} title={sectionTitle(section, "Услуги и форматы")} subtitle={section.subtitle} /><Link href={`/franchize/${resolvedSlug}?mode=service`} className="inline-flex items-center gap-2 text-sm font-bold" style={{ color: "var(--franchize-accent-main)" }}>Все услуги <ArrowRight className="h-4 w-4" /></Link></div>
+                  <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                    {services.map((item) => (
+                      <article key={item.id} className="overflow-hidden rounded-3xl border transition hover:-translate-y-1" style={{ borderColor: "var(--franchize-border-soft)", background: "var(--franchize-bg-card)" }}>
+                        {item.imageUrl && <div className="aspect-[16/10] overflow-hidden"><PublicImage src={item.imageUrl} alt={item.title} className="h-full w-full object-cover transition duration-500 hover:scale-105" /></div>}
+                        <div className="p-5"><p className="text-xs font-semibold uppercase tracking-widest" style={{ color: "var(--franchize-accent-main)" }}>{item.category}</p><h3 className="mt-2 text-lg font-bold" style={{ color: "var(--franchize-text-primary)" }}>{item.title}</h3>{item.description && <p className="mt-2 line-clamp-3 text-sm leading-6" style={{ color: "var(--franchize-text-secondary)" }}>{item.description}</p>}<p className="mt-4 text-sm font-bold" style={{ color: "var(--franchize-text-primary)" }}>{(item.rentPriceLabel && item.rentPriceLabel !== "—" ? item.rentPriceLabel : item.pricePerDay > 0 ? `${item.pricePerDay.toLocaleString("ru-RU")} ₽` : "Уточнить условия")}</p></div>
+                      </article>
+                    ))}
+                  </div>
+                </section>
+              );
+            case "process":
+              if (!steps.length) return null;
+              return (
+                <section key={`process-${index}`} className="py-14 sm:py-20">
+                  <SectionHeading eyebrow={section.eyebrow || "Понятный путь"} title={sectionTitle(section, "Как всё устроено")} subtitle={section.subtitle} />
+                  <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                    {steps.map((step, stepIndex) => <article key={`${step.title}-${stepIndex}`} className="rounded-2xl border p-5" style={{ borderColor: "var(--franchize-border-soft)", background: "var(--franchize-bg-card)" }}><span className="text-xs font-black" style={{ color: "var(--franchize-accent-main)" }}>0{stepIndex + 1}</span><h3 className="mt-4 font-bold" style={{ color: "var(--franchize-text-primary)" }}>{step.title}</h3><p className="mt-2 text-sm leading-6" style={{ color: "var(--franchize-text-secondary)" }}>{step.text}</p></article>)}
+                  </div>
+                </section>
+              );
+            case "capabilities":
+              if (!capabilities.length) return null;
+              return (
+                <section key={`capabilities-${index}`} className="py-14 sm:py-20">
+                  <SectionHeading eyebrow={section.eyebrow || "Что мы умеем"} title={sectionTitle(section, "Возможности команды")} subtitle={section.subtitle} />
+                  <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                    {capabilities.map((item, capabilityIndex) => <article key={`${item.title}-${capabilityIndex}`} className="rounded-2xl border p-5" style={{ borderColor: "var(--franchize-border-soft)", background: "var(--franchize-bg-card)" }}><CheckCircle2 className="h-5 w-5" style={{ color: "var(--franchize-accent-main)" }} /><h3 className="mt-4 font-bold" style={{ color: "var(--franchize-text-primary)" }}>{item.title}</h3><p className="mt-2 text-sm leading-6" style={{ color: "var(--franchize-text-secondary)" }}>{item.text}</p></article>)}
+                  </div>
+                </section>
+              );
+            case "child-crews":
+            case "faculties":
+              if (!children.length) return null;
+              return (
+                <section key={`children-${index}`} id="faculties" className="py-14 sm:py-20">
+                  <SectionHeading eyebrow={section.eyebrow || "Найди своё направление"} title={sectionTitle(section, "Наши факультеты")} subtitle={section.subtitle || "У каждого направления — своя тема и руководитель. Вместе мы остаёмся частью одной команды."} />
+                  <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                    {children.map((child: PublicChildCrewCard) => {
+                      const card = (
+                        <div className="group h-full rounded-3xl border p-5 transition hover:-translate-y-1" style={{ borderColor: "var(--franchize-border-soft)", background: "var(--franchize-bg-card)" }}>
+                          <div className="flex items-center gap-4">
+                            {child.logoUrl ? (
+                              <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl border p-2" style={{ borderColor: "var(--franchize-border-soft)" }}>
+                                <PublicImage src={child.logoUrl} alt="" className="h-full w-full object-contain" />
+                              </div>
+                            ) : child.directorImage ? (
+                              <div className="h-14 w-14 shrink-0 overflow-hidden rounded-2xl">
+                                <PublicImage src={child.directorImage} alt={child.directorName || child.name} className="h-full w-full object-cover" />
+                              </div>
+                            ) : (
+                              <div className="flex h-14 w-14 items-center justify-center rounded-2xl" style={{ background: "var(--franchize-accent-main)", color: "#fff" }}>
+                                <Users className="h-6 w-6" />
+                              </div>
+                            )}
+                            <div className="min-w-0">
+                              <h3 className="font-bold" style={{ color: "var(--franchize-text-primary)" }}>{child.name}</h3>
+                              {child.directorName && <p className="mt-1 text-xs" style={{ color: "var(--franchize-text-secondary)" }}>{child.directorRole || "Руководитель"} · {child.directorName}</p>}
+                            </div>
+                          </div>
+                          {child.description && <p className="mt-4 text-sm leading-6" style={{ color: "var(--franchize-text-secondary)" }}>{child.description}</p>}
+                          <span className="mt-5 inline-flex items-center gap-2 text-sm font-bold" style={{ color: "var(--franchize-accent-main)" }}>
+                            {child.status === "planned" ? "Скоро" : "Подробнее"}
+                            {child.status === "active" && <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" />}
+                          </span>
+                        </div>
+                      );
+                      return child.href
+                        ? <Link key={child.id} href={child.href}>{card}</Link>
+                        : <article key={child.id}>{card}</article>;
+                    })}
+                  </div>
+                </section>
+              );
+            case "community":
+              if (!crew.contacts.telegram && !crew.contacts.telegramBotUsername) return null;
+              return (
+                <section key={`community-${index}`} className="rounded-[2rem] border px-6 py-10 sm:px-10" style={{ borderColor: "var(--franchize-border-soft)", background: "var(--franchize-bg-card)" }}>
+                  <div className="max-w-3xl"><p className="text-xs font-bold uppercase tracking-widest" style={{ color: "var(--franchize-accent-main)" }}>Сообщество</p><h2 className="mt-3 text-3xl font-black" style={{ color: "var(--franchize-text-primary)" }}>{sectionTitle(section, "Будем на связи")}</h2><p className="mt-3 text-sm leading-7" style={{ color: "var(--franchize-text-secondary)" }}>{section.subtitle || "Задавай вопросы, знакомься с командой и следи за новостями."}</p><a href={telegramHref} target="_blank" rel="noreferrer noopener" className="mt-6 inline-flex min-h-12 items-center gap-2 rounded-xl px-5 py-3 text-sm font-bold text-white" style={{ background: accent }}><MessageCircle className="h-4 w-4" /> Открыть Telegram <ArrowUpRight className="h-4 w-4" /></a></div>
+                </section>
+              );
+            case "contacts":
+              if (!crew.contacts.phone && !crew.contacts.email && !telegramHref && !crew.contacts.address && !crew.contacts.workingHours) return null;
+              return (
+                <section key={`contacts-${index}`} id="contacts" className="py-14 sm:py-20">
+                  <SectionHeading eyebrow={section.eyebrow || "Связаться"} title={sectionTitle(section, "Контакты")} subtitle={section.subtitle || "Выбери удобный способ связи — ответим и поможем с дальнейшими шагами."} />
+                  <div className="mt-7 flex flex-wrap gap-3">
+                    <PublicContactLink href={telegramHref} label="Telegram" icon={MessageCircle} />
+                    <PublicContactLink href={phoneHref} label={crew.contacts.phone} icon={Phone} />
+                    <PublicContactLink href={emailHref} label={crew.contacts.email} icon={Mail} />
+                    {crew.contacts.address && <div className="inline-flex min-h-12 items-center gap-3 rounded-2xl border px-4 py-3 text-sm" style={{ borderColor: "var(--franchize-border-soft)", color: "var(--franchize-text-secondary)" }}><MapPin className="h-4 w-4" />{crew.contacts.address}</div>}
+                    {crew.contacts.workingHours && <div className="inline-flex min-h-12 items-center gap-3 rounded-2xl border px-4 py-3 text-sm" style={{ borderColor: "var(--franchize-border-soft)", color: "var(--franchize-text-secondary)" }}><Clock3 className="h-4 w-4" />{crew.contacts.workingHours}</div>}
+                  </div>
+                  <Link href={`/franchize/${resolvedSlug}/contacts`} className="mt-5 inline-flex items-center gap-2 text-sm font-bold" style={{ color: "var(--franchize-accent-main)" }}>Все способы связи <ArrowRight className="h-4 w-4" /></Link>
+                </section>
+              );
+            case "cta":
+              return (
+                <section key={`cta-${index}`} className="rounded-[2rem] border px-6 py-10 text-center sm:px-10 sm:py-14" style={{ borderColor: "var(--franchize-border-soft)", background: "var(--franchize-bg-card)" }}>
+                  <p className="text-xs font-bold uppercase tracking-[0.2em]" style={{ color: "var(--franchize-accent-main)" }}>Следующий шаг</p>
+                  <h2 className="mx-auto mt-3 max-w-3xl text-3xl font-black sm:text-4xl" style={{ color: "var(--franchize-text-primary)" }}>{section.title || crew.cta.title || "Давай обсудим задачу"}</h2>
+                  <p className="mx-auto mt-3 max-w-2xl text-sm leading-7" style={{ color: "var(--franchize-text-secondary)" }}>{section.subtitle || crew.cta.description}</p>
+                  <div className="mt-7 flex flex-col justify-center gap-3 sm:flex-row">
+                    <button data-lead-modal-open type="button" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl px-6 py-3 text-sm font-bold text-white" style={{ background: `linear-gradient(110deg, ${accent}, ${accentSoft})` }}>Оставить заявку <ArrowRight className="h-4 w-4" /></button>
+                    {ctaHref && <a href={ctaHref} {...(ctaExternal ? { target: "_blank", rel: "noreferrer noopener" } : {})} className="inline-flex min-h-12 items-center justify-center rounded-2xl border px-6 py-3 text-sm font-bold" style={{ borderColor: "var(--franchize-border-soft)", color: "var(--franchize-text-primary)" }}>{crew.cta.buttonLabel || "Подробнее"}</a>}
+                  </div>
+                </section>
+              );
+            default:
+              return null;
+          }
+        })}
+      </div>
+
+      <CrewFooter crew={crew} />
+      <CrewLeadModal
+        slug={resolvedSlug}
+        name={crew.header.brandName}
+        accent={accent}
+        accentSoft={accentSoft}
+        landingPath={`/franchize/${resolvedSlug}/landing`}
+        copy={{
+          eyebrow: profile?.role ? `${profile.role} · ${profile.name || crew.header.brandName}` : crew.header.brandName,
+          title: "Оставить заявку",
+          description: "Оставьте имя и телефон — команда свяжется с вами и поможет разобраться с дальнейшими шагами.",
+          successTitle: "Спасибо! Заявка отправлена",
+          successMessage: "Команда свяжется с вами по указанным контактам.",
+          submitLabel: "Отправить заявку",
+          consentLabel: "Соглашаюсь на обработку персональных данных для связи по моему запросу.",
+          telegramHint: telegramHref ? "Можно также присоединиться к сообществу в Telegram." : "",
+        }}
+      />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
+    </main>
+  );
+}

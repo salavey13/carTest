@@ -274,6 +274,15 @@ export interface FranchizeCrewVM {
   };
   reservationHold: FranchizeReservationHoldVM;
   contentBlocks: FranchizeContentBlocks;
+  /** Public-facing composition config; presentation only, never permissions. */
+  publicLanding?: {
+    template?: string;
+    sections?: Array<{ type: string; enabled?: boolean; title?: string; subtitle?: string; eyebrow?: string; limit?: number; variant?: string; [key: string]: unknown }>;
+  };
+  /** Explicit public leadership profile, independent from crew membership roles. */
+  publicProfile?: { name?: string; role?: string; image?: string; bio?: string };
+  /** Optional one-parent hierarchy declaration stored in crew metadata. */
+  hierarchy?: { kind?: string; parentSlug?: string; childrenEnabled?: boolean };
   reviewsLink?: string;
   cta: CtaBlock;
   // Per-crew UI overrides from metadata.franchize.ui (hydration SQL).
@@ -1132,6 +1141,45 @@ export async function getFranchizeBySlug(slug: string): Promise<FranchizeBySlugR
       // slug gates the vip-bike-only DEFAULT fallbacks (2026-10-18) — a crew
       // without hydrated contentBlocks gets empty arrays, never vip-bike copy.
       contentBlocks: readFranchizeContentBlocks(franchize, crew.slug ?? safeSlug),
+      publicLanding: (() => {
+        const raw = readPath<unknown>(franchize, ["landing"], null);
+        if (!raw || typeof raw !== "object" || Array.isArray(raw)) return undefined;
+        const config = raw as UnknownRecord;
+        const sections = Array.isArray(config.sections)
+          ? config.sections.filter((section): section is UnknownRecord => Boolean(section) && typeof section === "object" && !Array.isArray(section))
+          : [];
+        return {
+          template: typeof config.template === "string" ? config.template : undefined,
+          sections: sections.map((section) => ({
+            ...section,
+            type: typeof section.type === "string" ? section.type : "",
+            enabled: section.enabled !== false,
+          })).filter((section) => section.type),
+        };
+      })(),
+      publicProfile: (() => {
+        const raw = readPath<unknown>(franchize, ["publicProfile"], readPath(franchize, ["director"], readPath(metadata, ["publicProfile"], readPath(metadata, ["reelsLeague", "director"], readPath(metadata, ["reelsLeague", "president"], null)))));
+        if (!raw || typeof raw !== "object" || Array.isArray(raw)) return undefined;
+        const profile = raw as UnknownRecord;
+        const clean = (value: unknown, max: number) => typeof value === "string" ? value.trim().slice(0, max) : undefined;
+        return {
+          name: clean(profile.name, 100),
+          role: clean(profile.role, 120),
+          image: safeCardHref(clean(profile.image, 500) || ""),
+          bio: clean(profile.bio, 1200),
+        };
+      })(),
+      hierarchy: (() => {
+        const raw = readPath<unknown>(franchize, ["hierarchy"], null);
+        if (!raw || typeof raw !== "object" || Array.isArray(raw)) return undefined;
+        const value = raw as UnknownRecord;
+        const parentSlug = typeof value.parentSlug === "string" ? normalizeCrewSlug(value.parentSlug) : "";
+        return {
+          kind: typeof value.kind === "string" ? value.kind.slice(0, 40) : undefined,
+          parentSlug: parentSlug || undefined,
+          childrenEnabled: value.childrenEnabled === true,
+        };
+      })(),
       cta: {
         title: readPath(franchize, ["cta", "title"], "Тест-драйв"),
         description: readPath(franchize, ["cta", "description"], ""),
