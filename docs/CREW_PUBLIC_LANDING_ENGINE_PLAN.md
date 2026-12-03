@@ -250,3 +250,51 @@ A public card is marketing only. Route/action authorization stays in server acti
 2. Add typed public landing view model with public child summaries and normalized section descriptors.
 3. Implement canonical `/landing` route using shared section renderers.
 4. Only then switch `/reels` to the umbrella and expose AI Factory under its child slug.
+
+## Phase 3 progress — reusable editorial sections
+
+The first engine slice now supports metadata-driven `portfolio` / `gallery`, `faq`, `partners` and `reviews` sections alongside the original hero, story, leadership, catalogue, process, capabilities, child directory, community, contacts and CTA sections.
+
+Editorial section arrays are read from the section descriptor itself (`items`, with section-specific aliases such as `projects`, `questions`, `faq`, `partners`, `reviews`, and `testimonials`). This keeps public content explicit and crew-owned. Empty or absent content hides that section; no placeholder testimonials, ratings, partners, portfolio items or guarantees are fabricated. Partner cards may fall back to the crew's already-hydrated `contentBlocks.partnerCards`.
+
+An absent `landing.sections` array is distinct from an explicitly empty array: absent configuration receives the conservative legacy defaults; an empty array or a list where every section is disabled renders no sections. This preserves editorial intent.
+
+Example:
+
+```json
+{
+  "franchize": {
+    "landing": {
+      "template": "crew-public-v1",
+      "sections": [
+        { "type": "hero", "enabled": true },
+        {
+          "type": "portfolio",
+          "enabled": true,
+          "title": "Наши проекты",
+          "items": [
+            { "title": "Проект А", "description": "Краткое описание", "image": "/images/project-a.webp" }
+          ]
+        },
+        {
+          "type": "faq",
+          "enabled": true,
+          "items": [
+            { "question": "Как начать?", "answer": "Оставьте заявку — команда свяжется с вами." }
+          ]
+        },
+        { "type": "partners", "enabled": true },
+        {
+          "type": "reviews",
+          "enabled": true,
+          "items": [
+            { "author": "Имя", "quote": "Текст отзыва", "detail": "Клиент" }
+          ]
+        }
+      ]
+    }
+  }
+}
+```
+
+Only authored review text and explicitly supplied rating labels are rendered; the section does not borrow the rental-review subsystem or infer aggregate scores.
