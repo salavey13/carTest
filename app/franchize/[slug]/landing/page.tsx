@@ -267,7 +267,7 @@ export default async function CrewPublicLandingPage({ params }: LandingPageProps
                         <div className="relative flex h-[78%] w-[78%] items-center justify-center overflow-hidden rounded-[2.5rem] border p-10 shadow-[0_24px_80px_rgba(0,0,0,0.18)] backdrop-blur-xl" style={{ borderColor: "var(--franchize-border-soft)", background: "color-mix(in srgb, var(--franchize-bg-base) 72%, transparent)" }}>
                           <PublicImage src={crew.header.logoUrl} alt={crew.header.brandName} className="max-h-full w-full object-contain drop-shadow-2xl" />
                         </div>
-                        <span className="absolute bottom-[2%] right-[2%] rounded-full border px-4 py-2 text-[10px] font-black uppercase tracking-[0.22em] backdrop-blur-xl" style={{ borderColor: "var(--franchize-border-soft)", color: "var(--franchize-text-secondary)", background: "var(--franchize-bg-card)" }}>CREW · {resolvedSlug}</span>
+                        <span className="absolute bottom-[2%] right-[2%] rounded-full border px-4 py-2 text-[10px] font-black uppercase tracking-[0.22em] backdrop-blur-xl" style={{ borderColor: "var(--franchize-border-soft)", color: "var(--franchize-text-secondary)", background: "var(--franchize-bg-card)" }}>CREW · {crew.header.tagline || "Сообщество"}</span>
                       </div>
                     ) : null}
                   </div>
@@ -310,7 +310,7 @@ export default async function CrewPublicLandingPage({ params }: LandingPageProps
                         <p className="mt-5 max-w-sm text-3xl font-black leading-[1.02] tracking-[-0.045em] sm:text-4xl" style={{ color: "var(--franchize-text-primary)", textWrap: "balance" }}>{crew.header.brandName}</p>
                         <div className="mt-6 flex items-center gap-3">
                           <span className="h-px w-10" style={{ background: accent }} />
-                          <span className="text-[10px] font-bold uppercase tracking-[0.18em]" style={{ color: "var(--franchize-text-secondary)" }}>{resolvedSlug}</span>
+                          <span className="text-[10px] font-bold uppercase tracking-[0.18em]" style={{ color: "var(--franchize-text-secondary)" }}>{crew.header.tagline || "Сообщество"}</span>
                         </div>
                       </div>
                       <div className="max-w-3xl">
