@@ -11,9 +11,15 @@ describe("public crew landing section registry", () => {
   const page = read("app/franchize/[slug]/landing/page.tsx");
   const runtime = read("app/franchize/actions-runtime.ts");
   const css = read("app/globals.css");
+  const motion = read("components/landings/CrewLandingMotion.tsx");
+  const restBreak = read("components/landings/RestBreak.tsx");
+  const legacyRedirect = read("app/reels/legacy-redirect.ts");
+  const reelsRoute = read("app/reels/page.tsx");
+  const aiFactoryRoute = read("app/reels/ai-factory/page.tsx");
+  const supabaseConfig = read("supabase/config.toml");
 
   it("renders the reusable editorial sections from explicitly configured public content", () => {
-    for (const section of ["portfolio", "gallery", "faq", "partners", "reviews"]) {
+    for (const section of ["portfolio", "gallery", "faq", "partners", "reviews", "rest-break", "interlude"]) {
       expect(page).toContain(`case "${section}"`);
     }
     expect(page).toContain('publicSectionItems(section, ["items", "projects", "gallery"])');
@@ -34,11 +40,44 @@ describe("public crew landing section registry", () => {
     expect(page).toContain("const partners = hasPartnerConfig ? configuredPartners");
     expect(page).toContain("group relative isolate overflow-hidden rounded-[2rem]");
     expect(page).toContain("hover:-translate-y-2");
+    expect(page).toContain("const image = safeCardHref(publicText(asPublicRecord(section), [\"src\", \"image\", \"imageUrl\"], 500))");
+    expect(page).toContain("const rawHeroImage = safeCardHref(publicText(asPublicRecord(section), [\"backgroundImage\", \"image\", \"imageUrl\"], 500))");
+    expect(page).toContain("const heroImage = rawHeroImage && rawHeroImage.startsWith(\"/\")");
+    expect(page).toContain("backgroundImage");
+    expect(page).toContain("image.startsWith(\"//\") || image.includes(\"..\")");
+    expect(page).toContain("case \"rest-break\":");
+    expect(page).toContain("linear-gradient(155deg, var(--franchize-bg-card)");
+    expect(page).toContain("CAPABILITY /");
+    expect(page).toContain('case "community":');
+    expect(page).toContain('case "cta":');
+    expect(page).toContain("Следующий шаг");
+    expect(page).toContain("shadow-[0_28px_90px_rgba(0,0,0,0.10)]");
+    expect(page).toContain("linear-gradient(125deg, var(--franchize-bg-card)");
+    expect(page).toContain("<CrewLandingMotion />");
+    expect(page).toContain("data-crew-landing-content");
+    expect(page).toContain('crew.header.tagline || "Сообщество"');
+    expect(motion).toContain("IntersectionObserver");
+    expect(motion).toContain("prefers-reduced-motion");
+    expect(restBreak).toContain("useReducedMotion");
+    expect(restBreak).toContain("color-mix(in srgb, ${bg} 12%, transparent)");
+    expect(css).toContain(".crew-public-landing.landing-motion-ready > div > section[data-landing-reveal]");
+    expect(css).toContain("@media (prefers-reduced-motion: reduce)");
     expect(page).toContain('const accent = "var(--franchize-accent-main, #7c3aed)"');
     expect(page).toContain('rounded-[2rem] border p-5 shadow-[0_24px_80px_rgba(0,0,0,0.08)]');
     expect(page).toContain('const visual = child.directorImage || child.logoUrl');
     expect(page).toContain('"Открыть факультет"');
     expect(css).toContain(".reels-page :is(h1, h2, h3, h4, h5, h6, .heading)");
 
+  });
+
+  it("keeps legacy Reels URLs safe until their crew data is available", () => {
+    expect(supabaseConfig).toContain('sql_paths = ["./seed.sql", "./seeds/reels-league.sql"]');
+    expect(legacyRedirect).toContain("getFranchizeBySlug(slug)");
+    expect(legacyRedirect).toContain("result?.crew?.id");
+    expect(legacyRedirect).toContain('redirect("/reels-orig")');
+    expect(reelsRoute).toContain('redirectLegacyReelsRoute("reels-league")');
+    expect(reelsRoute).toContain('dynamic = "force-dynamic"');
+    expect(aiFactoryRoute).toContain('redirectLegacyReelsRoute("reels-ai-factory")');
+    expect(aiFactoryRoute).toContain('dynamic = "force-dynamic"');
   });
 });

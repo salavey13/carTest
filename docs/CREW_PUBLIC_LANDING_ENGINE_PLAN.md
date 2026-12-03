@@ -1,6 +1,6 @@
 # Crew Public Landing Engine — conversion plan
 
-**Status:** repository + live-data discovery completed; implementation plan and Reels hierarchy seed prepared  
+**Status (2026-12-03):** core public landing engine implemented and merged in PRs #1372–#1375; Reels-specific art direction, legacy-route preservation and redirects are in PR #1376. ESLint + Vitest pass on the current PR head. Release is **blocked pending seed/bootstrap hardening, latest preview verification and review closure**.  
 **Objective:** make each crew's public landing a configurable composition of the same crew domain model, catalogue, reusable sections and feature registry that already power its franchise workspace.
 
 ## Executive decision
@@ -309,3 +309,51 @@ The legacy `/reels` page is intentionally a fixed dark editorial surface. Its he
 ## Phase 4 progress — editorial leadership and faculty cards
 
 The leadership and child-faculty sections now have a stronger editorial treatment: framed portrait panels, accent lighting, clearer role/name hierarchy, image-led faculty cards, planned/live status labels and more deliberate mobile-friendly spacing. All colors continue to use the crew theme tokens. The section remains data-driven: it does not invent portraits, bios or faculty content, and planned entries remain non-clickable.
+
+
+The next visual pass borrows the most reusable part of the bespoke SLY13 / Moto Selection landing language: full-screen photographic rest acts between content sections. The shared renderer now accepts an explicit `rest-break` / `interlude` descriptor with a validated local image path, caption and accent word, rendered through the shared `RestBreak` component. The component uses the crew palette and respects reduced-motion preferences. Story, process and capability sections also received more editorial hierarchy, atmospheric surfaces and responsive spacing without changing the metadata contract or inventing content.
+
+The generated landing content now also borrows the progressive section reveal used by LEORUS and SLY13. A tiny client observer animates only top-level landing sections as they enter view; the ready class is applied only when IntersectionObserver is available, so no-JS browsers never see hidden content. Reduced-motion users receive the fully visible, static layout. The Reels umbrella and AI Factory metadata now each configure a distinct visual interlude using their own local SVG artwork.
+
+Hero sections may now declare a crew-specific local `backgroundImage`. The renderer validates the path and layers the art beneath a palette-aware gradient and the existing grid/glow treatment, preserving heading contrast. The Reels umbrella and AI Factory each use distinct artwork so their generated pages establish different visual identities without separate renderers.
+
+Community and conversion endings now use the same art direction as the custom LEORUS CTA: layered palette-driven glow, fine accent rules, stronger display hierarchy and clear action surfaces. These remain optional, data-driven sections; the shared renderer still uses only configured public Telegram/contact destinations and the existing lead modal.
+
+
+## Current implementation status — 2026-12-03
+
+### Shipped foundation
+
+- [x] Canonical public route `/franchize/[slug]/landing` is implemented and uses the existing crew domain model, theme, header/footer, catalogue view model and lead modal.
+- [x] Metadata-driven sections include hero, story, leadership, services, process, capabilities, child crews, community, contacts, CTA, portfolio/gallery, FAQ, partners, reviews and visual interludes.
+- [x] Public child-crew lookup is driven by `metadata.franchize.hierarchy.parentSlug`; hidden/draft/archived children are excluded. Public leadership metadata is presentation-only and never grants permissions.
+- [x] Crew-specific hero artwork accepts safe local paths only; visual interludes use the shared `RestBreak` component.
+- [x] Progressive section reveals are no-JS safe and reduced-motion safe.
+- [x] Reels League and AI Factory live metadata have distinct hero/interlude artwork and the light/dark REELS palette.
+- [x] Reusable engine foundation and editorial polish are merged in PRs #1372–#1375.
+
+### Reels rollout slice — PR #1376
+
+- [x] Preserve the former Reels landing at `/reels-orig`.
+- [x] Provide `/reels-league-main` as the presentation/demo copy with Дмитрий Белов consistently shown as President of REELS LEAGUE.
+- [x] Configure legacy `/reels` → `/franchize/reels-league/landing` and `/reels/ai-factory` → `/franchize/reels-ai-factory/landing`.
+- [x] Reels umbrella and AI Factory crew rows/configuration are present in the live Supabase project; the seed SQL is idempotent and uses stable crew/service IDs.
+- [x] Earlier PR head `a69b1fd7354ccaf52229667bb273d18579e20f87`: ESLint and Vitest passed; the new redirect guard and regression assertion are now committed and require a fresh CI pass.
+- [x] Added `supabase/seeds/reels-league.sql` after the baseline `seed.sql` in `supabase/config.toml`, so a clean `supabase db reset` provisions both crews before route smoke tests.
+- [x] Added a shared guarded legacy redirect: permanent redirect only when the target crew resolves; missing rows or lookup failures fall back to the preserved `/reels-orig` page.
+- [x] Added a regression assertion covering the reset seed path and both guarded legacy routes.
+- [x] Recorded the landing-engine rollout, test state, release risks and next actions in `docs/THE_FRANCHEEZEPLAN_STATUS.MD`.
+- [ ] Wait for a READY preview of the current head; verify both generated landings, `/reels-orig`, `/reels-league-main`, and both redirects.
+- [ ] Merge only after the latest Codex findings are resolved and the preview is ready; then verify production routes.
+
+### Release checklist and guardrails
+
+1. **Database bootstrap:** `supabase/config.toml` must load the Reels seed after the baseline `seed.sql`. The seed is for clean local/reset environments; production data provisioning remains an explicit Supabase operation and must be verified before enabling permanent redirects on a new project.
+2. **Safe legacy fallback:** permanent redirects are valid only when the canonical crew record exists. Missing data or lookup failure must preserve access to the archived landing.
+3. **Visual QA:** route/HTML checks are not screenshot QA. Still inspect mobile and desktop layouts in both light and dark themes on the latest READY preview.
+4. **Truth and privacy:** no fabricated leadership, testimonials, ratings, guarantees or access promises; public profile metadata is not authorization.
+5. **Regression:** preserve `/franchize/[slug]` catalogue behavior and keep the lead modal, CTA destinations and child-crew visibility rules unchanged.
+
+### Next implementation slice
+
+The seed inclusion, missing-crew redirect fallback and both living-plan updates are now committed on this PR branch. Fresh CI and Codex review are now running against the updated head. Wait for a READY preview; then smoke the canonical and legacy routes, resolve any remaining findings, and merge.

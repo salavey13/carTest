@@ -660,3 +660,13 @@ This root file stays intentionally compact so operators and agents can load it q
 - `notes`: Added rental-host Yandex Metrika integration, first/last-touch Direct attribution, validated callback lead persistence with Telegram forwarding, and a canonical VIP Bike rental allowlist. Paid entry is split into `/franchize/vip-bike?propulsion=electric` and `/franchize/vip-bike?propulsion=petrol`; stale catalog prices, deposits, hourly packages, discounts, equipment prices, and non-SSOT models are excluded from rental mode. Public rental UI no longer uses Unicode emoji and critical controls have 44px touch targets.
 - `next_step`: Run full typecheck/build/tests, deploy a Vercel preview, verify Metrika network calls and one controlled lead delivery, then publish production. Keep the new Direct campaign in exact dry-run state until the required separate approval.
 - `risks`: Metrika goal objects and production Telegram/Supabase environment values require deployed read-back; the Direct apply step remains intentionally blocked until explicit confirmation.
+
+
+### 2026-12-03 — Public crew landing engine + REELS LEAGUE rollout
+
+- `status`: in_progress
+- `updated_at`: 2026-12-03T14:15:00Z
+- `owner`: codex
+- `notes`: Public landing engine foundation and editorial sections are implemented and merged through PRs #1372–#1375. The current PR #1376 preserves the previous Reels page at `/reels-orig`, adds a Dmitry Belov / President-led demo at `/reels-league-main`, and routes legacy Reels URLs to canonical umbrella/faculty landings. Crew-aware hero art, RestBreak interludes, reduced-motion-safe section reveals and stronger CTA/community panels are configured through crew metadata. Supabase reset config now loads the Reels seed after the baseline seed; guarded legacy redirects fall back to `/reels-orig` when target crew data is absent or lookup fails. Regression assertions cover the seed path and both legacy routes. The live Supabase project already contains both crew rows and the landing metadata.
+- `next_step`: Complete CI and current-head Codex review, wait for a READY Vercel preview, inspect both generated landings plus preserved/demo/redirect routes, then merge PR #1376 and verify production.
+- `risks`: A fresh production Supabase project still requires explicit application of the Reels seed before permanent canonical redirects can be considered provisioned. Latest preview and visual QA across mobile/desktop and light/dark remain outstanding; route HTML checks alone are not visual verification.

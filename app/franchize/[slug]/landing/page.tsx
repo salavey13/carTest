@@ -25,6 +25,8 @@ import { crewPaletteWithCssVars } from "../../lib/theme";
 import { safeCardHref } from "../../lib/catalog-cards-shared";
 import { buildFranchizeSectionMetadata, resolveFranchizeSiteUrl, toAbsoluteFranchizeUrl } from "../metadata";
 import { getPublicChildCrews, type PublicChildCrewCard } from "../../server-actions/public-landing";
+import { RestBreak } from "@/components/landings/RestBreak";
+import { CrewLandingMotion } from "@/components/landings/CrewLandingMotion";
 
 interface LandingPageProps {
   params: Promise<{ slug: string }>;
@@ -205,8 +207,9 @@ export default async function CrewPublicLandingPage({ params }: LandingPageProps
   };
 
   return (
-    <main className="min-h-screen overflow-x-clip" style={surface.page}>
+    <main className="crew-public-landing min-h-screen overflow-x-clip" style={surface.page}>
       <ThemeInitializer defaultTheme="dark" />
+      <CrewLandingMotion />
       <DisplayModeProvider initialMode="service">
         <CrewHeader
           crew={crew}
@@ -217,12 +220,18 @@ export default async function CrewPublicLandingPage({ params }: LandingPageProps
         />
       </DisplayModeProvider>
 
-      <div className="mx-auto w-full max-w-7xl px-4 pb-12 pt-6 sm:px-6 lg:px-8">
+      <div data-crew-landing-content className="mx-auto w-full max-w-7xl px-4 pb-12 pt-6 sm:px-6 lg:px-8">
         {sections.map((section, index) => {
           switch (section.type) {
-            case "hero":
+            case "hero": {
+              const rawHeroImage = safeCardHref(publicText(asPublicRecord(section), ["backgroundImage", "image", "imageUrl"], 500));
+              const heroImage = rawHeroImage && rawHeroImage.startsWith("/") && !rawHeroImage.startsWith("//") && !rawHeroImage.includes("..") ? rawHeroImage : "";
               return (
                 <section key={`hero-${index}`} className="group relative isolate overflow-hidden rounded-[2rem] border px-5 py-12 shadow-[0_24px_90px_rgba(0,0,0,0.10)] sm:px-10 sm:py-16 lg:px-14 lg:py-20" style={{ borderColor: "var(--franchize-border-soft)", background: "linear-gradient(135deg, var(--franchize-bg-card) 0%, color-mix(in srgb, var(--franchize-bg-card) 88%, var(--franchize-accent-main)) 58%, var(--franchize-bg-base) 100%)" }}>
+                  {heroImage && <>
+                    <PublicImage src={heroImage} alt="" className="absolute inset-0 h-full w-full object-cover opacity-30 transition duration-700 group-hover:scale-[1.02]" />
+                    <div className="pointer-events-none absolute inset-0" style={{ background: "linear-gradient(90deg, var(--franchize-bg-card) 0%, color-mix(in srgb, var(--franchize-bg-card) 90%, transparent) 48%, color-mix(in srgb, var(--franchize-bg-base) 52%, transparent) 100%)" }} />
+                  </>}
                   <div className="pointer-events-none absolute inset-0 opacity-[0.22]" style={{ backgroundImage: "linear-gradient(to right, var(--franchize-border-soft) 1px, transparent 1px), linear-gradient(to bottom, var(--franchize-border-soft) 1px, transparent 1px)", backgroundSize: "42px 42px", maskImage: "linear-gradient(115deg, black, transparent 78%)" }} />
                   <div className="pointer-events-none absolute -right-24 -top-28 h-96 w-96 rounded-full opacity-25 blur-[90px] transition duration-700 group-hover:opacity-40" style={{ background: accent }} />
                   <div className="pointer-events-none absolute -bottom-36 left-[28%] h-80 w-80 rounded-full opacity-15 blur-[90px]" style={{ background: accentSoft }} />
@@ -258,18 +267,58 @@ export default async function CrewPublicLandingPage({ params }: LandingPageProps
                         <div className="relative flex h-[78%] w-[78%] items-center justify-center overflow-hidden rounded-[2.5rem] border p-10 shadow-[0_24px_80px_rgba(0,0,0,0.18)] backdrop-blur-xl" style={{ borderColor: "var(--franchize-border-soft)", background: "color-mix(in srgb, var(--franchize-bg-base) 72%, transparent)" }}>
                           <PublicImage src={crew.header.logoUrl} alt={crew.header.brandName} className="max-h-full w-full object-contain drop-shadow-2xl" />
                         </div>
-                        <span className="absolute bottom-[2%] right-[2%] rounded-full border px-4 py-2 text-[10px] font-black uppercase tracking-[0.22em] backdrop-blur-xl" style={{ borderColor: "var(--franchize-border-soft)", color: "var(--franchize-text-secondary)", background: "var(--franchize-bg-card)" }}>CREW · {resolvedSlug}</span>
+                        <span className="absolute bottom-[2%] right-[2%] rounded-full border px-4 py-2 text-[10px] font-black uppercase tracking-[0.22em] backdrop-blur-xl" style={{ borderColor: "var(--franchize-border-soft)", color: "var(--franchize-text-secondary)", background: "var(--franchize-bg-card)" }}>CREW · {crew.header.tagline || "Сообщество"}</span>
                       </div>
                     ) : null}
                   </div>
                 </section>
               );
+            }
+            case "rest-break":
+            case "interlude": {
+              const image = safeCardHref(publicText(asPublicRecord(section), ["src", "image", "imageUrl"], 500));
+              // Rest-break media is intentionally local-only: no arbitrary remote image hosts.
+              if (!image || !image.startsWith("/") || image.startsWith("//") || image.includes("..")) return null;
+              return (
+                <RestBreak
+                  key={`rest-break-${index}`}
+                  src={image}
+                  kicker={section.eyebrow || crew.header.brandName}
+                  title={section.title || "История продолжается"}
+                  accentWord={publicText(asPublicRecord(section), ["accentWord"], 80) || undefined}
+                  note={section.subtitle}
+                  bg="var(--franchize-bg-base, #ffffff)"
+                  accent="var(--franchize-accent-main, #7c3aed)"
+                  textPrimary="var(--franchize-text-primary, #171717)"
+                  textSecondary="var(--franchize-text-secondary, #525252)"
+                  imageOpacity={Number(section.opacity) > 0 && Number(section.opacity) <= 1 ? Number(section.opacity) : 0.88}
+                  className="my-5 rounded-[2rem] border shadow-[0_28px_90px_rgba(0,0,0,0.12)]"
+                />
+              );
+            }
             case "story":
             case "about":
               if (!crew.description && !section.subtitle) return null;
               return (
-                <section key={`story-${index}`} className="py-14 sm:py-20">
-                  <SectionHeading eyebrow={section.eyebrow || "О команде"} title={sectionTitle(section, "Здесь начинается наша история")} subtitle={section.subtitle || crew.description} />
+                <section key={`story-${index}`} className="py-10 sm:py-16">
+                  <div className="relative isolate overflow-hidden rounded-[2rem] border px-6 py-8 shadow-[0_24px_80px_rgba(0,0,0,0.07)] sm:px-10 sm:py-12 lg:px-14" style={{ borderColor: "var(--franchize-border-soft)", background: "linear-gradient(125deg, var(--franchize-bg-card), color-mix(in srgb, var(--franchize-bg-card) 82%, var(--franchize-accent-main)))" }}>
+                    <div className="pointer-events-none absolute -right-20 -top-28 h-80 w-80 rounded-full opacity-15 blur-[90px]" style={{ background: accent }} />
+                    <div className="pointer-events-none absolute inset-y-8 left-0 w-1 rounded-r-full" style={{ background: `linear-gradient(180deg, transparent, ${accent}, transparent)` }} />
+                    <div className="relative grid items-start gap-8 lg:grid-cols-[.72fr_1.28fr] lg:gap-14">
+                      <div>
+                        <p className="text-[10px] font-black uppercase tracking-[0.24em]" style={{ color: "var(--franchize-accent-main)" }}>{section.eyebrow || "О команде"} <span className="opacity-50">/ 01</span></p>
+                        <p className="mt-5 max-w-sm text-3xl font-black leading-[1.02] tracking-[-0.045em] sm:text-4xl" style={{ color: "var(--franchize-text-primary)", textWrap: "balance" }}>{crew.header.brandName}</p>
+                        <div className="mt-6 flex items-center gap-3">
+                          <span className="h-px w-10" style={{ background: accent }} />
+                          <span className="text-[10px] font-bold uppercase tracking-[0.18em]" style={{ color: "var(--franchize-text-secondary)" }}>{crew.header.tagline || "Сообщество"}</span>
+                        </div>
+                      </div>
+                      <div className="max-w-3xl">
+                        <h2 className="text-2xl font-black tracking-[-0.035em] sm:text-3xl lg:text-4xl" style={{ color: "var(--franchize-text-primary)", textWrap: "balance" }}>{sectionTitle(section, "Здесь начинается наша история")}</h2>
+                        <p className="mt-5 whitespace-pre-line text-base leading-8 sm:text-lg" style={{ color: "var(--franchize-text-secondary)", textWrap: "pretty" }}>{section.subtitle || crew.description}</p>
+                      </div>
+                    </div>
+                  </div>
                 </section>
               );
             case "director":
@@ -331,20 +380,39 @@ export default async function CrewPublicLandingPage({ params }: LandingPageProps
             case "process":
               if (!steps.length) return null;
               return (
-                <section key={`process-${index}`} className="py-14 sm:py-20">
+                <section key={`process-${index}`} className="py-10 sm:py-16">
                   <SectionHeading eyebrow={section.eyebrow || "Понятный путь"} title={sectionTitle(section, "Как всё устроено")} subtitle={section.subtitle} />
-                  <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                    {steps.map((step, stepIndex) => <article key={`${step.title}-${stepIndex}`} className="rounded-2xl border p-5" style={{ borderColor: "var(--franchize-border-soft)", background: "var(--franchize-bg-card)" }}><span className="text-xs font-black" style={{ color: "var(--franchize-accent-main)" }}>0{stepIndex + 1}</span><h3 className="mt-4 font-bold" style={{ color: "var(--franchize-text-primary)" }}>{step.title}</h3><p className="mt-2 text-sm leading-6" style={{ color: "var(--franchize-text-secondary)" }}>{step.text}</p></article>)}
+                  <div className="relative mt-9 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                    <div className="pointer-events-none absolute left-8 right-8 top-7 hidden h-px lg:block" style={{ background: "linear-gradient(90deg, var(--franchize-accent-main), var(--franchize-border-soft) 72%, transparent)" }} />
+                    {steps.map((step, stepIndex) => (
+                      <article key={`${step.title}-${stepIndex}`} className="group relative isolate overflow-hidden rounded-[1.6rem] border p-6 transition duration-500 hover:-translate-y-1 hover:shadow-[0_22px_55px_rgba(0,0,0,0.10)] sm:p-7" style={{ borderColor: "var(--franchize-border-soft)", background: "linear-gradient(155deg, var(--franchize-bg-card), color-mix(in srgb, var(--franchize-bg-base) 82%, var(--franchize-accent-main)))" }}>
+                        <div className="absolute inset-x-0 top-0 h-1 opacity-70 transition group-hover:opacity-100" style={{ background: `linear-gradient(90deg, ${accent}, transparent)` }} />
+                        <span className="absolute -right-1 -top-4 text-7xl font-black tracking-[-0.08em] opacity-[0.07]" style={{ color: "var(--franchize-accent-main)" }}>0{stepIndex + 1}</span>
+                        <span className="relative grid h-11 w-11 place-items-center rounded-2xl border text-sm font-black shadow-sm" style={{ borderColor: "var(--franchize-border-soft)", color: "var(--franchize-accent-main)", background: "var(--franchize-bg-base)" }}>0{stepIndex + 1}</span>
+                        <h3 className="relative mt-7 text-lg font-extrabold tracking-tight" style={{ color: "var(--franchize-text-primary)" }}>{step.title}</h3>
+                        <p className="relative mt-3 text-sm leading-7" style={{ color: "var(--franchize-text-secondary)" }}>{step.text}</p>
+                      </article>
+                    ))}
                   </div>
                 </section>
               );
             case "capabilities":
               if (!capabilities.length) return null;
               return (
-                <section key={`capabilities-${index}`} className="py-14 sm:py-20">
+                <section key={`capabilities-${index}`} className="py-10 sm:py-16">
                   <SectionHeading eyebrow={section.eyebrow || "Что мы умеем"} title={sectionTitle(section, "Возможности команды")} subtitle={section.subtitle} />
-                  <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                    {capabilities.map((item, capabilityIndex) => <article key={`${item.title}-${capabilityIndex}`} className="rounded-2xl border p-5" style={{ borderColor: "var(--franchize-border-soft)", background: "var(--franchize-bg-card)" }}><CheckCircle2 className="h-5 w-5" style={{ color: "var(--franchize-accent-main)" }} /><h3 className="mt-4 font-bold" style={{ color: "var(--franchize-text-primary)" }}>{item.title}</h3><p className="mt-2 text-sm leading-6" style={{ color: "var(--franchize-text-secondary)" }}>{item.text}</p></article>)}
+                  <div className="mt-9 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                    {capabilities.map((item, capabilityIndex) => (
+                      <article key={`${item.title}-${capabilityIndex}`} className="group relative isolate overflow-hidden rounded-[1.6rem] border p-6 transition duration-500 hover:-translate-y-1 hover:shadow-[0_22px_55px_rgba(0,0,0,0.10)] sm:p-7" style={{ borderColor: "var(--franchize-border-soft)", background: "linear-gradient(145deg, var(--franchize-bg-card), color-mix(in srgb, var(--franchize-bg-card) 86%, var(--franchize-accent-main)))" }}>
+                        <div className="pointer-events-none absolute -right-12 -top-14 h-36 w-36 rounded-full opacity-0 blur-3xl transition duration-500 group-hover:opacity-25" style={{ background: accent }} />
+                        <div className="relative flex items-center justify-between gap-3">
+                          <span className="grid h-11 w-11 place-items-center rounded-2xl" style={{ color: "var(--franchize-accent-main)", background: "color-mix(in srgb, var(--franchize-accent-main) 12%, var(--franchize-bg-base))" }}><CheckCircle2 className="h-5 w-5" /></span>
+                          <span className="text-[10px] font-black tracking-[0.2em] opacity-35" style={{ color: "var(--franchize-text-secondary)" }}>CAPABILITY / {String(capabilityIndex + 1).padStart(2,"0")}</span>
+                        </div>
+                        <h3 className="relative mt-7 text-lg font-extrabold tracking-tight" style={{ color: "var(--franchize-text-primary)" }}>{item.title}</h3>
+                        <p className="relative mt-3 text-sm leading-7" style={{ color: "var(--franchize-text-secondary)" }}>{item.text}</p>
+                      </article>
+                    ))}
                   </div>
                 </section>
               );
@@ -474,8 +542,20 @@ export default async function CrewPublicLandingPage({ params }: LandingPageProps
             case "community":
               if (!crew.contacts.telegram && !crew.contacts.telegramBotUsername) return null;
               return (
-                <section key={`community-${index}`} className="rounded-[2rem] border px-6 py-10 sm:px-10" style={{ borderColor: "var(--franchize-border-soft)", background: "var(--franchize-bg-card)" }}>
-                  <div className="max-w-3xl"><p className="text-xs font-bold uppercase tracking-widest" style={{ color: "var(--franchize-accent-main)" }}>Сообщество</p><h2 className="mt-3 text-3xl font-black" style={{ color: "var(--franchize-text-primary)" }}>{sectionTitle(section, "Будем на связи")}</h2><p className="mt-3 text-sm leading-7" style={{ color: "var(--franchize-text-secondary)" }}>{section.subtitle || "Задавай вопросы, знакомься с командой и следи за новостями."}</p><a href={telegramHref} target="_blank" rel="noreferrer noopener" className="mt-6 inline-flex min-h-12 items-center gap-2 rounded-xl px-5 py-3 text-sm font-bold text-white" style={{ background: accent }}><MessageCircle className="h-4 w-4" /> Открыть Telegram <ArrowUpRight className="h-4 w-4" /></a></div>
+                <section key={`community-${index}`} className="group relative isolate overflow-hidden rounded-[2rem] border px-6 py-8 shadow-[0_20px_70px_rgba(0,0,0,0.07)] sm:px-10 sm:py-10" style={{ borderColor: "var(--franchize-border-soft)", background: "linear-gradient(115deg, var(--franchize-bg-card), color-mix(in srgb, var(--franchize-bg-card) 78%, var(--franchize-accent-main)))" }}>
+                  <div className="pointer-events-none absolute -right-20 -top-24 h-72 w-72 rounded-full opacity-15 blur-[85px] transition group-hover:opacity-30" style={{ background: accent }} />
+                  <div className="pointer-events-none absolute inset-x-8 top-0 h-px" style={{ background: `linear-gradient(90deg, transparent, ${accent}, transparent)` }} />
+                  <div className="relative grid items-center gap-7 md:grid-cols-[1fr_auto]">
+                    <div className="max-w-3xl">
+                      <p className="text-[10px] font-black uppercase tracking-[0.24em]" style={{ color: "var(--franchize-accent-main)" }}>{section.eyebrow || "Сообщество · На связи"}</p>
+                      <h2 className="mt-3 text-3xl font-black tracking-[-0.04em] sm:text-4xl" style={{ color: "var(--franchize-text-primary)", textWrap: "balance" }}>{sectionTitle(section, "Будем на связи")}</h2>
+                      <p className="mt-3 text-sm leading-7 sm:text-base" style={{ color: "var(--franchize-text-secondary)" }}>{section.subtitle || "Задавай вопросы, знакомься с командой и следи за новостями."}</p>
+                    </div>
+                    <a href={telegramHref} target="_blank" rel="noreferrer noopener" className="inline-flex min-h-14 items-center justify-center gap-3 rounded-2xl px-6 py-4 text-sm font-extrabold text-white shadow-lg transition hover:-translate-y-1 hover:shadow-xl" style={{ background: `linear-gradient(110deg, ${accent}, ${accentSoft})` }}>
+                      <span className="grid h-9 w-9 place-items-center rounded-xl border border-white/20 bg-white/10"><MessageCircle className="h-4 w-4" /></span>
+                      Открыть Telegram <ArrowUpRight className="h-4 w-4" />
+                    </a>
+                  </div>
                 </section>
               );
             case "contacts":
@@ -495,13 +575,18 @@ export default async function CrewPublicLandingPage({ params }: LandingPageProps
               );
             case "cta":
               return (
-                <section key={`cta-${index}`} className="rounded-[2rem] border px-6 py-10 text-center sm:px-10 sm:py-14" style={{ borderColor: "var(--franchize-border-soft)", background: "var(--franchize-bg-card)" }}>
-                  <p className="text-xs font-bold uppercase tracking-[0.2em]" style={{ color: "var(--franchize-accent-main)" }}>Следующий шаг</p>
-                  <h2 className="mx-auto mt-3 max-w-3xl text-3xl font-black sm:text-4xl" style={{ color: "var(--franchize-text-primary)" }}>{section.title || crew.cta.title || "Давай обсудим задачу"}</h2>
-                  <p className="mx-auto mt-3 max-w-2xl text-sm leading-7" style={{ color: "var(--franchize-text-secondary)" }}>{section.subtitle || crew.cta.description}</p>
-                  <div className="mt-7 flex flex-col justify-center gap-3 sm:flex-row">
-                    <button data-lead-modal-open type="button" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl px-6 py-3 text-sm font-bold text-white" style={{ background: `linear-gradient(110deg, ${accent}, ${accentSoft})` }}>Оставить заявку <ArrowRight className="h-4 w-4" /></button>
-                    {ctaHref && <a href={ctaHref} {...(ctaExternal ? { target: "_blank", rel: "noreferrer noopener" } : {})} className="inline-flex min-h-12 items-center justify-center rounded-2xl border px-6 py-3 text-sm font-bold" style={{ borderColor: "var(--franchize-border-soft)", color: "var(--franchize-text-primary)" }}>{crew.cta.buttonLabel || "Подробнее"}</a>}
+                <section key={`cta-${index}`} className="group relative isolate overflow-hidden rounded-[2rem] border px-6 py-12 text-center shadow-[0_28px_90px_rgba(0,0,0,0.10)] sm:px-10 sm:py-16 lg:py-20" style={{ borderColor: "var(--franchize-border-soft)", background: "linear-gradient(125deg, var(--franchize-bg-card), color-mix(in srgb, var(--franchize-bg-card) 76%, var(--franchize-accent-main)) 58%, var(--franchize-bg-base))" }}>
+                  <div className="pointer-events-none absolute -left-24 -top-28 h-80 w-80 rounded-full opacity-15 blur-[95px] transition duration-700 group-hover:opacity-30" style={{ background: accent }} />
+                  <div className="pointer-events-none absolute -bottom-36 -right-20 h-96 w-96 rounded-full opacity-15 blur-[100px]" style={{ background: accentSoft }} />
+                  <div className="pointer-events-none absolute inset-x-10 top-0 h-px" style={{ background: `linear-gradient(90deg, transparent, ${accent}, transparent)` }} />
+                  <div className="relative mx-auto max-w-4xl">
+                    <p className="inline-flex items-center gap-2 rounded-full border px-4 py-2 text-[10px] font-black uppercase tracking-[0.22em] backdrop-blur-md" style={{ borderColor: "var(--franchize-border-soft)", color: "var(--franchize-accent-main)", background: "color-mix(in srgb, var(--franchize-bg-base) 72%, transparent)" }}><Sparkles className="h-3.5 w-3.5" /> {section.eyebrow || "Следующий шаг"}</p>
+                    <h2 className="mx-auto mt-6 max-w-4xl text-3xl font-black leading-[1.02] tracking-[-0.045em] sm:text-5xl lg:text-6xl" style={{ color: "var(--franchize-text-primary)", textWrap: "balance" }}>{section.title || crew.cta.title || "Давай обсудим задачу"}</h2>
+                    <p className="mx-auto mt-5 max-w-2xl text-sm leading-7 sm:text-base sm:leading-8" style={{ color: "var(--franchize-text-secondary)", textWrap: "pretty" }}>{section.subtitle || crew.cta.description}</p>
+                    <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+                      <button data-lead-modal-open type="button" className="inline-flex min-h-14 items-center justify-center gap-2 rounded-2xl px-7 py-4 text-sm font-extrabold text-white shadow-xl transition hover:-translate-y-1 hover:shadow-2xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4" style={{ background: `linear-gradient(110deg, ${accent}, ${accentSoft})` }}>Оставить заявку <ArrowRight className="h-4 w-4" /></button>
+                      {ctaHref && <a href={ctaHref} {...(ctaExternal ? { target: "_blank", rel: "noreferrer noopener" } : {})} className="inline-flex min-h-14 items-center justify-center rounded-2xl border px-7 py-4 text-sm font-bold backdrop-blur-md transition hover:-translate-y-0.5" style={{ borderColor: "var(--franchize-border-soft)", color: "var(--franchize-text-primary)", background: "color-mix(in srgb, var(--franchize-bg-base) 42%, transparent)" }}>{crew.cta.buttonLabel || "Подробнее"}</a>}
+                    </div>
                   </div>
                 </section>
               );

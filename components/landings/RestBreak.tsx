@@ -19,7 +19,7 @@
  */
 import Image from "next/image";
 import { useRef } from "react";
-import { motion, useScroll, useTransform } from "framer-motion";
+import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 
 export interface RestBreakProps {
   src: string;
@@ -56,8 +56,10 @@ export function RestBreak({
   titleClass,
 }: RestBreakProps) {
   const ref = useRef<HTMLElement>(null);
+  const prefersReducedMotion = useReducedMotion();
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
   const y = useTransform(scrollYProgress, [0, 1], ["-9%", "9%"]);
+  const imageY = prefersReducedMotion ? "0%" : y;
 
   return (
     <section
@@ -68,7 +70,7 @@ export function RestBreak({
     >
       {/* parallax picture — -inset-y gives the transform headroom */}
       <div className="absolute inset-0 overflow-hidden" aria-hidden>
-        <motion.div style={{ y }} className="absolute -inset-y-[10%] inset-x-0">
+        <motion.div style={{ y: imageY }} className="absolute -inset-y-[10%] inset-x-0">
           <Image
             src={src}
             alt=""
@@ -82,13 +84,13 @@ export function RestBreak({
         <div
           className="absolute inset-0"
           style={{
-            background: `linear-gradient(to bottom, ${bg} 0%, ${bg}14 20%, ${bg}14 70%, ${bg} 100%)`,
+            background: `linear-gradient(to bottom, ${bg} 0%, color-mix(in srgb, ${bg} 12%, transparent) 20%, color-mix(in srgb, ${bg} 12%, transparent) 70%, ${bg} 100%)`,
           }}
         />
         {/* soft accent glow for depth (same recipe as sly13 rest acts) */}
         <div
           className="absolute inset-0"
-          style={{ background: `radial-gradient(46% 52% at 16% 42%, ${accent}12 0%, transparent 70%)` }}
+          style={{ background: `radial-gradient(46% 52% at 16% 42%, color-mix(in srgb, ${accent} 7%, transparent) 0%, transparent 70%)` }}
         />
       </div>
       <div className="relative z-10 mx-auto w-full max-w-7xl px-4 pb-14 sm:px-6 sm:pb-20">
