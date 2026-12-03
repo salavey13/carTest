@@ -29,5 +29,7 @@ describe("public crew landing section registry", () => {
   it("sanitizes public image and link destinations before rendering", () => {
     expect(page).toContain("safeCardHref(publicText(project, [\"image\", \"imageUrl\", \"src\"], 500))");
     expect(page).toContain("return safeCardHref(record.href ?? record.url ?? record.link)");
+    expect(page).toContain("const hasPartnerConfig = Array.isArray(section.items) || Array.isArray(section.partners)");
+    expect(page).toContain("const partners = hasPartnerConfig ? configuredPartners");
   });
 });
