@@ -1169,7 +1169,7 @@ async function handleGenericCallback(request: NextRequest) {
         leadKey: normalizePhoneDigits(normalizedPhone),
         name: safeName,
         phone: normalizedPhone,
-        bikeTitle: bikeTitle || null,
+        bikeTitle: safeBikeTitle,
         message: [
           `Источник: ${safeFormSource || "веб-сайт"} · ${new Date().toLocaleString("ru-RU")}`,
           quizSummary ? `Данные заявки:\\n${quizSummary}` : "",
