@@ -1023,6 +1023,15 @@ async function handleVipBikeRentalCallback(request: NextRequest) {
  * Legacy shared callback endpoint used by non-rental crews and by sale/service
  * flows. Keep this contract separate from the stricter VIP BIKE rental handler.
  */
+function safeQuizVehicle(value: unknown): boolean {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+  const record = value as Record<string, unknown>;
+  return (
+    typeof record.vehicle_make === "string" && record.vehicle_make.trim().length >= 1 &&
+    typeof record.vehicle_model === "string" && record.vehicle_model.trim().length >= 1
+  );
+}
+
 async function handleGenericCallback(request: NextRequest) {
   try {
     const body = await request.json();
@@ -1035,14 +1044,34 @@ async function handleGenericCallback(request: NextRequest) {
       );
     }
 
-    if (slug === "technoliga" && consent !== true) {
-      return NextResponse.json(
-        { success: false, error: "Consent is required" },
-        { status: 400 },
+    if (slug === "technoliga") {
+      if (consent !== true) {
+        return NextResponse.json(
+          { success: false, error: "Consent is required" },
+          { status: 400 },
+        );
+      }
+      if (typeof name !== "string" || name.trim().length < 2 || typeof phone !== "string") {
+        return NextResponse.json(
+          { success: false, error: "Укажите имя и корректный телефон" },
+          { status: 400 },
+        );
+      }
+      const localLimit = enforceRateLimit(
+        `technoliga-callback:${clientIpFromRequest(request)}`,
+        3,
+        60_000,
       );
+      if (!localLimit.allowed) return rateLimitResponse(localLimit.retryAfterSeconds);
     }
 
     const normalizedPhone = normalizePhone(phone) || phone.replace(/[^\d+]/g, "");
+    if (slug === "technoliga" && (!/^\+[1-9]\d{9,14}$/.test(normalizedPhone) || !safeQuizVehicle(quiz))) {
+      return NextResponse.json(
+        { success: false, error: "Проверьте телефон и данные автомобиля" },
+        { status: 400 },
+      );
+    }
     const userId = normalizedPhone;
     const safeQuiz: Record<string, string | number | boolean | null> = {};
     if (quiz && typeof quiz === "object" && !Array.isArray(quiz)) {
