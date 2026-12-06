@@ -133,7 +133,7 @@ values (
         'columns', jsonb_build_array(
           jsonb_build_object('title','Связаться','items',jsonb_build_array(
             jsonb_build_object('type','phone','label','+7 (920) 033-63-33','href','tel:+79200336333'),
-            jsonb_build_object('type','phone','label','423-60-77','href','tel:+78314236077'),
+            jsonb_build_object('type','text','label','423-60-77'),
             jsonb_build_object('type','link','label','Подобрать обработку','href','/technoliga/app')
           ))
         )
@@ -205,6 +205,22 @@ set metadata = jsonb_set(
     {"q":"Это присадка?","a":"В материалах компании подчёркивается, что ГТМ — не обычная присадка. Запросите техническую документацию и регламент применения."},
     {"q":"Есть ли гарантия?","a":"В исходном предложении указана гарантия 50 000 км. Письменные условия и исключения необходимо согласовать до начала работ."},
     {"q":"Сколько стоит?","a":"Стоимость рассчитывается по автомобилю и выбранному регламенту. Оставьте заявку для консультации и расчёта."}
+  ]'::jsonb,
+  true
+),
+updated_at = now()
+where c.slug = 'technoliga';
+
+update public.crews c
+set metadata = jsonb_set(
+  coalesce(c.metadata, '{}'::jsonb),
+  '{franchize,footer,columns}',
+  '[
+    {"title":"Связаться","items":[
+      {"type":"phone","label":"+7 (920) 033-63-33","href":"tel:+79200336333"},
+      {"type":"text","label":"423-60-77"},
+      {"type":"link","label":"Подобрать обработку","href":"/technoliga/app"}
+    ]}
   ]'::jsonb,
   true
 ),
