@@ -83,6 +83,8 @@ describe("public crew landing section registry", () => {
     const hydration = read("docs/crewDocs/technoliga-hydration-2026-12-06.sql");
     const technoligaPage = read("app/technoliga/page.tsx");
     const landingRoute = read("app/franchize/[slug]/landing/page.tsx");
+    const catalogPage = read("app/franchize/[slug]/page.tsx");
+    const catalogUtils = read("app/franchize/lib/catalog-utils.ts");
 
     expect(seed).toContain("technoliga-svc-engine");
     expect(seed).toContain("technoliga-svc-transmission");
@@ -94,6 +96,8 @@ describe("public crew landing section registry", () => {
     expect(landingRoute).toContain('if (slug === "technoliga") redirect("/technoliga")');
     expect(landingRoute).toContain('canonicalPath: slug === "technoliga" ? "/technoliga" : undefined');
     expect(page).toContain('href={`/franchize/${resolvedSlug}`}');
+    expect(catalogPage).toContain("initialMode={firstNonEmptyCatalogMode(items)}");
+    expect(catalogUtils).toContain('if (items.some(hasServicePrice)) return "service"');
     expect(hydration).not.toContain("/technoliga/app");
     expect(seed).not.toContain("/technoliga/app");
     expect(page).toContain("const sectionCtaHref = rawSectionCtaHref.startsWith");
