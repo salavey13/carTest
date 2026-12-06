@@ -8,7 +8,7 @@ const repo = join(here, "..", "..");
 const read = (path: string) => readFileSync(join(repo, path), "utf8");
 
 describe("public crew landing section registry", () => {
-  const page = read("app/franchize/[slug]/landing/page.tsx");
+  const page = read("app/franchize/[slug]/landing/CrewPublicLanding.tsx");
   const runtime = read("app/franchize/actions-runtime.ts");
   const css = read("app/globals.css");
   const motion = read("components/landings/CrewLandingMotion.tsx");
@@ -90,10 +90,10 @@ describe("public crew landing section registry", () => {
     expect(hydration).toContain("'Стоимость после оценки'");
     expect(hydration).toContain("daily_price");
     expect(hydration).toContain("gtm-complex");
-    expect(technoligaPage).toContain("CrewPublicLandingContent");
+    expect(technoligaPage).toContain("CrewPublicLanding");
     expect(landingRoute).toContain('if (slug === "technoliga") redirect("/technoliga")');
     expect(landingRoute).toContain('pathSuffix: slug === "technoliga" ? "" : "/landing"');
-    expect(landingRoute).toContain('href={`/franchize/${resolvedSlug}`}');
+    expect(page).toContain('href={`/franchize/${resolvedSlug}`}');
     expect(hydration).not.toContain("/technoliga/app");
     expect(seed).not.toContain("/technoliga/app");
     expect(page).toContain("const sectionCtaHref = rawSectionCtaHref.startsWith");
