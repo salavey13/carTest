@@ -51,6 +51,22 @@ where c.slug = 'technoliga';
 
 update public.crews c
 set metadata = jsonb_set(
+  coalesce(c.metadata, '{}'::jsonb),
+  '{franchize,footer,columns}',
+  '[
+    {"title":"Связаться","items":[
+      {"type":"phone","label":"+7 (920) 033-63-33","href":"tel:+79200336333"},
+      {"type":"text","label":"423-60-77"},
+      {"type":"link","label":"Подобрать обработку","href":"/technoliga/app"}
+    ]}
+  ]'::jsonb,
+  true
+),
+updated_at = now()
+where c.slug = 'technoliga';
+
+update public.crews c
+set metadata = jsonb_set(
   jsonb_set(
     coalesce(c.metadata, '{}'::jsonb),
     '{franchize,contentBlocks,aboutWorkSteps}',
