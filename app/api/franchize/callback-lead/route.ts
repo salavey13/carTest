@@ -1092,7 +1092,7 @@ async function handleGenericCallback(request: NextRequest) {
     const safeFormSource = typeof formSource === "string" ? formSource.slice(0, 80) : null;
     const quizSummary = Object.entries(safeQuiz)
       .map(([key, value]) => `${key}: ${String(value ?? "—")}`)
-      .join("\\n")
+      .join("\n")
       .slice(0, 2_000);
 
     const { error: upsertError } = await supabaseAdmin
@@ -1172,8 +1172,8 @@ async function handleGenericCallback(request: NextRequest) {
         bikeTitle: safeBikeTitle,
         message: [
           `Источник: ${safeFormSource || "веб-сайт"} · ${new Date().toLocaleString("ru-RU")}`,
-          quizSummary ? `Данные заявки:\\n${quizSummary}` : "",
-        ].filter(Boolean).join("\\n\\n"),
+          quizSummary ? `Данные заявки:\n${quizSummary}` : "",
+        ].filter(Boolean).join("\n\n"),
       });
     }
 
