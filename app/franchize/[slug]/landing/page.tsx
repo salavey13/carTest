@@ -14,7 +14,7 @@ import {
   Sparkles,
   Users,
 } from "lucide-react";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { getFranchizeBySlug } from "../../actions";
 import { CrewFooter } from "../../components/CrewFooter";
 import { CrewHeader } from "../../components/CrewHeader";
@@ -151,13 +151,13 @@ export async function generateMetadata({ params }: LandingPageProps): Promise<Me
   return buildFranchizeSectionMetadata(slug, {
     sectionTitle: ({ crew }) => crew.publicLanding?.sections?.find((section) => section.type === "hero")?.title || crew.header.brandName,
     sectionDescription: ({ crew }) => crew.description || crew.header.tagline || `Публичная страница ${crew.header.brandName}.`,
-    pathSuffix: "/landing",
+    pathSuffix: slug === "technoliga" ? "" : "/landing",
     image: ({ crew }) => crew.publicProfile?.image || crew.header.logoUrl || crew.logoUrl,
     imageAlt: ({ crew }) => crew.publicProfile?.name ? `${crew.publicProfile.name} · ${crew.header.brandName}` : crew.header.brandName,
   });
 }
 
-export default async function CrewPublicLandingPage({ params }: LandingPageProps) {
+export async function CrewPublicLandingContent({ params }: LandingPageProps) {
   const { slug } = await params;
   const { crew, items } = await getFranchizeBySlug(slug);
   if (!crew.isFound) notFound();
@@ -192,7 +192,8 @@ export default async function CrewPublicLandingPage({ params }: LandingPageProps
   const ctaHref = safeCardHref(crew.cta.buttonHref);
   const ctaExternal = /^https:\/\//i.test(ctaHref);
   const siteUrl = resolveFranchizeSiteUrl();
-  const canonical = `${siteUrl}/franchize/${encodeURIComponent(resolvedSlug)}/landing`;
+  const landingPath = resolvedSlug === "technoliga" ? "/technoliga" : `/franchize/${resolvedSlug}/landing`;
+  const canonical = `${siteUrl}${landingPath}`;
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Organization",
@@ -213,7 +214,7 @@ export default async function CrewPublicLandingPage({ params }: LandingPageProps
       <DisplayModeProvider initialMode="service">
         <CrewHeader
           crew={crew}
-          activePath={`/franchize/${resolvedSlug}/landing`}
+          activePath={landingPath}
           groupLinks={items.map((item) => item.category)}
           items={items}
           showRail={false}
@@ -259,7 +260,7 @@ export default async function CrewPublicLandingPage({ params }: LandingPageProps
                             {section.primaryCtaLabel || "Оставить заявку"} <ArrowRight className="h-4 w-4" />
                           </button>
                         )}
-                        {items.length > 0 && <Link href={`/franchize/${resolvedSlug}?mode=service`} className="inline-flex min-h-12 items-center justify-center rounded-2xl border px-6 py-3 text-sm font-bold transition hover:-translate-y-0.5" style={{ borderColor: "var(--franchize-border-soft)", color: "var(--franchize-text-primary)" }}>Все услуги</Link>}
+                        {items.length > 0 && <Link href={`/franchize/${resolvedSlug}`} className="inline-flex min-h-12 items-center justify-center rounded-2xl border px-6 py-3 text-sm font-bold transition hover:-translate-y-0.5" style={{ borderColor: "var(--franchize-border-soft)", color: "var(--franchize-text-primary)" }}>Все услуги</Link>}
                       </div>
                     </div>
                     {profile?.image && showLeaderInHero ? (
@@ -362,10 +363,10 @@ export default async function CrewPublicLandingPage({ params }: LandingPageProps
               if (!services.length) return null;
               return (
                 <section key={`services-${index}`} id="services" className="py-14 sm:py-20">
-                  <div className="flex flex-wrap items-end justify-between gap-4"><SectionHeading eyebrow={section.eyebrow || "Выбери направление"} title={sectionTitle(section, "Услуги и форматы")} subtitle={section.subtitle} /><Link href={`/franchize/${resolvedSlug}?mode=service`} className="inline-flex items-center gap-2 text-sm font-bold" style={{ color: "var(--franchize-accent-main)" }}>Все услуги <ArrowRight className="h-4 w-4" /></Link></div>
+                  <div className="flex flex-wrap items-end justify-between gap-4"><SectionHeading eyebrow={section.eyebrow || "Выбери направление"} title={sectionTitle(section, "Услуги и форматы")} subtitle={section.subtitle} /><Link href={`/franchize/${resolvedSlug}`} className="inline-flex items-center gap-2 text-sm font-bold" style={{ color: "var(--franchize-accent-main)" }}>Все услуги <ArrowRight className="h-4 w-4" /></Link></div>
                   <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                     {services.map((item) => (
-                      <Link key={item.id} href={`/franchize/${resolvedSlug}?mode=service`} className="group relative block h-full overflow-hidden rounded-[1.65rem] border transition duration-500 hover:-translate-y-2 hover:shadow-[0_24px_60px_rgba(0,0,0,0.16)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4" style={{ borderColor: "var(--franchize-border-soft)", background: "linear-gradient(155deg, var(--franchize-bg-card), var(--franchize-bg-base))" }}>
+                      <Link key={item.id} href={`/franchize/${resolvedSlug}`} className="group relative block h-full overflow-hidden rounded-[1.65rem] border transition duration-500 hover:-translate-y-2 hover:shadow-[0_24px_60px_rgba(0,0,0,0.16)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4" style={{ borderColor: "var(--franchize-border-soft)", background: "linear-gradient(155deg, var(--franchize-bg-card), var(--franchize-bg-base))" }}>
                         <div className="relative aspect-[16/10] overflow-hidden" style={{ background: "color-mix(in srgb, var(--franchize-accent-main) 9%, var(--franchize-bg-base))" }}>
                           {item.imageUrl ? <PublicImage src={item.imageUrl} alt={item.title} className="h-full w-full object-cover transition duration-700 group-hover:scale-[1.06]" /> : <div className="flex h-full items-center justify-center"><Sparkles className="h-12 w-12" style={{ color: "var(--franchize-accent-main)" }} /></div>}
                           <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent opacity-70" />
@@ -617,7 +618,7 @@ export default async function CrewPublicLandingPage({ params }: LandingPageProps
         name={crew.header.brandName}
         accent={accent}
         accentSoft={accentSoft}
-        landingPath={`/franchize/${resolvedSlug}/landing`}
+        landingPath={landingPath}
         copy={{
           eyebrow: profile?.role ? `${profile.role} · ${profile.name || crew.header.brandName}` : crew.header.brandName,
           title: "Оставить заявку",
@@ -632,4 +633,11 @@ export default async function CrewPublicLandingPage({ params }: LandingPageProps
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
     </main>
   );
+}
+
+
+export default async function CrewPublicLandingPage({ params }: LandingPageProps) {
+  const { slug } = await params;
+  if (slug === "technoliga") redirect("/technoliga");
+  return <CrewPublicLandingContent params={Promise.resolve({ slug })} />;
 }
