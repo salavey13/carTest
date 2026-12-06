@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 
 const SYMPTOMS = [
@@ -42,7 +42,7 @@ export default function TechnoligaIntakeForm() {
     setSymptoms((current) => current.includes(value) ? current.filter((item) => item !== value) : [...current, value]);
   };
 
-  async function submit(event: React.FormEvent<HTMLFormElement>) {
+  async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
     if (!make.trim() || !model.trim() || !name.trim() || phone.replace(/\D/g, "").length < 10) {
