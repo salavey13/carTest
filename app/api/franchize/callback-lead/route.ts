@@ -1065,6 +1065,8 @@ async function handleGenericCallback(request: NextRequest) {
       if (!localLimit.allowed) return rateLimitResponse(localLimit.retryAfterSeconds);
     }
 
+    const safeName = typeof name === "string" ? name.trim().slice(0, 120) : String(name).slice(0, 120);
+    const safeBikeTitle = typeof bikeTitle === "string" ? bikeTitle.trim().slice(0, 240) : null;
     const normalizedPhone = normalizePhone(phone) || phone.replace(/[^\d+]/g, "");
     if (slug === "technoliga" && (!/^\+[1-9]\d{9,14}$/.test(normalizedPhone) || !safeQuizVehicle(quiz))) {
       return NextResponse.json(
@@ -1098,12 +1100,12 @@ async function handleGenericCallback(request: NextRequest) {
       .upsert(
         {
           user_id: userId,
-          full_name: name,
+          full_name: safeName,
           metadata: {
             source: "web_callback",
             phone: normalizedPhone,
             bikeId: bikeId || null,
-            bikeTitle: bikeTitle || null,
+            bikeTitle: safeBikeTitle,
             slug: slug || null,
             formSource: safeFormSource,
             landingPath: safeLandingPath,
@@ -1130,9 +1132,9 @@ async function handleGenericCallback(request: NextRequest) {
       urgency_score: 60,
       telegram_user_id: userId,
       metadata: {
-        name,
+        name: safeName,
         phone: normalizedPhone,
-        bikeTitle: typeof bikeTitle === "string" ? bikeTitle.slice(0, 240) : null,
+        bikeTitle: safeBikeTitle,
         formSource: safeFormSource,
         landingPath: safeLandingPath,
         ...(Object.keys(safeQuiz).length ? { quiz: safeQuiz } : {}),
@@ -1165,7 +1167,7 @@ async function handleGenericCallback(request: NextRequest) {
         slug: slug || "vip-bike",
         title: "Новая заявка на звонок",
         leadKey: normalizePhoneDigits(normalizedPhone),
-        name,
+        name: safeName,
         phone: normalizedPhone,
         bikeTitle: bikeTitle || null,
         message: [
