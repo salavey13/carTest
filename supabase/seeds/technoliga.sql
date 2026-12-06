@@ -36,6 +36,7 @@ values (
           jsonb_build_object('href', '#technology', 'label', 'Технология'),
           jsonb_build_object('href', '#process', 'label', 'Как проходит'),
           jsonb_build_object('href', '#faq', 'label', 'Вопросы'),
+          jsonb_build_object('href', '/technoliga/app', 'label', 'Подобрать обработку'),
           jsonb_build_object('href', '#contacts', 'label', 'Контакты')
         )
       ),
@@ -127,6 +128,15 @@ values (
         'description','Оставьте заявку на консультацию. Специалист уточнит данные автомобиля и ответит на вопросы.',
         'buttonLabel','Подобрать обработку',
         'buttonHref','/technoliga/app'
+      ),
+      'footer', jsonb_build_object(
+        'columns', jsonb_build_array(
+          jsonb_build_object('title','Связаться','items',jsonb_build_array(
+            jsonb_build_object('type','phone','label','+7 (920) 033-63-33','href','tel:+79200336333'),
+            jsonb_build_object('type','phone','label','423-60-77','href','tel:+78314236077'),
+            jsonb_build_object('type','link','label','Подобрать обработку','href','/technoliga/app')
+          ))
+        )
       ),
       'catalog', jsonb_build_object('groupOrder', jsonb_build_array('Обработка двигателя','Обработка трансмиссии','Комплексная обработка'))
     )
