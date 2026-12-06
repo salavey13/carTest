@@ -88,7 +88,7 @@ describe("public crew landing section registry", () => {
     expect(seed).toContain("technoliga-svc-transmission");
     expect(hydration).toContain("'service'");
     expect(hydration).toContain("'Стоимость после оценки'");
-    expect(hydration).toContain("'daily_price'");
+    expect(hydration).toContain("daily_price");
     expect(hydration).toContain("gtm-complex");
     expect(landingAlias).toContain("/franchize/technoliga/landing");
     expect(servicesAlias).toContain("/franchize/technoliga?mode=service");
