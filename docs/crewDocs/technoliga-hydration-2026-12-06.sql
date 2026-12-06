@@ -68,8 +68,19 @@ where c.slug = 'technoliga';
 update public.crews c
 set logo_url = '/images/technoliga/logo.svg',
     metadata = jsonb_set(
-      jsonb_set(coalesce(c.metadata, '{}'::jsonb), '{franchize,branding,logoUrl}', '"/images/technoliga/logo.svg"'::jsonb, true),
-      '{franchize,header,logoUrl}', '"/images/technoliga/logo.svg"'::jsonb, true
+      jsonb_set(
+        jsonb_set(
+          jsonb_set(
+            jsonb_set(coalesce(c.metadata, '{}'::jsonb), '{franchize,branding,logoUrl}', '"/images/technoliga/logo.svg"'::jsonb, true),
+            '{franchize,header,logoUrl}', '"/images/technoliga/logo.svg"'::jsonb, true
+          ),
+          '{franchize,header,logoHref}', '"/technoliga"'::jsonb, true
+        ),
+        '{franchize,header,menuLinks}',
+        '[{"href":"#technology","label":"Технология"},{"href":"#process","label":"Как проходит"},{"href":"#faq","label":"Вопросы"},{"href":"/franchize/technoliga","label":"Все услуги"},{"href":"#contacts","label":"Контакты"}]'::jsonb,
+        true
+      ),
+      '{franchize,cta,buttonHref}', '"/franchize/technoliga"'::jsonb, true
     ),
     updated_at = now()
 where c.slug = 'technoliga';
