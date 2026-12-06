@@ -92,7 +92,7 @@ describe("public crew landing section registry", () => {
     expect(hydration).toContain("gtm-complex");
     expect(technoligaPage).toContain("CrewPublicLanding");
     expect(landingRoute).toContain('if (slug === "technoliga") redirect("/technoliga")');
-    expect(landingRoute).toContain('pathSuffix: slug === "technoliga" ? "" : "/landing"');
+    expect(landingRoute).toContain('canonicalPath: slug === "technoliga" ? "/technoliga" : undefined');
     expect(page).toContain('href={`/franchize/${resolvedSlug}`}');
     expect(hydration).not.toContain("/technoliga/app");
     expect(seed).not.toContain("/technoliga/app");
