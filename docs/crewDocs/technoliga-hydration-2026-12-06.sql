@@ -18,7 +18,7 @@ set metadata = jsonb_set(
     '{
       "template":"crew-public-v1",
       "sections":[
-        {"type":"hero","enabled":true,"eyebrow":"ООО «ТЕХНОЛИГА» · НИЖНИЙ НОВГОРОД","title":"Дайте двигателю новую жизнь","subtitle":"ГТМ-технология обработки поверхностей трения двигателя и трансмиссии без разборки — после оценки применимости к вашему автомобилю.","backgroundImage":"/images/technoliga/gtm-hero.svg","primaryCtaLabel":"Подобрать обработку","primaryCtaHref":"/technoliga/app"},
+        {"type":"hero","enabled":true,"eyebrow":"ООО «ТЕХНОЛИГА» · НИЖНИЙ НОВГОРОД","title":"Дайте двигателю новую жизнь","subtitle":"ГТМ-технология обработки поверхностей трения двигателя и трансмиссии без разборки — после оценки применимости к вашему автомобилю.","backgroundImage":"/images/technoliga/gtm-hero.svg","primaryCtaLabel":"Подобрать обработку","primaryCtaHref":"/franchize/technoliga"},
         {"type":"story","enabled":true,"eyebrow":"ТЕХНОЛОГИЯ","title":"Работа с поверхностями трения — без разборки агрегата","subtitle":"ООО «Технолига» представляет ГТМ-технологию, предназначенную для обработки узлов трения двигателя и трансмиссии в процессе штатной эксплуатации. В предоставленном описании заявлены компенсация износа поверхностей и формирование защитного слоя. Точный механизм, состав материалов и регламент применения должны подтверждаться документацией производителя."},
         {"type":"capabilities","enabled":true,"eyebrow":"ЧТО ОЦЕНИВАЕМ","title":"Какие задачи может решать технология","subtitle":"Это направления заявленного воздействия, а не гарантия одинакового результата на каждом автомобиле. Фактические изменения оцениваются по корректным замерам до и после обработки."},
         {"type":"process","enabled":true,"eyebrow":"ПОНЯТНЫЙ ПОРЯДОК","title":"От автомобиля к согласованному решению","subtitle":"Сначала выясняем исходное состояние и применимость. Не обещаем процедуру до технической оценки."},
@@ -32,7 +32,7 @@ set metadata = jsonb_set(
           {"question":"Сколько стоит обработка?","answer":"Стоимость зависит от автомобиля, двигателя или агрегата и выбранного регламента. Оставьте данные автомобиля — специалист уточнит применимость и подготовит расчёт."}
         ]},
         {"type":"contacts","enabled":true,"eyebrow":"НИЖНИЙ НОВГОРОД","title":"Свяжитесь с ООО «Технолига»","subtitle":"Позвоните или оставьте заявку — уточним данные автомобиля и расскажем о дальнейших шагах."},
-        {"type":"cta","enabled":true,"eyebrow":"ПЕРВЫЙ ШАГ","title":"Узнайте, подходит ли ГТМ-технология вашему автомобилю","subtitle":"Оставьте имя и телефон. Специалист свяжется с вами, уточнит автомобиль и симптомы, после чего можно будет обсудить применимость и стоимость.","buttonLabel":"Подобрать обработку","buttonHref":"/technoliga/app"}
+        {"type":"cta","enabled":true,"eyebrow":"ПЕРВЫЙ ШАГ","title":"Узнайте, подходит ли ГТМ-технология вашему автомобилю","subtitle":"Оставьте имя и телефон. Специалист свяжется с вами, уточнит автомобиль и симптомы, после чего можно будет обсудить применимость и стоимость.","buttonLabel":"Подобрать обработку","buttonHref":"/franchize/technoliga"}
       ]
     }'::jsonb,
     true
@@ -57,12 +57,21 @@ set metadata = jsonb_set(
     {"title":"Связаться","items":[
       {"type":"phone","label":"+7 (920) 033-63-33","href":"tel:+79200336333"},
       {"type":"text","label":"423-60-77"},
-      {"type":"link","label":"Подобрать обработку","href":"/technoliga/app"}
+      {"type":"link","label":"Каталог услуг","href":"/franchize/technoliga"}
     ]}
   ]'::jsonb,
   true
 ),
 updated_at = now()
+where c.slug = 'technoliga';
+
+update public.crews c
+set logo_url = '/images/technoliga/logo.svg',
+    metadata = jsonb_set(
+      jsonb_set(coalesce(c.metadata, '{}'::jsonb), '{franchize,branding,logoUrl}', '"/images/technoliga/logo.svg"'::jsonb, true),
+      '{franchize,header,logoUrl}', '"/images/technoliga/logo.svg"'::jsonb, true
+    ),
+    updated_at = now()
 where c.slug = 'technoliga';
 
 update public.crews c
