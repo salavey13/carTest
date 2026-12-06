@@ -1,4 +1,5 @@
-import { CrewPublicLandingContent, generateMetadata as generateCrewLandingMetadata } from "../franchize/[slug]/landing/page";
+import { CrewPublicLanding } from "../franchize/[slug]/landing/CrewPublicLanding";
+import { generateMetadata as generateCrewLandingMetadata } from "../franchize/[slug]/landing/page";
 import type { Metadata } from "next";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -6,5 +7,5 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default function TechnoligaPage() {
-  return <CrewPublicLandingContent params={Promise.resolve({ slug: "technoliga" })} />;
+  return <CrewPublicLanding params={Promise.resolve({ slug: "technoliga" })} />;
 }
