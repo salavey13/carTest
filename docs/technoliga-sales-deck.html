@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ООО «Технолига» — ГТМ-технология</title>
+<style>
+:root{--ink:#20151a;--wine:#8f2941;--wine2:#b5445b;--paper:#f7f2ed;--muted:#786b6c;--line:#e6d9d4;--dark:#160d11}
+*{box-sizing:border-box}html,body{margin:0;background:#10090d;color:var(--ink);font-family:Inter,Arial,sans-serif}
+a{color:inherit}.deck{padding:20px 0}.slide{width:min(1280px,calc(100vw - 32px));aspect-ratio:16/9;margin:20px auto;background:var(--paper);position:relative;overflow:hidden;padding:6.2% 7%;page-break-after:always;break-after:page;box-shadow:0 20px 80px #0008}
+.slide.dark{background:radial-gradient(circle at 85% 20%,#612438 0,transparent 32%),linear-gradient(135deg,#24141b,#10090d);color:#f7f0ec}
+.slide:before{content:"";position:absolute;left:0;top:0;width:9px;height:100%;background:linear-gradient(var(--wine),#d7a36c)}
+.kicker{font-size:clamp(9px,.9vw,13px);letter-spacing:.2em;text-transform:uppercase;font-weight:800;color:var(--wine);margin-bottom:3%}
+.dark .kicker{color:#d99aa6}
+h1{font-size:clamp(38px,5.4vw,74px);line-height:1;letter-spacing:-.05em;margin:0 0 3%;max-width:900px}
+h2{font-size:clamp(28px,3.4vw,46px);line-height:1.06;letter-spacing:-.035em;margin:0 0 2%}
+h3{font-size:clamp(15px,1.6vw,22px);margin:0 0 10px}
+p,li{font-size:clamp(12px,1.35vw,18px);line-height:1.5}
+.lead{font-size:clamp(16px,2vw,25px);line-height:1.42;color:var(--muted);max-width:850px}
+.dark .lead,.dark p,.dark li{color:#d2c3c1}
+.accent{color:var(--wine)}.dark .accent{color:#e28a9c}
+.grid{display:grid;gap:15px}.two{grid-template-columns:repeat(2,1fr)}.three{grid-template-columns:repeat(3,1fr)}
+.card{border:1px solid var(--line);border-top:4px solid var(--wine);border-radius:16px;padding:18px;background:#fffdfa}
+.card p{color:var(--muted);margin-bottom:0}
+.dark .card{background:#2a1920;border-color:#583541;color:#fff}
+.dark .card p{color:#d2c3c1}
+.number{font-size:clamp(27px,3.2vw,44px);font-weight:900;color:var(--wine);letter-spacing:-.04em}
+.callout{border-left:5px solid var(--wine);background:#efe4df;padding:16px 20px;border-radius:10px;margin-top:18px}
+.dark .callout{background:#321e27;border-color:#d77d91}
+.callout p:last-child{margin-bottom:0}
+ul,ol{padding-left:1.2em}li{margin:.42em 0}li::marker{color:var(--wine)}
+.pill{display:inline-block;border:1px solid #d8c4bf;border-radius:999px;padding:7px 12px;margin:4px;font-size:12px;color:var(--muted)}
+.hero-art{position:absolute;right:4%;bottom:4%;width:43%;max-height:82%;object-fit:contain;opacity:.9}
+.footer{position:absolute;bottom:3%;right:5%;font-size:10px;letter-spacing:.13em;color:#9b8588}
+.dark .footer{color:#a99198}
+a.cta{display:inline-block;padding:13px 20px;border-radius:10px;background:var(--wine);color:white;text-decoration:none;font-weight:800;margin-top:12px}
+@page{size:13.333in 7.5in;margin:0}
+@media print{html,body{background:#fff}.deck{padding:0}.slide{width:13.333in;height:7.5in;aspect-ratio:auto;margin:0;box-shadow:none;print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+@media(max-width:760px){.slide{aspect-ratio:auto;min-height:680px;padding:34px 28px 56px 34px}.two,.three{grid-template-columns:1fr 1fr}.hero-art{position:relative;display:block;width:70%;margin:5% auto 0}.footer{position:static;text-align:right;margin-top:28px}}
+</style>
+</head>
+<body><main class="deck">
+<section class="slide dark">
+ <div class="kicker">ООО «Технолига» · Нижний Новгород</div>
+ <h1>Дайте двигателю<br><span class="accent">новую жизнь.</span></h1>
+ <p class="lead">ГТМ-технология обработки поверхностей трения двигателя и трансмиссии без разборки — после оценки применимости к вашему автомобилю.</p>
+ <img class="hero-art" src="../public/images/technoliga/gtm-hero.svg" alt="Техническая иллюстрация двигателя">
+ <div class="footer">ТЕХНОЛОГИЯ · ДВИГАТЕЛЬ · ТРАНСМИССИЯ</div>
+</section>
+<section class="slide">
+ <div class="kicker">01 · С чего начинается вопрос</div>
+ <h2>Когда двигатель начинает напоминать о себе</h2>
+ <p class="lead">Повышенный расход масла, шум, вибрации или снижение компрессии — повод разобраться в состоянии агрегата.</p>
+ <div class="grid three" style="margin-top:5%">
+  <article class="card"><h3>Расход масла</h3><p>Уровень приходится чаще контролировать, а причины расхода требуют проверки.</p></article>
+  <article class="card"><h3>Компрессия</h3><p>Показатели по цилиндрам могут отличаться — важно измерить и понять причину.</p></article>
+  <article class="card"><h3>Шум и вибрации</h3><p>Изменения в работе двигателя требуют диагностики, а не догадок.</p></article>
+  <article class="card"><h3>Расход топлива</h3><p>Рост расхода может быть связан с разными системами автомобиля.</p></article>
+  <article class="card"><h3>Динамика</h3><p>Снижение мощности и отклика — сигнал проверить техническое состояние.</p></article>
+  <article class="card"><h3>Трансмиссия</h3><p>Узлы трения трансмиссии также требуют корректной оценки состояния.</p></article>
+ </div><div class="footer">ТЕХНОЛИГА · 02</div>
+</section>
+<section class="slide dark">
+ <div class="kicker">02 · Подход</div>
+ <h2>ГТМ — технология работы с поверхностями трения</h2>
+ <p class="lead">В предложении ООО «Технолига» ГТМ-технология описана как обработка узлов двигателя и трансмиссии без разборки агрегата, в процессе штатной эксплуатации.</p>
+ <div class="callout"><p><strong>Что важно понять:</strong> перед применением специалист должен оценить автомобиль, состояние агрегата, регламент технологии и целесообразность обработки именно в этом случае.</p></div>
+ <p style="margin-top:4%">Технический механизм, состав материалов и заявленные свойства должны подтверждаться документацией производителя и корректными измерениями.</p>
+ <div class="footer">ТЕХНОЛОГИЯ · 03</div>
+</section>
+<section class="slide">
+ <div class="kicker">03 · Задачи, которые оцениваются</div>
+ <h2>Какие параметры могут быть в фокусе</h2>
+ <div class="grid two" style="margin-top:4%">
+  <article class="card"><div class="number">01</div><h3>Компрессия</h3><p>Измерение значений по цилиндрам и оценка их разброса.</p></article>
+  <article class="card"><div class="number">02</div><h3>Масляная система</h3><p>Расход масла и давление — только по подходящей методике измерения.</p></article>
+  <article class="card"><div class="number">03</div><h3>Работа двигателя</h3><p>Расход топлива, мощность, шум и вибрации — с учётом исходного состояния.</p></article>
+  <article class="card"><div class="number">04</div><h3>Выхлоп и отложения</h3><p>Содержание CO/CH и состояние поверхностей — по результатам проверки.</p></article>
+ </div>
+ <div class="callout"><p>Это перечень заявленных направлений воздействия, а не обещание одинакового эффекта для каждого автомобиля.</p></div>
+ <div class="footer">ТЕХНОЛОГИЯ · 04</div>
+</section>
+<section class="slide">
+ <div class="kicker">04 · Что отличает метод в описании компании</div>
+ <h2>Не путать технологию с обычной присадкой</h2>
+ <p class="lead">В материалах ООО «Технолига» ГТМ позиционируется как отдельная технология обработки поверхностей трения, а не как стандартная присадка к маслу.</p>
+ <div class="grid two" style="margin-top:5%">
+  <article class="card"><h3>Технический регламент</h3><p>Применение должно выполняться по документации производителя и с учётом конкретного агрегата.</p></article>
+  <article class="card"><h3>Контроль состояния</h3><p>До и после работ фиксируются релевантные показатели, если для конкретного случая они доступны и корректно измеримы.</p></article>
+ </div>
+ <div class="callout"><p>Попросите специалиста показать техническое описание ГТМ, регламент применения и критерии контроля результата.</p></div>
+ <div class="footer">ТЕХНОЛОГИЯ · 05</div>
+</section>
+<section class="slide dark">
+ <div class="kicker">05 · Кому стоит обратиться</div>
+ <h2>Начать можно с автомобиля с пробегом — и не только</h2>
+ <p class="lead">В исходном предложении компании заявлена возможность применения технологии как на автомобилях с пробегом, так и на новых. Решение всегда индивидуально.</p>
+ <div class="grid three" style="margin-top:5%">
+  <article class="card"><h3>Есть симптомы</h3><p>Расход масла, шум, вибрации, изменение компрессии или динамики.</p></article>
+  <article class="card"><h3>Хотите профилактику</h3><p>Хотите узнать, есть ли основания для обработки и подходит ли она вашему агрегату.</p></article>
+  <article class="card"><h3>Планируете долгую эксплуатацию</h3><p>Важно заранее понимать регламент, ограничения и условия обслуживания.</p></article>
+ </div>
+ <div class="footer">ТЕХНОЛОГИЯ · 06</div>
+</section>
+<section class="slide">
+ <div class="kicker">06 · Порядок работы</div>
+ <h2>Четыре шага до согласованного решения</h2>
+ <div class="grid two" style="margin-top:4%">
+  <article class="card"><div class="number">01</div><h3>Данные автомобиля</h3><p>Марка, модель, год, двигатель, пробег и симптомы.</p></article>
+  <article class="card"><div class="number">02</div><h3>Оценка применимости</h3><p>Специалист уточняет исходное состояние и возможность применения технологии.</p></article>
+  <article class="card"><div class="number">03</div><h3>Согласование</h3><p>Фиксируются состав работ, регламент, стоимость и критерии контроля.</p></article>
+  <article class="card"><div class="number">04</div><h3>Обработка и рекомендации</h3><p>Работы выполняются квалифицированным персоналом, клиент получает дальнейшие рекомендации.</p></article>
+ </div>
+ <div class="footer">ТЕХНОЛОГИЯ · 07</div>
+</section>
+<section class="slide">
+ <div class="kicker">07 · Ответственность</div>
+ <h2>Гарантия и сопровождение</h2>
+ <div class="number" style="font-size:clamp(42px,6vw,78px)">50 000 км</div>
+ <p class="lead">В исходных материалах ООО «Технолига» указана гарантия на 50 000 км пробега и льготное послегарантийное обслуживание.</p>
+ <div class="callout"><p>До начала работ запросите письменные гарантийные условия: срок, перечень покрываемых узлов, исключения, требования к эксплуатации и порядок обращения.</p></div>
+ <p style="margin-top:4%">Работы, согласно предложению компании, выполняются квалифицированным техническим персоналом ООО «Технолига».</p>
+ <div class="footer">ТЕХНОЛОГИЯ · 08</div>
+</section>
+<section class="slide dark">
+ <div class="kicker">08 · Следующий шаг</div>
+ <h1>Подходит ли ГТМ<br>вашему автомобилю?</h1>
+ <p class="lead">Заполните короткую форму: марка, модель, год, пробег и то, что вас беспокоит. Специалист свяжется с вами и обсудит возможные варианты.</p>
+ <a class="cta" href="https://v0-car-test.vercel.app/technoliga/app">Заполнить заявку ↗</a>
+ <div style="margin-top:6%;font-size:clamp(16px,2vw,24px);font-weight:800">ООО «Технолига» · Нижний Новгород</div>
+ <p style="margin-top:12px">423-60-77<br>+7 (920) 033-63-33</p>
+ <div class="footer">ДАЙ ДВИГАТЕЛЮ НОВУЮ ЖИЗНЬ · 09</div>
+</section>
+<section class="slide">
+ <div class="kicker">Важная информация</div>
+ <h2>О технических результатах</h2>
+ <p class="lead">Любые изменения параметров двигателя и трансмиссии зависят от исходного состояния, конструкции агрегата, применённого регламента и условий эксплуатации.</p>
+ <ul style="margin-top:4%">
+  <li>Заявленные показатели не являются гарантированным результатом для каждого автомобиля.</li>
+  <li>Требования к диагностике и замерам согласуются со специалистом.</li>
+  <li>Описание механизма и свойств технологии должно подтверждаться технической документацией производителя.</li>
+  <li>Гарантийные условия предоставляются письменно до начала работ.</li>
+ </ul>
+ <div class="callout"><p><strong>ООО «Технолига»</strong> — официальный дилер ГТМ-технологии в Нижнем Новгороде, согласно предоставленным компанией материалам.</p></div>
+ <div class="footer">ТЕХНОЛОГИЯ · 10</div>
+</section>
+</main></body></html>
