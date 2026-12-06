@@ -1,3 +1,4 @@
+import Script from "next/script";
 import TechnoligaIntakeForm from "./TechnoligaIntakeForm";
 
 export const metadata = {
@@ -7,5 +8,10 @@ export const metadata = {
 };
 
 export default function TechnoligaAppPage() {
-  return <TechnoligaIntakeForm />;
+  return (
+    <>
+      <Script src="https://telegram.org/js/telegram-web-app.js" strategy="beforeInteractive" />
+      <TechnoligaIntakeForm />
+    </>
+  );
 }
