@@ -38,7 +38,7 @@ The landing should eventually open a client-specific Telegram Web App that colle
 - name, phone and consent.
 The form must not diagnose the engine or promise suitability. It submits a structured enquiry for a technician to review.
 
-**Bot username / Web App URL are not yet supplied.** Do not link to the SLY13 developer bot as if it belonged to Technoliga. The current landing uses the shared crew lead modal until the client's bot is connected.
+**Bot username / Web App URL are not yet supplied.** The intake page is implemented at `/technoliga/app` and is ready to be opened inside Telegram Web App. The landing CTA and footer link to this route. A bot deep link cannot be published until the client supplies or creates its own bot; do not link to the SLY13 developer bot as if it belonged to Technoliga. The hero CTA also retains the shared crew callback modal as a direct fallback.
 
 ## Pricing
 No GTM treatment price list was supplied. The landing must use «Стоимость — после уточнения автомобиля и состава работ» rather than invented prices. Do not reuse SLY13's oneSitePls implementation prices as Technoliga treatment prices.
@@ -56,5 +56,5 @@ No GTM treatment price list was supplied. The landing must use «Стоимос�
 ## Current implementation
 - The crew seed is in `supabase/seeds/technoliga.sql`.
 - The landing uses the existing shared public landing engine and theme tokens.
-- The current visual hero illustration is a temporary original SVG, not the client's logo.
+- The current visual hero illustration is a temporary original SVG, not the client's logo. The original logo asset still needs to be uploaded and wired into `logo_url`, `franchize.branding.logoUrl` and `franchize.header.logoUrl`.
 - No GTM catalogue rows are seeded until real prices and service definitions are approved.
