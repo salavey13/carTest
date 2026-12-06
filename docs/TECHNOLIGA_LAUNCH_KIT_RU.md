@@ -38,7 +38,7 @@ The landing should eventually open a client-specific Telegram Web App that colle
 - name, phone and consent.
 The form must not diagnose the engine or promise suitability. It submits a structured enquiry for a technician to review.
 
-**Bot username / Web App URL are not yet supplied.** The intake page is implemented at `/technoliga/app` and is ready to be opened inside Telegram Web App. The landing CTA and footer link to this route. A bot deep link cannot be published until the client supplies or creates its own bot; do not link to the SLY13 developer bot as if it belonged to Technoliga. The hero CTA also retains the shared crew callback modal as a direct fallback.
+**Bot username / Web App URL are not yet supplied.** The intake page is implemented at `/technoliga/app` and is ready to be opened inside Telegram Web App. The landing hero CTA and footer link to this route. The final CTA section retains the shared crew callback modal as a fallback. A bot deep link cannot be published until the client supplies or creates its own bot; do not link to the SLY13 developer bot as if it belonged to Technoliga.
 
 ## Pricing
 No GTM treatment price list was supplied. The landing must use «Стоимость — после уточнения автомобиля и состава работ» rather than invented prices. Do not reuse SLY13's oneSitePls implementation prices as Technoliga treatment prices.
