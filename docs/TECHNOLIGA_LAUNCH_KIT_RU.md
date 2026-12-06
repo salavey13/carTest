@@ -58,3 +58,10 @@ No GTM treatment price list was supplied. The landing must use «Стоимос�
 - The landing uses the existing shared public landing engine and theme tokens.
 - The current visual hero illustration is a temporary original SVG, not the client's logo. The original logo asset still needs to be uploaded and wired into `logo_url`, `franchize.branding.logoUrl` and `franchize.header.logoUrl`.
 - No GTM catalogue rows are seeded until real prices and service definitions are approved.
+
+## Production launch gates
+- The crew currently uses the platform operator account as the temporary owner so the crew can be bootstrapped. Replace `crews.owner_id` and the active `crew_members` owner membership with the client's actual account / Telegram chat identity before handing over lead notifications.
+- Obtain the client's full legal details and an approved privacy policy, publish the policy URL, and link it from the intake consent before enabling public lead capture.
+- Upload the original logo and replace the temporary visual-only hero treatment if the client wants the exact emblem used in the first mockup.
+- Confirm the bot username and configure its Telegram Web App menu button / deep link to `https://<production-host>/technoliga/app`.
+- Confirm the two phone numbers and the written warranty terms with the client before final publication.
