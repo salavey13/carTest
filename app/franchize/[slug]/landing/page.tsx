@@ -226,6 +226,8 @@ export default async function CrewPublicLandingPage({ params }: LandingPageProps
             case "hero": {
               const rawHeroImage = safeCardHref(publicText(asPublicRecord(section), ["backgroundImage", "image", "imageUrl"], 500));
               const heroImage = rawHeroImage && rawHeroImage.startsWith("/") && !rawHeroImage.startsWith("//") && !rawHeroImage.includes("..") ? rawHeroImage : "";
+              const rawHeroCtaHref = safeCardHref(publicText(asPublicRecord(section), ["primaryCtaHref"], 500));
+              const heroCtaHref = rawHeroCtaHref.startsWith("/") && !rawHeroCtaHref.startsWith("//") && !rawHeroCtaHref.includes("..") ? rawHeroCtaHref : "";
               return (
                 <section key={`hero-${index}`} className="group relative isolate overflow-hidden rounded-[2rem] border px-5 py-12 shadow-[0_24px_90px_rgba(0,0,0,0.10)] sm:px-10 sm:py-16 lg:px-14 lg:py-20" style={{ borderColor: "var(--franchize-border-soft)", background: "linear-gradient(135deg, var(--franchize-bg-card) 0%, color-mix(in srgb, var(--franchize-bg-card) 88%, var(--franchize-accent-main)) 58%, var(--franchize-bg-base) 100%)" }}>
                   {heroImage && <>
@@ -248,9 +250,15 @@ export default async function CrewPublicLandingPage({ params }: LandingPageProps
                         {section.subtitle || crew.description || crew.header.tagline}
                       </p>
                       <div className="mt-9 flex flex-col gap-3 sm:flex-row">
-                        <button data-lead-modal-open type="button" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl px-6 py-3 text-sm font-bold text-white shadow-lg transition hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4" style={{ background: `linear-gradient(110deg, ${accent}, ${accentSoft})` }}>
-                          Обсудить участие <ArrowRight className="h-4 w-4" />
-                        </button>
+                        {heroCtaHref ? (
+                          <Link href={heroCtaHref} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl px-6 py-3 text-sm font-bold text-white shadow-lg transition hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4" style={{ background: `linear-gradient(110deg, ${accent}, ${accentSoft})` }}>
+                            {section.primaryCtaLabel || "Продолжить"} <ArrowRight className="h-4 w-4" />
+                          </Link>
+                        ) : (
+                          <button data-lead-modal-open type="button" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl px-6 py-3 text-sm font-bold text-white shadow-lg transition hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4" style={{ background: `linear-gradient(110deg, ${accent}, ${accentSoft})` }}>
+                            {section.primaryCtaLabel || "Оставить заявку"} <ArrowRight className="h-4 w-4" />
+                          </button>
+                        )}
                         {items.length > 0 && <Link href={`/franchize/${resolvedSlug}?mode=service`} className="inline-flex min-h-12 items-center justify-center rounded-2xl border px-6 py-3 text-sm font-bold transition hover:-translate-y-0.5" style={{ borderColor: "var(--franchize-border-soft)", color: "var(--franchize-text-primary)" }}>Все услуги</Link>}
                       </div>
                     </div>
@@ -300,7 +308,7 @@ export default async function CrewPublicLandingPage({ params }: LandingPageProps
             case "about":
               if (!crew.description && !section.subtitle) return null;
               return (
-                <section key={`story-${index}`} className="py-10 sm:py-16">
+                <section key={`story-${index}`} id="technology" className="py-10 sm:py-16">
                   <div className="relative isolate overflow-hidden rounded-[2rem] border px-6 py-8 shadow-[0_24px_80px_rgba(0,0,0,0.07)] sm:px-10 sm:py-12 lg:px-14" style={{ borderColor: "var(--franchize-border-soft)", background: "linear-gradient(125deg, var(--franchize-bg-card), color-mix(in srgb, var(--franchize-bg-card) 82%, var(--franchize-accent-main)))" }}>
                     <div className="pointer-events-none absolute -right-20 -top-28 h-80 w-80 rounded-full opacity-15 blur-[90px]" style={{ background: accent }} />
                     <div className="pointer-events-none absolute inset-y-8 left-0 w-1 rounded-r-full" style={{ background: `linear-gradient(180deg, transparent, ${accent}, transparent)` }} />
@@ -380,7 +388,7 @@ export default async function CrewPublicLandingPage({ params }: LandingPageProps
             case "process":
               if (!steps.length) return null;
               return (
-                <section key={`process-${index}`} className="py-10 sm:py-16">
+                <section key={`process-${index}`} id="process" className="py-10 sm:py-16">
                   <SectionHeading eyebrow={section.eyebrow || "Понятный путь"} title={sectionTitle(section, "Как всё устроено")} subtitle={section.subtitle} />
                   <div className="relative mt-9 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                     <div className="pointer-events-none absolute left-8 right-8 top-7 hidden h-px lg:block" style={{ background: "linear-gradient(90deg, var(--franchize-accent-main), var(--franchize-border-soft) 72%, transparent)" }} />
@@ -399,7 +407,7 @@ export default async function CrewPublicLandingPage({ params }: LandingPageProps
             case "capabilities":
               if (!capabilities.length) return null;
               return (
-                <section key={`capabilities-${index}`} className="py-10 sm:py-16">
+                <section key={`capabilities-${index}`} id="capabilities" className="py-10 sm:py-16">
                   <SectionHeading eyebrow={section.eyebrow || "Что мы умеем"} title={sectionTitle(section, "Возможности команды")} subtitle={section.subtitle} />
                   <div className="mt-9 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                     {capabilities.map((item, capabilityIndex) => (
@@ -573,7 +581,9 @@ export default async function CrewPublicLandingPage({ params }: LandingPageProps
                   <Link href={`/franchize/${resolvedSlug}/contacts`} className="mt-5 inline-flex items-center gap-2 text-sm font-bold" style={{ color: "var(--franchize-accent-main)" }}>Все способы связи <ArrowRight className="h-4 w-4" /></Link>
                 </section>
               );
-            case "cta":
+            case "cta": {
+              const rawSectionCtaHref = safeCardHref(publicText(asPublicRecord(section), ["buttonHref"], 500));
+              const sectionCtaHref = rawSectionCtaHref.startsWith("/") && !rawSectionCtaHref.startsWith("//") && !rawSectionCtaHref.includes("..") ? rawSectionCtaHref : "";
               return (
                 <section key={`cta-${index}`} className="group relative isolate overflow-hidden rounded-[2rem] border px-6 py-12 text-center shadow-[0_28px_90px_rgba(0,0,0,0.10)] sm:px-10 sm:py-16 lg:py-20" style={{ borderColor: "var(--franchize-border-soft)", background: "linear-gradient(125deg, var(--franchize-bg-card), color-mix(in srgb, var(--franchize-bg-card) 76%, var(--franchize-accent-main)) 58%, var(--franchize-bg-base))" }}>
                   <div className="pointer-events-none absolute -left-24 -top-28 h-80 w-80 rounded-full opacity-15 blur-[95px] transition duration-700 group-hover:opacity-30" style={{ background: accent }} />
@@ -584,12 +594,17 @@ export default async function CrewPublicLandingPage({ params }: LandingPageProps
                     <h2 className="mx-auto mt-6 max-w-4xl text-3xl font-black leading-[1.02] tracking-[-0.045em] sm:text-5xl lg:text-6xl" style={{ color: "var(--franchize-text-primary)", textWrap: "balance" }}>{section.title || crew.cta.title || "Давай обсудим задачу"}</h2>
                     <p className="mx-auto mt-5 max-w-2xl text-sm leading-7 sm:text-base sm:leading-8" style={{ color: "var(--franchize-text-secondary)", textWrap: "pretty" }}>{section.subtitle || crew.cta.description}</p>
                     <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
-                      <button data-lead-modal-open type="button" className="inline-flex min-h-14 items-center justify-center gap-2 rounded-2xl px-7 py-4 text-sm font-extrabold text-white shadow-xl transition hover:-translate-y-1 hover:shadow-2xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4" style={{ background: `linear-gradient(110deg, ${accent}, ${accentSoft})` }}>Оставить заявку <ArrowRight className="h-4 w-4" /></button>
-                      {ctaHref && <a href={ctaHref} {...(ctaExternal ? { target: "_blank", rel: "noreferrer noopener" } : {})} className="inline-flex min-h-14 items-center justify-center rounded-2xl border px-7 py-4 text-sm font-bold backdrop-blur-md transition hover:-translate-y-0.5" style={{ borderColor: "var(--franchize-border-soft)", color: "var(--franchize-text-primary)", background: "color-mix(in srgb, var(--franchize-bg-base) 42%, transparent)" }}>{crew.cta.buttonLabel || "Подробнее"}</a>}
+                      {sectionCtaHref ? (
+                        <Link href={sectionCtaHref} className="inline-flex min-h-14 items-center justify-center gap-2 rounded-2xl px-7 py-4 text-sm font-extrabold text-white shadow-xl transition hover:-translate-y-1 hover:shadow-2xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4" style={{ background: `linear-gradient(110deg, ${accent}, ${accentSoft})` }}>{section.buttonLabel || "Продолжить"} <ArrowRight className="h-4 w-4" /></Link>
+                      ) : (
+                        <button data-lead-modal-open type="button" className="inline-flex min-h-14 items-center justify-center gap-2 rounded-2xl px-7 py-4 text-sm font-extrabold text-white shadow-xl transition hover:-translate-y-1 hover:shadow-2xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4" style={{ background: `linear-gradient(110deg, ${accent}, ${accentSoft})` }}>{section.buttonLabel || "Оставить заявку"} <ArrowRight className="h-4 w-4" /></button>
+                      )}
+                      {!sectionCtaHref && ctaHref && <a href={ctaHref} {...(ctaExternal ? { target: "_blank", rel: "noreferrer noopener" } : {})} className="inline-flex min-h-14 items-center justify-center rounded-2xl border px-7 py-4 text-sm font-bold backdrop-blur-md transition hover:-translate-y-0.5" style={{ borderColor: "var(--franchize-border-soft)", color: "var(--franchize-text-primary)", background: "color-mix(in srgb, var(--franchize-bg-base) 42%, transparent)" }}>{crew.cta.buttonLabel || "Подробнее"}</a>}
                     </div>
                   </div>
                 </section>
               );
+            }
             default:
               return null;
           }

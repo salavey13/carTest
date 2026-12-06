@@ -1023,10 +1023,19 @@ async function handleVipBikeRentalCallback(request: NextRequest) {
  * Legacy shared callback endpoint used by non-rental crews and by sale/service
  * flows. Keep this contract separate from the stricter VIP BIKE rental handler.
  */
+function safeQuizVehicle(value: unknown): boolean {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+  const record = value as Record<string, unknown>;
+  return (
+    typeof record.vehicle_make === "string" && record.vehicle_make.trim().length >= 1 &&
+    typeof record.vehicle_model === "string" && record.vehicle_model.trim().length >= 1
+  );
+}
+
 async function handleGenericCallback(request: NextRequest) {
   try {
     const body = await request.json();
-    const { slug, bikeId, bikeTitle, name, phone } = body;
+    const { slug, bikeId, bikeTitle, name, phone, quiz, consent, formSource, landingPath } = body;
 
     if (!name || !phone) {
       return NextResponse.json(
@@ -1035,21 +1044,73 @@ async function handleGenericCallback(request: NextRequest) {
       );
     }
 
+    if (slug === "technoliga") {
+      if (consent !== true) {
+        return NextResponse.json(
+          { success: false, error: "Consent is required" },
+          { status: 400 },
+        );
+      }
+      if (typeof name !== "string" || name.trim().length < 2 || typeof phone !== "string") {
+        return NextResponse.json(
+          { success: false, error: "Укажите имя и корректный телефон" },
+          { status: 400 },
+        );
+      }
+      const localLimit = enforceRateLimit(
+        `technoliga-callback:${clientIpFromRequest(request)}`,
+        3,
+        60_000,
+      );
+      if (!localLimit.allowed) return rateLimitResponse(localLimit.retryAfterSeconds);
+    }
+
+    const safeName = typeof name === "string" ? name.trim().slice(0, 120) : String(name).slice(0, 120);
+    const safeBikeTitle = typeof bikeTitle === "string" ? bikeTitle.trim().slice(0, 240) : null;
     const normalizedPhone = normalizePhone(phone) || phone.replace(/[^\d+]/g, "");
+    if (slug === "technoliga" && (!/^\+[1-9]\d{9,14}$/.test(normalizedPhone) || !safeQuizVehicle(quiz))) {
+      return NextResponse.json(
+        { success: false, error: "Проверьте телефон и данные автомобиля" },
+        { status: 400 },
+      );
+    }
     const userId = normalizedPhone;
+    const safeQuiz: Record<string, string | number | boolean | null> = {};
+    if (quiz && typeof quiz === "object" && !Array.isArray(quiz)) {
+      for (const [key, value] of Object.entries(quiz as Record<string, unknown>)) {
+        if (Object.keys(safeQuiz).length >= 10) break;
+        const safeKey = key.slice(0, 60);
+        if (typeof value === "string") safeQuiz[safeKey] = value.slice(0, 500);
+        else if (typeof value === "number" || typeof value === "boolean" || value === null) safeQuiz[safeKey] = value;
+      }
+    }
+    const safeLandingPath =
+      typeof landingPath === "string" && landingPath.startsWith("/") &&
+      !/[\s\u0000-\u001F]/.test(landingPath)
+        ? landingPath.slice(0, 500)
+        : null;
+    const safeFormSource = typeof formSource === "string" ? formSource.slice(0, 80) : null;
+    const quizSummary = Object.entries(safeQuiz)
+      .map(([key, value]) => `${key}: ${String(value ?? "—")}`)
+      .join("\n")
+      .slice(0, 2_000);
 
     const { error: upsertError } = await supabaseAdmin
       .from("users")
       .upsert(
         {
           user_id: userId,
-          full_name: name,
+          full_name: safeName,
           metadata: {
             source: "web_callback",
             phone: normalizedPhone,
             bikeId: bikeId || null,
-            bikeTitle: bikeTitle || null,
+            bikeTitle: safeBikeTitle,
             slug: slug || null,
+            formSource: safeFormSource,
+            landingPath: safeLandingPath,
+            ...(Object.keys(safeQuiz).length ? { quiz: safeQuiz } : {}),
+            consent: slug === "technoliga" ? true : Boolean(consent),
             createdAt: new Date().toISOString(),
           },
           updated_at: new Date().toISOString(),
@@ -1066,11 +1127,20 @@ async function handleGenericCallback(request: NextRequest) {
       bike_id: bikeId || null,
       intent_type: "callback_request",
       stage: "lead_captured",
-      source_route: "/franchize/web",
+      source_route: safeLandingPath || "/franchize/web",
       contact_channel: "web_callback",
       urgency_score: 60,
       telegram_user_id: userId,
-      metadata: { name, phone: normalizedPhone, bikeTitle },
+      metadata: {
+        name: safeName,
+        phone: normalizedPhone,
+        bikeTitle: safeBikeTitle,
+        formSource: safeFormSource,
+        landingPath: safeLandingPath,
+        ...(Object.keys(safeQuiz).length ? { quiz: safeQuiz } : {}),
+        consent: slug === "technoliga" ? true : Boolean(consent),
+        consentAt: slug === "technoliga" ? new Date().toISOString() : null,
+      },
     }).then(({ error }) => {
       if (error) logger.warn("[callback-lead] intent insert failed", error);
     });
@@ -1097,10 +1167,13 @@ async function handleGenericCallback(request: NextRequest) {
         slug: slug || "vip-bike",
         title: "Новая заявка на звонок",
         leadKey: normalizePhoneDigits(normalizedPhone),
-        name,
+        name: safeName,
         phone: normalizedPhone,
-        bikeTitle: bikeTitle || null,
-        message: `Источник: веб-сайт · ${new Date().toLocaleString("ru-RU")}`,
+        bikeTitle: safeBikeTitle,
+        message: [
+          `Источник: ${safeFormSource || "веб-сайт"} · ${new Date().toLocaleString("ru-RU")}`,
+          quizSummary ? `Данные заявки:\n${quizSummary}` : "",
+        ].filter(Boolean).join("\n\n"),
       });
     }
 

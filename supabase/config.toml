@@ -47,7 +47,7 @@ max_client_conn = 100
 enabled = true
 # Specifies an ordered list of seed files to load during db reset.
 # Supports glob patterns relative to supabase directory: "./seeds/*.sql"
-sql_paths = ["./seed.sql", "./seeds/reels-league.sql"]
+sql_paths = ["./seed.sql", "./seeds/reels-league.sql", "./seeds/technoliga.sql"]
 
 [realtime]
 enabled = true

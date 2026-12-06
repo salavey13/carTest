@@ -30,6 +30,7 @@ const LANDING_PAGES: Array<{ path: string; priority: number }> = [
   { path: "/snegoprokat-nn", priority: 0.9 },
   { path: "/moto-selection", priority: 0.8 },
   { path: "/franchize/vip-bike", priority: 0.8 },
+  { path: "/franchize/technoliga/landing", priority: 0.8 },
   { path: "/renta-flat", priority: 0.7 },
   { path: "/georg-electro", priority: 0.7 },
   { path: "/mototehnn", priority: 0.7 },
