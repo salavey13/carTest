@@ -146,6 +146,7 @@ values (
 on conflict (slug) do update
 set name = excluded.name,
     description = excluded.description,
+    logo_url = excluded.logo_url,
     owner_id = excluded.owner_id,
     hq_location = excluded.hq_location,
     metadata = coalesce(public.crews.metadata,'{}'::jsonb) || excluded.metadata,
