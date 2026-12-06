@@ -77,8 +77,27 @@ describe("public crew landing section registry", () => {
     expect(metadata).toContain('`${sectionTitle} · ${crew.header.brandName} | oneSitePls`');
   });
 
+
+  it("registers Technoliga as a crew with a service catalog and dedicated entry routes", () => {
+    const seed = read("supabase/seeds/technoliga.sql");
+    const hydration = read("docs/crewDocs/technoliga-hydration-2026-12-06.sql");
+    const landingAlias = read("app/technoliga/page.tsx");
+    const servicesAlias = read("app/technoliga/services/page.tsx");
+
+    expect(seed).toContain("technoliga-svc-engine");
+    expect(seed).toContain("technoliga-svc-transmission");
+    expect(hydration).toContain("'service'");
+    expect(hydration).toContain("'Стоимость после оценки'");
+    expect(hydration).toContain("'daily_price'");
+    expect(hydration).toContain("gtm-complex");
+    expect(landingAlias).toContain("/franchize/technoliga/landing");
+    expect(servicesAlias).toContain("/franchize/technoliga?mode=service");
+    expect(page).toContain("const sectionCtaHref = rawSectionCtaHref.startsWith");
+    expect(page).toContain('publicText(asPublicRecord(section), ["buttonHref"], 500)');
+  });
+
   it("keeps legacy Reels URLs safe until their crew data is available", () => {
-    expect(supabaseConfig).toContain('sql_paths = ["./seed.sql", "./seeds/reels-league.sql"]');
+    expect(supabaseConfig).toContain('sql_paths = ["./seed.sql", "./seeds/reels-league.sql", "./seeds/technoliga.sql"]');
     expect(legacyRedirect).toContain("getFranchizeBySlug(slug)");
     expect(legacyRedirect).toContain("result?.crew?.id");
     expect(legacyRedirect).toContain('redirect("/reels-orig")');
