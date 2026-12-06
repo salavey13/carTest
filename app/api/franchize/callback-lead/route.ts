@@ -1086,7 +1086,7 @@ async function handleGenericCallback(request: NextRequest) {
     }
     const safeLandingPath =
       typeof landingPath === "string" && landingPath.startsWith("/") &&
-      !/[\\s\\u0000-\\u001F]/.test(landingPath)
+      !/[\s\u0000-\u001F]/.test(landingPath)
         ? landingPath.slice(0, 500)
         : null;
     const safeFormSource = typeof formSource === "string" ? formSource.slice(0, 80) : null;
