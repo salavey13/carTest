@@ -1,9 +1,16 @@
-import { CrewPublicLanding } from "../franchize/[slug]/landing/CrewPublicLanding";
-import { generateMetadata as generateCrewLandingMetadata } from "../franchize/[slug]/landing/page";
 import type { Metadata } from "next";
+import { CrewPublicLanding } from "../franchize/[slug]/landing/CrewPublicLanding";
+import { buildFranchizeSectionMetadata } from "../franchize/[slug]/metadata";
 
 export async function generateMetadata(): Promise<Metadata> {
-  return generateCrewLandingMetadata({ params: Promise.resolve({ slug: "technoliga" }) });
+  return buildFranchizeSectionMetadata("technoliga", {
+    sectionTitle: ({ crew }) => crew.publicLanding?.sections?.find((section) => section.type === "hero")?.title || crew.header.brandName,
+    sectionDescription: ({ crew }) => crew.description || crew.header.tagline || `Публичная страница ${crew.header.brandName}.`,
+    pathSuffix: "",
+    canonicalPath: "/technoliga",
+    image: ({ crew }) => crew.publicProfile?.image || crew.header.logoUrl || crew.logoUrl,
+    imageAlt: ({ crew }) => crew.publicProfile?.name ? `${crew.publicProfile.name} · ${crew.header.brandName}` : crew.header.brandName,
+  });
 }
 
 export default function TechnoligaPage() {
