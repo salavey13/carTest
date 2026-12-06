@@ -1,5 +1,7 @@
-import { redirect } from "next/navigation";
+import { CrewPublicLandingContent, generateMetadata } from "../franchize/[slug]/landing/page";
 
-export default function TechnoligaAliasPage() {
-  redirect("/franchize/technoliga/landing");
+export { generateMetadata };
+
+export default function TechnoligaPage() {
+  return <CrewPublicLandingContent params={Promise.resolve({ slug: "technoliga" })} />;
 }
