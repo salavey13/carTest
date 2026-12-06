@@ -1026,7 +1026,7 @@ async function handleVipBikeRentalCallback(request: NextRequest) {
 async function handleGenericCallback(request: NextRequest) {
   try {
     const body = await request.json();
-    const { slug, bikeId, bikeTitle, name, phone } = body;
+    const { slug, bikeId, bikeTitle, name, phone, quiz, consent, formSource, landingPath } = body;
 
     if (!name || !phone) {
       return NextResponse.json(
@@ -1035,8 +1035,34 @@ async function handleGenericCallback(request: NextRequest) {
       );
     }
 
+    if (slug === "technoliga" && consent !== true) {
+      return NextResponse.json(
+        { success: false, error: "Consent is required" },
+        { status: 400 },
+      );
+    }
+
     const normalizedPhone = normalizePhone(phone) || phone.replace(/[^\d+]/g, "");
     const userId = normalizedPhone;
+    const safeQuiz: Record<string, string | number | boolean | null> = {};
+    if (quiz && typeof quiz === "object" && !Array.isArray(quiz)) {
+      for (const [key, value] of Object.entries(quiz as Record<string, unknown>)) {
+        if (Object.keys(safeQuiz).length >= 10) break;
+        const safeKey = key.slice(0, 60);
+        if (typeof value === "string") safeQuiz[safeKey] = value.slice(0, 500);
+        else if (typeof value === "number" || typeof value === "boolean" || value === null) safeQuiz[safeKey] = value;
+      }
+    }
+    const safeLandingPath =
+      typeof landingPath === "string" && landingPath.startsWith("/") &&
+      !/[\\s\\u0000-\\u001F]/.test(landingPath)
+        ? landingPath.slice(0, 500)
+        : null;
+    const safeFormSource = typeof formSource === "string" ? formSource.slice(0, 80) : null;
+    const quizSummary = Object.entries(safeQuiz)
+      .map(([key, value]) => `${key}: ${String(value ?? "—")}`)
+      .join("\\n")
+      .slice(0, 2_000);
 
     const { error: upsertError } = await supabaseAdmin
       .from("users")
@@ -1050,6 +1076,10 @@ async function handleGenericCallback(request: NextRequest) {
             bikeId: bikeId || null,
             bikeTitle: bikeTitle || null,
             slug: slug || null,
+            formSource: safeFormSource,
+            landingPath: safeLandingPath,
+            ...(Object.keys(safeQuiz).length ? { quiz: safeQuiz } : {}),
+            consent: slug === "technoliga" ? true : Boolean(consent),
             createdAt: new Date().toISOString(),
           },
           updated_at: new Date().toISOString(),
@@ -1066,11 +1096,20 @@ async function handleGenericCallback(request: NextRequest) {
       bike_id: bikeId || null,
       intent_type: "callback_request",
       stage: "lead_captured",
-      source_route: "/franchize/web",
+      source_route: safeLandingPath || "/franchize/web",
       contact_channel: "web_callback",
       urgency_score: 60,
       telegram_user_id: userId,
-      metadata: { name, phone: normalizedPhone, bikeTitle },
+      metadata: {
+        name,
+        phone: normalizedPhone,
+        bikeTitle: typeof bikeTitle === "string" ? bikeTitle.slice(0, 240) : null,
+        formSource: safeFormSource,
+        landingPath: safeLandingPath,
+        ...(Object.keys(safeQuiz).length ? { quiz: safeQuiz } : {}),
+        consent: slug === "technoliga" ? true : Boolean(consent),
+        consentAt: slug === "technoliga" ? new Date().toISOString() : null,
+      },
     }).then(({ error }) => {
       if (error) logger.warn("[callback-lead] intent insert failed", error);
     });
@@ -1100,7 +1139,10 @@ async function handleGenericCallback(request: NextRequest) {
         name,
         phone: normalizedPhone,
         bikeTitle: bikeTitle || null,
-        message: `Источник: веб-сайт · ${new Date().toLocaleString("ru-RU")}`,
+        message: [
+          `Источник: ${safeFormSource || "веб-сайт"} · ${new Date().toLocaleString("ru-RU")}`,
+          quizSummary ? `Данные заявки:\\n${quizSummary}` : "",
+        ].filter(Boolean).join("\\n\\n"),
       });
     }
 
