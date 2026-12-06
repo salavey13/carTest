@@ -161,7 +161,7 @@ export default function TechnoligaIntakeForm() {
               </label>
               <label className="mt-4 flex items-start gap-3 text-xs leading-5 text-[#C7B6B2]">
                 <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-1 h-4 w-4 accent-[#B23C55]" />
-                <span>Согласен(на) на обработку персональных данных для ответа на мой запрос. Политика конфиденциальности должна быть опубликована владельцем сайта до запуска формы.</span>
+                <span>Согласен(на) на обработку персональных данных для связи со мной по этому запросу.</span>
               </label>
             </section>
 
