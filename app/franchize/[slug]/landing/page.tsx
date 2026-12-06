@@ -226,6 +226,8 @@ export default async function CrewPublicLandingPage({ params }: LandingPageProps
             case "hero": {
               const rawHeroImage = safeCardHref(publicText(asPublicRecord(section), ["backgroundImage", "image", "imageUrl"], 500));
               const heroImage = rawHeroImage && rawHeroImage.startsWith("/") && !rawHeroImage.startsWith("//") && !rawHeroImage.includes("..") ? rawHeroImage : "";
+              const rawHeroCtaHref = safeCardHref(publicText(asPublicRecord(section), ["primaryCtaHref"], 500));
+              const heroCtaHref = rawHeroCtaHref.startsWith("/") && !rawHeroCtaHref.startsWith("//") && !rawHeroCtaHref.includes("..") ? rawHeroCtaHref : "";
               return (
                 <section key={`hero-${index}`} className="group relative isolate overflow-hidden rounded-[2rem] border px-5 py-12 shadow-[0_24px_90px_rgba(0,0,0,0.10)] sm:px-10 sm:py-16 lg:px-14 lg:py-20" style={{ borderColor: "var(--franchize-border-soft)", background: "linear-gradient(135deg, var(--franchize-bg-card) 0%, color-mix(in srgb, var(--franchize-bg-card) 88%, var(--franchize-accent-main)) 58%, var(--franchize-bg-base) 100%)" }}>
                   {heroImage && <>
@@ -248,9 +250,15 @@ export default async function CrewPublicLandingPage({ params }: LandingPageProps
                         {section.subtitle || crew.description || crew.header.tagline}
                       </p>
                       <div className="mt-9 flex flex-col gap-3 sm:flex-row">
-                        <button data-lead-modal-open type="button" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl px-6 py-3 text-sm font-bold text-white shadow-lg transition hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4" style={{ background: `linear-gradient(110deg, ${accent}, ${accentSoft})` }}>
-                          {section.primaryCtaLabel || "Оставить заявку"} <ArrowRight className="h-4 w-4" />
-                        </button>
+                        {heroCtaHref ? (
+                          <Link href={heroCtaHref} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl px-6 py-3 text-sm font-bold text-white shadow-lg transition hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4" style={{ background: `linear-gradient(110deg, ${accent}, ${accentSoft})` }}>
+                            {section.primaryCtaLabel || "Продолжить"} <ArrowRight className="h-4 w-4" />
+                          </Link>
+                        ) : (
+                          <button data-lead-modal-open type="button" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl px-6 py-3 text-sm font-bold text-white shadow-lg transition hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4" style={{ background: `linear-gradient(110deg, ${accent}, ${accentSoft})` }}>
+                            {section.primaryCtaLabel || "Оставить заявку"} <ArrowRight className="h-4 w-4" />
+                          </button>
+                        )}
                         {items.length > 0 && <Link href={`/franchize/${resolvedSlug}?mode=service`} className="inline-flex min-h-12 items-center justify-center rounded-2xl border px-6 py-3 text-sm font-bold transition hover:-translate-y-0.5" style={{ borderColor: "var(--franchize-border-soft)", color: "var(--franchize-text-primary)" }}>Все услуги</Link>}
                       </div>
                     </div>
