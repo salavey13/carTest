@@ -12,7 +12,8 @@ export async function generateMetadata({ params }: LandingPageProps): Promise<Me
   return buildFranchizeSectionMetadata(slug, {
     sectionTitle: ({ crew }) => crew.publicLanding?.sections?.find((section) => section.type === "hero")?.title || crew.header.brandName,
     sectionDescription: ({ crew }) => crew.description || crew.header.tagline || `Публичная страница ${crew.header.brandName}.`,
-    pathSuffix: slug === "technoliga" ? "" : "/landing",
+    pathSuffix: "/landing",
+    canonicalPath: slug === "technoliga" ? "/technoliga" : undefined,
     image: ({ crew }) => crew.publicProfile?.image || crew.header.logoUrl || crew.logoUrl,
     imageAlt: ({ crew }) => crew.publicProfile?.name ? `${crew.publicProfile.name} · ${crew.header.brandName}` : crew.header.brandName,
   });
