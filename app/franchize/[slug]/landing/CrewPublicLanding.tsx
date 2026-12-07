@@ -161,6 +161,13 @@ export async function CrewPublicLanding({ params }: LandingPageProps) {
   const featuredLimit = Math.max(1, Math.min(12, Number(getSection("services").limit) || 6));
   const serviceCatalog = items.filter((item) => item.type === "service");
   const services = (serviceCatalog.length ? serviceCatalog : items).slice(0, featuredLimit);
+  const landingProfile = serviceCatalog.length > 0
+    ? "service"
+    : items.some((item) => item.type === "sale")
+      ? "retail"
+      : items.some((item) => item.type === "rent")
+        ? "rental"
+        : "general";
   const steps = crew.contentBlocks.aboutWorkSteps;
   const capabilities = crew.contentBlocks.aboutCapabilities;
   const profile = crew.publicProfile;
@@ -196,7 +203,11 @@ export async function CrewPublicLanding({ params }: LandingPageProps) {
   };
 
   return (
-    <main className="crew-public-landing min-h-screen overflow-x-clip" style={surface.page}>
+    <main
+      className="crew-public-landing min-h-screen overflow-x-clip"
+      data-landing-profile={landingProfile}
+      style={surface.page}
+    >
       <ThemeInitializer defaultTheme="dark" />
       <CrewLandingMotion />
       <DisplayModeProvider initialMode="service">
@@ -209,7 +220,10 @@ export async function CrewPublicLanding({ params }: LandingPageProps) {
         />
       </DisplayModeProvider>
 
-      <div data-crew-landing-content className="mx-auto w-full max-w-7xl px-4 pb-12 pt-6 sm:px-6 lg:px-8">
+      <div
+        data-crew-landing-content
+        className="mx-auto w-full max-w-[1680px] px-3 pb-8 pt-3 sm:px-6 sm:pb-12 sm:pt-6 lg:px-10 lg:pt-8 2xl:px-14 2xl:pb-20"
+      >
         {sections.map((section, index) => {
           switch (section.type) {
             case "hero": {
@@ -222,7 +236,7 @@ export async function CrewPublicLanding({ params }: LandingPageProps) {
               const rawHeroCtaHref = safeCardHref(publicText(asPublicRecord(section), ["primaryCtaHref"], 500));
               const heroCtaHref = rawHeroCtaHref.startsWith("/") && !rawHeroCtaHref.startsWith("//") && !rawHeroCtaHref.includes("..") ? rawHeroCtaHref : "";
               return (
-                <section key={`hero-${index}`} className="group relative isolate overflow-hidden rounded-[2rem] border px-5 py-12 shadow-[0_24px_90px_rgba(0,0,0,0.10)] sm:px-10 sm:py-16 lg:px-14 lg:py-20" style={{ borderColor: "var(--franchize-border-soft)", background: "linear-gradient(135deg, var(--franchize-bg-card) 0%, color-mix(in srgb, var(--franchize-bg-card) 88%, var(--franchize-accent-main)) 58%, var(--franchize-bg-base) 100%)" }}>
+                <section key={`hero-${index}`} className="group relative isolate min-w-0 overflow-hidden rounded-[1.5rem] border px-4 py-8 shadow-[0_24px_90px_rgba(0,0,0,0.10)] sm:rounded-[2rem] sm:px-8 sm:py-12 lg:px-12 lg:py-16 2xl:px-16 2xl:py-24" style={{ borderColor: "var(--franchize-border-soft)", background: "linear-gradient(135deg, var(--franchize-bg-card) 0%, color-mix(in srgb, var(--franchize-bg-card) 88%, var(--franchize-accent-main)) 58%, var(--franchize-bg-base) 100%)" }}>
                   {heroImage && <>
                     <PublicImage src={heroImage} alt="" className="absolute inset-0 h-full w-full object-cover opacity-30 transition duration-700 group-hover:scale-[1.02]" />
                     <div className="pointer-events-none absolute inset-0" style={{ background: "linear-gradient(90deg, var(--franchize-bg-card) 0%, color-mix(in srgb, var(--franchize-bg-card) 90%, transparent) 48%, color-mix(in srgb, var(--franchize-bg-base) 52%, transparent) 100%)" }} />
@@ -231,12 +245,12 @@ export async function CrewPublicLanding({ params }: LandingPageProps) {
                   <div className="pointer-events-none absolute -right-24 -top-28 h-96 w-96 rounded-full opacity-25 blur-[90px] transition duration-700 group-hover:opacity-40" style={{ background: accent }} />
                   <div className="pointer-events-none absolute -bottom-36 left-[28%] h-80 w-80 rounded-full opacity-15 blur-[90px]" style={{ background: accentSoft }} />
                   <div className="pointer-events-none absolute inset-x-10 top-0 h-px" style={{ background: `linear-gradient(90deg, transparent, ${accent}, transparent)` }} />
-                  <div className="relative z-10 grid items-center gap-10 lg:grid-cols-[1.12fr_.88fr]">
+                  <div className="relative z-10 grid min-w-0 items-center gap-7 sm:gap-10 xl:grid-cols-[minmax(0,1.08fr)_minmax(24rem,.92fr)] 2xl:gap-16">
                     <div>
                       <p className="inline-flex items-center gap-2 rounded-full border px-4 py-2 text-[11px] font-extrabold uppercase tracking-[0.2em] shadow-sm backdrop-blur-md" style={{ borderColor: "var(--franchize-border-soft)", color: "var(--franchize-accent-main)", background: "color-mix(in srgb, var(--franchize-bg-base) 72%, transparent)" }}>
                         <Sparkles className="h-3.5 w-3.5" /> {section.eyebrow || crew.header.tagline || "Знакомьтесь"}
                       </p>
-                      <h1 className="mt-7 max-w-4xl text-4xl font-black leading-[0.98] tracking-[-0.045em] sm:text-6xl lg:text-[5.25rem]" style={{ color: "var(--franchize-text-primary)", textWrap: "balance" }}>
+                      <h1 className="mt-6 max-w-4xl break-words text-[clamp(2.35rem,5.2vw,5.75rem)] font-black leading-[0.98] tracking-[-0.045em] sm:mt-7" style={{ color: "var(--franchize-text-primary)", textWrap: "balance" }}>
                         {section.title || crew.header.brandName || crew.name}
                       </h1>
                       <p className="mt-6 max-w-2xl text-base leading-8 sm:text-lg" style={{ color: "var(--franchize-text-secondary)", textWrap: "pretty" }}>
@@ -256,7 +270,7 @@ export async function CrewPublicLanding({ params }: LandingPageProps) {
                       </div>
                     </div>
                     {heroVisual ? (
-                      <div className="relative mx-auto flex min-h-[18rem] w-full max-w-[34rem] items-center justify-center sm:min-h-[25rem]">
+                      <div className="relative mx-auto flex min-h-[15rem] w-full max-w-[42rem] min-w-0 items-center justify-center sm:min-h-[22rem] 2xl:min-h-[30rem]">
                         <div className="pointer-events-none absolute inset-[9%] rounded-full border opacity-35" style={{ borderColor: "var(--franchize-accent-main)", transform: "rotate(-14deg) scaleY(.72)" }} />
                         <div className="pointer-events-none absolute inset-[17%] rounded-full opacity-25 blur-3xl" style={{ background: accent }} />
                         <div className="relative z-10 aspect-[5/4] w-full overflow-hidden rounded-[2rem] border shadow-[0_35px_100px_rgba(0,0,0,0.32)]" style={{ borderColor: "color-mix(in srgb, var(--franchize-accent-main) 48%, var(--franchize-border-soft))", background: "radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--franchize-accent-main) 20%, var(--franchize-bg-card)), var(--franchize-bg-base) 72%)" }}>
@@ -367,7 +381,7 @@ export async function CrewPublicLanding({ params }: LandingPageProps) {
               return (
                 <section key={`services-${index}`} id="services" className="py-14 sm:py-20">
                   <div className="flex flex-wrap items-end justify-between gap-4"><SectionHeading eyebrow={section.eyebrow || "Выбери направление"} title={sectionTitle(section, "Услуги и форматы")} subtitle={section.subtitle} /><Link href={`/franchize/${resolvedSlug}`} className="inline-flex items-center gap-2 text-sm font-bold" style={{ color: "var(--franchize-accent-main)" }}>Все услуги <ArrowRight className="h-4 w-4" /></Link></div>
-                  <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                  <div className="mt-8 grid min-w-0 gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
                     {services.map((item) => (
                       <Link key={item.id} href={`/franchize/${resolvedSlug}`} className="group relative block h-full overflow-hidden rounded-[1.65rem] border transition duration-500 hover:-translate-y-2 hover:shadow-[0_24px_60px_rgba(0,0,0,0.16)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4" style={{ borderColor: "var(--franchize-border-soft)", background: "linear-gradient(155deg, var(--franchize-bg-card), var(--franchize-bg-base))" }}>
                         <div className="relative aspect-[16/10] overflow-hidden" style={{ background: "color-mix(in srgb, var(--franchize-accent-main) 9%, var(--franchize-bg-base))" }}>
@@ -394,7 +408,7 @@ export async function CrewPublicLanding({ params }: LandingPageProps) {
               return (
                 <section key={`process-${index}`} id="process" className="py-10 sm:py-16">
                   <SectionHeading eyebrow={section.eyebrow || "Понятный путь"} title={sectionTitle(section, "Как всё устроено")} subtitle={section.subtitle} />
-                  <div className="relative mt-9 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                  <div className="relative mt-8 grid min-w-0 gap-3 sm:mt-9 sm:grid-cols-2 xl:grid-cols-4">
                     <div className="pointer-events-none absolute left-8 right-8 top-7 hidden h-px lg:block" style={{ background: "linear-gradient(90deg, var(--franchize-accent-main), var(--franchize-border-soft) 72%, transparent)" }} />
                     {steps.map((step, stepIndex) => (
                       <article key={`${step.title}-${stepIndex}`} className="group relative isolate overflow-hidden rounded-[1.6rem] border p-6 transition duration-500 hover:-translate-y-1 hover:shadow-[0_22px_55px_rgba(0,0,0,0.10)] sm:p-7" style={{ borderColor: "var(--franchize-border-soft)", background: "linear-gradient(155deg, var(--franchize-bg-card), color-mix(in srgb, var(--franchize-bg-base) 82%, var(--franchize-accent-main)))" }}>
@@ -413,7 +427,7 @@ export async function CrewPublicLanding({ params }: LandingPageProps) {
               return (
                 <section key={`capabilities-${index}`} id="capabilities" className="py-10 sm:py-16">
                   <SectionHeading eyebrow={section.eyebrow || "Что мы умеем"} title={sectionTitle(section, "Возможности команды")} subtitle={section.subtitle} />
-                  <div className="mt-9 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                  <div className="mt-8 grid min-w-0 gap-3 sm:mt-9 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
                     {capabilities.map((item, capabilityIndex) => (
                       <article key={`${item.title}-${capabilityIndex}`} className="group relative isolate overflow-hidden rounded-[1.6rem] border p-6 transition duration-500 hover:-translate-y-1 hover:shadow-[0_22px_55px_rgba(0,0,0,0.10)] sm:p-7" style={{ borderColor: "var(--franchize-border-soft)", background: "linear-gradient(145deg, var(--franchize-bg-card), color-mix(in srgb, var(--franchize-bg-card) 86%, var(--franchize-accent-main)))" }}>
                         <div className="pointer-events-none absolute -right-12 -top-14 h-36 w-36 rounded-full opacity-0 blur-3xl transition duration-500 group-hover:opacity-25" style={{ background: accent }} />
@@ -474,7 +488,7 @@ export async function CrewPublicLanding({ params }: LandingPageProps) {
               return (
                 <section key={`portfolio-${index}`} id="portfolio" className="py-14 sm:py-20">
                   <SectionHeading eyebrow={section.eyebrow || "Примеры работ"} title={sectionTitle(section, "Портфолио")} subtitle={section.subtitle} />
-                  <div className="mt-9 grid gap-5 sm:grid-cols-2">
+                  <div className="mt-7 grid min-w-0 gap-4 sm:mt-9 sm:grid-cols-2 2xl:grid-cols-3">
                     {projects.map((project, projectIndex) => {
                       const title = publicText(project, ["title", "name"], 140);
                       const description = publicText(project, ["description", "text", "summary"], 500);
@@ -529,7 +543,7 @@ export async function CrewPublicLanding({ params }: LandingPageProps) {
               return (
                 <section key={`partners-${index}`} id="partners" className="py-14 sm:py-20">
                   <SectionHeading eyebrow={section.eyebrow || "Вместе сильнее"} title={sectionTitle(section, "Партнёры")} subtitle={section.subtitle} />
-                  <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                  <div className="mt-7 grid min-w-0 gap-3 sm:mt-8 sm:grid-cols-2 xl:grid-cols-3">
                     {partners.map((partner, partnerIndex) => {
                       const name = publicText(partner, ["name", "title"], 140);
                       const role = publicText(partner, ["role", "type", "badge"], 140);
