@@ -93,6 +93,7 @@ describe("public crew landing section registry", () => {
     expect(hydration).toContain("daily_price");
     expect(hydration).toContain("gtm-complex");
     expect(technoligaPage).toContain("CrewPublicLanding");
+    expect(technoligaPage).toContain('.find((section) => section.type === "hero" && section.enabled !== false)');
     expect(technoligaPage).toContain('?.heroImage as string || crew.publicProfile?.image');
     expect(landingRoute).toContain('if (slug === "technoliga") redirect("/technoliga")');
     expect(landingRoute).toContain('canonicalPath: slug === "technoliga" ? "/technoliga" : undefined');
