@@ -141,6 +141,17 @@ describe("generic callback persistence and delivery reliability", () => {
     expect(payload).not.toHaveProperty("userId");
   });
 
+  it("rejects malformed phone values before creating CRM records", async () => {
+    const response = await POST(request({ phone: "not-a-phone" }));
+    const payload = await response.json();
+
+    expect(response.status).toBe(400);
+    expect(payload).toMatchObject({ success: false });
+    expect(mocks.userUpserts).toHaveLength(0);
+    expect(mocks.intentUpserts).toHaveLength(0);
+    expect(mocks.notifications).toHaveLength(0);
+  });
+
   it("returns a retryable failure when contact persistence fails", async () => {
     mocks.userError = { message: "users unavailable" };
 
