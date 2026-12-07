@@ -182,7 +182,7 @@ export function OrderSummary({ cartLines, subtotal, crew, promoCode, promoDiscou
         </>
       )}
 
-      {!isAllService && <DiscountBanner percent={discountPercent} amount={discountAmount} />}
+      {!(isAllService && hasUnpricedService) && <DiscountBanner percent={discountPercent} amount={discountAmount} />}
     </motion.aside>
   );
 }
