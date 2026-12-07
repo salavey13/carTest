@@ -20,6 +20,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { Check, Loader2, X } from "lucide-react";
 
 const MODAL_FOCUSABLE_SELECTOR = [
   "a[href]",
@@ -29,7 +30,6 @@ const MODAL_FOCUSABLE_SELECTOR = [
   "textarea:not([disabled])",
   "[tabindex]:not([tabindex=\"-1\"])",
 ].join(",");
-import { Check, Loader2, X } from "lucide-react";
 
 type Phase = "idle" | "sending" | "success" | "error";
 
