@@ -85,6 +85,7 @@ describe("public crew landing section registry", () => {
     const landingRoute = read("app/franchize/[slug]/landing/page.tsx");
     const catalogPage = read("app/franchize/[slug]/page.tsx");
     const catalogUtils = read("app/franchize/lib/catalog-utils.ts");
+    const aboutPage = read("app/franchize/[slug]/about/page.tsx");
 
     expect(seed).toContain("technoliga-svc-engine");
     expect(seed).toContain("technoliga-svc-transmission");
@@ -93,6 +94,11 @@ describe("public crew landing section registry", () => {
     expect(hydration).toContain("daily_price");
     expect(hydration).toContain("gtm-complex");
     expect(technoligaPage).toContain("CrewPublicLanding");
+    expect(landingRoute).toContain('.find((section) => section.type === "hero" && section.enabled !== false)?.heroImage');
+    expect(page).toContain('data-landing-profile={landingProfile}');
+    expect(page).toContain('max-w-[1680px]');
+    expect(page).toContain('2xl:grid-cols-4');
+    expect(page).toContain('xl:grid-cols-4');
     expect(technoligaPage).toContain('.find((section) => section.type === "hero" && section.enabled !== false)');
     expect(technoligaPage).toContain('?.heroImage as string || crew.publicProfile?.image');
     expect(landingRoute).toContain('if (slug === "technoliga") redirect("/technoliga")');
@@ -100,6 +106,10 @@ describe("public crew landing section registry", () => {
     expect(page).toContain('href={`/franchize/${resolvedSlug}`}');
     expect(catalogPage).toContain("initialMode={firstNonEmptyCatalogMode(items)}");
     expect(catalogUtils).toContain('if (items.some(hasServicePrice)) return "service"');
+    expect(aboutPage).toContain('const isServiceBusiness = serviceCount > 0');
+    expect(aboutPage).toContain('Услуги в каталоге');
+    expect(aboutPage).toContain('Показываем направления работы, порядок оценки и согласования');
+    expect(aboutPage).not.toContain('От первой идеи поездки до возврата и повторной покупки');
     expect(hydration).not.toContain("/technoliga/app");
     expect(seed).not.toContain("/technoliga/app");
     expect(page).toContain("const sectionCtaHref = rawSectionCtaHref.startsWith");
