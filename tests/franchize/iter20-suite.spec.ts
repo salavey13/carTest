@@ -23,6 +23,7 @@ import {
   resolveRentalOperatorSplit,
   resolveSaleOperator,
   pickShiftAt,
+  MAX_OPEN_SHIFT_MS,
   ATTRIBUTION_SOURCE_LABELS,
   type ShiftLike,
 } from "@/app/franchize/lib/operator-attribution";
@@ -241,9 +242,19 @@ describe("iter20 · operator-attribution (salary credit chain)", () => {
     expect(pickShiftAt(shifts, Date.parse("2026-08-28T10:00:00Z"))?.member_id).toBe("A");
     expect(pickShiftAt(shifts, Date.parse("2026-08-28T09:59:59Z"))).toBeNull();
     expect(pickShiftAt(shifts, Date.parse("2026-08-28T18:00:01Z"))).toBeNull();
-    // open shift covers everything after clock_in
+    // open shift still covers the next day (~37h), but not a forgotten clock-out
     const open: ShiftLike[] = [{ member_id: "B", clock_in_time: "2026-08-28T10:00:00Z", clock_out_time: null }];
     expect(pickShiftAt(open, Date.parse("2026-08-29T23:00:00Z"))?.member_id).toBe("B");
+    const start = Date.parse("2026-10-31T10:14:25Z");
+    const zombie: ShiftLike[] = [{ member_id: "ZOMBIE", clock_in_time: "2026-10-31T10:14:25Z", clock_out_time: null }];
+    expect(pickShiftAt(zombie, start + MAX_OPEN_SHIFT_MS)?.member_id).toBe("ZOMBIE");
+    expect(pickShiftAt(zombie, start + MAX_OPEN_SHIFT_MS + 1)).toBeNull();
+    // a short open shift must not beat a longer closed shift at the same moment
+    const both: ShiftLike[] = [
+      { member_id: "OPEN", clock_in_time: "2026-08-28T14:00:00Z", clock_out_time: null },
+      { member_id: "CLOSED", clock_in_time: "2026-08-28T08:00:00Z", clock_out_time: "2026-08-28T18:00:00Z" },
+    ];
+    expect(pickShiftAt(both, Date.parse("2026-08-28T15:00:00Z"))?.member_id).toBe("CLOSED");
   });
 
   it("nothing matches → none", () => {

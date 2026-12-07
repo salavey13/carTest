@@ -82,11 +82,22 @@ function toMs(iso: string | null | undefined): number | null {
 }
 
 /**
- * The shift that covers `atMs`. Open shifts (clock_out_time NULL) count as
- * covering everything after clock_in. Tie-breaks:
- *   1. longest overlap with [atMs, atMs] (i.e. longest total shift covering
- *      the moment — a longer shift means the member was on the desk longer);
- *   2. earliest clock_in (deterministic across equal overlaps).
+ * Forgotten clock-outs must not own the rest of the season.
+ * An open shift still covers the next day — the iter20 case is clock-in at
+ * 10:00 and a rental at 23:00 the following day, about 37h — but nothing
+ * beyond 48h. A shift left open on 31 Oct must not win a rental in December.
+ *
+ * Tie-break duration is the closed shift's real length, or, for an open
+ * shift, how long it had already been open at `atMs`. It is not Infinity:
+ * a one-hour forgotten click must not beat an eight-hour closed shift that
+ * also covers the moment.
+ */
+export const MAX_OPEN_SHIFT_MS = 48 * 60 * 60 * 1000;
+
+/**
+ * The shift that covers `atMs`. Tie-breaks:
+ *   1. longest shift covering the moment (see MAX_OPEN_SHIFT_MS for open ones);
+ *   2. earliest clock_in (deterministic across equal lengths).
  */
 export function pickShiftAt(
   shifts: ShiftLike[],
@@ -100,8 +111,14 @@ export function pickShiftAt(
     if (inMs == null || inMs > atMs) continue;
     const outMs = s.clock_out_time == null ? null : toMs(s.clock_out_time);
     if (outMs != null && outMs < atMs) continue;
-    // Overlap of the shift with the instant = the shift's own duration.
-    const duration = outMs == null ? Number.MAX_SAFE_INTEGER : outMs - inMs;
+    let duration: number;
+    if (outMs == null) {
+      duration = atMs - inMs;
+      if (duration > MAX_OPEN_SHIFT_MS) continue;
+    } else {
+      duration = outMs - inMs;
+    }
+    if (duration < 0) continue;
     if (duration > bestDuration || (duration === bestDuration && inMs < bestIn)) {
       best = s;
       bestDuration = duration;
