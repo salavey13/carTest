@@ -231,7 +231,9 @@ export default async function FranchizeAboutPage({ params }: FranchizeAboutPageP
                 <h2 className="mt-2 text-3xl font-semibold">Что умеет экипаж</h2>
               </div>
               <p className={`max-w-xl text-sm leading-6 ${mutedTextClass}`}>
-                От первой идеи поездки до возврата и повторной покупки — всё завязано на понятный операторский сценарий.
+                {isServiceBusiness
+                  ? "Показываем направления работы, порядок оценки и согласования — до начала работ понятны состав услуги и следующие шаги."
+                  : "От первого обращения до завершения заказа — всё завязано на понятный операторский сценарий."}
               </p>
             </div>
             <div className="mt-5 grid gap-4 md:grid-cols-2">
