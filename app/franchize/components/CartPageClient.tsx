@@ -57,7 +57,7 @@ export function CartPageClient({ crew, slug, items, initialPromoCode }: CartPage
   // Validated server-side by PromoCodeInput; persisted to sessionStorage so
   // the order page auto-applies the same code at checkout.
   const [appliedPromo, setAppliedPromo] = useState<CartAppliedPromo | null>(null);
-  const crewHasServiceItems = items.some((item) => item.type === "service");
+  const crewIsServiceOnly = items.length > 0 && items.every((item) => item.type === "service");
 
   useEffect(() => {
     setAppliedPromo(loadCartAppliedPromo(typeof window === "undefined" ? null : window.sessionStorage, slug));
@@ -76,7 +76,7 @@ export function CartPageClient({ crew, slug, items, initialPromoCode }: CartPage
   // Load rental secrets for returning users (WOW effect)
   useEffect(() => {
     const loadRentalSecrets = async () => {
-      if (crewHasServiceItems || !dbUser?.user_id) return;
+      if (crewIsServiceOnly || !dbUser?.user_id) return;
       const res = await getFranchizeUserRentalSecretsAction({ userId: dbUser.user_id, slug });
       if (!res.success || !res.data) return;
 
@@ -88,7 +88,7 @@ export function CartPageClient({ crew, slug, items, initialPromoCode }: CartPage
       }
     };
     void loadRentalSecrets();
-  }, [crewHasServiceItems, dbUser?.user_id, slug]);
+  }, [crewIsServiceOnly, dbUser?.user_id, slug]);
 
   // ── Flow detection for UI labels ──
   const saleLinesCount = cartLines.filter((line) => line.flowType === "sale").length;
@@ -243,7 +243,7 @@ export function CartPageClient({ crew, slug, items, initialPromoCode }: CartPage
       </nav>
 
       {/* Returning User Welcome — theme-aware */}
-      {!crewHasServiceItems && isReturningUser && (
+      {!crewIsServiceOnly && isReturningUser && (
         <motion.div
           initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
