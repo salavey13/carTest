@@ -14,8 +14,8 @@ export async function generateMetadata({ params }: LandingPageProps): Promise<Me
     sectionDescription: ({ crew }) => crew.description || crew.header.tagline || `Публичная страница ${crew.header.brandName}.`,
     pathSuffix: "/landing",
     canonicalPath: slug === "technoliga" ? "/technoliga" : undefined,
-    image: ({ crew }) => crew.publicProfile?.image || crew.header.logoUrl || crew.logoUrl,
-    imageAlt: ({ crew }) => crew.publicProfile?.name ? `${crew.publicProfile.name} · ${crew.header.brandName}` : crew.header.brandName,
+    image: ({ crew }) => crew.publicLanding?.sections?.find((section) => section.type === "hero" && section.enabled !== false)?.heroImage as string || crew.publicProfile?.image || crew.header.logoUrl || crew.logoUrl,
+    imageAlt: ({ crew }) => crew.publicLanding?.sections?.find((section) => section.type === "hero" && section.enabled !== false)?.heroImageAlt as string || (crew.publicProfile?.name ? `${crew.publicProfile.name} · ${crew.header.brandName}` : crew.header.brandName),
   });
 }
 
