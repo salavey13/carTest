@@ -11,8 +11,8 @@ set metadata = jsonb_set(
         when section->>'type' = 'hero' then
           jsonb_set(
             jsonb_set(section, '{primaryCtaHref}', '"/franchize/technoliga"'::jsonb, true),
-            '{heroImage}', '"/images/technoliga/service-engine.svg"'::jsonb, true
-          ) || jsonb_build_object('heroImageAlt', 'Схематичная визуализация обработки двигателя ГТМ')
+            '{heroImage}', '"/images/technoliga/engine-cutaway-3d.svg"'::jsonb, true
+          ) || jsonb_build_object('heroImageAlt', 'Схематическая 3D-иллюстрация двигателя и узлов трения; не ремонтный чертёж')
         when section->>'type' = 'cta' then
           jsonb_set(section, '{buttonHref}', '"/franchize/technoliga"'::jsonb, true)
         else section
@@ -29,7 +29,8 @@ set metadata = jsonb_set(
       'items', jsonb_build_array(
         jsonb_build_object('title','Двигатель','description','Обработка узлов трения двигателя после оценки состояния и применимости технологии.','image','/images/technoliga/service-engine.svg'),
         jsonb_build_object('title','Трансмиссия','description','Отдельная оценка типа трансмиссии, состояния агрегата и подходящего регламента.','image','/images/technoliga/service-transmission.svg'),
-        jsonb_build_object('title','Комплексная обработка','description','Согласование объёма работ для двигателя и трансмиссии.','image','/images/technoliga/service-complex.svg')
+        jsonb_build_object('title','Комплексная обработка','description','Согласование объёма работ для двигателя и трансмиссии.','image','/images/technoliga/service-complex.svg'),
+        jsonb_build_object('title','Консультация и оценка','description','Сбор данных автомобиля и предварительная оценка применимости до согласования работ.','image','/images/technoliga/service-consult.svg')
       )
     )
   ),
