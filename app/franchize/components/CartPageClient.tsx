@@ -95,6 +95,7 @@ export function CartPageClient({ crew, slug, items, initialPromoCode }: CartPage
   const serviceLinesCount = cartLines.filter((line) => line.flowType === "service").length;
   const isAllSale = saleLinesCount > 0 && saleLinesCount === cartLines.length;
   const isAllService = serviceLinesCount > 0 && serviceLinesCount === cartLines.length;
+  const isQuoteOnlyServiceCart = isAllService && cartLines.some((line) => line.lineTotal <= 0);
   const isMixed = (saleLinesCount > 0 || serviceLinesCount > 0) && !isAllSale && !isAllService;
 
   // CART-TODO #1: Subtotal label adapts to cart composition.
@@ -275,9 +276,11 @@ export function CartPageClient({ crew, slug, items, initialPromoCode }: CartPage
       {/* Title Section */}
       <h1 className="mt-2 text-2xl font-semibold" style={{ color: T.text }}>Корзина</h1>
       <p className="mt-2 text-sm" style={{ color: T.textMuted }}>
-        {isAllService
+        {isQuoteOnlyServiceCart
           ? "Проверьте выбранные услуги и комментарии перед отправкой заявки. Стоимость согласуется после оценки."
-          : "Проверьте состав заказа, количество и итог перед оформлением."}
+          : isAllService
+            ? "Проверьте выбранные услуги и количество перед оформлением."
+            : "Проверьте состав заказа, количество и итог перед оформлением."}
       </p>
 
       {isEmpty ? (
@@ -332,7 +335,7 @@ export function CartPageClient({ crew, slug, items, initialPromoCode }: CartPage
                   promoCode={appliedPromo?.code}
                   promoDiscount={promoDiscount}
                 />
-                {!isAllService && (
+                {!isQuoteOnlyServiceCart && (
                   <PromoCodeInput
                     slug={slug}
                     crew={crew}
