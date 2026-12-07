@@ -98,13 +98,6 @@ export function CartPageClient({ crew, slug, items, initialPromoCode }: CartPage
   const isQuoteOnlyServiceCart = isAllService && cartLines.some((line) => line.lineTotal <= 0);
   const isMixed = (saleLinesCount > 0 || serviceLinesCount > 0) && !isAllSale && !isAllService;
 
-  // CART-TODO #1: Subtotal label adapts to cart composition.
-  // For pure rental carts we use the actual rental period from the
-  // first line ("3 часа", "1 день", etc.) so a 3-hour rental says
-  // "Сумма за 3 часа аренды" instead of the misleading
-  // "Сумма за 1 день аренды" that the old hardcoded label produced.
-  const firstRentalLine = cartLines.find((line) => line.flowType === "rental");
-  const rentalLabel = firstRentalLine?.rentalPeriod;
   // ── Promo math ──
   // computeCartPromoDiscount re-caps the server-validated amount against the
   // LIVE subtotal: 100% codes (PROMORIDE) keep covering the whole order even
