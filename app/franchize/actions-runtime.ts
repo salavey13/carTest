@@ -6314,6 +6314,10 @@ async function recordFranchizeOrderIntent(
     metadata: {
       dedupeKey: `order:${payload.slug}:${payload.orderId}:${input.stage}`,
       orderId: payload.orderId,
+      recipient: payload.recipient,
+      ...(payload.flowType === "service" && payload.comment.trim()
+        ? { customerNote: payload.comment.trim().slice(0, 2_000) }
+        : {}),
       flowType: payload.flowType ?? "rental",
       totalAmount: payload.totalAmount,
       subtotal: payload.subtotal,
