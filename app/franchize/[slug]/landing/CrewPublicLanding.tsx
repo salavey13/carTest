@@ -474,7 +474,7 @@ export async function CrewPublicLanding({ params }: LandingPageProps) {
               return (
                 <section key={`portfolio-${index}`} id="portfolio" className="py-14 sm:py-20">
                   <SectionHeading eyebrow={section.eyebrow || "Примеры работ"} title={sectionTitle(section, "Портфолио")} subtitle={section.subtitle} />
-                  <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                  <div className="mt-9 grid gap-5 sm:grid-cols-2">
                     {projects.map((project, projectIndex) => {
                       const title = publicText(project, ["title", "name"], 140);
                       const description = publicText(project, ["description", "text", "summary"], 500);
@@ -482,9 +482,20 @@ export async function CrewPublicLanding({ params }: LandingPageProps) {
                       const href = publicCardHref(project);
                       if (!title && !image) return null;
                       const card = (
-                        <article className="h-full overflow-hidden rounded-3xl border" style={{ borderColor: "var(--franchize-border-soft)", background: "var(--franchize-bg-card)" }}>
-                          {image && <div className="aspect-[16/10] overflow-hidden"><PublicImage src={image} alt={title || crew.header.brandName} className="h-full w-full object-cover transition duration-500 hover:scale-105" /></div>}
-                          <div className="p-5">{title && <h3 className="font-bold" style={{ color: "var(--franchize-text-primary)" }}>{title}</h3>}{description && <p className="mt-2 text-sm leading-6" style={{ color: "var(--franchize-text-secondary)" }}>{description}</p>}{href && <span className="mt-4 inline-flex items-center gap-2 text-sm font-bold" style={{ color: "var(--franchize-accent-main)" }}>Подробнее <ArrowUpRight className="h-4 w-4" /></span>}</div>
+                        <article className="group relative isolate h-full min-h-[22rem] overflow-hidden rounded-[1.8rem] border shadow-[0_24px_70px_rgba(0,0,0,0.12)] transition duration-500 hover:-translate-y-1 hover:shadow-[0_32px_90px_rgba(0,0,0,0.2)]" style={{ borderColor: "var(--franchize-border-soft)", background: "linear-gradient(145deg, var(--franchize-bg-card), var(--franchize-bg-base))" }}>
+                          {image ? (
+                            <div className="absolute inset-0 overflow-hidden" style={{ background: "radial-gradient(circle at 50% 38%, color-mix(in srgb, var(--franchize-accent-main) 20%, var(--franchize-bg-card)), var(--franchize-bg-base) 78%)" }}>
+                              <PublicImage src={image} alt={title || crew.header.brandName} className="h-full w-full object-cover transition duration-700 group-hover:scale-[1.045]" />
+                              <div className="absolute inset-0 bg-gradient-to-t from-black via-black/45 to-black/5 opacity-90" />
+                              <div className="absolute inset-0 bg-gradient-to-tr from-transparent via-transparent to-white/[0.08]" />
+                            </div>
+                          ) : null}
+                          <div className="relative z-10 flex min-h-[22rem] flex-col justify-end p-6 sm:p-7">
+                            <span className="mb-4 inline-flex w-fit items-center gap-2 rounded-full border border-white/20 bg-black/35 px-3 py-1.5 text-[10px] font-black uppercase tracking-[0.2em] text-white backdrop-blur-md">НАПРАВЛЕНИЕ · {String(projectIndex + 1).padStart(2, "0")}</span>
+                            {title && <h3 className="max-w-lg text-2xl font-black tracking-tight text-white sm:text-3xl">{title}</h3>}
+                            {description && <p className="mt-3 max-w-xl text-sm leading-7 text-white/75">{description}</p>}
+                            {href && <span className="mt-5 inline-flex items-center gap-2 text-sm font-bold text-white">Подробнее <ArrowUpRight className="h-4 w-4 transition group-hover:translate-x-1" /></span>}
+                          </div>
                         </article>
                       );
                       return href ? <a key={`project-${projectIndex}`} href={href} {...(/^https:\/\//i.test(href) ? { target: "_blank", rel: "noreferrer noopener" } : {})}>{card}</a> : <div key={`project-${projectIndex}`}>{card}</div>;
