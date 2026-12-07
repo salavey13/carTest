@@ -30,8 +30,14 @@ describe("public crew landing section registry", () => {
 
   it("does not turn absent section configuration into an explicitly empty configuration", () => {
     expect(runtime).toContain("sections: sections?.map");
-    expect(page).toContain("const sections = configured ? configured.filter");
-    expect(page).toContain("Defaults apply only to legacy crews that have no landing section config");
+    expect(page).toContain("const sections = configured");
+    expect(page).toContain("DEFAULT_SECTIONS_BY_PROFILE[landingProfile]");
+    const defaults = page.slice(page.indexOf("const DEFAULT_SECTIONS_BY_PROFILE"), page.indexOf("function sectionTitle"));
+    expect(defaults).toContain("service: [");
+    expect(defaults).toContain("rental: [");
+    expect(defaults).toContain("retail: [");
+    expect(defaults).not.toContain('type: "community"');
+    expect(defaults).not.toContain('type: "child-crews"');
   });
 
   it("sanitizes public image and link destinations before rendering", () => {
