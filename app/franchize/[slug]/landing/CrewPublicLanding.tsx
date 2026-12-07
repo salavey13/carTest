@@ -409,7 +409,7 @@ export async function CrewPublicLanding({ params }: LandingPageProps) {
                 <section key={`process-${index}`} id="process" className="py-10 sm:py-16">
                   <SectionHeading eyebrow={section.eyebrow || "Понятный путь"} title={sectionTitle(section, "Как всё устроено")} subtitle={section.subtitle} />
                   <div className="relative mt-8 grid min-w-0 gap-3 sm:mt-9 sm:grid-cols-2 xl:grid-cols-4">
-                    <div className="pointer-events-none absolute left-8 right-8 top-7 hidden h-px lg:block" style={{ background: "linear-gradient(90deg, var(--franchize-accent-main), var(--franchize-border-soft) 72%, transparent)" }} />
+                    <div className="pointer-events-none absolute left-8 right-8 top-7 hidden h-px xl:block" style={{ background: "linear-gradient(90deg, var(--franchize-accent-main), var(--franchize-border-soft) 72%, transparent)" }} />
                     {steps.map((step, stepIndex) => (
                       <article key={`${step.title}-${stepIndex}`} className="group relative isolate overflow-hidden rounded-[1.6rem] border p-6 transition duration-500 hover:-translate-y-1 hover:shadow-[0_22px_55px_rgba(0,0,0,0.10)] sm:p-7" style={{ borderColor: "var(--franchize-border-soft)", background: "linear-gradient(155deg, var(--franchize-bg-card), color-mix(in srgb, var(--franchize-bg-base) 82%, var(--franchize-accent-main)))" }}>
                         <div className="absolute inset-x-0 top-0 h-1 opacity-70 transition group-hover:opacity-100" style={{ background: `linear-gradient(90deg, ${accent}, transparent)` }} />
