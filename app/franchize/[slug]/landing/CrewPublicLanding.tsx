@@ -73,17 +73,54 @@ function publicCardHref(record: PublicLandingCard): string {
   return safeCardHref(record.href ?? record.url ?? record.link);
 }
 
-const DEFAULT_SECTIONS: LandingSection[] = [
-  { type: "hero", enabled: true },
-  { type: "story", enabled: true },
-  { type: "services", enabled: true, limit: 6 },
-  { type: "process", enabled: true },
-  { type: "capabilities", enabled: true },
-  { type: "child-crews", enabled: true },
-  { type: "community", enabled: true },
-  { type: "contacts", enabled: true },
-  { type: "cta", enabled: true },
-];
+const DEFAULT_SECTIONS_BY_PROFILE: Record<string, LandingSection[]> = {
+  service: [
+    { type: "hero", enabled: true },
+    { type: "story", enabled: true },
+    { type: "capabilities", enabled: true },
+    { type: "process", enabled: true },
+    { type: "services", enabled: true, limit: 6 },
+    { type: "faq", enabled: true },
+    { type: "contacts", enabled: true },
+    { type: "cta", enabled: true },
+  ],
+  rental: [
+    { type: "hero", enabled: true },
+    { type: "story", enabled: true },
+    { type: "services", enabled: true, limit: 6 },
+    { type: "process", enabled: true },
+    { type: "capabilities", enabled: true },
+    { type: "faq", enabled: true },
+    { type: "contacts", enabled: true },
+    { type: "cta", enabled: true },
+  ],
+  retail: [
+    { type: "hero", enabled: true },
+    { type: "story", enabled: true },
+    { type: "services", enabled: true, limit: 8 },
+    { type: "portfolio", enabled: true },
+    { type: "faq", enabled: true },
+    { type: "contacts", enabled: true },
+    { type: "cta", enabled: true },
+  ],
+  hybrid: [
+    { type: "hero", enabled: true },
+    { type: "story", enabled: true },
+    { type: "services", enabled: true, limit: 6 },
+    { type: "process", enabled: true },
+    { type: "capabilities", enabled: true },
+    { type: "contacts", enabled: true },
+    { type: "cta", enabled: true },
+  ],
+  general: [
+    { type: "hero", enabled: true },
+    { type: "story", enabled: true },
+    { type: "services", enabled: true, limit: 6 },
+    { type: "process", enabled: true },
+    { type: "contacts", enabled: true },
+    { type: "cta", enabled: true },
+  ],
+};
 
 function sectionTitle(section: LandingSection, fallback: string) {
   return section.title?.trim() || fallback;
@@ -152,22 +189,29 @@ export async function CrewPublicLanding({ params }: LandingPageProps) {
 
   const resolvedSlug = crew.slug || slug;
   const surface = crewPaletteWithCssVars(crew.theme);
+  const serviceCatalog = items.filter((item) => item.type === "service");
+  const hasRentalItems = items.some((item) => item.type === "rent");
+  const hasSaleItems = items.some((item) => item.type === "sale");
+  const landingProfile = serviceCatalog.length === items.length && serviceCatalog.length > 0
+    ? "service"
+    : serviceCatalog.length > 0
+      ? "hybrid"
+      : hasSaleItems
+        ? "retail"
+        : hasRentalItems
+          ? "rental"
+          : "general";
   const configured = crew.publicLanding?.sections;
   // An explicitly supplied empty/fully-disabled section list is intentional.
-  // Defaults apply only to legacy crews that have no landing section config.
-  const sections = configured ? configured.filter((section) => section.enabled !== false) : DEFAULT_SECTIONS;
+  // Defaults are selected by catalogue profile only for legacy crews without
+  // an editorial section configuration.
+  const sections = configured
+    ? configured.filter((section) => section.enabled !== false)
+    : DEFAULT_SECTIONS_BY_PROFILE[landingProfile] || DEFAULT_SECTIONS_BY_PROFILE.general;
   const hasSection = (type: string) => sections.some((section) => section.type === type);
   const getSection = (type: string): LandingSection => sections.find((section) => section.type === type) ?? { type };
   const featuredLimit = Math.max(1, Math.min(12, Number(getSection("services").limit) || 6));
-  const serviceCatalog = items.filter((item) => item.type === "service");
   const services = (serviceCatalog.length ? serviceCatalog : items).slice(0, featuredLimit);
-  const landingProfile = serviceCatalog.length > 0
-    ? "service"
-    : items.some((item) => item.type === "sale")
-      ? "retail"
-      : items.some((item) => item.type === "rent")
-        ? "rental"
-        : "general";
   const steps = crew.contentBlocks.aboutWorkSteps;
   const capabilities = crew.contentBlocks.aboutCapabilities;
   const profile = crew.publicProfile;
