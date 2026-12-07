@@ -24,6 +24,7 @@ describe("service crew cart experience", () => {
     expect(summary).toContain("Будет согласована после оценки");
     expect(summary).toContain("Сейчас вы отправляете запрос на консультацию, а не оплачиваете заказ.");
     expect(summary).toContain("Стоимость отдельных услуг будет согласована после оценки.");
+    expect(summary).toContain("!(isAllService && hasUnpricedService)");
   });
 
   it("uses service-specific page metadata for service catalogues", () => {
