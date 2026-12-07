@@ -78,6 +78,9 @@ export type FranchizeCloserIntentVM = {
   urgencyScore: number;
   bikeId: string | null;
   bikeLabel: string;
+  customerName: string;
+  phone: string | null;
+  customerNote: string;
   selectedDates: string;
   contactChannel: string;
   lastBlocker: string;
@@ -345,6 +348,9 @@ function mapCloserIntentRow(
     urgencyScore: Number(row.urgency_score ?? 0),
     bikeId,
     bikeLabel,
+    customerName: firstString(metadata.recipient, metadata.name, metadata.fullName) || "—",
+    phone: firstString(row.phone, metadata.phone) || null,
+    customerNote: firstString(metadata.customerNote, metadata.comment),
     selectedDates,
     contactChannel: firstString(
       row.contact_channel,
