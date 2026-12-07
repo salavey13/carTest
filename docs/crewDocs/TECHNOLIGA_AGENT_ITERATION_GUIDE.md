@@ -188,3 +188,34 @@
 - Документы заполнены тестовыми данными, отрендерены в PDF и проверены на переносы/пустые поля; юридические шаблоны подписаны юристом до реального использования.
 - Unit/integration tests, production build и ручной smoke test завершены.
 - Этот guide и launch kit обновлены вместе с кодом.
+
+
+## 9. Verified rollout update — 2026-12-08
+
+### Production and live metadata
+- PR #1387 (Technoliga-aware in-page lead form) merged into `main` as `f36cd2ee9b966c1d3494b30902763d90abebc660`.
+- PR #1388 (standalone ClientLayout treatment, centered logo canvas, image-led gallery) merged into `main` as `8cef5d9e90556ac251fa30b7610fe90c583bac57`.
+- Vercel production deployment for `8cef5d9` reached `READY`.
+- Applied `technoliga-visual-polish-2026-12-07.sql` and `technoliga-landing-intake-2026-12-07.sql` to the live Supabase project after the production deployment became READY.
+- Verified live crew metadata: logo URL remains `/images/technoliga/logo.svg`; hero foreground is `/images/technoliga/engine-cutaway-3d.svg`; gallery has 7 items; one `rest-break` is present; hero and closing section CTA hrefs are empty so the renderer opens the in-page modal.
+- Verified all referenced SVG assets exist in `public/images/technoliga/` on `main`.
+
+### Current operator ownership — still unresolved
+- Live query shows `public.crews.owner_id = 413553377` and the only active `crew_members` row is the same user with role `owner`.
+- Do not silently reassign ownership. Obtain the actual Technoliga operator's Telegram/user identity and explicit authorization first.
+- The current notification resolver includes the crew owner and platform admin fallback; confirm that the actual business operator receives and can act on leads before public promotion.
+
+### Remaining verification gaps
+- Browser-level desktop/mobile + light/dark visual QA is still outstanding; the Vercel production deployment is READY, but automated browser inspection could not access the protected page.
+- No real callback has yet been submitted end-to-end in this rollout. Verify CRM intent creation, vehicle quiz note, notification recipient and delivery using an agreed test contact before advertising the form.
+- The service checkout's vehicle intake and the landing callback are separate pathways. Confirm both persist the fields to the intended CRM surfaces; do not assume checkout draft persistence proves CRM persistence.
+- Social preview metadata currently chooses the crew profile/logo image instead of the new hero foreground image. Fix this in the next code iteration and add a metadata regression assertion.
+
+### Updated next actions
+1. Verify callback/CRM/Telegram delivery with a test phone and confirm recipient ownership.
+2. Resolve crew ownership and recipient routing with the real operator.
+3. Complete visual QA at 1440px and 390px, light and dark, including modal keyboard flow and all seven gallery assets.
+4. Fix Technoliga Open Graph/Twitter/VK image to prefer the configured hero image, with profile/logo fallback.
+5. Verify order checkout vehicle fields reach the operator-visible order/lead record, not only local draft or free-form comment.
+6. Gather actual workshop/equipment/process photography and manufacturer-approved diagrams; keep conceptual SVGs clearly labeled.
+7. Collect technical documentation, eligibility/exclusion rules, measurement protocol, warranty terms, pricing, legal entity details and privacy/retention policy before treating the service as fully launch-ready.
