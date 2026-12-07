@@ -1,0 +1,57 @@
+<!--
+ООО «Технолига» — предварительное предложение / смета.
+Не является публичной офертой или гарантией результата. Юридическую формулировку утвердить с юристом.
+Плейсхолдеры предварительные; перед интеграцией сверить с document renderer.
+-->
+<style>
+  @page { size: A4; margin: 18mm 18mm 20mm; }
+  .doc { font-family: Arial, sans-serif; color: #21171a; font-size: 10.5pt; line-height: 1.5; }
+  h1 { color: #7d263b; font-size: 19pt; text-align: center; }
+  h2 { color: #7d263b; font-size: 12pt; margin: 16pt 0 6pt; }
+  table { width: 100%; border-collapse: collapse; margin: 8pt 0; }
+  td, th { border: 1px solid #cdbfc1; padding: 7pt; vertical-align: top; }
+  th { background: #f4ecee; text-align: left; }
+  .total { font-size: 14pt; font-weight: bold; color: #7d263b; }
+  .note { padding: 9pt; border-left: 3px solid #9e3048; background: #fbf6f7; }
+</style>
+<div class="doc">
+  <p style="text-align:right;font-weight:bold;color:#7d263b;">ООО «ТЕХНОЛИГА»</p>
+  <h1>Предложение по услуге ГТМ</h1>
+  <p style="text-align:center;">№ {{estimate_number}} · от {{estimate_date}} · действует до {{valid_until}}</p>
+  <table>
+    <tr><th>Клиент</th><td>{{customer_name}}</td><th>Телефон</th><td>{{customer_phone}}</td></tr>
+    <tr><th>Автомобиль</th><td>{{vehicle_make_model}}</td><th>Год / пробег</th><td>{{vehicle_year}} / {{vehicle_mileage_km}} км</td></tr>
+    <tr><th>Двигатель</th><td>{{engine_type}}</td><th>Трансмиссия</th><td>{{transmission_type}}</td></tr>
+  </table>
+  <h2>1. Основание предложения</h2>
+  <p>{{assessment_basis}}</p>
+  <p><strong>Статус применимости:</strong> {{applicability_status}}</p>
+  <p><strong>Ограничения и условия:</strong> {{limitations}}</p>
+  <h2>2. Согласованный состав работ</h2>
+  <table>
+    <tr><th>Позиция</th><th>Агрегат / зона</th><th>Объём и регламент</th><th>Стоимость</th></tr>
+    <tr><td>{{line_1_name}}</td><td>{{line_1_scope}}</td><td>{{line_1_protocol}}</td><td>{{line_1_price}} ₽</td></tr>
+    <tr><td>{{line_2_name}}</td><td>{{line_2_scope}}</td><td>{{line_2_protocol}}</td><td>{{line_2_price}} ₽</td></tr>
+    <tr><td>{{line_3_name}}</td><td>{{line_3_scope}}</td><td>{{line_3_protocol}}</td><td>{{line_3_price}} ₽</td></tr>
+    <tr><td colspan="3" class="total">Итого</td><td class="total">{{total_price}} ₽</td></tr>
+  </table>
+  <h2>3. Что включено / не включено</h2>
+  <table>
+    <tr><th>Включено</th><td>{{included_items}}</td></tr>
+    <tr><th>Не включено / отдельно</th><td>{{excluded_items}}</td></tr>
+    <tr><th>Расходные материалы</th><td>{{consumables}}</td></tr>
+    <tr><th>Диагностика и контроль</th><td>{{measurement_scope}}</td></tr>
+  </table>
+  <h2>4. Сроки и организация</h2>
+  <table>
+    <tr><th>Планируемая дата</th><td>{{planned_date}}</td><th>Длительность</th><td>{{planned_duration}}</td></tr>
+    <tr><th>Место выполнения</th><td>{{workshop_address}}</td><th>Ответственный</th><td>{{responsible_specialist}}</td></tr>
+  </table>
+  <div class="note"><strong>Границы предложения.</strong> Предложение основано на перечисленных исходных данных и результатах оценки. Оно не гарантирует изменение мощности, расхода топлива/масла, компрессии, давления, выбросов или иных параметров. Любые показатели фиксируются отдельно по согласованному протоколу. Работы не начинаются до согласования состава, стоимости, регламента и необходимых условий.</div>
+  <h2>5. Подтверждение</h2>
+  <table>
+    <tr><th>Представитель исполнителя</th><td>{{provider_representative}}</td><th>Основание полномочий</th><td>{{provider_authority}}</td></tr>
+    <tr><th>Клиент</th><td>{{customer_name}}</td><th>Дата согласования</th><td>{{approval_date}}</td></tr>
+  </table>
+  <p>Подтверждение клиентом состава и стоимости: {{customer_approval_status}} · Способ подтверждения: {{approval_channel}}.</p>
+</div>

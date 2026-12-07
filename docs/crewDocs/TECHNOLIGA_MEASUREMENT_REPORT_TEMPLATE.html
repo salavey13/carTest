@@ -1,0 +1,56 @@
+<!--
+ООО «Технолига» — отчёт измерений до/после.
+Заполнять только фактическими результатами. Не подменяет независимую экспертизу.
+Плейсхолдеры предварительные; сверить с document renderer.
+-->
+<style>
+  @page { size: A4; margin: 16mm 16mm 18mm; }
+  .doc { font-family: Arial, sans-serif; color: #21171a; font-size: 10pt; line-height: 1.45; }
+  h1 { color: #7d263b; font-size: 18pt; text-align: center; }
+  h2 { color: #7d263b; font-size: 11.5pt; margin: 14pt 0 6pt; }
+  table { width: 100%; border-collapse: collapse; margin: 6pt 0; }
+  td, th { border: 1px solid #cdbfc1; padding: 6pt; vertical-align: top; }
+  th { background: #f4ecee; text-align: left; }
+  .warning { border: 1px solid #b97b88; background: #fbf2f4; padding: 9pt; }
+</style>
+<div class="doc">
+  <p style="text-align:right;color:#7d263b;font-weight:bold;">ООО «ТЕХНОЛИГА»</p>
+  <h1>Протокол контрольных измерений</h1>
+  <p style="text-align:center;">№ {{report_number}} · Заказ № {{work_order_number}}</p>
+  <table>
+    <tr><th>Автомобиль</th><td>{{vehicle_make_model}}</td><th>Год / пробег</th><td>{{vehicle_year}} / {{vehicle_mileage_km}} км</td></tr>
+    <tr><th>Двигатель / агрегат</th><td>{{engine_and_unit}}</td><th>Дата работ</th><td>{{service_date}}</td></tr>
+  </table>
+  <h2>1. Методика и условия измерений</h2>
+  <table>
+    <tr><th>Показатель</th><td>{{measurement_parameter}}</td></tr>
+    <tr><th>Прибор / модель</th><td>{{instrument_name_model}}</td></tr>
+    <tr><th>Серийный номер / поверка</th><td>{{instrument_serial_verification}}</td></tr>
+    <tr><th>Методика / версия протокола</th><td>{{measurement_method}}</td></tr>
+    <tr><th>Условия (температура, нагрузка, масло и др.)</th><td>{{test_conditions}}</td></tr>
+    <tr><th>Исполнитель</th><td>{{measurement_operator}}</td></tr>
+  </table>
+  <h2>2. Фактические результаты</h2>
+  <table>
+    <tr><th>Параметр</th><th>Единица</th><th>До процедуры</th><th>После процедуры</th><th>Комментарий</th></tr>
+    <tr><td>{{metric_1_name}}</td><td>{{metric_1_unit}}</td><td>{{metric_1_before}}</td><td>{{metric_1_after}}</td><td>{{metric_1_notes}}</td></tr>
+    <tr><td>{{metric_2_name}}</td><td>{{metric_2_unit}}</td><td>{{metric_2_before}}</td><td>{{metric_2_after}}</td><td>{{metric_2_notes}}</td></tr>
+    <tr><td>{{metric_3_name}}</td><td>{{metric_3_unit}}</td><td>{{metric_3_before}}</td><td>{{metric_3_after}}</td><td>{{metric_3_notes}}</td></tr>
+    <tr><td>{{metric_4_name}}</td><td>{{metric_4_unit}}</td><td>{{metric_4_before}}</td><td>{{metric_4_after}}</td><td>{{metric_4_notes}}</td></tr>
+  </table>
+  <h2>3. Сопоставимость и ограничения</h2>
+  <table>
+    <tr><th>Изменились ли условия измерений?</th><td>{{conditions_changed}}</td></tr>
+    <tr><th>Повторяемость / число замеров</th><td>{{repeat_count}}</td></tr>
+    <tr><th>Погрешность / диапазон прибора</th><td>{{instrument_uncertainty}}</td></tr>
+    <tr><th>Факторы, влияющие на результат</th><td>{{confounding_factors}}</td></tr>
+  </table>
+  <div class="warning"><strong>Интерпретация.</strong> Приведены только зарегистрированные значения в указанных условиях. Сравнение «до/после» само по себе не доказывает причинно-следственную связь между процедурой и изменением показателя. Не переносить результат одного автомобиля на другие автомобили и не представлять его как гарантию.</div>
+  <h2>4. Приложения и подтверждение</h2>
+  <table>
+    <tr><th>Фото / видео / файлы</th><td>{{evidence_files}}</td></tr>
+    <tr><th>Вывод специалиста</th><td>{{specialist_conclusion}}</td></tr>
+    <tr><th>Рекомендации / следующий контроль</th><td>{{next_check_recommendation}}</td></tr>
+  </table>
+  <table><tr><th>Измерения выполнил</th><td>{{measurement_operator}} / {{operator_signature}}</td><th>Дата</th><td>{{report_date}}</td></tr><tr><th>Отчёт передан клиенту</th><td>{{customer_delivery_method}}</td><th>Получение подтверждено</th><td>{{customer_acknowledgement}}</td></tr></table>
+</div>

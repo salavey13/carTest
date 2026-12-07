@@ -1,0 +1,60 @@
+<!--
+ООО «Технолига» — первичная карточка автомобиля и обращения.
+Операционный шаблон, НЕ диагностическое заключение и НЕ согласие на обработку персональных данных.
+Плейсхолдеры {{...}} предварительные: сверить с реальным document renderer до автоматизации.
+-->
+<style>
+  @page { size: A4; margin: 16mm 16mm 18mm; }
+  .doc { font-family: Arial, sans-serif; color: #21171a; font-size: 10.5pt; line-height: 1.45; }
+  h1 { color: #7d263b; font-size: 19pt; margin: 0 0 4pt; }
+  h2 { color: #7d263b; font-size: 12pt; border-bottom: 1px solid #c9aeb4; padding-bottom: 4pt; margin: 16pt 0 8pt; }
+  table { width: 100%; border-collapse: collapse; margin: 6pt 0 10pt; }
+  td, th { border: 1px solid #cdbfc1; padding: 6pt; vertical-align: top; }
+  th { background: #f4ecee; text-align: left; }
+  .muted { color: #6d5a60; font-size: 9pt; }
+  .field { min-height: 20pt; }
+  .notice { border: 1px solid #c9aeb4; background: #fbf6f7; padding: 9pt; }
+</style>
+<div class="doc">
+  <p style="text-align:right;color:#7d263b;font-weight:bold;">ООО «ТЕХНОЛИГА» · НИЖНИЙ НОВГОРОД</p>
+  <h1>Карточка автомобиля и обращения</h1>
+  <p class="muted">Первичная информация для оценки применимости ГТМ-технологии. Заполнение карточки не означает, что процедура рекомендована или согласована.</p>
+  <table>
+    <tr><th>Номер обращения</th><td>{{lead_id}}</td><th>Дата</th><td>{{created_date}}</td></tr>
+    <tr><th>Специалист</th><td>{{specialist_name}}</td><th>Статус</th><td>{{lead_status}}</td></tr>
+  </table>
+  <h2>1. Контакт клиента</h2>
+  <table>
+    <tr><th>ФИО / имя</th><td>{{customer_name}}</td><th>Телефон</th><td>{{customer_phone}}</td></tr>
+    <tr><th>Предпочтительный способ связи</th><td>{{contact_preference}}</td><th>Удобное время</th><td>{{contact_time}}</td></tr>
+  </table>
+  <h2>2. Автомобиль</h2>
+  <table>
+    <tr><th>Марка / модель</th><td>{{vehicle_make_model}}</td><th>Год выпуска</th><td>{{vehicle_year}}</td></tr>
+    <tr><th>Пробег, км</th><td>{{vehicle_mileage_km}}</td><th>Госномер (если необходим)</th><td>{{vehicle_registration}}</td></tr>
+    <tr><th>Двигатель / объём</th><td>{{engine_type}}</td><th>Трансмиссия</th><td>{{transmission_type}}</td></tr>
+    <tr><th>Тип топлива</th><td>{{fuel_type}}</td><th>Объём масла / спецификация</th><td>{{oil_spec}}</td></tr>
+  </table>
+  <h2>3. Запрос и симптомы со слов клиента</h2>
+  <table>
+    <tr><th>Что беспокоит</th><td class="field">{{customer_symptoms}}</td></tr>
+    <tr><th>Когда проявляется</th><td>{{symptom_conditions}}</td></tr>
+    <tr><th>Предыдущий ремонт / обслуживание</th><td>{{repair_history}}</td></tr>
+    <tr><th>Что уже проверяли</th><td>{{prior_diagnostics}}</td></tr>
+  </table>
+  <h2>4. Предварительная оценка специалиста</h2>
+  <table>
+    <tr><th>Нужны дополнительные данные?</th><td>{{additional_data_needed}}</td></tr>
+    <tr><th>Рекомендуемая диагностика</th><td>{{diagnostics_recommendation}}</td></tr>
+    <tr><th>Предварительная применимость</th><td>{{applicability_status}}</td></tr>
+    <tr><th>Основание / ограничения</th><td>{{applicability_notes}}</td></tr>
+  </table>
+  <div class="notice"><strong>Важно.</strong> Данные в разделах 2–3 записаны со слов клиента и не являются результатом диагностики. Не выполнять обработку до проверки применимости, состояния агрегата и действующего регламента производителя. При признаках неисправности, требующей ремонта, направить автомобиль на соответствующую диагностику.</div>
+  <h2>5. Следующий шаг</h2>
+  <table>
+    <tr><th>Действие</th><td>{{next_action}}</td><th>Дата контакта</th><td>{{next_contact_date}}</td></tr>
+    <tr><th>Ответственный</th><td>{{next_action_owner}}</td><th>Комментарий</th><td>{{internal_note}}</td></tr>
+  </table>
+  <p class="muted">Сведения об автомобиле и клиенте обрабатываются только для цели рассмотрения обращения и подготовки предложения в соответствии с утверждённой политикой конфиденциальности. Не добавлять паспортные данные и фото документов в эту карточку.</p>
+  <table><tr><th>Карточку заполнил</th><td>{{prepared_by}}</td><th>Дата / подпись</th><td>{{prepared_at}} / {{prepared_signature}}</td></tr></table>
+</div>

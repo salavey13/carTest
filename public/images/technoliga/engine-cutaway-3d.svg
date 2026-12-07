@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" fill="none">
+<defs>
+ <linearGradient id="bg" x1="100" y1="60" x2="1100" y2="860" gradientUnits="userSpaceOnUse"><stop stop-color="#2D1720"/><stop offset="1" stop-color="#100B0F"/></linearGradient>
+ <linearGradient id="steel" x1="300" y1="120" x2="800" y2="720" gradientUnits="userSpaceOnUse"><stop stop-color="#F2E4DC"/><stop offset=".45" stop-color="#A58B8B"/><stop offset="1" stop-color="#59434A"/></linearGradient>
+ <linearGradient id="red" x1="350" y1="250" x2="880" y2="700" gradientUnits="userSpaceOnUse"><stop stop-color="#E17A8B"/><stop offset="1" stop-color="#76233B"/></linearGradient>
+ <linearGradient id="darkmetal" x1="500" y1="250" x2="850" y2="700" gradientUnits="userSpaceOnUse"><stop stop-color="#8F737A"/><stop offset="1" stop-color="#302027"/></linearGradient>
+ <filter id="shadow" x="100" y="80" width="1000" height="800" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="24"/></filter>
+</defs>
+<rect width="1200" height="900" rx="48" fill="url(#bg)"/>
+<g opacity=".12" stroke="#D7B9BC" stroke-width="1"><path d="M0 150H1200M0 300H1200M0 450H1200M0 600H1200M0 750H1200M150 0V900M300 0V900M450 0V900M600 0V900M750 0V900M900 0V900M1050 0V900"/></g>
+<ellipse cx="650" cy="640" rx="370" ry="110" fill="#9E3048" opacity=".26" filter="url(#shadow)"/>
+<!-- isometric engine block -->
+<g stroke-linejoin="round">
+ <path d="M290 340L590 190L920 340L620 500Z" fill="#E6D8D1" fill-opacity=".22" stroke="#D9C7C4" stroke-width="8"/>
+ <path d="M290 340L620 500V710L290 545Z" fill="#5D414A" stroke="#C8AEB2" stroke-width="8"/>
+ <path d="M620 500L920 340V555L620 710Z" fill="#2D1B22" stroke="#B99CA2" stroke-width="8"/>
+ <!-- cylinder heads -->
+ <path d="M360 330L590 215L845 335L615 455Z" fill="url(#steel)" stroke="#F1DFDA" stroke-width="7"/>
+ <path d="M400 335L590 240L805 340L615 435Z" fill="#38242C" stroke="#CDB6B6" stroke-width="5"/>
+ <!-- four cylinder bores -->
+ <g>
+  <path d="M430 325L490 295L550 324L490 354Z" fill="#140D11" stroke="#D9C4C2" stroke-width="5"/>
+  <path d="M510 285L570 255L630 284L570 314Z" fill="#140D11" stroke="#D9C4C2" stroke-width="5"/>
+  <path d="M590 324L650 294L710 323L650 353Z" fill="#140D11" stroke="#D9C4C2" stroke-width="5"/>
+  <path d="M670 364L730 334L790 363L730 393Z" fill="#140D11" stroke="#D9C4C2" stroke-width="5"/>
+  <path d="M450 322L490 302L530 322L490 342Z" fill="url(#red)" opacity=".8"/>
+  <path d="M530 282L570 262L610 282L570 302Z" fill="url(#red)" opacity=".8"/>
+  <path d="M610 321L650 301L690 321L650 341Z" fill="url(#red)" opacity=".8"/>
+  <path d="M690 361L730 341L770 361L730 381Z" fill="url(#red)" opacity=".8"/>
+ </g>
+ <!-- piston shafts -->
+ <path d="M490 354L490 480M570 314L570 440M650 353L650 478M730 393L730 515" stroke="#E8DAD4" stroke-width="15" stroke-linecap="round"/>
+ <!-- crankshaft -->
+ <path d="M385 520L485 570L585 520L685 570L785 520L870 560" stroke="#D6C2BE" stroke-width="24" stroke-linecap="round"/>
+ <path d="M485 570L485 615M585 520L585 565M685 570L685 615M785 520L785 565" stroke="#B24B60" stroke-width="22" stroke-linecap="round"/>
+ <path d="M360 570L480 630L600 570L720 630L840 570" stroke="#E6D8D1" stroke-width="10" opacity=".7"/>
+ <!-- transmission housing -->
+ <path d="M860 465L1000 535L1000 650L860 580Z" fill="url(#darkmetal)" stroke="#C5AEB2" stroke-width="7"/>
+ <path d="M900 480L980 520L980 620L900 580Z" fill="#25161D" stroke="#D6BFC0" stroke-width="5"/>
+ <circle cx="940" cy="550" r="28" stroke="#D8C5C3" stroke-width="10"/>
+ <circle cx="940" cy="550" r="10" fill="#C04A60"/>
+</g>
+<!-- floating friction-layer detail -->
+<g transform="translate(130 145)">
+ <path d="M0 0L190 -90L340 -15L150 80Z" fill="#D9C9C4" fill-opacity=".13" stroke="#CDB8B8" stroke-width="4"/>
+ <path d="M20 0L190 -80L315 -18L145 65Z" fill="url(#red)" fill-opacity=".8" stroke="#F0B2B9" stroke-width="4"/>
+ <path d="M50 0L190 -65L280 -20L140 45Z" fill="#F4D7D2" fill-opacity=".4" stroke="#F8E5DF" stroke-width="3"/>
+ <path d="M340 -15L405 -48" stroke="#DFA8B1" stroke-width="3" stroke-dasharray="8 8"/>
+</g>
+<g fill="#F1E5E0" font-family="Arial,sans-serif">
+ <text x="70" y="790" font-size="25" letter-spacing="7" opacity=".82">ENGINEERING / GTM</text>
+ <text x="70" y="835" font-size="16" letter-spacing="4" opacity=".55">СХЕМАТИЧЕСКАЯ 3D-ИЛЛЮСТРАЦИЯ · НЕ ЧЕРТЁЖ ДЛЯ РЕМОНТА</text>
+</g>
+</svg>
