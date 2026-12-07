@@ -9,7 +9,7 @@ insert into public.crews (
 values (
   'ООО «Технолига»',
   'Официальный дилер ГТМ-технологии в Нижнем Новгороде. Обработка поверхностей трения двигателя и трансмиссии без разборки — после оценки применимости к конкретному автомобилю.',
-  '',
+  '/images/technoliga/logo.svg',
   '413553377',
   'technoliga',
   'Нижний Новгород, Россия',
@@ -23,20 +23,21 @@ values (
       'branding', jsonb_build_object(
         'name', 'Технолига',
         'shortName', 'Технолига',
-        'logoUrl', '',
+        'logoUrl', '/images/technoliga/logo.svg',
         'tagline', 'ГТМ-технология для двигателя и трансмиссии',
         'centerLogoInHeader', true
       ),
       'header', jsonb_build_object(
         'title', 'Технолига',
         'subtitle', 'Технология восстановления и защиты узлов трения',
-        'logoHref', '/franchize/technoliga/landing',
+        'logoUrl', '/images/technoliga/logo.svg',
+        'logoHref', '/technoliga',
         'showBackButton', false,
         'menuLinks', jsonb_build_array(
           jsonb_build_object('href', '#technology', 'label', 'Технология'),
           jsonb_build_object('href', '#process', 'label', 'Как проходит'),
           jsonb_build_object('href', '#faq', 'label', 'Вопросы'),
-          jsonb_build_object('href', '/technoliga/app', 'label', 'Подобрать обработку'),
+          jsonb_build_object('href', '/franchize/technoliga', 'label', 'Все услуги'),
           jsonb_build_object('href', '#contacts', 'label', 'Контакты')
         )
       ),
@@ -109,7 +110,7 @@ values (
       'landing', jsonb_build_object(
         'template', 'crew-public-v1',
         'sections', jsonb_build_array(
-          jsonb_build_object('type','hero','enabled',true,'eyebrow','ООО «ТЕХНОЛИГА» · НИЖНИЙ НОВГОРОД','title','Дайте двигателю новую жизнь','subtitle','ГТМ-технология обработки поверхностей трения двигателя и трансмиссии без разборки — после оценки применимости к вашему автомобилю.','backgroundImage','/images/technoliga/gtm-hero.svg','primaryCtaLabel','Подобрать обработку','primaryCtaHref','/technoliga/app'),
+          jsonb_build_object('type','hero','enabled',true,'eyebrow','ООО «ТЕХНОЛИГА» · НИЖНИЙ НОВГОРОД','title','Дайте двигателю новую жизнь','subtitle','ГТМ-технология обработки поверхностей трения двигателя и трансмиссии без разборки — после оценки применимости к вашему автомобилю.','backgroundImage','/images/technoliga/gtm-hero.svg','primaryCtaLabel','Подобрать обработку','primaryCtaHref','/franchize/technoliga'),
           jsonb_build_object('type','story','enabled',true,'eyebrow','ТЕХНОЛОГИЯ','title','Не просто присадка. Отдельный подход к поверхностям трения.','subtitle','ООО «Технолига» представляет ГТМ-технологию, предназначенную для обработки узлов трения двигателя и трансмиссии в процессе штатной эксплуатации. В предоставленном техническом описании заявлены компенсация износа поверхностей трения и формирование защитного слоя. Точный механизм, состав материалов и регламент применения должны подтверждаться документацией производителя.'),
           jsonb_build_object('type','capabilities','enabled',true,'eyebrow','ЧТО ОЦЕНИВАЕМ','title','Какие задачи может решать технология','subtitle','Это направления заявленного воздействия, а не гарантия одинакового результата на каждом автомобиле. Фактические изменения оцениваются по исходным и контрольным замерам.'),
           jsonb_build_object('type','process','enabled',true,'eyebrow','ПОНЯТНЫЙ ПОРЯДОК','title','От автомобиля к согласованному решению','subtitle','Сначала выясняем исходное состояние и применимость. Не обещаем процедуру до технической оценки.'),
@@ -127,14 +128,14 @@ values (
         'title','Проверьте применимость технологии к вашему автомобилю',
         'description','Оставьте заявку на консультацию. Специалист уточнит данные автомобиля и ответит на вопросы.',
         'buttonLabel','Подобрать обработку',
-        'buttonHref','/technoliga/app'
+        'buttonHref','/franchize/technoliga'
       ),
       'footer', jsonb_build_object(
         'columns', jsonb_build_array(
           jsonb_build_object('title','Связаться','items',jsonb_build_array(
             jsonb_build_object('type','phone','label','+7 (920) 033-63-33','href','tel:+79200336333'),
             jsonb_build_object('type','text','label','423-60-77'),
-            jsonb_build_object('type','link','label','Подобрать обработку','href','/technoliga/app')
+            jsonb_build_object('type','link','label','Каталог услуг','href','/franchize/technoliga')
           ))
         )
       ),
@@ -145,6 +146,7 @@ values (
 on conflict (slug) do update
 set name = excluded.name,
     description = excluded.description,
+    logo_url = excluded.logo_url,
     owner_id = excluded.owner_id,
     hq_location = excluded.hq_location,
     metadata = coalesce(public.crews.metadata,'{}'::jsonb) || excluded.metadata,
@@ -180,7 +182,7 @@ set metadata = jsonb_set(
     '{
       "template":"crew-public-v1",
       "sections":[
-        {"type":"hero","enabled":true,"eyebrow":"ООО «ТЕХНОЛИГА» · НИЖНИЙ НОВГОРОД","title":"Дайте двигателю новую жизнь","subtitle":"ГТМ-технология обработки поверхностей трения двигателя и трансмиссии без разборки — после оценки применимости к вашему автомобилю.","backgroundImage":"/images/technoliga/gtm-hero.svg","primaryCtaLabel":"Подобрать обработку","primaryCtaHref":"/technoliga/app"},
+        {"type":"hero","enabled":true,"eyebrow":"ООО «ТЕХНОЛИГА» · НИЖНИЙ НОВГОРОД","title":"Дайте двигателю новую жизнь","subtitle":"ГТМ-технология обработки поверхностей трения двигателя и трансмиссии без разборки — после оценки применимости к вашему автомобилю.","backgroundImage":"/images/technoliga/gtm-hero.svg","primaryCtaLabel":"Подобрать обработку","primaryCtaHref":"/franchize/technoliga"},
         {"type":"story","enabled":true,"eyebrow":"ТЕХНОЛОГИЯ","title":"Работа с поверхностями трения — без разборки агрегата","subtitle":"ООО «Технолига» представляет ГТМ-технологию, предназначенную для обработки узлов трения двигателя и трансмиссии в процессе штатной эксплуатации. В предоставленном описании заявлены компенсация износа поверхностей и формирование защитного слоя. Точный механизм, состав материалов и регламент применения должны подтверждаться документацией производителя."},
         {"type":"capabilities","enabled":true,"eyebrow":"ЧТО ОЦЕНИВАЕМ","title":"Какие задачи может решать технология","subtitle":"Это направления заявленного воздействия, а не гарантия одинакового результата на каждом автомобиле. Фактические изменения оцениваются по корректным замерам до и после обработки."},
         {"type":"process","enabled":true,"eyebrow":"ПОНЯТНЫЙ ПОРЯДОК","title":"От автомобиля к согласованному решению","subtitle":"Сначала выясняем исходное состояние и применимость. Не обещаем процедуру до технической оценки."},
@@ -194,7 +196,7 @@ set metadata = jsonb_set(
           {"question":"Сколько стоит обработка?","answer":"Стоимость зависит от автомобиля, двигателя или агрегата и выбранного регламента. Оставьте данные автомобиля — специалист уточнит применимость и подготовит расчёт."}
         ]},
         {"type":"contacts","enabled":true,"eyebrow":"НИЖНИЙ НОВГОРОД","title":"Свяжитесь с ООО «Технолига»","subtitle":"Позвоните или оставьте заявку — уточним данные автомобиля и расскажем о дальнейших шагах."},
-        {"type":"cta","enabled":true,"eyebrow":"ПЕРВЫЙ ШАГ","title":"Узнайте, подходит ли ГТМ-технология вашему автомобилю","subtitle":"Оставьте имя и телефон. Специалист свяжется с вами, уточнит автомобиль и симптомы, после чего можно будет обсудить применимость и стоимость.","buttonLabel":"Подобрать обработку","buttonHref":"/technoliga/app"}
+        {"type":"cta","enabled":true,"eyebrow":"ПЕРВЫЙ ШАГ","title":"Узнайте, подходит ли ГТМ-технология вашему автомобилю","subtitle":"Оставьте имя и телефон. Специалист свяжется с вами, уточнит автомобиль и симптомы, после чего можно будет обсудить применимость и стоимость.","buttonLabel":"Подобрать обработку","buttonHref":"/franchize/technoliga"}
       ]
     }'::jsonb,
     true
@@ -219,7 +221,7 @@ set metadata = jsonb_set(
     {"title":"Связаться","items":[
       {"type":"phone","label":"+7 (920) 033-63-33","href":"tel:+79200336333"},
       {"type":"text","label":"423-60-77"},
-      {"type":"link","label":"Подобрать обработку","href":"/technoliga/app"}
+      {"type":"link","label":"Каталог услуг","href":"/franchize/technoliga"}
     ]}
   ]'::jsonb,
   true

@@ -18,6 +18,7 @@ interface MetadataOptions {
   sectionTitle: MetadataTextOption;
   sectionDescription: MetadataTextOption;
   pathSuffix: string;
+  canonicalPath?: string;
   ogTitle?: MetadataTextOption;
   ogDescription?: MetadataTextOption;
   image?: string | ((context: FranchizeMetadataContext) => string | undefined | null);
@@ -148,7 +149,7 @@ export async function buildFranchizeSectionMetadata(slug: string, options: Metad
     const title = sameCrewTitle
       ? `${sectionTitle} | oneSitePls`
       : `${sectionTitle} · ${crew.header.brandName} | oneSitePls`;
-    const canonicalPath = `/franchize/${resolvedSlug}${options.pathSuffix}`;
+    const canonicalPath = options.canonicalPath || `/franchize/${resolvedSlug}${options.pathSuffix}`;
 
     return buildMetadata({
       title,
@@ -162,7 +163,7 @@ export async function buildFranchizeSectionMetadata(slug: string, options: Metad
     });
   } catch {
     const fallbackTitle = `${fallbackTextOption(options.sectionTitle, "Franchize")} · Franchize ${slug} | oneSitePls`;
-    const fallbackPath = `/franchize/${slug}${options.pathSuffix}`;
+    const fallbackPath = options.canonicalPath || `/franchize/${slug}${options.pathSuffix}`;
     return buildMetadata({
       title: fallbackTitle,
       description: fallbackTextOption(options.sectionDescription, `Витрина franchize ${slug}.`),

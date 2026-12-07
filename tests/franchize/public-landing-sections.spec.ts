@@ -8,7 +8,7 @@ const repo = join(here, "..", "..");
 const read = (path: string) => readFileSync(join(repo, path), "utf8");
 
 describe("public crew landing section registry", () => {
-  const page = read("app/franchize/[slug]/landing/page.tsx");
+  const page = read("app/franchize/[slug]/landing/CrewPublicLanding.tsx");
   const runtime = read("app/franchize/actions-runtime.ts");
   const css = read("app/globals.css");
   const motion = read("components/landings/CrewLandingMotion.tsx");
@@ -81,8 +81,10 @@ describe("public crew landing section registry", () => {
   it("registers Technoliga as a crew with a service catalog and dedicated entry routes", () => {
     const seed = read("supabase/seeds/technoliga.sql");
     const hydration = read("docs/crewDocs/technoliga-hydration-2026-12-06.sql");
-    const landingAlias = read("app/technoliga/page.tsx");
-    const servicesAlias = read("app/technoliga/services/page.tsx");
+    const technoligaPage = read("app/technoliga/page.tsx");
+    const landingRoute = read("app/franchize/[slug]/landing/page.tsx");
+    const catalogPage = read("app/franchize/[slug]/page.tsx");
+    const catalogUtils = read("app/franchize/lib/catalog-utils.ts");
 
     expect(seed).toContain("technoliga-svc-engine");
     expect(seed).toContain("technoliga-svc-transmission");
@@ -90,8 +92,14 @@ describe("public crew landing section registry", () => {
     expect(hydration).toContain("'Стоимость после оценки'");
     expect(hydration).toContain("daily_price");
     expect(hydration).toContain("gtm-complex");
-    expect(landingAlias).toContain("/franchize/technoliga/landing");
-    expect(servicesAlias).toContain("/franchize/technoliga?mode=service");
+    expect(technoligaPage).toContain("CrewPublicLanding");
+    expect(landingRoute).toContain('if (slug === "technoliga") redirect("/technoliga")');
+    expect(landingRoute).toContain('canonicalPath: slug === "technoliga" ? "/technoliga" : undefined');
+    expect(page).toContain('href={`/franchize/${resolvedSlug}`}');
+    expect(catalogPage).toContain("initialMode={firstNonEmptyCatalogMode(items)}");
+    expect(catalogUtils).toContain('if (items.some(hasServicePrice)) return "service"');
+    expect(hydration).not.toContain("/technoliga/app");
+    expect(seed).not.toContain("/technoliga/app");
     expect(page).toContain("const sectionCtaHref = rawSectionCtaHref.startsWith");
     expect(page).toContain('publicText(asPublicRecord(section), ["buttonHref"], 500)');
   });
