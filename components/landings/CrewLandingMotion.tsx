@@ -18,6 +18,9 @@ export function CrewLandingMotion() {
 
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
+    const remaining = new Set(targets);
+    let fallbackTimer: number | undefined;
+
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
@@ -33,9 +36,6 @@ export function CrewLandingMotion() {
       },
       { threshold: 0.12, rootMargin: "0px 0px -48px 0px" },
     );
-
-    const remaining = new Set(targets);
-    let fallbackTimer: number | undefined;
 
     const revealAll = () => {
       targets.forEach((target) => target.classList.add("is-visible"));
