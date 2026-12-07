@@ -17,9 +17,13 @@ interface FranchizeCartPageProps {
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
+  const { items } = await getFranchizeBySlug(slug);
+  const isServiceCrew = items.length > 0 && items.every((item) => item.type === "service");
   return buildFranchizeSectionMetadata(slug, {
-    sectionTitle: "Корзина аренды и покупки",
-    sectionDescription: "Корзина экипажа с выбранными байками, аксессуарами и быстрым переходом к оформлению.",
+    sectionTitle: isServiceCrew ? "Заявка на услуги" : "Корзина аренды и покупки",
+    sectionDescription: isServiceCrew
+      ? "Выбранные услуги и данные автомобиля для запроса консультации и расчёта стоимости."
+      : "Корзина экипажа с выбранными позициями и быстрым переходом к оформлению.",
     pathSuffix: "/cart",
   });
 }

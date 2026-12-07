@@ -57,6 +57,7 @@ export function CartPageClient({ crew, slug, items, initialPromoCode }: CartPage
   // Validated server-side by PromoCodeInput; persisted to sessionStorage so
   // the order page auto-applies the same code at checkout.
   const [appliedPromo, setAppliedPromo] = useState<CartAppliedPromo | null>(null);
+  const crewIsServiceOnly = items.length > 0 && items.every((item) => item.type === "service");
 
   useEffect(() => {
     setAppliedPromo(loadCartAppliedPromo(typeof window === "undefined" ? null : window.sessionStorage, slug));
@@ -75,7 +76,7 @@ export function CartPageClient({ crew, slug, items, initialPromoCode }: CartPage
   // Load rental secrets for returning users (WOW effect)
   useEffect(() => {
     const loadRentalSecrets = async () => {
-      if (!dbUser?.user_id) return;
+      if (crewIsServiceOnly || !dbUser?.user_id) return;
       const res = await getFranchizeUserRentalSecretsAction({ userId: dbUser.user_id, slug });
       if (!res.success || !res.data) return;
 
@@ -87,31 +88,15 @@ export function CartPageClient({ crew, slug, items, initialPromoCode }: CartPage
       }
     };
     void loadRentalSecrets();
-  }, [dbUser?.user_id, slug]);
+  }, [crewIsServiceOnly, dbUser?.user_id, slug]);
 
   // ── Flow detection for UI labels ──
   const saleLinesCount = cartLines.filter((line) => line.flowType === "sale").length;
   const serviceLinesCount = cartLines.filter((line) => line.flowType === "service").length;
   const isAllSale = saleLinesCount > 0 && saleLinesCount === cartLines.length;
   const isAllService = serviceLinesCount > 0 && serviceLinesCount === cartLines.length;
+  const isQuoteOnlyServiceCart = isAllService && cartLines.some((line) => line.lineTotal <= 0);
   const isMixed = (saleLinesCount > 0 || serviceLinesCount > 0) && !isAllSale && !isAllService;
-
-  // CART-TODO #1: Subtotal label adapts to cart composition.
-  // For pure rental carts we use the actual rental period from the
-  // first line ("3 часа", "1 день", etc.) so a 3-hour rental says
-  // "Сумма за 3 часа аренды" instead of the misleading
-  // "Сумма за 1 день аренды" that the old hardcoded label produced.
-  const firstRentalLine = cartLines.find((line) => line.flowType === "rental");
-  const rentalLabel = firstRentalLine?.rentalPeriod;
-  const subtotalLabel = isAllSale
-    ? "Сумма покупки"
-    : isAllService
-      ? "Сумма заказа"
-      : isMixed
-        ? "Итого"
-        : rentalLabel
-          ? `Сумма ${rentalLabel} аренды`
-          : "Сумма аренды";
 
   // ── Promo math ──
   // computeCartPromoDiscount re-caps the server-validated amount against the
@@ -251,7 +236,7 @@ export function CartPageClient({ crew, slug, items, initialPromoCode }: CartPage
       </nav>
 
       {/* Returning User Welcome — theme-aware */}
-      {isReturningUser && (
+      {!crewIsServiceOnly && isReturningUser && (
         <motion.div
           initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
@@ -284,7 +269,11 @@ export function CartPageClient({ crew, slug, items, initialPromoCode }: CartPage
       {/* Title Section */}
       <h1 className="mt-2 text-2xl font-semibold" style={{ color: T.text }}>Корзина</h1>
       <p className="mt-2 text-sm" style={{ color: T.textMuted }}>
-        Проверьте состав заказа, количество и итог перед оформлением.
+        {isQuoteOnlyServiceCart
+          ? "Проверьте выбранные услуги и комментарии перед отправкой заявки. Стоимость согласуется после оценки."
+          : isAllService
+            ? "Проверьте выбранные услуги и количество перед оформлением."
+            : "Проверьте состав заказа, количество и итог перед оформлением."}
       </p>
 
       {isEmpty ? (
@@ -339,15 +328,17 @@ export function CartPageClient({ crew, slug, items, initialPromoCode }: CartPage
                   promoCode={appliedPromo?.code}
                   promoDiscount={promoDiscount}
                 />
-                <PromoCodeInput
-                  slug={slug}
-                  crew={crew}
-                  baseAmount={subtotal}
-                  appliedPromo={appliedPromo}
-                  onApply={handlePromoApplied}
-                  onClear={handlePromoCleared}
-                  autoApplyCode={initialPromoCode}
-                />
+                {!isQuoteOnlyServiceCart && (
+                  <PromoCodeInput
+                    slug={slug}
+                    crew={crew}
+                    baseAmount={subtotal}
+                    appliedPromo={appliedPromo}
+                    onApply={handlePromoApplied}
+                    onClear={handlePromoCleared}
+                    autoApplyCode={initialPromoCode}
+                  />
+                )}
                 <CheckoutButton
                   onClick={handleProceed}
                   isLoading={isSaving}
@@ -373,7 +364,9 @@ export function CartPageClient({ crew, slug, items, initialPromoCode }: CartPage
               Удалить из корзины?
             </h3>
             <p className="mb-4 text-sm" style={{ color: T.textMuted }}>
-              Вы уверены, что хотите удалить этот байк из корзины?
+              {cartLines.find((line) => line.lineId === confirmDeleteId)?.flowType === "service"
+                ? "Вы уверены, что хотите удалить эту услугу из корзины?"
+                : "Вы уверены, что хотите удалить этот байк из корзины?"}
             </p>
             <div className="flex gap-3">
               <button

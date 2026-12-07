@@ -365,6 +365,17 @@ export function FranchizeCloserDashboardClient({
                     <p className="mt-1 break-words text-sm font-semibold text-[var(--fr-dashboard-text)] sm:mt-2 sm:text-base">
                       {intent.bikeLabel}
                     </p>
+                    <div className="mt-2 rounded-xl border p-2.5" style={{ borderColor: "var(--fr-dashboard-border)" }}>
+                      <p className="break-words text-xs font-semibold text-[var(--fr-dashboard-text)]">
+                        {intent.customerName}
+                        {intent.phone ? ` · ${intent.phone}` : ""}
+                      </p>
+                      {intent.customerNote && (
+                        <p className="mt-1 whitespace-pre-line break-words text-xs leading-relaxed text-[var(--fr-dashboard-muted)]">
+                          {intent.customerNote}
+                        </p>
+                      )}
+                    </div>
                     <dl className="mt-2 grid gap-1.5 text-[11px] sm:grid-cols-2 sm:gap-2 sm:text-xs">
                       <div>
                         <dt className="uppercase tracking-[0.14em] text-[var(--fr-dashboard-muted)]">

@@ -138,8 +138,12 @@ export function HeaderMenu({ crew, activePath, open, onOpenChange }: HeaderMenuP
 
         <div className="space-y-2 pointer-events-auto">
           {crew.header.menuLinks.map((link) => {
-            const internalHref = toInternalHref(link.href);
-            const normalizedHref = internalHref ?? link.href;
+            // Crew metadata may use a reusable {slug} placeholder. Resolve it
+            // before internal/external classification so it never navigates to
+            // a literal brace-containing URL.
+            const resolvedHref = link.href.replaceAll("{slug}", crew.slug || "");
+            const internalHref = toInternalHref(resolvedHref);
+            const normalizedHref = internalHref ?? resolvedHref;
             const isActive = activePath === normalizedHref;
             const linkClassName = `w-full text-left block rounded-xl border px-4 py-3 text-sm no-underline transition cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--header-menu-accent)] ${
               isActive
@@ -150,8 +154,8 @@ export function HeaderMenu({ crew, activePath, open, onOpenChange }: HeaderMenuP
             if (internalHref === null) {
               return (
                 <a
-                  key={`${link.href}-${link.label}`}
-                  href={link.href}
+                  key={`${resolvedHref}-${link.label}`}
+                  href={resolvedHref}
                   target="_blank"
                   rel="noreferrer"
                   onClick={() => onOpenChange(false)}

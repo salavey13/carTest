@@ -78,6 +78,9 @@ export type FranchizeCloserIntentVM = {
   urgencyScore: number;
   bikeId: string | null;
   bikeLabel: string;
+  customerName: string;
+  phone: string | null;
+  customerNote: string;
   selectedDates: string;
   contactChannel: string;
   lastBlocker: string;
@@ -204,6 +207,32 @@ async function resolveFranchizeOperatorAccess(
     allowed: false as const,
     reason: "Недостаточно прав для closer dashboard.",
   };
+}
+
+function getCustomerNote(metadata: UnknownRecord) {
+  const direct = firstString(metadata.customerNote, metadata.comment);
+  if (direct) return direct.slice(0, 2_000);
+
+  const quiz = asRecord(metadata.quiz);
+  const labels: Record<string, string> = {
+    vehicle_make: "Марка",
+    vehicle_model: "Модель",
+    vehicle_year: "Год",
+    vehicle_mileage_km: "Пробег, км",
+    engine: "Двигатель",
+    transmission: "Трансмиссия",
+    symptoms: "Что беспокоит",
+  };
+  return Object.entries(quiz)
+    .map(([key, value]) => {
+      const text = typeof value === "string" || typeof value === "number"
+        ? String(value).trim()
+        : "";
+      return text ? `${labels[key] || key}: ${text}` : "";
+    })
+    .filter(Boolean)
+    .join("\n")
+    .slice(0, 2_000);
 }
 
 function getLastBlocker(metadata: UnknownRecord) {
@@ -345,6 +374,9 @@ function mapCloserIntentRow(
     urgencyScore: Number(row.urgency_score ?? 0),
     bikeId,
     bikeLabel,
+    customerName: firstString(metadata.recipient, metadata.name, metadata.fullName) || "—",
+    phone: firstString(row.phone, metadata.phone) || null,
+    customerNote: getCustomerNote(metadata),
     selectedDates,
     contactChannel: firstString(
       row.contact_channel,

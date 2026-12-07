@@ -31,6 +31,8 @@ export function OrderSummary({ cartLines, subtotal, crew, promoCode, promoDiscou
   const buyTotal = buyLines.reduce((sum, l) => sum + (l.salePrice ?? 0), 0);
   const serviceTotal = serviceLines.reduce((sum, l) => sum + l.lineTotal, 0);
   const grandTotal = rentTotal + buyTotal + serviceTotal;
+  const isAllService = serviceLines.length > 0 && serviceLines.length === cartLines.length;
+  const hasUnpricedService = serviceLines.some((line) => line.lineTotal <= 0);
 
   const periodParts = rentLines
     .map((l) => l.rentalPeriod)
@@ -94,7 +96,7 @@ export function OrderSummary({ cartLines, subtotal, crew, promoCode, promoDiscou
               </div>
               <div className="shrink-0 text-right">
                 <div className="font-semibold" style={{ color: T.text }}>
-                  {l.lineTotal.toLocaleString("ru-RU")} ₽
+                  {l.lineTotal > 0 ? `${l.lineTotal.toLocaleString("ru-RU")} ₽` : "После оценки"}
                 </div>
               </div>
             </div>
@@ -119,15 +121,29 @@ export function OrderSummary({ cartLines, subtotal, crew, promoCode, promoDiscou
         style={{ borderColor: T.borderSoft }}
       />
 
-      <p className="text-sm" style={{ color: T.textMuted }}>
-        Сумма за весь период
-      </p>
-      <p
-        className="text-2xl font-bold"
-        style={{ color: T.text }}
-      >
-        {grandTotal.toLocaleString("ru-RU")} ₽
-      </p>
+      {isAllService && hasUnpricedService ? (
+        <>
+          <p className="text-sm" style={{ color: T.textMuted }}>Стоимость услуг</p>
+          <p className="text-lg font-bold" style={{ color: T.text }}>Будет согласована после оценки</p>
+          <p className="mt-2 text-xs leading-relaxed" style={{ color: T.textMuted }}>
+            Сейчас вы отправляете запрос на консультацию, а не оплачиваете заказ.
+          </p>
+        </>
+      ) : (
+        <>
+          <p className="text-sm" style={{ color: T.textMuted }}>
+            {serviceLines.length > 0 ? "Сумма по позициям с указанной стоимостью" : "Сумма за весь период"}
+          </p>
+          <p className="text-2xl font-bold" style={{ color: T.text }}>
+            {grandTotal.toLocaleString("ru-RU")} ₽
+          </p>
+          {hasUnpricedService && (
+            <p className="mt-2 text-xs leading-relaxed" style={{ color: T.textMuted }}>
+              Стоимость отдельных услуг будет согласована после оценки.
+            </p>
+          )}
+        </>
+      )}
       {rentLines.length > 0 && periodParts.length > 0 && (
         <span
           className="mt-1 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium"
@@ -166,7 +182,7 @@ export function OrderSummary({ cartLines, subtotal, crew, promoCode, promoDiscou
         </>
       )}
 
-      <DiscountBanner percent={discountPercent} amount={discountAmount} />
+      {!(isAllService && hasUnpricedService) && <DiscountBanner percent={discountPercent} amount={discountAmount} />}
     </motion.aside>
   );
 }

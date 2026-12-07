@@ -219,6 +219,17 @@ export function CartItemCard({ line, crew, onDecreaseQty, onIncreaseQty, onDelet
                   {line.salePrice?.toLocaleString("ru-RU")} ₽
                 </p>
               </>
+            ) : line.flowType === "service" ? (
+              <>
+                <p className="text-xs" style={{ color: T.textMuted }}>
+                  {line.pricePerDay > 0 ? "Стоимость услуги" : "Стоимость после оценки"}
+                </p>
+                <p className="text-xl font-bold" style={{ color: T.text }}>
+                  {line.pricePerDay > 0
+                    ? `${line.lineTotal.toLocaleString("ru-RU")} ₽`
+                    : "После оценки"}
+                </p>
+              </>
             ) : (
               // RENT flow: dynamic price label (hour-aware) + line total
               <>

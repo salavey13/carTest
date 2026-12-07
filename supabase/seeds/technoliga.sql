@@ -37,8 +37,10 @@ values (
           jsonb_build_object('href', '#technology', 'label', 'Технология'),
           jsonb_build_object('href', '#process', 'label', 'Как проходит'),
           jsonb_build_object('href', '#faq', 'label', 'Вопросы'),
-          jsonb_build_object('href', '/franchize/technoliga', 'label', 'Все услуги'),
-          jsonb_build_object('href', '#contacts', 'label', 'Контакты')
+          jsonb_build_object('href', '/franchize/technoliga', 'label', 'Каталог услуг'),
+          jsonb_build_object('href', '/franchize/technoliga/about', 'label', 'О компании'),
+          jsonb_build_object('href', '/franchize/technoliga/contacts', 'label', 'Контакты'),
+          jsonb_build_object('href', '/franchize/technoliga/cart', 'label', 'Корзина')
         )
       ),
       'theme', jsonb_build_object(
@@ -297,3 +299,65 @@ on conflict (id) do update set
   quantity=excluded.quantity;
 
 commit;
+
+
+-- 2026-12-08: keep Technoliga navigation, feature-tour flags and CTA routing
+-- aligned with the production crew metadata. Safe to re-run.
+update public.crews
+set metadata = jsonb_set(
+  jsonb_set(
+    jsonb_set(
+      jsonb_set(
+        jsonb_set(
+          jsonb_set(
+            jsonb_set(
+              jsonb_set(
+                coalesce(metadata, '{}'::jsonb),
+                '{feature_tour}',
+                coalesce(metadata->'feature_tour', '{}'::jsonb) || '{"about":true,"contacts":true,"cart":true}'::jsonb,
+                true
+              ),
+              '{franchize,header,menuLinks}',
+              '[
+                {"label":"Технология","href":"#technology"},
+                {"label":"Как проходит","href":"#process"},
+                {"label":"Вопросы","href":"#faq"},
+                {"label":"Каталог услуг","href":"/franchize/technoliga"},
+                {"label":"О компании","href":"/franchize/technoliga/about"},
+                {"label":"Контакты","href":"/franchize/technoliga/contacts"},
+                {"label":"Корзина","href":"/franchize/technoliga/cart"}
+              ]'::jsonb,
+              true
+            ),
+            '{franchize,footer,columns}',
+            '[
+              {"title":"Связаться","items":[
+                {"type":"phone","label":"+7 (920) 033-63-33","href":"tel:+79200336333"},
+                {"type":"text","label":"423-60-77"},
+                {"type":"link","label":"Контакты и консультация","href":"/franchize/technoliga/contacts"}
+              ]}
+            ]'::jsonb,
+            true
+          ),
+          '{franchize,landing,sections,0,heroImage}',
+          '"/images/technoliga/engine-cutaway-3d.svg"'::jsonb,
+          true
+        ),
+        '{franchize,landing,sections,0,heroImageAlt}',
+        '"Схематическая 3D-иллюстрация двигателя и узлов трения; не ремонтный чертёж"'::jsonb,
+        true
+      ),
+      '{franchize,landing,sections,0,primaryCtaHref}',
+      '""'::jsonb,
+      true
+    ),
+    '{franchize,cta,buttonHref}',
+    '""'::jsonb,
+    true
+  ),
+  '{franchize,version}',
+  '"2026-12-08-technoliga-v3"'::jsonb,
+  true
+),
+updated_at = now()
+where slug = 'technoliga';

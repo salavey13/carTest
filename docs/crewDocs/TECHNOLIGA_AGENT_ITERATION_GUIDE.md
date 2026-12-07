@@ -219,3 +219,42 @@
 5. Verify order checkout vehicle fields reach the operator-visible order/lead record, not only local draft or free-form comment.
 6. Gather actual workshop/equipment/process photography and manufacturer-approved diagrams; keep conceptual SVGs clearly labeled.
 7. Collect technical documentation, eligibility/exclusion rules, measurement protocol, warranty terms, pricing, legal entity details and privacy/retention policy before treating the service as fully launch-ready.
+
+## 10. Follow-up implementation and ownership update — 2026-12-08
+
+### Ownership and navigation
+- The platform owner explicitly confirmed that Technoliga crew ownership must remain with them for now. Keep owner_id and crew_members unchanged; no transfer/invite/role edits.
+- Live metadata now enables feature-tour flags about, contacts and cart.
+- Header menu now links to dedicated /franchize/technoliga/about, /contacts and /cart routes; the contacts item must never be replaced by a catalogue link.
+- Footer consultation link now targets /franchize/technoliga/contacts; stale /technoliga/app link removed.
+- Seed and hydration SQL are being synchronized with the same navigation/feature-tour state.
+
+### Feature applicability
+- Enabled: about, contacts, cart.
+- Deferred: community (needs editorial stream/moderation), sales (no product inventory), profile (currently rider/rental profile), price_calc (rental calculator semantics), onboarding (no approved dealer program), and all fleet/rider/VIP BIKE-specific tools.
+- See TECHNOLIGA_FEATURE_APPLICABILITY_AUDIT_2026-12-08.md for rationale and future activation criteria.
+
+### Service journey and operator visibility
+- The shared cart currently had rental-only returning-user passport hints and could display an unpriced service enquiry as 0 ₽. Service-only crews now suppress rental identity prompts; quote-only service carts explain that price follows assessment and hide rental promo controls.
+- Service checkout metadata now carries the customer name and service note; closer queue mapping/card UI exposes customer, phone, vehicle quiz and note. Regression coverage is included in the current implementation PR.
+- Do not treat this as proof of notification delivery. A controlled end-to-end test with an approved test contact is still required.
+
+### Generated landing quality
+- Shared public landing now derives a profile class from actual catalogue composition (service / retail / rental / general), uses a wider 1680px canvas, adds wide-screen spacing and more deliberate mobile gutters/typography, and gives service catalogue illustrations contain-fit treatment.
+- Generic /franchize/[slug]/landing social metadata now prefers the enabled hero foreground art, matching the Technoliga-specific route.
+- Shared About page now has service-business wording for service-only crews instead of rental-first "bike / rides / rider" assumptions.
+- Screenshot QA remains delegated; code-level responsive rules do not replace visual inspection.
+
+### PR status at time of update
+- PR #1389 (Technoliga-specific social preview hero art + launch kit) merged.
+- PR #1390 was closed as superseded; its operator-intake changes were carried onto the current branch for PR #1391.
+- PR #1391 contains the generated landing, service About/cart and operator intake work; do not call it deployed until CI + Vercel are READY and production is verified.
+- Production QA request: TECHNOLIGA_QA_REQUEST_2026-12-08.md.
+
+### Still-open P0/P1 gates
+1. Callback endpoint must not return success if persistence failed; separate persistence success from notification delivery and design safe idempotent retry.
+2. Verify the real operator notification recipient/delivery while ownership remains with the platform owner.
+3. Run GLM production visual QA, including 320px overflow, 360/390 mobile, tablet, 1440/1920/2560 wide, light/dark and keyboard/modal flows.
+4. Verify service checkout order/intent persistence and closer queue display end-to-end without using real customer data.
+5. Confirm real street address/GPS before presenting a map route; current metadata has city-level location only.
+6. Obtain real workshop/process/equipment photography, approved technical diagrams, evidence, warranty conditions and privacy/legal details.

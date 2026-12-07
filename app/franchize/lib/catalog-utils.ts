@@ -41,6 +41,7 @@ export const hasRentPrice = (item: CatalogItemVM): boolean => {
 
 /** True when item is a service item (type="service" or specs.service=true) */
 export const hasServicePrice = (item: CatalogItemVM): boolean => {
+  if (item.type === "service") return true;
   const rs = item.rawSpecs as Record<string, unknown> | undefined;
   // Check specs.service flag or item type
   if (rs && (rs.service === true || rs.service === 1 || String(rs.service).toLowerCase() === "true")) {
