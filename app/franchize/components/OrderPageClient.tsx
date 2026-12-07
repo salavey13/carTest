@@ -761,6 +761,12 @@ export function OrderPageClient({ crew, slug, orderId, items }: OrderPageClientP
     if (draft.recipient) setValue("recipient", draft.recipient, { shouldDirty: true, shouldValidate: false });
     if (draft.phone) setValue("phone", draft.phone, { shouldDirty: true, shouldValidate: false });
     if (draft.comment) setValue("comment", draft.comment, { shouldDirty: true, shouldValidate: false });
+    if (draft.vehicleMakeModel) setValue("vehicleMakeModel", draft.vehicleMakeModel, { shouldDirty: true, shouldValidate: false });
+    if (draft.vehicleYear) setValue("vehicleYear", draft.vehicleYear, { shouldDirty: true, shouldValidate: false });
+    if (draft.vehicleMileage) setValue("vehicleMileage", draft.vehicleMileage, { shouldDirty: true, shouldValidate: false });
+    if (draft.vehicleEngine) setValue("vehicleEngine", draft.vehicleEngine, { shouldDirty: true, shouldValidate: false });
+    if (draft.vehicleTransmission) setValue("vehicleTransmission", draft.vehicleTransmission, { shouldDirty: true, shouldValidate: false });
+    if (draft.vehicleSymptoms) setValue("vehicleSymptoms", draft.vehicleSymptoms, { shouldDirty: true, shouldValidate: false });
     if (draft.birthDate) setValue("birthDate", draft.birthDate, { shouldDirty: true, shouldValidate: false });
     if (draft.passportSeries) setValue("passportSeries", draft.passportSeries, { shouldDirty: true, shouldValidate: false });
     if (draft.passportNumber) setValue("passportNumber", draft.passportNumber, { shouldDirty: true, shouldValidate: false });
@@ -816,6 +822,12 @@ export function OrderPageClient({ crew, slug, orderId, items }: OrderPageClientP
         recipient: (values.recipient ?? "").trim(),
         phone: (values.phone ?? "").trim(),
         comment: (values.comment ?? "").trim(),
+        vehicleMakeModel: (values.vehicleMakeModel ?? "").trim(),
+        vehicleYear: (values.vehicleYear ?? "").trim(),
+        vehicleMileage: (values.vehicleMileage ?? "").trim(),
+        vehicleEngine: (values.vehicleEngine ?? "").trim(),
+        vehicleTransmission: (values.vehicleTransmission ?? "").trim(),
+        vehicleSymptoms: (values.vehicleSymptoms ?? "").trim(),
         birthDate: (values.birthDate ?? "").trim(),
         passportSeries: (values.passportSeries ?? "").trim(),
         passportNumber: (values.passportNumber ?? "").trim(),
