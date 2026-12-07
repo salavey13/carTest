@@ -35,10 +35,12 @@
 |---|---|---|
 | Каноническая landing | `app/technoliga/page.tsx` → `CrewPublicLanding` | Отдельный URL бренда |
 | Общий renderer | `app/franchize/[slug]/landing/CrewPublicLanding.tsx` | Секции hero/story/capabilities/process/services/gallery/FAQ/contacts/CTA |
+| Global shell | `components/layout/ClientLayout.tsx` | `/technoliga` must resolve to a standalone theme with global Header/Footer/BottomNav/StickyChat disabled |
 | Каталог | `app/franchize/[slug]/page.tsx` | Автоматический service-mode для service-only crew |
 | Seed | `supabase/seeds/technoliga.sql` | Создание crew и начальных service rows |
 | Hydration | `docs/crewDocs/technoliga-hydration-2026-12-06.sql` | Landing metadata, контакты, capabilities, process и услуги |
-| Visual patch | `docs/crewDocs/technoliga-visual-landing-2026-12-07.sql` | Hero foreground image + gallery |
+| Visual patch | `docs/crewDocs/technoliga-visual-landing-2026-12-07.sql` | Initial hero foreground image + gallery |
+| Visual polish | `docs/crewDocs/technoliga-visual-polish-2026-12-07.sql` | Centered logo canvas, dimensional hero art, visual interlude and expanded gallery |
 | Artwork | `public/images/technoliga/` | Логотип и SVG-иллюстрации |
 | Callback API | `app/api/franchize/callback-lead/route.ts` | Сайт-заявка, consent, rate limit, CRM intent и уведомление |
 | Order checkout | `app/franchize/components/OrderPageClient.tsx` | Общий checkout; Technoliga-only поля должны оставаться строго crew-gated |
@@ -56,8 +58,10 @@
 
 Для gallery:
 - используй `items[]` с `title`, `description`, `image`;
-- изображения — локальные SVG/растровые assets;
-- подпиши схемы как иллюстрации, а не фотографии реального оборудования или доказательство эффекта.
+- изображения — локальные SVG/растровые assets; gallery cards use a large image-led 2-column layout on desktop;
+- one optional `rest-break` section can create a cinematic visual pause between text sections;
+- подпиши схемы как иллюстрации, а не фотографии реального оборудования или доказательство эффекта;
+- `public/images/technoliga/logo.svg` uses a tightly fitted viewBox so the emblem stays visually centered; don't restore a padded canvas.
 
 ### Публичная заявка и checkout — разные потоки
 1. Landing callback отправляет имя, телефон, consent и объект `quiz` с `vehicle_make` + `vehicle_model`. Technoliga callback отклоняет заявку без согласия и без этих vehicle keys.
@@ -145,8 +149,8 @@
 - [ ] Проверить мобильную форму, клавиатуру, восстановление черновика, ошибки сети и повторную отправку.
 
 ### P2 — доказательства и контент
-- [ ] Получить реальные фото мастерской, процесса, оборудования и материалов.
-- [ ] Получить официальные product diagrams/права на изображения.
+- [ ] Получить реальные фото мастерской, процесса, оборудования и материалов; current SVG visuals are conceptual placeholders, not proof of actual equipment or process.
+- [ ] Получить официальные product diagrams/права на изображения and replace conceptual illustrations where factual product detail is required.
 - [ ] Получить минимум 2–3 документированных кейса с исходными и повторными замерами и согласием клиента.
 - [ ] Подготовить FAQ из фактических вопросов клиентов.
 - [ ] Заменить схематические SVG на реальные фото там, где они повышают доверие; сохранить схемы для объяснения принципа.
@@ -176,7 +180,7 @@
 ## 8. Definition of Done для следующего агента
 
 - Landing и каталог доступны по каноническим маршрутам, CTA не ведёт в тупик.
-- Hero/gallery assets загружаются; alt осмысленный; визуалы не выдают схему за реальное фото.
+- Hero/gallery assets загружаются; alt осмысленный; gallery is image-led; visual pause is optional; `/technoliga` hides global platform chrome; emblem is centered; visuals do not present a schematic as a real photo.
 - В светлой/тёмной теме читаемы все тексты и карточки.
 - Callback требует consent и корректный телефон; vehicle make/model сохраняются; лид виден оператору.
 - Service checkout не запрашивает паспорт; vehicle intake сохраняется при refresh и доходит до CRM.
