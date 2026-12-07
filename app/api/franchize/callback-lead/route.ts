@@ -1086,9 +1086,6 @@ async function handleGenericCallback(request: NextRequest) {
     const crewSlug = slug || "vip-bike";
     const safeFormSource = typeof formSource === "string" ? formSource.slice(0, 80) : null;
     const requestIdInput = typeof body.requestId === "string" ? body.requestId : "";
-    const requestId = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(requestIdInput)
-      ? requestIdInput
-      : deterministicIntentId(normalizedPhoneDigits, new Date(), crewSlug, safeFormSource || "");
     const safeQuiz: Record<string, string | number | boolean | null> = {};
     if (quiz && typeof quiz === "object" && !Array.isArray(quiz)) {
       for (const [key, value] of Object.entries(quiz as Record<string, unknown>)) {
@@ -1107,6 +1104,16 @@ async function handleGenericCallback(request: NextRequest) {
       .map(([key, value]) => `${key}: ${String(value ?? "—")}`)
       .join("\n")
       .slice(0, 2_000);
+    const dedupeScope = [
+      safeFormSource || "",
+      typeof bikeId === "string" ? bikeId : "",
+      safeBikeTitle || "",
+      typeof safeQuiz.vehicle_make === "string" ? safeQuiz.vehicle_make : "",
+      typeof safeQuiz.vehicle_model === "string" ? safeQuiz.vehicle_model : "",
+    ].join(":");
+    const requestId = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(requestIdInput)
+      ? requestIdInput
+      : deterministicIntentId(normalizedPhoneDigits, new Date(), crewSlug, dedupeScope);
 
     const { data: existingIntent, error: existingIntentError } = await supabaseAdmin
       .from("franchize_intents")
