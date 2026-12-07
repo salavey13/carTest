@@ -90,7 +90,7 @@ export async function generateMetadata({
   const { slug } = await params;
   return buildFranchizeSectionMetadata(slug, {
     sectionTitle: "О нас",
-    sectionDescription: "О франшизе, команде, ценностях и формате работы экипажа.",
+    sectionDescription: "О компании, команде, направлениях работы и формате обслуживания.",
     pathSuffix: "/about",
   });
 }
@@ -104,19 +104,22 @@ export default async function FranchizeAboutPage({ params }: FranchizeAboutPageP
   const activePath = `/franchize/${resolvedSlug}/about`;
   const brandName = crew.header.brandName || crew.name || "Экипаж OneBikePls";
   const description = crew.description?.trim();
-  const hasSparseMetadata = !description || !crew.contacts.telegram || !crew.contacts.address;
+  const serviceCount = items.filter((item) => item.type === "service").length;
+  const isServiceBusiness = serviceCount > 0;
+  const hasAnyContact = Boolean(crew.contacts.phone || crew.contacts.telegram || crew.contacts.email);
+  const hasSparseMetadata = !description || !hasAnyContact || !crew.contacts.address;
   const pitch =
     description ||
-    "Эта страница соберёт позиционирование, контакты и рабочий формат экипажа, как только франшиза заполнит профиль. Пока можно перейти в каталог или написать оператору — заявка не потеряется.";
+    "Здесь собраны сведения о компании, направлениях работы и способах связи. Если нужной информации пока нет, перейдите в каталог или задайте вопрос специалисту.";
   const activeCatalogCount = countAvailableItems(items);
   const totalCatalogCount = items.length;
   const contactAvailability = buildContactAvailability(crew);
   const ratingLabel =
-    crew.ratingSummary.count > 0 ? `★ ${crew.ratingSummary.average.toFixed(1)}` : "Новый экипаж";
+    crew.ratingSummary.count > 0 ? `★ ${crew.ratingSummary.average.toFixed(1)}` : "Пока без отзывов";
   const ratingCopy =
     crew.ratingSummary.count > 0
-      ? `${crew.ratingSummary.count} отзывов после поездок`
-      : "Отзывы появятся после первых заказов";
+      ? `${crew.ratingSummary.count} отзывов клиентов`
+      : isServiceBusiness ? "Отзывы появятся после выполненных работ" : "Отзывы появятся после первых заказов";
   const capabilities = crew.contentBlocks.aboutCapabilities;
   const workSteps = crew.contentBlocks.aboutWorkSteps;
   // ── vip-bike-gated hardcode (boss 2026-10-18) ────────────────────────────
@@ -130,7 +133,9 @@ export default async function FranchizeAboutPage({ params }: FranchizeAboutPageP
     ? `${brandName}: байки, маршруты и поддержка в одном экипаже`
     : crew.contentBlocks.aboutHeroTitle
       ? `${brandName}: ${crew.contentBlocks.aboutHeroTitle}`
-      : `${brandName} — экипаж сети OneBikePls`;
+      : isServiceBusiness
+        ? `${brandName}: технологии и решения для вашего автомобиля`
+        : `${brandName} — экипаж сети OneBikePls`;
   const showTelegramFirstCard = isVipBike;
   const hasSaleItems = items.some(hasSalePrice);
   const trustStrip: TrustStripItem[] = [
@@ -141,10 +146,12 @@ export default async function FranchizeAboutPage({ params }: FranchizeAboutPageP
       icon: Star,
     },
     {
-      label: "Активный каталог",
-      value: buildCatalogTrustValue(activeCatalogCount, totalCatalogCount),
-      copy: buildCatalogTrustCopy(activeCatalogCount, totalCatalogCount),
-      icon: Bike,
+      label: isServiceBusiness ? "Услуги в каталоге" : "Активный каталог",
+      value: isServiceBusiness ? String(serviceCount) : buildCatalogTrustValue(activeCatalogCount, totalCatalogCount),
+      copy: isServiceBusiness
+        ? "Состав работ и стоимость уточняются после оценки автомобиля."
+        : buildCatalogTrustCopy(activeCatalogCount, totalCatalogCount),
+      icon: isServiceBusiness ? Wrench : Bike,
     },
     {
       label: "Связь",
@@ -208,8 +215,8 @@ export default async function FranchizeAboutPage({ params }: FranchizeAboutPageP
             </p>
             <h2 className="mt-3 text-2xl font-semibold">Некоторые данные экипажа ещё уточняются</h2>
             <p className={`mt-2 text-sm leading-6 ${mutedTextClass}`}>
-              Мы не прячем пустые места: если описания, адреса или Telegram пока нет, страница показывает безопасные
-              fallback-подсказки и ведёт пользователя к каталогу или контактам поддержки.
+              Мы не прячем пустые места: если описание, адрес или каналы связи ещё уточняются, страница показывает
+              нейтральные подсказки и ведёт пользователя к каталогу или контактам компании.
             </p>
           </section>
         ) : null}
@@ -245,7 +252,7 @@ export default async function FranchizeAboutPage({ params }: FranchizeAboutPageP
         {workSteps.length > 0 ? (
           <section className="mt-10">
             <p className={`text-xs font-semibold uppercase tracking-[0.22em] ${accentTextClass}`}>
-              ride flow
+              {isServiceBusiness ? "порядок работы" : "сценарий экипажа"}
             </p>
             <h2 className="mt-2 text-3xl font-semibold">Как это работает</h2>
             <div className="mt-5 grid gap-4 lg:grid-cols-4">
@@ -269,7 +276,7 @@ export default async function FranchizeAboutPage({ params }: FranchizeAboutPageP
                 <Sparkles className="h-5 w-5" /> Готовы выбрать следующий шаг?
               </div>
               <h2 className="mt-2 text-2xl font-semibold">
-                Каталог, покупка или прямой контакт — без лишних экранов.
+                {isServiceBusiness ? "Расскажите о задаче — специалист поможет выбрать направление и оценить применимость." : "Каталог, покупка или прямой контакт — без лишних экранов."}
               </h2>
             </div>
             <div className={`grid gap-2 ${hasSaleItems ? "sm:grid-cols-3" : "sm:grid-cols-2"} md:min-w-[24rem]`}>
