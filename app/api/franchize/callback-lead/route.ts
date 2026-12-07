@@ -1247,7 +1247,7 @@ async function handleGenericCallback(request: NextRequest) {
           notificationSent: false,
           requestId,
           retryable: true,
-          error: "Заявка сохранена, но уведомление не доставлено. Нажмите «Повторить отправку».",
+          error: "Заявка сохранена, но оператор ещё не получил уведомление. Нажмите кнопку отправки ещё раз — заявка не продублируется.",
         },
         { status: 502 },
       );
