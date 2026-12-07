@@ -190,8 +190,8 @@ export async function CrewPublicLanding({ params }: LandingPageProps) {
   const resolvedSlug = crew.slug || slug;
   const surface = crewPaletteWithCssVars(crew.theme);
   const serviceCatalog = items.filter((item) => item.type === "service");
-  const hasRentalItems = items.some((item) => item.type === "rent");
-  const hasSaleItems = items.some((item) => item.type === "sale");
+  const hasRentalItems = items.some((item) => item.pricePerDay > 0);
+  const hasSaleItems = items.some((item) => item.saleAvailable && (item.salePrice ?? 0) > 0);
   const landingProfile = serviceCatalog.length === items.length && serviceCatalog.length > 0
     ? "service"
     : serviceCatalog.length > 0
