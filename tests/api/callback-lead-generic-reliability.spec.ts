@@ -219,6 +219,18 @@ describe("generic callback persistence and delivery reliability", () => {
     expect(mocks.notifications).toHaveLength(1);
   });
 
+  it("keeps distinct legacy forms from collapsing into one intent", async () => {
+    await POST(request({ requestId: undefined, formSource: "crew-landing" }));
+    const landingId = String(mocks.intentUpserts[0]?.id || "");
+
+    await POST(request({ requestId: undefined, formSource: "footer-contact" }));
+    const footerId = String(mocks.intentUpserts[1]?.id || "");
+
+    expect(landingId).toMatch(/^[0-9a-f-]{36}$/i);
+    expect(footerId).toMatch(/^[0-9a-f-]{36}$/i);
+    expect(footerId).not.toBe(landingId);
+  });
+
   it("keeps one request ID across retries in the Technoliga landing modal", () => {
     const modal = readFileSync("app/franchize/components/CrewLeadModal.tsx", "utf8");
     expect(modal).toContain("const requestIdRef = useRef<string | null>(null)");
