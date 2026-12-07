@@ -21,7 +21,7 @@ The feature-tour hub link is injected into every crew menu by the platform. The 
 | community | Current page copy and interactions are rider/community oriented; an empty wall would add noise. | Technoliga has an owner/editor-approved stream of real case notes, maintenance education or customer stories, plus moderation ownership. |
 | sales | Current sales surface is inventory/product oriented, not a service quotation page. | Technoliga offers approved physical products or consumables for sale. |
 | profile | Current semantics are rider rentals, bookings and rental documents. | A customer portal exists for service history, estimates, approvals and warranty documents. |
-| price_calc | Existing calculator explains rental pricing/deposits. Technoliga pricing is assessed per vehicle and agreed procedure. | A dedicated estimator is built around vehicle/aggregate inputs and approved service rules. Do not reuse rental pricing math. |
+| price_calc | Existing crew-only explainer documents rental, equipment, deposits, commission and salary formulas. It is not a service quote calculator. | A dedicated estimator is built around vehicle/aggregate inputs and approved service rules. Do not reuse rental pricing math. |
 | onboarding | Existing page is partner/sub-rental/franchise onboarding and may promise a business model Technoliga has not offered. | There is an approved dealer/installation partner program with terms and qualification flow. |
 | bikes, map_riders, wheel, season_stats, electro_enduro, configurator | Rental fleet, rider engagement, promotion, seasonal rental finance or VIP BIKE-specific product flows. | Not applicable to the current service proposition. |
 
