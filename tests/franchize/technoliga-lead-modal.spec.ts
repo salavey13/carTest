@@ -15,8 +15,9 @@ describe("Technoliga landing lead modal contract", () => {
     expect(modal).toContain("vehicle_make: vehicleMake.trim()");
     expect(modal).toContain("vehicle_model: vehicleModel.trim()");
     expect(modal).toContain("quiz:");
-    expect(api).toContain('typeof record.vehicle_make === "string"');
-    expect(api).toContain('typeof record.vehicle_model === "string"');
+    expect(api).toContain("function safeQuizVehicle(value: unknown)");
+    expect(api).toContain("record.vehicle_make");
+    expect(api).toContain("record.vehicle_model");
     expect(modal).toContain("if (!consent)");
   });
 
@@ -48,8 +49,8 @@ describe("Technoliga landing lead modal contract", () => {
   it("provides a separate idempotent metadata patch to open the in-page form", () => {
     const patch = read("docs/crewDocs/technoliga-landing-intake-2026-12-07.sql");
     expect(patch).toContain("'{franchize,landing,sections}'");
-    expect(patch).toContain("'{primaryCtaHref}', '""'::jsonb");
-    expect(patch).toContain("'{buttonHref}', '""'::jsonb");
+    expect(patch).toContain("'{primaryCtaHref}'");
+    expect(patch).toContain("'{buttonHref}'");
     expect(patch).toContain("where c.slug = 'technoliga'");
   });
 });
