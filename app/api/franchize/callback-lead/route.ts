@@ -93,10 +93,11 @@ function hashClientIp(ip: string): string | null {
   return createHmac("sha256", secret).update(ip).digest("hex");
 }
 
-function deterministicIntentId(phone: string, at: Date, slug = "vip-bike"): string {
+function deterministicIntentId(phone: string, at: Date, slug = "vip-bike", source = ""): string {
   const bucket = Math.floor(at.getTime() / DUPLICATE_WINDOW_MS);
+  const key = source ? `${slug}:${phone}:${source}:${bucket}` : `${slug}:${phone}:${bucket}`;
   const bytes = createHash("sha256")
-    .update(`${slug}:${phone}:${bucket}`)
+    .update(key)
     .digest()
     .subarray(0, 16);
   bytes[6] = (bytes[6] & 0x0f) | 0x50;
@@ -1076,10 +1077,11 @@ async function handleGenericCallback(request: NextRequest) {
     }
     const userId = normalizedPhone;
     const crewSlug = slug || "vip-bike";
+    const safeFormSource = typeof formSource === "string" ? formSource.slice(0, 80) : null;
     const requestIdInput = typeof body.requestId === "string" ? body.requestId : "";
     const requestId = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(requestIdInput)
       ? requestIdInput
-      : deterministicIntentId(normalizePhoneDigits(normalizedPhone), new Date(), crewSlug);
+      : deterministicIntentId(normalizePhoneDigits(normalizedPhone), new Date(), crewSlug, safeFormSource || "");
     const safeQuiz: Record<string, string | number | boolean | null> = {};
     if (quiz && typeof quiz === "object" && !Array.isArray(quiz)) {
       for (const [key, value] of Object.entries(quiz as Record<string, unknown>)) {
@@ -1094,7 +1096,6 @@ async function handleGenericCallback(request: NextRequest) {
       !/[\s\u0000-\u001F]/.test(landingPath)
         ? landingPath.slice(0, 500)
         : null;
-    const safeFormSource = typeof formSource === "string" ? formSource.slice(0, 80) : null;
     const quizSummary = Object.entries(safeQuiz)
       .map(([key, value]) => `${key}: ${String(value ?? "—")}`)
       .join("\n")
