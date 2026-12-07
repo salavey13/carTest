@@ -1075,6 +1075,10 @@ async function handleGenericCallback(request: NextRequest) {
       );
     }
     const userId = normalizedPhone;
+    const requestIdInput = typeof body.requestId === "string" ? body.requestId : "";
+    const requestId = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(requestIdInput)
+      ? requestIdInput
+      : randomUUID();
     const safeQuiz: Record<string, string | number | boolean | null> = {};
     if (quiz && typeof quiz === "object" && !Array.isArray(quiz)) {
       for (const [key, value] of Object.entries(quiz as Record<string, unknown>)) {
@@ -1094,6 +1098,37 @@ async function handleGenericCallback(request: NextRequest) {
       .map(([key, value]) => `${key}: ${String(value ?? "—")}`)
       .join("\n")
       .slice(0, 2_000);
+
+    const crewSlug = slug || "vip-bike";
+    const { data: existingIntent, error: existingIntentError } = await supabaseAdmin
+      .from("franchize_intents")
+      .select("id, slug, metadata")
+      .eq("id", requestId)
+      .maybeSingle();
+    if (existingIntentError) {
+      logger.error("[callback-lead] idempotency lookup failed", existingIntentError);
+      return NextResponse.json(
+        { success: false, error: "Не удалось проверить статус заявки. Попробуйте ещё раз." },
+        { status: 503 },
+      );
+    }
+    if (existingIntent?.slug && existingIntent.slug !== crewSlug) {
+      return NextResponse.json(
+        { success: false, error: "Некорректный идентификатор заявки." },
+        { status: 409 },
+      );
+    }
+    const previousIntentMetadata = metadataRecord(existingIntent?.metadata);
+    if (previousIntentMetadata.notificationStatus === "sent") {
+      return NextResponse.json({
+        success: true,
+        intentId: requestId,
+        notificationSent: true,
+        deduplicated: true,
+      });
+    }
+
+    const nowIso = new Date().toISOString();
 
     const { error: upsertError } = await supabaseAdmin
       .from("users")
@@ -1119,65 +1154,119 @@ async function handleGenericCallback(request: NextRequest) {
       );
 
     if (upsertError) {
-      logger.error("[callback-lead] upsert failed", upsertError);
+      logger.error("[callback-lead] user upsert failed", upsertError);
+      return NextResponse.json(
+        { success: false, error: "Не удалось сохранить контакт. Попробуйте ещё раз.", retryable: true },
+        { status: 503 },
+      );
     }
 
-    await supabaseAdmin.from("franchize_intents").upsert({
-      slug: slug || "vip-bike",
-      bike_id: bikeId || null,
-      intent_type: "callback_request",
-      stage: "lead_captured",
-      source_route: safeLandingPath || "/franchize/web",
-      contact_channel: "web_callback",
-      urgency_score: 60,
-      telegram_user_id: userId,
-      metadata: {
-        name: safeName,
+    const intentMetadata = {
+      name: safeName,
+      phone: normalizedPhone,
+      bikeTitle: safeBikeTitle,
+      formSource: safeFormSource,
+      landingPath: safeLandingPath,
+      ...(Object.keys(safeQuiz).length ? { quiz: safeQuiz } : {}),
+      consent: slug === "technoliga" ? true : Boolean(consent),
+      consentAt: slug === "technoliga" ? nowIso : null,
+      notificationStatus: "pending",
+      notificationAttempts: Number(previousIntentMetadata.notificationAttempts || 0) + 1,
+      notificationLastAttemptAt: nowIso,
+      notificationAttemptId: requestId,
+    };
+
+    const { data: savedIntent, error: intentError } = await supabaseAdmin
+      .from("franchize_intents")
+      .upsert({
+        id: requestId,
+        slug: crewSlug,
+        bike_id: bikeId || null,
+        intent_type: "callback_request",
+        stage: "lead_captured",
+        source_route: safeLandingPath || "/franchize/web",
+        contact_channel: "web_callback",
+        urgency_score: 60,
+        telegram_user_id: userId,
         phone: normalizedPhone,
-        bikeTitle: safeBikeTitle,
-        formSource: safeFormSource,
-        landingPath: safeLandingPath,
-        ...(Object.keys(safeQuiz).length ? { quiz: safeQuiz } : {}),
-        consent: slug === "technoliga" ? true : Boolean(consent),
-        consentAt: slug === "technoliga" ? new Date().toISOString() : null,
-      },
-    }).then(({ error }) => {
-      if (error) logger.warn("[callback-lead] intent insert failed", error);
+        last_seen_at: nowIso,
+        metadata: intentMetadata,
+      }, { onConflict: "id" })
+      .select("id")
+      .maybeSingle();
+
+    if (intentError || !savedIntent?.id) {
+      logger.error("[callback-lead] intent persistence failed", intentError || "missing intent id");
+      return NextResponse.json(
+        { success: false, error: "Не удалось сохранить заявку. Попробуйте ещё раз.", retryable: true },
+        { status: 503 },
+      );
+    }
+
+    // notifyNewLead resolves owner/admin/member recipients and the global
+    // admin fallback itself. Do not gate it on a separate owner lookup: that
+    // used to suppress the fallback when a crew had no owner chat configured.
+    const notification = await notifyNewLead({
+      slug: crewSlug,
+      title: "Новая заявка на звонок",
+      leadKey: normalizePhoneDigits(normalizedPhone),
+      name: safeName,
+      phone: normalizedPhone,
+      bikeTitle: safeBikeTitle,
+      message: [
+        `Источник: ${safeFormSource || "веб-сайт"} · ${new Date().toLocaleString("ru-RU")}`,
+        quizSummary ? `Данные заявки:\n${quizSummary}` : "",
+      ].filter(Boolean).join("\n\n"),
     });
-
-    let ownerChatId: string | null = null;
-    if (slug) {
-      const { data: crew } = await supabaseAdmin
-        .from("crews")
-        .select("owner_id")
-        .eq("slug", slug)
-        .maybeSingle();
-      if (crew?.owner_id) {
-        ownerChatId = crew.owner_id;
-      }
+    const notificationSent = notification.sent > 0;
+    const finalIntentMetadata = {
+      ...intentMetadata,
+      notificationStatus: notificationSent ? "sent" : "failed",
+      notificationSentAt: notificationSent ? new Date().toISOString() : null,
+      notificationRecipientCount: notification.recipients.length,
+      notificationFailureCount: notification.failed,
+    };
+    const { error: notificationStateError } = await supabaseAdmin
+      .from("franchize_intents")
+      .update({ metadata: finalIntentMetadata })
+      .eq("id", requestId);
+    if (notificationStateError) {
+      logger.error("[callback-lead] notification state update failed", notificationStateError);
     }
 
-    if (ownerChatId) {
-      // AWAIT (not `void`): notifyNewLead never throws (per-recipient try/catch
-      // inside), but on Vercel a fire-and-forget promise is frozen as soon as
-      // the response returns — the notification would randomly never deliver.
-      // The legacy handler awaited its (broken) forward too — keep the same
-      // delivery guarantee now that the transport actually works.
-      await notifyNewLead({
-        slug: slug || "vip-bike",
-        title: "Новая заявка на звонок",
-        leadKey: normalizePhoneDigits(normalizedPhone),
-        name: safeName,
-        phone: normalizedPhone,
-        bikeTitle: safeBikeTitle,
-        message: [
-          `Источник: ${safeFormSource || "веб-сайт"} · ${new Date().toLocaleString("ru-RU")}`,
-          quizSummary ? `Данные заявки:\n${quizSummary}` : "",
-        ].filter(Boolean).join("\n\n"),
+    if (!notificationSent) {
+      logger.error("[callback-lead] lead saved but notification was not delivered", {
+        requestId,
+        recipients: notification.recipients.length,
+        failed: notification.failed,
+      });
+      return NextResponse.json(
+        {
+          success: false,
+          saved: true,
+          notificationSent: false,
+          requestId,
+          retryable: true,
+          error: "Заявка сохранена, но уведомление не доставлено. Нажмите «Повторить отправку».",
+        },
+        { status: 502 },
+      );
+    }
+
+    if (notification.failed > 0) {
+      logger.warn("[callback-lead] notification partially delivered", {
+        requestId,
+        sent: notification.sent,
+        failed: notification.failed,
       });
     }
 
-    return NextResponse.json({ success: true, userId });
+    return NextResponse.json({
+      success: true,
+      intentId: requestId,
+      notificationSent: true,
+    });
+
   } catch (error) {
     logger.error("[callback-lead] exception", error);
     return NextResponse.json(
