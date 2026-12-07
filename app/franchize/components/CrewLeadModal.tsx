@@ -20,6 +20,15 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import { useCallback, useEffect, useRef, useState } from "react";
+
+const MODAL_FOCUSABLE_SELECTOR = [
+  "a[href]",
+  "button:not([disabled])",
+  "input:not([disabled])",
+  "select:not([disabled])",
+  "textarea:not([disabled])",
+  "[tabindex]:not([tabindex=\"-1\"])",
+].join(",");
 import { Check, Loader2, X } from "lucide-react";
 
 type Phase = "idle" | "sending" | "success" | "error";
@@ -63,16 +72,21 @@ export default function CrewLeadModal({
   const [phone, setPhone] = useState("");
   const [consent, setConsent] = useState(false);
   const nameRef = useRef<HTMLInputElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const triggerRef = useRef<HTMLElement | null>(null);
+  const phaseRef = useRef<Phase>(phase);
+  phaseRef.current = phase;
 
   const close = useCallback(() => {
-    if (phase === "sending") return;
+    if (phaseRef.current === "sending") return;
     setOpen(false);
     setPhase("idle");
     setErrorMsg("");
     setUser("");
     setPhone("");
     setConsent(false);
-  }, [phase]);
+  }, []);
 
   // Триггер открытия: клик-делегация на [data-lead-modal-open] (RSC-кнопки).
   useEffect(() => {
@@ -80,28 +94,71 @@ export default function CrewLeadModal({
       const el = (e.target as HTMLElement | null)?.closest?.("[data-lead-modal-open]");
       if (!el) return;
       e.preventDefault();
+      triggerRef.current = el instanceof HTMLElement
+        ? el
+        : document.activeElement instanceof HTMLElement ? document.activeElement : null;
       setOpen(true);
     };
     document.addEventListener("click", onClick);
     return () => document.removeEventListener("click", onClick);
   }, []);
 
-  // ESC + блокировка скролла + автоподсветка имени.
+  // Keep keyboard focus inside the modal, restore it to the trigger on close,
+  // and preserve the existing Escape/body-scroll behaviour.
   useEffect(() => {
     if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && phase !== "sending") close();
-    };
-    document.addEventListener("keydown", onKey);
-    const prev = document.body.style.overflow;
+
+    const previouslyFocused = triggerRef.current
+      ?? (document.activeElement instanceof HTMLElement ? document.activeElement : null);
+    const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    const t = window.setTimeout(() => nameRef.current?.focus(), 120);
+
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && phaseRef.current !== "sending") {
+        event.preventDefault();
+        close();
+        return;
+      }
+
+      if (event.key !== "Tab") return;
+
+      const focusable = Array.from(
+        dialogRef.current?.querySelectorAll<HTMLElement>(MODAL_FOCUSABLE_SELECTOR) ?? [],
+      ).filter((element) => element.getClientRects().length > 0 && !element.hasAttribute("disabled"));
+
+      if (!focusable.length) {
+        event.preventDefault();
+        dialogRef.current?.focus();
+        return;
+      }
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      const active = document.activeElement;
+      const focusIsOutside = !dialogRef.current?.contains(active);
+
+      if (event.shiftKey && (active === first || focusIsOutside)) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && (active === last || focusIsOutside)) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+
+    document.addEventListener("keydown", onKey);
+    const focusTimer = window.setTimeout(() => nameRef.current?.focus(), 120);
+
     return () => {
       document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = prev;
-      window.clearTimeout(t);
+      document.body.style.overflow = previousOverflow;
+      window.clearTimeout(focusTimer);
+      if (previouslyFocused && document.contains(previouslyFocused)) {
+        previouslyFocused.focus();
+      }
+      triggerRef.current = null;
     };
-  }, [open, close, phase]);
+  }, [open, close]);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -161,7 +218,9 @@ export default function CrewLeadModal({
       className="fixed inset-0 z-[120] flex items-end justify-center p-3 sm:items-center sm:p-6"
       role="dialog"
       aria-modal="true"
-      aria-label="Форма заявки"
+      aria-labelledby="crew-lead-modal-title"
+      tabIndex={-1}
+      ref={dialogRef}
     >
       <style>{`
         @keyframes crewLeadFade { from { opacity: 0; } to { opacity: 1; } }
@@ -174,6 +233,7 @@ export default function CrewLeadModal({
       {/* backdrop */}
       <button
         aria-label="Закрыть"
+        tabIndex={-1}
         onClick={close}
         className="absolute inset-0 cursor-default bg-black/75 backdrop-blur-sm"
         style={{ animation: "crewLeadFade .18s ease-out" }}
@@ -191,6 +251,7 @@ export default function CrewLeadModal({
         />
 
         <button
+          ref={closeButtonRef}
           onClick={close}
           aria-label="Закрыть"
           className="absolute right-4 top-4 inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-white/5 text-white/70 transition hover:text-white active:scale-95"
@@ -207,7 +268,7 @@ export default function CrewLeadModal({
               >
                 <Check className="h-8 w-8 text-white" aria-hidden />
               </span>
-              <h3 className="mt-5 text-xl font-black uppercase tracking-tight text-white">
+              <h3 id="crew-lead-modal-title" className="mt-5 text-xl font-black uppercase tracking-tight text-white">
                 {copy?.successTitle || "Заявка отправлена!"}
               </h3>
               <p className="mt-2 text-sm leading-relaxed text-white/60">
@@ -225,7 +286,7 @@ export default function CrewLeadModal({
               <p className="text-[10px] font-bold uppercase tracking-[0.3em]" style={{ color: accent }}>
                 {copy?.eyebrow || `${name} · SLY13`}
               </p>
-              <h3 className="mt-2 text-2xl font-black uppercase leading-tight tracking-tight text-white">
+              <h3 id="crew-lead-modal-title" className="mt-2 text-2xl font-black uppercase leading-tight tracking-tight text-white">
                 {copy?.title || "Оставить заявку"}
               </h3>
               <p className="mt-2 text-sm leading-relaxed text-white/60">
