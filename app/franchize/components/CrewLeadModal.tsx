@@ -171,14 +171,18 @@ export default function CrewLeadModal({
       return;
     }
     setPhase("sending");
-    const requestId = requestIdRef.current ?? crypto.randomUUID();
-    requestIdRef.current = requestId;
     try {
+      const requestId = requestIdRef.current ?? (
+        typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+          ? crypto.randomUUID()
+          : null
+      );
+      if (requestId) requestIdRef.current = requestId;
       const resp = await fetch("/api/franchize/callback-lead", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          requestId,
+          ...(requestId ? { requestId } : {}),
           slug,
           name: user.trim(),
           phone: phone.trim(),
