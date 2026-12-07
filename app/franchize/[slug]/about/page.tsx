@@ -228,7 +228,7 @@ export default async function FranchizeAboutPage({ params }: FranchizeAboutPageP
                 <p className={`text-xs font-semibold uppercase tracking-[0.22em] ${accentTextClass}`}>
                   capabilities
                 </p>
-                <h2 className="mt-2 text-3xl font-semibold">Что умеет экипаж</h2>
+                <h2 className="mt-2 text-3xl font-semibold">{isServiceBusiness ? "Направления работы" : "Что умеет экипаж"}</h2>
               </div>
               <p className={`max-w-xl text-sm leading-6 ${mutedTextClass}`}>
                 {isServiceBusiness
