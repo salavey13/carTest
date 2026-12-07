@@ -37,8 +37,10 @@ values (
           jsonb_build_object('href', '#technology', 'label', 'Технология'),
           jsonb_build_object('href', '#process', 'label', 'Как проходит'),
           jsonb_build_object('href', '#faq', 'label', 'Вопросы'),
-          jsonb_build_object('href', '/franchize/technoliga', 'label', 'Все услуги'),
-          jsonb_build_object('href', '#contacts', 'label', 'Контакты')
+          jsonb_build_object('href', '/franchize/technoliga', 'label', 'Каталог услуг'),
+          jsonb_build_object('href', '/franchize/technoliga/about', 'label', 'О компании'),
+          jsonb_build_object('href', '/franchize/technoliga/contacts', 'label', 'Контакты'),
+          jsonb_build_object('href', '/franchize/technoliga/cart', 'label', 'Корзина')
         )
       ),
       'theme', jsonb_build_object(
