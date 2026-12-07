@@ -194,7 +194,7 @@ export async function CrewPublicLanding({ params }: LandingPageProps) {
   const hasSaleItems = items.some((item) => item.saleAvailable && (item.salePrice ?? 0) > 0);
   const landingProfile = serviceCatalog.length === items.length && serviceCatalog.length > 0
     ? "service"
-    : serviceCatalog.length > 0
+    : serviceCatalog.length > 0 || (hasSaleItems && hasRentalItems)
       ? "hybrid"
       : hasSaleItems
         ? "retail"
