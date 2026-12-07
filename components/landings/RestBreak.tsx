@@ -112,7 +112,7 @@ export function RestBreak({
         {note ? (
           <p
             className="mt-3 text-[10px] uppercase leading-relaxed tracking-[0.22em] sm:text-[11px]"
-            style={{ color: textSecondary }}
+            style={{ color: textSecondary, textShadow: "0 1px 3px rgba(0,0,0,0.78)" }}
           >
             {note}
           </p>
