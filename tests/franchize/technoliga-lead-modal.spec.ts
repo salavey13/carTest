@@ -24,7 +24,7 @@ describe("Technoliga landing lead modal contract", () => {
     const modal = read("app/franchize/components/CrewLeadModal.tsx");
     expect(modal).toContain("vehicle_year");
     expect(modal).toContain("vehicle_mileage_km");
-    expect(modal).toContain("vehicle_transmission");
+    expect(modal).toContain("transmission: vehicleTransmission.trim()");
     expect(modal).toContain("symptoms");
     expect(modal).not.toContain("passport");
     expect(modal).not.toContain("driver_license");
