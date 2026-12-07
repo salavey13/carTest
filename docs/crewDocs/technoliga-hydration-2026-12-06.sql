@@ -77,7 +77,7 @@ set logo_url = '/images/technoliga/logo.svg',
           '{franchize,header,logoHref}', '"/technoliga"'::jsonb, true
         ),
         '{franchize,header,menuLinks}',
-        '[{"href":"#technology","label":"Технология"},{"href":"#process","label":"Как проходит"},{"href":"#faq","label":"Вопросы"},{"href":"/franchize/technoliga","label":"Все услуги"},{"href":"#contacts","label":"Контакты"}]'::jsonb,
+        '[{"href":"#technology","label":"Технология"},{"href":"#process","label":"Как проходит"},{"href":"#faq","label":"Вопросы"},{"href":"/franchize/technoliga","label":"Каталог услуг"},{"href":"/franchize/technoliga/about","label":"О компании"},{"href":"/franchize/technoliga/contacts","label":"Контакты"},{"href":"/franchize/technoliga/cart","label":"Корзина"}]'::jsonb,
         true
       ),
       '{franchize,cta,buttonHref}', '"/franchize/technoliga"'::jsonb, true
