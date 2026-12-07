@@ -215,6 +215,10 @@ export async function CrewPublicLanding({ params }: LandingPageProps) {
             case "hero": {
               const rawHeroImage = safeCardHref(publicText(asPublicRecord(section), ["backgroundImage", "image", "imageUrl"], 500));
               const heroImage = rawHeroImage && rawHeroImage.startsWith("/") && !rawHeroImage.startsWith("//") && !rawHeroImage.includes("..") ? rawHeroImage : "";
+              // Foreground hero art is separate from the atmospheric background.
+              const rawHeroVisual = safeCardHref(publicText(asPublicRecord(section), ["heroImage", "visualImage", "foregroundImage"], 500));
+              const heroVisual = rawHeroVisual && rawHeroVisual.startsWith("/") && !rawHeroVisual.startsWith("//") && !rawHeroVisual.includes("..") ? rawHeroVisual : "";
+              const heroVisualAlt = publicText(asPublicRecord(section), ["heroImageAlt", "visualAlt"], 180) || crew.header.brandName;
               const rawHeroCtaHref = safeCardHref(publicText(asPublicRecord(section), ["primaryCtaHref"], 500));
               const heroCtaHref = rawHeroCtaHref.startsWith("/") && !rawHeroCtaHref.startsWith("//") && !rawHeroCtaHref.includes("..") ? rawHeroCtaHref : "";
               return (
@@ -251,7 +255,18 @@ export async function CrewPublicLanding({ params }: LandingPageProps) {
                         {items.length > 0 && <Link href={`/franchize/${resolvedSlug}`} className="inline-flex min-h-12 items-center justify-center rounded-2xl border px-6 py-3 text-sm font-bold transition hover:-translate-y-0.5" style={{ borderColor: "var(--franchize-border-soft)", color: "var(--franchize-text-primary)" }}>Все услуги</Link>}
                       </div>
                     </div>
-                    {profile?.image && showLeaderInHero ? (
+                    {heroVisual ? (
+                      <div className="relative mx-auto flex min-h-[18rem] w-full max-w-[34rem] items-center justify-center sm:min-h-[25rem]">
+                        <div className="pointer-events-none absolute inset-[9%] rounded-full border opacity-35" style={{ borderColor: "var(--franchize-accent-main)", transform: "rotate(-14deg) scaleY(.72)" }} />
+                        <div className="pointer-events-none absolute inset-[17%] rounded-full opacity-25 blur-3xl" style={{ background: accent }} />
+                        <div className="relative z-10 aspect-[5/4] w-full overflow-hidden rounded-[2rem] border shadow-[0_35px_100px_rgba(0,0,0,0.32)]" style={{ borderColor: "color-mix(in srgb, var(--franchize-accent-main) 48%, var(--franchize-border-soft))", background: "radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--franchize-accent-main) 20%, var(--franchize-bg-card)), var(--franchize-bg-base) 72%)" }}>
+                          <PublicImage src={heroVisual} alt={heroVisualAlt} className="h-full w-full object-contain p-3 transition duration-700 group-hover:scale-[1.035] sm:p-5" />
+                          <div className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-black/10 via-transparent to-white/10" />
+                          <div className="pointer-events-none absolute inset-x-8 top-0 h-px" style={{ background: "linear-gradient(90deg, transparent, var(--franchize-accent-main), transparent)" }} />
+                        </div>
+                        <span className="absolute bottom-[3%] right-[1%] z-20 rounded-full border px-4 py-2 text-[10px] font-black uppercase tracking-[0.18em] shadow-xl backdrop-blur-xl" style={{ borderColor: "var(--franchize-border-soft)", color: "var(--franchize-text-primary)", background: "color-mix(in srgb, var(--franchize-bg-card) 88%, transparent)" }}>TECHNOLOGY · {crew.header.brandName}</span>
+                      </div>
+                    ) : profile?.image && showLeaderInHero ? (
                       <div className="relative mx-auto aspect-[4/5] w-full max-w-sm overflow-hidden rounded-[1.7rem] border shadow-2xl" style={{ borderColor: "var(--franchize-border-soft)" }}>
                         <PublicImage src={profile.image} alt={profile.name || crew.header.brandName} className="h-full w-full object-cover" />
                         <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent" />
