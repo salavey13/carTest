@@ -231,7 +231,7 @@ function getCustomerNote(metadata: UnknownRecord) {
       return text ? `${labels[key] || key}: ${text}` : "";
     })
     .filter(Boolean)
-    .join("\\n")
+    .join("\n")
     .slice(0, 2_000);
 }
 
