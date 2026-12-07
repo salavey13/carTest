@@ -209,6 +209,32 @@ async function resolveFranchizeOperatorAccess(
   };
 }
 
+function getCustomerNote(metadata: UnknownRecord) {
+  const direct = firstString(metadata.customerNote, metadata.comment);
+  if (direct) return direct.slice(0, 2_000);
+
+  const quiz = asRecord(metadata.quiz);
+  const labels: Record<string, string> = {
+    vehicle_make: "Марка",
+    vehicle_model: "Модель",
+    vehicle_year: "Год",
+    vehicle_mileage_km: "Пробег, км",
+    engine: "Двигатель",
+    transmission: "Трансмиссия",
+    symptoms: "Что беспокоит",
+  };
+  return Object.entries(quiz)
+    .map(([key, value]) => {
+      const text = typeof value === "string" || typeof value === "number"
+        ? String(value).trim()
+        : "";
+      return text ? `${labels[key] || key}: ${text}` : "";
+    })
+    .filter(Boolean)
+    .join("\\n")
+    .slice(0, 2_000);
+}
+
 function getLastBlocker(metadata: UnknownRecord) {
   const direct = metadata.lastBlocker;
   if (typeof direct === "string") return direct;
@@ -350,7 +376,7 @@ function mapCloserIntentRow(
     bikeLabel,
     customerName: firstString(metadata.recipient, metadata.name, metadata.fullName) || "—",
     phone: firstString(row.phone, metadata.phone) || null,
-    customerNote: firstString(metadata.customerNote, metadata.comment),
+    customerNote: getCustomerNote(metadata),
     selectedDates,
     contactChannel: firstString(
       row.contact_channel,
