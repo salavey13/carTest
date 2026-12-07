@@ -1758,3 +1758,57 @@ path.mr-spot-popup {
     transition: none;
   }
 }
+
+
+/* Crew public landing v2 — profile-aware responsive quality bar (2026-12-08).
+   Keep the editorial content readable on phones while allowing wide screens
+   to use their canvas instead of leaving a narrow 1280px column in the middle. */
+.crew-public-landing > [data-crew-landing-content] {
+  width: min(100%, 1680px);
+  margin-inline: auto;
+}
+.crew-public-landing > [data-crew-landing-content] > section {
+  min-width: 0;
+  scroll-margin-top: 6rem;
+}
+.crew-public-landing :is(h1, h2, h3, p, a, span) {
+  min-width: 0;
+}
+.crew-public-landing[data-landing-profile="service"] #services a {
+  min-height: 100%;
+}
+.crew-public-landing[data-landing-profile="service"] #services a > div:first-child {
+  display: grid;
+  place-items: center;
+}
+.crew-public-landing[data-landing-profile="service"] #services a > div:first-child img {
+  object-fit: contain;
+  padding: clamp(0.75rem, 2vw, 1.5rem);
+}
+.crew-public-landing[data-landing-profile="service"] #process article {
+  min-height: 100%;
+}
+@media (min-width: 1920px) {
+  .crew-public-landing > [data-crew-landing-content] {
+    padding-inline: clamp(2.5rem, 4vw, 5rem);
+  }
+  .crew-public-landing > [data-crew-landing-content] > section:not(:first-child) {
+    scroll-margin-top: 7rem;
+  }
+}
+@media (max-width: 639px) {
+  .crew-public-landing > [data-crew-landing-content] {
+    padding-inline: max(0.75rem, env(safe-area-inset-left));
+    padding-right: max(0.75rem, env(safe-area-inset-right));
+  }
+  .crew-public-landing > [data-crew-landing-content] > section {
+    border-radius: 1.25rem;
+  }
+  .crew-public-landing :is(h1, h2, h3, p) {
+    overflow-wrap: anywhere;
+  }
+  .crew-public-landing #services a,
+  .crew-public-landing #portfolio article {
+    min-width: 0;
+  }
+}
