@@ -18,7 +18,7 @@ interface FranchizeCartPageProps {
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const { items } = await getFranchizeBySlug(slug);
-  const isServiceCrew = items.some((item) => item.type === "service");
+  const isServiceCrew = items.length > 0 && items.every((item) => item.type === "service");
   return buildFranchizeSectionMetadata(slug, {
     sectionTitle: isServiceCrew ? "Заявка на услуги" : "Корзина аренды и покупки",
     sectionDescription: isServiceCrew
