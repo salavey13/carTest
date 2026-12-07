@@ -37,6 +37,11 @@ describe("task194 · ③ default display mode = first non-empty", () => {
     expect(firstNonEmptyCatalogMode(items)).toBe("service");
   });
 
+  it("recognizes canonical type=service even when legacy specs.service is absent", () => {
+    const items = [makeItem({ type: "service", rawSpecs: {} })];
+    expect(firstNonEmptyCatalogMode(items)).toBe("service");
+  });
+
   it("rent-first crew keeps the classic default", () => {
     const items = [
       makeItem({ rawSpecs: { service: true } }),
