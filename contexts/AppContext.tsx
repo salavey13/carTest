@@ -321,8 +321,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     // Web-only pages: nnvolt landing and comic-book promo (task186) are meant
     // to be opened outside Telegram (pitch links sent to clients). TG auth
     // error/loading toasts are pure noise there.
+    const isPublicCrewLanding = /^\\/franchize\\/[^/]+\\/landing\\/?$/.test(pathname ?? "");
+    const isOutsideTelegram = !restTelegramData.isInTelegramContext;
     const isWebOnlyPage =
-      pathname?.startsWith("/nnvolt") || pathname?.startsWith("/comic-book");
+      pathname?.startsWith("/nnvolt")
+      || pathname?.startsWith("/comic-book")
+      || (isPublicCrewLanding && isOutsideTelegram);
 
     let loadingTimer: NodeJS.Timeout | null = null;
     const shouldShowLoading =
@@ -348,7 +352,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     return () => {
       if (loadingTimer) clearTimeout(loadingTimer);
     };
-  }, [isTelegramLoading, isTelegramAuthenticating, telegramError, dbUser, appToast]);
+  }, [isTelegramLoading, isTelegramAuthenticating, telegramError, dbUser, appToast, pathname, restTelegramData.isInTelegramContext]);
 
   // ── FIX: Ensure isAdmin is always a callable function ──
   // The old `safeAuth` guard checked `typeof auth.isAdmin !== "function"`,
