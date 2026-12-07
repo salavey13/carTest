@@ -625,9 +625,13 @@ export async function CrewPublicLanding({ params }: LandingPageProps) {
         copy={{
           eyebrow: profile?.role ? `${profile.role} · ${profile.name || crew.header.brandName}` : crew.header.brandName,
           title: "Оставить заявку",
-          description: "Оставьте имя и телефон — команда свяжется с вами и поможет разобраться с дальнейшими шагами.",
+          description: resolvedSlug === "technoliga"
+            ? "Укажите автомобиль и то, что вас беспокоит. Специалист уточнит применимость ГТМ-технологии и дальнейшие шаги."
+            : "Оставьте имя и телефон — команда свяжется с вами и поможет разобраться с дальнейшими шагами.",
           successTitle: "Спасибо! Заявка отправлена",
-          successMessage: "Команда свяжется с вами по указанным контактам.",
+          successMessage: resolvedSlug === "technoliga"
+            ? "Заявка и данные автомобиля получены. Специалист свяжется с вами, чтобы уточнить детали и обсудить применимость технологии."
+            : "Команда свяжется с вами по указанным контактам.",
           submitLabel: "Отправить заявку",
           consentLabel: "Соглашаюсь на обработку персональных данных для связи по моему запросу.",
           telegramHint: telegramHref ? "Можно также присоединиться к сообществу в Telegram." : "",
