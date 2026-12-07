@@ -62,7 +62,18 @@ export default function CrewLeadModal({
   const [user, setUser] = useState("");
   const [phone, setPhone] = useState("");
   const [consent, setConsent] = useState(false);
+  const [vehicleMake, setVehicleMake] = useState("");
+  const [vehicleModel, setVehicleModel] = useState("");
+  const [vehicleYear, setVehicleYear] = useState("");
+  const [vehicleMileage, setVehicleMileage] = useState("");
+  const [vehicleEngine, setVehicleEngine] = useState("");
+  const [vehicleTransmission, setVehicleTransmission] = useState("");
+  const [vehicleSymptoms, setVehicleSymptoms] = useState("");
+  const isTechnoliga = slug === "technoliga";
   const nameRef = useRef<HTMLInputElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const triggerRef = useRef<HTMLElement | null>(null);
 
   const close = useCallback(() => {
     if (phase === "sending") return;
@@ -72,6 +83,13 @@ export default function CrewLeadModal({
     setUser("");
     setPhone("");
     setConsent(false);
+    setVehicleMake("");
+    setVehicleModel("");
+    setVehicleYear("");
+    setVehicleMileage("");
+    setVehicleEngine("");
+    setVehicleTransmission("");
+    setVehicleSymptoms("");
   }, [phase]);
 
   // Триггер открытия: клик-делегация на [data-lead-modal-open] (RSC-кнопки).
@@ -80,17 +98,35 @@ export default function CrewLeadModal({
       const el = (e.target as HTMLElement | null)?.closest?.("[data-lead-modal-open]");
       if (!el) return;
       e.preventDefault();
+      triggerRef.current = el instanceof HTMLElement ? el : null;
       setOpen(true);
     };
     document.addEventListener("click", onClick);
     return () => document.removeEventListener("click", onClick);
   }, []);
 
-  // ESC + блокировка скролла + автоподсветка имени.
+  // Escape, keyboard focus trap, scroll lock and initial focus.
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && phase !== "sending") close();
+      if (e.key === "Escape" && phase !== "sending") {
+        close();
+        return;
+      }
+      if (e.key !== "Tab") return;
+      const focusable = dialogRef.current?.querySelectorAll<HTMLElement>(
+        'button:not([disabled]):not([tabindex="-1"]), input:not([disabled]):not([tabindex="-1"]), textarea:not([disabled]):not([tabindex="-1"]), select:not([disabled]):not([tabindex="-1"]), a[href], [tabindex]:not([tabindex="-1"])',
+      );
+      if (!focusable?.length) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (e.shiftKey && (document.activeElement === first || !dialogRef.current?.contains(document.activeElement))) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && (document.activeElement === last || !dialogRef.current?.contains(document.activeElement))) {
+        e.preventDefault();
+        first.focus();
+      }
     };
     document.addEventListener("keydown", onKey);
     const prev = document.body.style.overflow;
@@ -102,6 +138,10 @@ export default function CrewLeadModal({
       window.clearTimeout(t);
     };
   }, [open, close, phase]);
+
+  useEffect(() => {
+    if (!open) triggerRef.current?.focus();
+  }, [open]);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -116,6 +156,11 @@ export default function CrewLeadModal({
     if (digits.length < 10) {
       setPhase("error");
       setErrorMsg("Укажите телефон — минимум 10 цифр");
+      return;
+    }
+    if (isTechnoliga && (!vehicleMake.trim() || !vehicleModel.trim())) {
+      setPhase("error");
+      setErrorMsg("Укажите марку и модель автомобиля");
       return;
     }
     if (!consent) {
@@ -135,6 +180,17 @@ export default function CrewLeadModal({
           consent: true,
           formSource: "crew-landing",
           landingPath: landingPath || `/${slug}`,
+          ...(isTechnoliga ? {
+            quiz: {
+              vehicle_make: vehicleMake.trim(),
+              vehicle_model: vehicleModel.trim(),
+              ...(vehicleYear.trim() ? { vehicle_year: vehicleYear.trim() } : {}),
+              ...(vehicleMileage.trim() ? { vehicle_mileage_km: vehicleMileage.trim() } : {}),
+              ...(vehicleEngine.trim() ? { engine: vehicleEngine.trim() } : {}),
+              ...(vehicleTransmission.trim() ? { transmission: vehicleTransmission.trim() } : {}),
+              ...(vehicleSymptoms.trim() ? { symptoms: vehicleSymptoms.trim() } : {}),
+            },
+          } : {}),
         }),
       });
       const data = (await resp.json().catch(() => ({}))) as {
@@ -148,6 +204,13 @@ export default function CrewLeadModal({
       setUser("");
       setPhone("");
       setConsent(false);
+      setVehicleMake("");
+      setVehicleModel("");
+      setVehicleYear("");
+      setVehicleMileage("");
+      setVehicleEngine("");
+      setVehicleTransmission("");
+      setVehicleSymptoms("");
     } catch (err) {
       setPhase("error");
       setErrorMsg(err instanceof Error ? err.message : "Что-то пошло не так, попробуйте ещё раз");
@@ -161,7 +224,7 @@ export default function CrewLeadModal({
       className="fixed inset-0 z-[120] flex items-end justify-center p-3 sm:items-center sm:p-6"
       role="dialog"
       aria-modal="true"
-      aria-label="Форма заявки"
+      aria-labelledby="crew-lead-modal-title"
     >
       <style>{`
         @keyframes crewLeadFade { from { opacity: 0; } to { opacity: 1; } }
@@ -174,12 +237,14 @@ export default function CrewLeadModal({
       {/* backdrop */}
       <button
         aria-label="Закрыть"
+        tabIndex={-1}
         onClick={close}
         className="absolute inset-0 cursor-default bg-black/75 backdrop-blur-sm"
         style={{ animation: "crewLeadFade .18s ease-out" }}
       />
 
       <div
+        ref={dialogRef}
         className="relative w-full max-w-md overflow-hidden rounded-3xl border border-white/10 bg-[#0c0c0c] shadow-[0_24px_80px_rgba(0,0,0,0.7)]"
         style={{ animation: "crewLeadPop .22s cubic-bezier(.2,.9,.3,1.2)" }}
       >
@@ -191,6 +256,7 @@ export default function CrewLeadModal({
         />
 
         <button
+          ref={closeButtonRef}
           onClick={close}
           aria-label="Закрыть"
           className="absolute right-4 top-4 inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-white/5 text-white/70 transition hover:text-white active:scale-95"
@@ -225,14 +291,14 @@ export default function CrewLeadModal({
               <p className="text-[10px] font-bold uppercase tracking-[0.3em]" style={{ color: accent }}>
                 {copy?.eyebrow || `${name} · SLY13`}
               </p>
-              <h3 className="mt-2 text-2xl font-black uppercase leading-tight tracking-tight text-white">
+              <h3 id="crew-lead-modal-title" className="mt-2 text-2xl font-black uppercase leading-tight tracking-tight text-white">
                 {copy?.title || "Оставить заявку"}
               </h3>
               <p className="mt-2 text-sm leading-relaxed text-white/60">
                 {copy?.description || "Оставьте имя и телефон — перезвоним и подберём вариант под Ваши даты."}
               </p>
 
-              <form onSubmit={submit} className="mt-6 space-y-4" noValidate>
+              <form onSubmit={submit} className="mt-6 max-h-[min(68vh,42rem)] space-y-4 overflow-y-auto pr-1" noValidate>
                 <div>
                   <label htmlFor="crew-lead-name" className="mb-1.5 block text-xs font-bold uppercase tracking-[0.14em] text-white/50">
                     Имя
@@ -268,6 +334,43 @@ export default function CrewLeadModal({
                     style={{ ["--tw-ring-color" as string]: `${accent}55` }}
                   />
                 </div>
+
+                {isTechnoliga && (
+                  <fieldset className="space-y-3 rounded-2xl border border-white/10 bg-white/[0.035] p-4">
+                    <legend className="px-1 text-xs font-bold uppercase tracking-[0.14em] text-white/75">Автомобиль</legend>
+                    <p className="text-xs leading-relaxed text-white/45">Марка и модель обязательны для первичной оценки. Остальные сведения можно добавить, если они известны.</p>
+                    <div className="grid grid-cols-2 gap-3">
+                      <div>
+                        <label htmlFor="crew-lead-vehicle-make" className="mb-1 block text-[11px] font-semibold text-white/55">Марка *</label>
+                        <input id="crew-lead-vehicle-make" required maxLength={80} value={vehicleMake} onChange={(e) => setVehicleMake(e.target.value)} placeholder="Например, Toyota" className="h-11 w-full rounded-xl border border-white/12 bg-white/[0.05] px-3 text-sm text-white placeholder:text-white/30 focus:border-white/40 focus:outline-none focus:ring-2" style={{ ["--tw-ring-color" as string]: `${accent}55` }} />
+                      </div>
+                      <div>
+                        <label htmlFor="crew-lead-vehicle-model" className="mb-1 block text-[11px] font-semibold text-white/55">Модель *</label>
+                        <input id="crew-lead-vehicle-model" required maxLength={100} value={vehicleModel} onChange={(e) => setVehicleModel(e.target.value)} placeholder="Например, Camry" className="h-11 w-full rounded-xl border border-white/12 bg-white/[0.05] px-3 text-sm text-white placeholder:text-white/30 focus:border-white/40 focus:outline-none focus:ring-2" style={{ ["--tw-ring-color" as string]: `${accent}55` }} />
+                      </div>
+                      <div>
+                        <label htmlFor="crew-lead-vehicle-year" className="mb-1 block text-[11px] font-semibold text-white/55">Год выпуска</label>
+                        <input id="crew-lead-vehicle-year" inputMode="numeric" maxLength={4} value={vehicleYear} onChange={(e) => setVehicleYear(e.target.value)} placeholder="2018" className="h-11 w-full rounded-xl border border-white/12 bg-white/[0.05] px-3 text-sm text-white placeholder:text-white/30 focus:border-white/40 focus:outline-none focus:ring-2" style={{ ["--tw-ring-color" as string]: `${accent}55` }} />
+                      </div>
+                      <div>
+                        <label htmlFor="crew-lead-vehicle-mileage" className="mb-1 block text-[11px] font-semibold text-white/55">Пробег, км</label>
+                        <input id="crew-lead-vehicle-mileage" inputMode="numeric" maxLength={12} value={vehicleMileage} onChange={(e) => setVehicleMileage(e.target.value)} placeholder="120 000" className="h-11 w-full rounded-xl border border-white/12 bg-white/[0.05] px-3 text-sm text-white placeholder:text-white/30 focus:border-white/40 focus:outline-none focus:ring-2" style={{ ["--tw-ring-color" as string]: `${accent}55` }} />
+                      </div>
+                      <div className="col-span-2">
+                        <label htmlFor="crew-lead-vehicle-engine" className="mb-1 block text-[11px] font-semibold text-white/55">Двигатель / объём</label>
+                        <input id="crew-lead-vehicle-engine" maxLength={100} value={vehicleEngine} onChange={(e) => setVehicleEngine(e.target.value)} placeholder="2.0 бензин" className="h-11 w-full rounded-xl border border-white/12 bg-white/[0.05] px-3 text-sm text-white placeholder:text-white/30 focus:border-white/40 focus:outline-none focus:ring-2" style={{ ["--tw-ring-color" as string]: `${accent}55` }} />
+                      </div>
+                      <div className="col-span-2">
+                        <label htmlFor="crew-lead-vehicle-transmission" className="mb-1 block text-[11px] font-semibold text-white/55">Трансмиссия</label>
+                        <input id="crew-lead-vehicle-transmission" maxLength={100} value={vehicleTransmission} onChange={(e) => setVehicleTransmission(e.target.value)} placeholder="АКПП, МКПП, CVT…" className="h-11 w-full rounded-xl border border-white/12 bg-white/[0.05] px-3 text-sm text-white placeholder:text-white/30 focus:border-white/40 focus:outline-none focus:ring-2" style={{ ["--tw-ring-color" as string]: `${accent}55` }} />
+                      </div>
+                    </div>
+                    <div>
+                      <label htmlFor="crew-lead-vehicle-symptoms" className="mb-1 block text-[11px] font-semibold text-white/55">Что беспокоит</label>
+                      <textarea id="crew-lead-vehicle-symptoms" rows={3} maxLength={1000} value={vehicleSymptoms} onChange={(e) => setVehicleSymptoms(e.target.value)} placeholder="Шум, вибрация, расход масла, потеря мощности…" className="w-full resize-y rounded-xl border border-white/12 bg-white/[0.05] px-3 py-2 text-sm text-white placeholder:text-white/30 focus:border-white/40 focus:outline-none focus:ring-2" style={{ ["--tw-ring-color" as string]: `${accent}55` }} />
+                    </div>
+                  </fieldset>
+                )}
 
                 <label className="flex cursor-pointer items-start gap-3 text-xs leading-relaxed text-white/50">
                   <input
