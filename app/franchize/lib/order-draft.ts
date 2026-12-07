@@ -45,6 +45,12 @@ export type OrderDraftForm = {
   recipient: string;
   phone: string;
   comment: string;
+  vehicleMakeModel: string;
+  vehicleYear: string;
+  vehicleMileage: string;
+  vehicleEngine: string;
+  vehicleTransmission: string;
+  vehicleSymptoms: string;
   birthDate: string;
   passportSeries: string;
   passportNumber: string;
@@ -89,7 +95,7 @@ const sanitizeStringField = (raw: Record<string, unknown>, field: string): strin
  * over nothing.
  */
 export function isOrderDraftMeaningful(form: OrderDraftForm): boolean {
-  if (form.recipient || form.phone || form.comment) return true;
+  if (form.recipient || form.phone || form.comment || form.vehicleMakeModel || form.vehicleYear || form.vehicleMileage || form.vehicleEngine || form.vehicleTransmission || form.vehicleSymptoms) return true;
   if (
     form.birthDate ||
     form.passportSeries ||
@@ -128,6 +134,12 @@ export function sanitizeOrderDraft(raw: unknown, slug: string): OrderDraft | nul
       recipient: sanitizeStringField(record, "recipient"),
       phone: sanitizeStringField(record, "phone"),
       comment: sanitizeStringField(record, "comment"),
+      vehicleMakeModel: sanitizeStringField(record, "vehicleMakeModel"),
+      vehicleYear: sanitizeStringField(record, "vehicleYear"),
+      vehicleMileage: sanitizeStringField(record, "vehicleMileage"),
+      vehicleEngine: sanitizeStringField(record, "vehicleEngine"),
+      vehicleTransmission: sanitizeStringField(record, "vehicleTransmission"),
+      vehicleSymptoms: sanitizeStringField(record, "vehicleSymptoms"),
       birthDate: sanitizeStringField(record, "birthDate"),
       passportSeries: sanitizeStringField(record, "passportSeries"),
       passportNumber: sanitizeStringField(record, "passportNumber"),

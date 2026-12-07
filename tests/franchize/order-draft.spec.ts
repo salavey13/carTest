@@ -22,6 +22,12 @@ const meaningfulForm: OrderDraftForm = {
   recipient: 'Иван Наумов',
   phone: '+7 903 123-45-67',
   comment: 'позвонить заранее',
+  vehicleMakeModel: '',
+  vehicleYear: '',
+  vehicleMileage: '',
+  vehicleEngine: '',
+  vehicleTransmission: '',
+  vehicleSymptoms: '',
   birthDate: '01.02.1990',
   passportSeries: '4509',
   passportNumber: '123456',
@@ -65,6 +71,7 @@ describe('order draft persistence', () => {
     const empty = { ...meaningfulForm, recipient: '', phone: '', comment: '', birthDate: '', passportSeries: '', passportNumber: '', passportIssueDate: '', passportIssuedBy: '', registrationAddress: '', licenseSeries: '', licenseNumber: '', licenseCategories: '', licenseExpiryDate: '', promo: '', selectedExtras: [] };
     expect(isOrderDraftMeaningful(empty)).toBe(false);
     expect(isOrderDraftMeaningful({ ...empty, passportSeries: '4509' })).toBe(true);
+    expect(isOrderDraftMeaningful({ ...empty, vehicleMakeModel: 'Toyota Camry' })).toBe(true);
     expect(isOrderDraftMeaningful({ ...empty, phone: '+7903' })).toBe(true);
     expect(isOrderDraftMeaningful({ ...empty, promo: 'X' })).toBe(true);
     expect(isOrderDraftMeaningful({ ...empty, selectedExtras: ['full-insurance'] })).toBe(true);
@@ -80,6 +87,7 @@ describe('order draft persistence', () => {
     expect(loaded?.recipient).toBe('Иван Наумов');
     expect(loaded?.passportSeries).toBe('4509');
     expect(loaded?.licenseNumber).toBe('76123456');
+    expect(loaded?.vehicleMakeModel).toBe('');
     expect(loaded?.payment).toBe('card');
     expect(loaded?.selectedExtras).toEqual(['priority-prep']);
     expect(loaded?.orderId).toBe('order-abc');

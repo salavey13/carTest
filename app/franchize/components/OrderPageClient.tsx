@@ -147,6 +147,12 @@ const orderFormSchema = z.object({
   recipient: z.string().trim().min(2, "Укажите имя получателя"),
   phone: z.string().trim().min(6, "Добавьте контактный номер"),
   comment: z.string().default(""),
+  vehicleMakeModel: z.string().trim().optional(),
+  vehicleYear: z.string().trim().optional(),
+  vehicleMileage: z.string().trim().optional(),
+  vehicleEngine: z.string().trim().optional(),
+  vehicleTransmission: z.string().trim().optional(),
+  vehicleSymptoms: z.string().trim().optional(),
   rentalStartDate: z.string().trim().optional(),
   // ── Passport fields ──
   birthDate: z.string().trim().optional(),
@@ -325,6 +331,12 @@ export function OrderPageClient({ crew, slug, orderId, items }: OrderPageClientP
       recipient: "",
       phone: "",
       comment: "",
+      vehicleMakeModel: "",
+      vehicleYear: "",
+      vehicleMileage: "",
+      vehicleEngine: "",
+      vehicleTransmission: "",
+      vehicleSymptoms: "",
       rentalStartDate: "",
       birthDate: "",
       passportSeries: "",
@@ -355,6 +367,12 @@ export function OrderPageClient({ crew, slug, orderId, items }: OrderPageClientP
   const recipient = watch("recipient") ?? "";
   const phone = watch("phone") ?? "";
   const comment = watch("comment") ?? "";
+  const vehicleMakeModel = watch("vehicleMakeModel") ?? "";
+  const vehicleYear = watch("vehicleYear") ?? "";
+  const vehicleMileage = watch("vehicleMileage") ?? "";
+  const vehicleEngine = watch("vehicleEngine") ?? "";
+  const vehicleTransmission = watch("vehicleTransmission") ?? "";
+  const vehicleSymptoms = watch("vehicleSymptoms") ?? "";
   const rentalStartDate = watch("rentalStartDate") ?? "";
   const promo = watch("promo") ?? "";
   const payment = watch("payment") as PaymentMethod;
@@ -596,9 +614,19 @@ export function OrderPageClient({ crew, slug, orderId, items }: OrderPageClientP
       recipient: recipient.trim(),
       phone: phone.trim(),
       time: comment.trim() || "по согласованию",
-      comment: appliedPromo
-        ? [comment.trim(), `Промокод ${appliedPromo.code}: ${appliedPromo.description}${appliedPromo.discountAmount > 0 ? ` (-${appliedPromo.discountAmount.toLocaleString("ru-RU")} ₽)` : ""}`].filter(Boolean).join("\n")
-        : comment.trim(),
+      comment: [
+        comment.trim(),
+        isServiceFlowType && slug === "technoliga" ? [
+          "Данные автомобиля:",
+          vehicleMakeModel ? "Марка и модель: " + vehicleMakeModel : "",
+          vehicleYear ? "Год выпуска: " + vehicleYear : "",
+          vehicleMileage ? "Пробег: " + vehicleMileage : "",
+          vehicleEngine ? "Двигатель: " + vehicleEngine : "",
+          vehicleTransmission ? "Трансмиссия: " + vehicleTransmission : "",
+          vehicleSymptoms ? "Что беспокоит: " + vehicleSymptoms : "",
+        ].filter(Boolean).join("\n") : "",
+        appliedPromo ? "Промокод " + appliedPromo.code + ": " + appliedPromo.description : "",
+      ].filter(Boolean).join("\n\n"),
       rentalStartDate: rentalStartDate || resolvedStartDate || undefined,
       rentalEndDate: rentalEndDate || resolvedEndDate || undefined,
       // ── Personal data for contract generation ──
@@ -642,7 +670,7 @@ export function OrderPageClient({ crew, slug, orderId, items }: OrderPageClientP
       requiredDocs,
       flowType,
     }),
-    [appliedPromo, birthDate, cartLines, checkoutBlockers, comment, deliveryMode, expectedSecurityDeposit, extrasTotal, flowType, hasLicense, holdDepositAmount, licenseCategories, licenseExpiryDate, licenseNumber, licenseSeries, orderId, passportIssuedBy, passportIssueDate, passportNumber, passportSeries, payment, phone, pickupAddress, promoDiscount, recipient, registrationAddress, rentalEndDate, rentalStartDate, requiredDocs, resolvedDepositMethod, selectedExtraItems, totalAmount, user?.id],
+    [appliedPromo, birthDate, cartLines, checkoutBlockers, comment, deliveryMode, expectedSecurityDeposit, extrasTotal, flowType, hasLicense, holdDepositAmount, isServiceFlowType, licenseCategories, licenseExpiryDate, licenseNumber, licenseSeries, orderId, passportIssuedBy, passportIssueDate, passportNumber, passportSeries, payment, phone, pickupAddress, promoDiscount, recipient, registrationAddress, rentalEndDate, rentalStartDate, requiredDocs, resolvedDepositMethod, selectedExtraItems, slug, totalAmount, user?.id, vehicleEngine, vehicleMakeModel, vehicleMileage, vehicleSymptoms, vehicleTransmission, vehicleYear],
   );
 
   const recoveryDepositAmount = flowType === "sale" ? Math.round(totalAmount * 0.1) : holdDepositAmount;
@@ -733,6 +761,12 @@ export function OrderPageClient({ crew, slug, orderId, items }: OrderPageClientP
     if (draft.recipient) setValue("recipient", draft.recipient, { shouldDirty: true, shouldValidate: false });
     if (draft.phone) setValue("phone", draft.phone, { shouldDirty: true, shouldValidate: false });
     if (draft.comment) setValue("comment", draft.comment, { shouldDirty: true, shouldValidate: false });
+    if (draft.vehicleMakeModel) setValue("vehicleMakeModel", draft.vehicleMakeModel, { shouldDirty: true, shouldValidate: false });
+    if (draft.vehicleYear) setValue("vehicleYear", draft.vehicleYear, { shouldDirty: true, shouldValidate: false });
+    if (draft.vehicleMileage) setValue("vehicleMileage", draft.vehicleMileage, { shouldDirty: true, shouldValidate: false });
+    if (draft.vehicleEngine) setValue("vehicleEngine", draft.vehicleEngine, { shouldDirty: true, shouldValidate: false });
+    if (draft.vehicleTransmission) setValue("vehicleTransmission", draft.vehicleTransmission, { shouldDirty: true, shouldValidate: false });
+    if (draft.vehicleSymptoms) setValue("vehicleSymptoms", draft.vehicleSymptoms, { shouldDirty: true, shouldValidate: false });
     if (draft.birthDate) setValue("birthDate", draft.birthDate, { shouldDirty: true, shouldValidate: false });
     if (draft.passportSeries) setValue("passportSeries", draft.passportSeries, { shouldDirty: true, shouldValidate: false });
     if (draft.passportNumber) setValue("passportNumber", draft.passportNumber, { shouldDirty: true, shouldValidate: false });
@@ -788,6 +822,12 @@ export function OrderPageClient({ crew, slug, orderId, items }: OrderPageClientP
         recipient: (values.recipient ?? "").trim(),
         phone: (values.phone ?? "").trim(),
         comment: (values.comment ?? "").trim(),
+        vehicleMakeModel: (values.vehicleMakeModel ?? "").trim(),
+        vehicleYear: (values.vehicleYear ?? "").trim(),
+        vehicleMileage: (values.vehicleMileage ?? "").trim(),
+        vehicleEngine: (values.vehicleEngine ?? "").trim(),
+        vehicleTransmission: (values.vehicleTransmission ?? "").trim(),
+        vehicleSymptoms: (values.vehicleSymptoms ?? "").trim(),
         birthDate: (values.birthDate ?? "").trim(),
         passportSeries: (values.passportSeries ?? "").trim(),
         passportNumber: (values.passportNumber ?? "").trim(),
@@ -1823,6 +1863,26 @@ export function OrderPageClient({ crew, slug, orderId, items }: OrderPageClientP
                     {...register("rentalStartDate")}
                   />
                 </div>
+              )}
+
+              {isServiceFlowType && slug === "technoliga" && (
+                <section className="rounded-2xl border p-4" style={surface.card} aria-labelledby="technoliga-vehicle-heading">
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <div>
+                      <h3 id="technoliga-vehicle-heading" className="text-sm font-semibold">Автомобиль и задача</h3>
+                      <p className="mt-1 text-xs leading-relaxed" style={surface.mutedText}>Поможет специалисту подготовиться к консультации. Все поля необязательные.</p>
+                    </div>
+                    <span className="rounded-full border px-2.5 py-1 text-[10px] font-semibold" style={{ borderColor: T.borderSoft, color: T.accent }}>Без паспортных данных</span>
+                  </div>
+                  <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                    <input className="w-full rounded-xl border px-3 py-2 text-sm" style={{ ...fieldStyle, ...focusRingOutlineStyle(crew.theme) }} placeholder="Марка и модель" {...register("vehicleMakeModel")} />
+                    <input className="w-full rounded-xl border px-3 py-2 text-sm" style={{ ...fieldStyle, ...focusRingOutlineStyle(crew.theme) }} placeholder="Год выпуска" inputMode="numeric" {...register("vehicleYear")} />
+                    <input className="w-full rounded-xl border px-3 py-2 text-sm" style={{ ...fieldStyle, ...focusRingOutlineStyle(crew.theme) }} placeholder="Пробег, км" inputMode="numeric" {...register("vehicleMileage")} />
+                    <input className="w-full rounded-xl border px-3 py-2 text-sm" style={{ ...fieldStyle, ...focusRingOutlineStyle(crew.theme) }} placeholder="Двигатель / объём" {...register("vehicleEngine")} />
+                    <input className="w-full rounded-xl border px-3 py-2 text-sm sm:col-span-2" style={{ ...fieldStyle, ...focusRingOutlineStyle(crew.theme) }} placeholder="Тип трансмиссии (если известно)" {...register("vehicleTransmission")} />
+                    <textarea className="min-h-24 w-full rounded-xl border px-3 py-2 text-sm sm:col-span-2" style={{ ...fieldStyle, ...focusRingOutlineStyle(crew.theme) }} placeholder="Что беспокоит: шум, вибрация, расход масла, потеря мощности…" {...register("vehicleSymptoms")} />
+                  </div>
+                </section>
               )}
 
               {/* Rental period — picked in the Item modal, shown read-only here */}
