@@ -1069,6 +1069,13 @@ async function handleGenericCallback(request: NextRequest) {
     const safeName = typeof name === "string" ? name.trim().slice(0, 120) : String(name).slice(0, 120);
     const safeBikeTitle = typeof bikeTitle === "string" ? bikeTitle.trim().slice(0, 240) : null;
     const normalizedPhone = normalizePhone(phone) || phone.replace(/[^\d+]/g, "");
+    const normalizedPhoneDigits = normalizePhoneDigits(normalizedPhone);
+    if (normalizedPhoneDigits.length < 10 || normalizedPhoneDigits.length > 15) {
+      return NextResponse.json(
+        { success: false, error: "Укажите корректный номер телефона" },
+        { status: 400 },
+      );
+    }
     if (slug === "technoliga" && (!/^\+[1-9]\d{9,14}$/.test(normalizedPhone) || !safeQuizVehicle(quiz))) {
       return NextResponse.json(
         { success: false, error: "Проверьте телефон и данные автомобиля" },
@@ -1081,7 +1088,7 @@ async function handleGenericCallback(request: NextRequest) {
     const requestIdInput = typeof body.requestId === "string" ? body.requestId : "";
     const requestId = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(requestIdInput)
       ? requestIdInput
-      : deterministicIntentId(normalizePhoneDigits(normalizedPhone), new Date(), crewSlug, safeFormSource || "");
+      : deterministicIntentId(normalizedPhoneDigits, new Date(), crewSlug, safeFormSource || "");
     const safeQuiz: Record<string, string | number | boolean | null> = {};
     if (quiz && typeof quiz === "object" && !Array.isArray(quiz)) {
       for (const [key, value] of Object.entries(quiz as Record<string, unknown>)) {
@@ -1210,7 +1217,7 @@ async function handleGenericCallback(request: NextRequest) {
     const notification = await notifyNewLead({
       slug: crewSlug,
       title: "Новая заявка на звонок",
-      leadKey: normalizePhoneDigits(normalizedPhone),
+      leadKey: normalizedPhoneDigits,
       name: safeName,
       phone: normalizedPhone,
       bikeTitle: safeBikeTitle,
