@@ -93,10 +93,10 @@ function hashClientIp(ip: string): string | null {
   return createHmac("sha256", secret).update(ip).digest("hex");
 }
 
-function deterministicIntentId(phone: string, at: Date): string {
+function deterministicIntentId(phone: string, at: Date, slug = "vip-bike"): string {
   const bucket = Math.floor(at.getTime() / DUPLICATE_WINDOW_MS);
   const bytes = createHash("sha256")
-    .update(`vip-bike:${phone}:${bucket}`)
+    .update(`${slug}:${phone}:${bucket}`)
     .digest()
     .subarray(0, 16);
   bytes[6] = (bytes[6] & 0x0f) | 0x50;
@@ -1075,10 +1075,11 @@ async function handleGenericCallback(request: NextRequest) {
       );
     }
     const userId = normalizedPhone;
+    const crewSlug = slug || "vip-bike";
     const requestIdInput = typeof body.requestId === "string" ? body.requestId : "";
     const requestId = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(requestIdInput)
       ? requestIdInput
-      : randomUUID();
+      : deterministicIntentId(normalizePhoneDigits(normalizedPhone), new Date(), crewSlug);
     const safeQuiz: Record<string, string | number | boolean | null> = {};
     if (quiz && typeof quiz === "object" && !Array.isArray(quiz)) {
       for (const [key, value] of Object.entries(quiz as Record<string, unknown>)) {
@@ -1099,7 +1100,6 @@ async function handleGenericCallback(request: NextRequest) {
       .join("\n")
       .slice(0, 2_000);
 
-    const crewSlug = slug || "vip-bike";
     const { data: existingIntent, error: existingIntentError } = await supabaseAdmin
       .from("franchize_intents")
       .select("id, slug, metadata")
