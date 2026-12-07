@@ -32,6 +32,8 @@ describe("public crew landing section registry", () => {
     expect(runtime).toContain("sections: sections?.map");
     expect(page).toContain("const sections = configured");
     expect(page).toContain("DEFAULT_SECTIONS_BY_PROFILE[landingProfile]");
+    expect(page).toContain("items.some((item) => item.pricePerDay > 0)");
+    expect(page).toContain("item.saleAvailable && (item.salePrice ?? 0) > 0");
     const defaults = page.slice(page.indexOf("const DEFAULT_SECTIONS_BY_PROFILE"), page.indexOf("function sectionTitle"));
     expect(defaults).toContain("service: [");
     expect(defaults).toContain("rental: [");
