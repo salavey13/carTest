@@ -121,7 +121,7 @@ export function OrderSummary({ cartLines, subtotal, crew, promoCode, promoDiscou
         style={{ borderColor: T.borderSoft }}
       />
 
-      {isAllService ? (
+      {isAllService && hasUnpricedService ? (
         <>
           <p className="text-sm" style={{ color: T.textMuted }}>Стоимость услуг</p>
           <p className="text-lg font-bold" style={{ color: T.text }}>Будет согласована после оценки</p>
