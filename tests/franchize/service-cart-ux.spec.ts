@@ -15,7 +15,7 @@ describe("service crew cart experience", () => {
 
   it("uses enquiry language and hides rental promo controls for all-service carts", () => {
     expect(cart).toContain("Проверьте выбранные услуги и комментарии перед отправкой заявки");
-    expect(cart).toContain("{!isAllService && (");
+    expect(cart).toContain("{!isQuoteOnlyServiceCart && (");
     expect(cart).toContain("удалить эту услугу из корзины");
   });
 
