@@ -1,15 +1,14 @@
 const LEGACY_PRODUCTION_HOST = "v0-car-test.vercel.app";
 
 function stripLegacyHostPathPrefix(path: string): string {
-  return path.replace(new RegExp(`^/?(?:${LEGACY_PRODUCTION_HOST.replace(/\./g, "\\\\.")}/)+(?=images/)`, "i"), "/");
+  return path.replace(/^\/?(?:v0-car-test\.vercel\.app\/)+(?=images\/)/i, "/");
 }
 
 /**
  * Normalize public landing image URLs before they reach <Image>.
- * Historical crew rows occasionally contain the production hostname as a
- * path segment (or an absolute URL), which the browser resolves as a
- * duplicated /v0-car-test.vercel.app/images/... path. Local public assets are
- * always emitted as root-relative paths; valid external HTTPS URLs survive.
+ * Legacy crew rows occasionally contain the production hostname as a path
+ * segment or as an absolute URL. Emit local public assets as root-relative
+ * paths so they never depend on the current origin or mount timing.
  */
 export function normalizePublicLandingImageSrc(value: unknown): string {
   if (typeof value !== "string") return "";
@@ -30,7 +29,7 @@ export function normalizePublicLandingImageSrc(value: unknown): string {
 
     const normalizedPath = stripLegacyHostPathPrefix(url.pathname);
     if (url.hostname.toLowerCase() === LEGACY_PRODUCTION_HOST && normalizedPath.startsWith("/images/")) {
-      return `${normalizedPath}${url.search}${url.hash}`;
+      return normalizedPath + url.search + url.hash;
     }
 
     return url.toString();
