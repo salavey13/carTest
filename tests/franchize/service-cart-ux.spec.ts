@@ -9,8 +9,8 @@ describe("service crew cart experience", () => {
   const cartRoute = read("app/franchize/[slug]/cart/page.tsx");
 
   it("does not load or display saved rental passport/license prompts for service crews", () => {
-    expect(cart).toContain("if (crewHasServiceItems || !dbUser?.user_id) return");
-    expect(cart).toContain("{!crewHasServiceItems && isReturningUser && (");
+    expect(cart).toContain("if (crewIsServiceOnly || !dbUser?.user_id) return");
+    expect(cart).toContain("{!crewIsServiceOnly && isReturningUser && (");
   });
 
   it("uses enquiry language and hides rental promo controls for all-service carts", () => {
@@ -27,7 +27,7 @@ describe("service crew cart experience", () => {
   });
 
   it("uses service-specific page metadata for service catalogues", () => {
-    expect(cartRoute).toContain('const isServiceCrew = items.some((item) => item.type === "service")');
+    expect(cartRoute).toContain('const isServiceCrew = items.length > 0 && items.every((item) => item.type === "service")');
     expect(cartRoute).toContain('sectionTitle: isServiceCrew ? "Заявка на услуги"');
   });
 });
