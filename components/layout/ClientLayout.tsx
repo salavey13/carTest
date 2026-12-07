@@ -255,6 +255,17 @@ const THEME_CONFIG = {
     isTransparent: false,
     hideStickyChat: true,   // Standalone landing — no chat needed
   },
+  // Technoliga is a canonical standalone public landing at /technoliga.
+  // Like other branded landings it owns its CrewHeader/CrewFooter and must not
+  // inherit the platform's global header, footer, bottom navigation or chat.
+  technoliga: {
+    paths: ["/technoliga"],
+    Header: null,
+    Footer: null,
+    BottomNav: null,
+    isTransparent: false,
+    hideStickyChat: true,
+  },
   franchize: {
     paths: ["/franchize/"],
     Header: null,           // Franchize pages render their own CrewHeader
@@ -333,6 +344,9 @@ const getThemeForPath = (pathname: string) => {
   }
   if (pathname.startsWith("/gift/roman")) {
     return THEME_CONFIG.romanGift;
+  }
+  if (pathname === "/technoliga" || pathname.startsWith("/technoliga/")) {
+    return THEME_CONFIG.technoliga;
   }
   if (pathname.startsWith("/franchize/")) {
     return THEME_CONFIG.franchize;
