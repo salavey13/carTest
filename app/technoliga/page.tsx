@@ -8,8 +8,8 @@ export async function generateMetadata(): Promise<Metadata> {
     sectionDescription: ({ crew }) => crew.description || crew.header.tagline || `Публичная страница ${crew.header.brandName}.`,
     pathSuffix: "",
     canonicalPath: "/technoliga",
-    image: ({ crew }) => crew.publicProfile?.image || crew.header.logoUrl || crew.logoUrl,
-    imageAlt: ({ crew }) => crew.publicProfile?.name ? `${crew.publicProfile.name} · ${crew.header.brandName}` : crew.header.brandName,
+    image: ({ crew }) => crew.publicLanding?.sections?.find((section) => section.type === "hero")?.heroImage as string || crew.publicProfile?.image || crew.header.logoUrl || crew.logoUrl,
+    imageAlt: ({ crew }) => crew.publicLanding?.sections?.find((section) => section.type === "hero")?.heroImageAlt as string || (crew.publicProfile?.name ? `${crew.publicProfile.name} · ${crew.header.brandName}` : crew.header.brandName),
   });
 }
 
