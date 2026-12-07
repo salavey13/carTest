@@ -10,11 +10,11 @@ set metadata = jsonb_set(
       case
         when section->>'type' = 'hero' then
           jsonb_set(
-            jsonb_set(section, '{primaryCtaHref}', '"/franchize/technoliga"'::jsonb, true),
+            jsonb_set(section, '{primaryCtaHref}', '""'::jsonb, true),
             '{heroImage}', '"/images/technoliga/service-engine.svg"'::jsonb, true
           ) || jsonb_build_object('heroImageAlt', 'Схематичная визуализация обработки двигателя ГТМ')
         when section->>'type' = 'cta' then
-          jsonb_set(section, '{buttonHref}', '"/franchize/technoliga"'::jsonb, true)
+          jsonb_set(section, '{buttonHref}', '""'::jsonb, true)
         else section
       end order by ord
     )
