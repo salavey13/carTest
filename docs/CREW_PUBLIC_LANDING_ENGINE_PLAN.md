@@ -426,3 +426,16 @@ The user can delegate screenshot capture to GLM using the capture brief in docs/
 - Include URL, viewport, theme and commit SHA in QA notes; do not enter real personal data.
 
 This avoids creating a billable Vercel desktop sandbox. The screenshot QA status remains open until the captures are reviewed and defects triaged.
+
+## QA hardening — 2026-12-07 (REELS LEAGUE + AI FACTORY)
+
+External headless-Chromium QA covered both canonical landing routes at 1440×900 and 390×844 in light/dark themes. The following remediation is tracked against the shared engine so both crews benefit without changing unrelated catalog headers:
+
+- **Sticky public header:** `CrewHeader` now supports `keepVisibleOnScroll`; generated public landings opt in. Existing catalog routes retain the historical compact-on-scroll behaviour.
+- **Image URL normalization:** `PublicImage` normalizes legacy `v0-car-test.vercel.app/images/...` path/URL variants to stable root-relative `/images/...` paths before rendering. Valid external HTTPS images remain supported. This removes dependence on a window-origin concatenation during card mount.
+- **Lead modal keyboard access:** focus is trapped with Tab/Shift+Tab, Escape remains supported, background scroll remains locked, and focus returns to the invoking CTA after close.
+- **Telegram auth noise:** public crew landing visits outside Telegram no longer show Telegram loading/error toasts; Telegram-context visitors retain the existing auth feedback.
+- **Interlude caption contrast:** REELS LEAGUE receives a light caption foreground on its dark image interlude; a subtle text shadow improves resilience across image tones.
+- **Reveal safety:** observer targets are registered before the motion-ready class hides them; a 2.4s fail-open reveals remaining sections if an embedded browser drops observer callbacks. Reduced-motion and no-JS behaviour remain visible.
+
+Regression coverage lives in `tests/franchize/reels-landing-qa.spec.ts`. QA items not classified as defects (overflow, responsive typography, drawer, modal open/Escape, anchors) are preserved as acceptance checks for the next browser pass.
