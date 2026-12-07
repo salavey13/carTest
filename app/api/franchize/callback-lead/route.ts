@@ -1069,14 +1069,14 @@ async function handleGenericCallback(request: NextRequest) {
     const safeName = typeof name === "string" ? name.trim().slice(0, 120) : String(name).slice(0, 120);
     const safeBikeTitle = typeof bikeTitle === "string" ? bikeTitle.trim().slice(0, 240) : null;
     const normalizedPhone = normalizePhone(phone) || phone.replace(/[^\d+]/g, "");
-    const normalizedPhoneDigits = normalizePhoneDigits(normalizedPhone);
-    if (normalizedPhoneDigits.length < 10 || normalizedPhoneDigits.length > 15) {
+    if (!/^\+[1-9]\d{9,14}$/.test(normalizedPhone)) {
       return NextResponse.json(
         { success: false, error: "Укажите корректный номер телефона" },
         { status: 400 },
       );
     }
-    if (slug === "technoliga" && (!/^\+[1-9]\d{9,14}$/.test(normalizedPhone) || !safeQuizVehicle(quiz))) {
+    const normalizedPhoneDigits = normalizePhoneDigits(normalizedPhone);
+    if (slug === "technoliga" && !safeQuizVehicle(quiz)) {
       return NextResponse.json(
         { success: false, error: "Проверьте телефон и данные автомобиля" },
         { status: 400 },
