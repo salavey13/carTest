@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
+import { readFileSync } from "node:fs";
 
 const mocks = vi.hoisted(() => ({
   existingIntent: null as Record<string, unknown> | null,
@@ -197,5 +198,32 @@ describe("generic callback persistence and delivery reliability", () => {
     expect(mocks.userUpserts).toHaveLength(0);
     expect(mocks.intentUpserts).toHaveLength(0);
     expect(mocks.notifications).toHaveLength(0);
+  });
+
+  it("deduplicates legacy callers without a client requestId within the duplicate window", async () => {
+    const firstResponse = await POST(request({ requestId: undefined }));
+    expect(firstResponse.status).toBe(200);
+    const generatedId = String(mocks.intentUpserts[0]?.id || "");
+    expect(generatedId).toMatch(/^[0-9a-f-]{36}$/i);
+
+    mocks.existingIntent = {
+      id: generatedId,
+      slug: "technoliga",
+      metadata: { notificationStatus: "sent" },
+    };
+    const secondResponse = await POST(request({ requestId: undefined }));
+    const secondPayload = await secondResponse.json();
+
+    expect(secondResponse.status).toBe(200);
+    expect(secondPayload).toMatchObject({ success: true, deduplicated: true, intentId: generatedId });
+    expect(mocks.notifications).toHaveLength(1);
+  });
+
+  it("keeps one request ID across retries in the Technoliga landing modal", () => {
+    const modal = readFileSync("app/franchize/components/CrewLeadModal.tsx", "utf8");
+    expect(modal).toContain("const requestIdRef = useRef<string | null>(null)");
+    expect(modal).toContain("requestIdRef.current ??");
+    expect(modal).toContain("...(requestId ? { requestId } : {})");
+    expect(modal).toContain("requestIdRef.current = null");
   });
 });
