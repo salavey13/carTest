@@ -1166,7 +1166,7 @@ function CallbackRequestForm({
           <CheckCircle2 className="h-4 w-4" /> Заявка сохранена
         </p>
         <p className="mt-1 text-xs text-[var(--item-muted-text,#a7abb4)]">
-          Менеджер VIP BIKE свяжется с вами по указанному номеру.
+          Представитель экипажа свяжется с вами по указанному номеру.
         </p>
       </div>
     );
@@ -2800,7 +2800,7 @@ export function ItemModal({
                   href={buildStartappLink("rental") || (botUsername ? `https://t.me/${botUsername}/app` : `/franchize/${slug}/contacts`)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  onClick={() => trackContinueInTgLead("rental")}
+                  onClick={botUsername ? () => trackContinueInTgLead("rental") : undefined}
                   aria-label="Продолжить бронирование в Telegram"
                   className="flex min-h-11 items-center justify-center gap-1 rounded-xl border-2 border-[var(--item-accent,#d99a00)] bg-[var(--item-accent,#d99a00)] px-2.5 py-1.5 text-xs font-semibold uppercase tracking-[0.06em] text-[var(--item-accent-contrast,#16130a)] transition hover:brightness-110 active:scale-[0.99] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--item-accent,#d99a00)]"
                 >
@@ -2831,7 +2831,7 @@ export function ItemModal({
                   href={buildStartappLink("sale") || (botUsername ? `https://t.me/${botUsername}/app` : `/franchize/${slug}/contacts`)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  onClick={() => trackContinueInTgLead("sale")}
+                  onClick={botUsername ? () => trackContinueInTgLead("sale") : undefined}
                   aria-label="Продолжить покупку в Telegram"
                   className={`flex items-center justify-center gap-1 rounded-xl border-2 px-2.5 py-1.5 text-xs font-semibold uppercase tracking-[0.06em] transition hover:brightness-110 active:scale-[0.99] ${
                     showRentCta
