@@ -46,7 +46,7 @@
 - Operator intake remains blocked without authorised read-only closer-queue access.
 - Full checkout with selected services is not applicable to the current UI: service cards use callback/Telegram order flow rather than cart additions.
 - Successful lead submission was intentionally not attempted because it would create a real lead and may notify operators.
-- Profile-classification regression was blocked by the production release gate for PR #1393. All five sample URLs rendered HTTP 200, but this does not prove profile correctness.
+- Profile-classification regression was blocked during the first QA run. It is now unblocked: PR #1393 is included in the READY PR #1395 production deployment (commit `7506a69`). The five sample URLs still need visual/profile verification; HTTP 200 alone does not prove correctness.
 - Reduced-motion behavior needs a Playwright/CDP run.
 - Google Maps embed needs a real browser check.
 
