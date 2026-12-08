@@ -17,7 +17,8 @@ describe("Technoliga visual landing polish", () => {
 
   it("centers the recovered emblem artwork inside its SVG viewBox", () => {
     const logo = read("public/images/technoliga/logo.svg");
-    expect(logo).toContain('viewBox="0 0 162 162"');
+    expect(logo).toContain('viewBox="0 0 256 256"');
+    expect(logo).toContain('circle cx="128" cy="128" r="119"');
   });
 
   it("renders image-led two-column visual gallery cards", () => {
