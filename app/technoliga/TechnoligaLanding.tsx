@@ -2,7 +2,6 @@ import Image from "next/image";
 import Link from "next/link";
 import CrewLeadModal from "../franchize/components/CrewLeadModal";
 
-const CONTACT="/franchize/technoliga/contacts";
 const CATALOG="/franchize/technoliga";
 const capabilities=[
  ["Двигатель","Оценка возможности обработки узлов трения с учётом состояния двигателя и требований производителя."],
