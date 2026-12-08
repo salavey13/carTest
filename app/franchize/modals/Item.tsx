@@ -1325,7 +1325,8 @@ export function ItemModal({
   vipBikeRentalTrackingEnabled = false,
 }: ItemModalProps) {
   // Service items (vibe sessions, education, etc.) always use "order" flow — hide rental UI
-  const isServiceItem = (item?.rawSpecs as Record<string, unknown>)?.service === true;
+  const itemSpecs = item?.rawSpecs as Record<string, unknown> | undefined;
+  const isServiceItem = item?.type === "service" || itemSpecs?.service === true || itemSpecs?.service === 1;
   const effectiveFlowType = isServiceItem ? "order" : flowType;
   const isRental = displayMode ? displayMode === "rent" : effectiveFlowType === "rental";
   const isVipBikeRental = slug === "vip-bike" && isRental;
@@ -2187,7 +2188,7 @@ export function ItemModal({
 
               {/* Availability badge + sale badge */}
               <div className="mt-2 flex flex-wrap gap-2 text-xs">
-                <span
+                {!isServiceItem && <span
                   className="inline-flex items-center gap-1 rounded-full border px-2.5 py-1 font-semibold"
                   style={
                     (rentalStrip?.isAvailable ?? item.availabilityStatus === "available")
@@ -2209,7 +2210,7 @@ export function ItemModal({
                     : item.availabilityStatus === "available"
                       ? "Доступно для заказа"
                       : "Уточните наличие"}
-                </span>
+                </span>}
                 {showBuyCta && (
                   <span
                     className="inline-flex rounded-full border px-2.5 py-1 font-semibold"
