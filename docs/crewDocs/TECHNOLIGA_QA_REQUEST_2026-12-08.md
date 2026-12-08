@@ -3,7 +3,7 @@
 **Requested by:** platform owner  
 **Target:** GLM QA agent  
 **Date:** 2026-12-08  
-**Environment:** production only  
+**Environment:** PR preview first; production only after merge and explicit release approval  
 **Crew ownership:** remains with the platform owner; do not edit ownership, membership, roles, or notification recipients.
 
 ## Production URLs
