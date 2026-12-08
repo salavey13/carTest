@@ -2804,7 +2804,7 @@ export function ItemModal({
                   aria-label="Продолжить бронирование в Telegram"
                   className="flex min-h-11 items-center justify-center gap-1 rounded-xl border-2 border-[var(--item-accent,#d99a00)] bg-[var(--item-accent,#d99a00)] px-2.5 py-1.5 text-xs font-semibold uppercase tracking-[0.06em] text-[var(--item-accent-contrast,#16130a)] transition hover:brightness-110 active:scale-[0.99] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--item-accent,#d99a00)]"
                 >
-                  {rentCtaLabel}
+                  {botUsername ? rentCtaLabel : "Связаться"}
                 </a>
               )
             )}
@@ -2839,7 +2839,7 @@ export function ItemModal({
                       : "border-[var(--item-accent,#d99a00)] bg-[var(--item-accent,#d99a00)] text-[var(--item-accent-contrast,#16130a)]"
                   }`}
                 >
-                  {buyCtaLabel}
+                  {botUsername ? buyCtaLabel : "Связаться"}
                 </a>
               )
             )}
