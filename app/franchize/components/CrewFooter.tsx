@@ -161,13 +161,17 @@ export function CrewFooter({ crew }: CrewFooterProps) {
               {crew.slug === "reels-league" ? "Каналы команды" : "Онлайн-каналы экипажа"}
             </h3>
             <ul className="mt-3 grid gap-1 text-sm">
-              {socialLinks.map((item) => (
+              {socialLinks.map((item) => {
+                const resolvedHref = item.href.includes("{slug}")
+                  ? item.href.replaceAll("{slug}", crew.slug || "")
+                  : item.href;
+                return (
                 <li
-                  key={`${item.label}-${item.href}`}
+                  key={`${item.label}-${resolvedHref}`}
                   className="border-b border-[var(--footer-border)]"
                 >
                   <a
-                    href={item.href}
+                    href={resolvedHref}
                     className="flex items-center gap-2 py-2 transition hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
                     target="_blank"
                     rel="noreferrer"
@@ -177,7 +181,8 @@ export function CrewFooter({ crew }: CrewFooterProps) {
                     <span>{item.label}</span>
                   </a>
                 </li>
-              ))}
+                );
+              })}
             </ul>
           </section>
         )}

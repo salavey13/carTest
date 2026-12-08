@@ -1166,7 +1166,7 @@ function CallbackRequestForm({
           <CheckCircle2 className="h-4 w-4" /> Заявка сохранена
         </p>
         <p className="mt-1 text-xs text-[var(--item-muted-text,#a7abb4)]">
-          Менеджер VIP BIKE свяжется с вами по указанному номеру.
+          Представитель экипажа свяжется с вами по указанному номеру.
         </p>
       </div>
     );
@@ -1325,7 +1325,8 @@ export function ItemModal({
   vipBikeRentalTrackingEnabled = false,
 }: ItemModalProps) {
   // Service items (vibe sessions, education, etc.) always use "order" flow — hide rental UI
-  const isServiceItem = (item?.rawSpecs as Record<string, unknown>)?.service === true;
+  const itemSpecs = item?.rawSpecs as Record<string, unknown> | undefined;
+  const isServiceItem = item?.type === "service" || itemSpecs?.service === true || itemSpecs?.service === 1;
   const effectiveFlowType = isServiceItem ? "order" : flowType;
   const isRental = displayMode ? displayMode === "rent" : effectiveFlowType === "rental";
   const isVipBikeRental = slug === "vip-bike" && isRental;
@@ -1783,7 +1784,7 @@ export function ItemModal({
   // ── buildStartappLink — MUST be before early return (it's a hook) ──
   const buildStartappLink = useCallback(
     (flowType: "rental" | "sale"): string | null => {
-      if (!item) return null;
+      if (!item || !botUsername.trim()) return null;
       try {
         const state: StartappState = {
           type: flowType === "rental" ? "rental" : "sale",
@@ -2187,7 +2188,7 @@ export function ItemModal({
 
               {/* Availability badge + sale badge */}
               <div className="mt-2 flex flex-wrap gap-2 text-xs">
-                <span
+                {!isServiceItem && <span
                   className="inline-flex items-center gap-1 rounded-full border px-2.5 py-1 font-semibold"
                   style={
                     (rentalStrip?.isAvailable ?? item.availabilityStatus === "available")
@@ -2209,7 +2210,7 @@ export function ItemModal({
                     : item.availabilityStatus === "available"
                       ? "Доступно для заказа"
                       : "Уточните наличие"}
-                </span>
+                </span>}
                 {showBuyCta && (
                   <span
                     className="inline-flex rounded-full border px-2.5 py-1 font-semibold"
@@ -2797,14 +2798,14 @@ export function ItemModal({
                 </button>
               ) : (
                 <a
-                  href={buildStartappLink("rental") || `https://t.me/${botUsername}/app`}
+                  href={buildStartappLink("rental") || (botUsername ? `https://t.me/${botUsername}/app` : `/franchize/${slug}/contacts`)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  onClick={() => trackContinueInTgLead("rental")}
+                  onClick={botUsername ? () => trackContinueInTgLead("rental") : undefined}
                   aria-label="Продолжить бронирование в Telegram"
                   className="flex min-h-11 items-center justify-center gap-1 rounded-xl border-2 border-[var(--item-accent,#d99a00)] bg-[var(--item-accent,#d99a00)] px-2.5 py-1.5 text-xs font-semibold uppercase tracking-[0.06em] text-[var(--item-accent-contrast,#16130a)] transition hover:brightness-110 active:scale-[0.99] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--item-accent,#d99a00)]"
                 >
-                  {rentCtaLabel}
+                  {botUsername ? rentCtaLabel : "Связаться"}
                 </a>
               )
             )}
@@ -2828,10 +2829,10 @@ export function ItemModal({
                 </button>
               ) : (
                 <a
-                  href={buildStartappLink("sale") || `https://t.me/${botUsername}/app`}
+                  href={buildStartappLink("sale") || (botUsername ? `https://t.me/${botUsername}/app` : `/franchize/${slug}/contacts`)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  onClick={() => trackContinueInTgLead("sale")}
+                  onClick={botUsername ? () => trackContinueInTgLead("sale") : undefined}
                   aria-label="Продолжить покупку в Telegram"
                   className={`flex items-center justify-center gap-1 rounded-xl border-2 px-2.5 py-1.5 text-xs font-semibold uppercase tracking-[0.06em] transition hover:brightness-110 active:scale-[0.99] ${
                     showRentCta
@@ -2839,7 +2840,7 @@ export function ItemModal({
                       : "border-[var(--item-accent,#d99a00)] bg-[var(--item-accent,#d99a00)] text-[var(--item-accent-contrast,#16130a)]"
                   }`}
                 >
-                  {buyCtaLabel}
+                  {botUsername ? buyCtaLabel : "Связаться"}
                 </a>
               )
             )}
@@ -2858,12 +2859,12 @@ export function ItemModal({
                 </button>
               ) : (
                 <a
-                  href={`https://t.me/${botUsername}/app`}
+                  href={botUsername ? `https://t.me/${botUsername}/app` : `/franchize/${slug}/contacts`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex items-center justify-center gap-1 rounded-xl border-2 border-[var(--item-accent,#d99a00)] bg-[var(--item-accent,#d99a00)] px-2.5 py-1.5 text-xs font-semibold uppercase tracking-[0.06em] text-[var(--item-accent-contrast,#16130a)] transition hover:brightness-110 active:scale-[0.99]"
                 >
-                  {singleCtaLabel}
+                  {botUsername ? singleCtaLabel : "Связаться"}
                 </a>
               )
             )}

@@ -318,15 +318,16 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       return;
     }
 
-    // Web-only pages: nnvolt landing and comic-book promo (task186) are meant
-    // to be opened outside Telegram (pitch links sent to clients). TG auth
-    // error/loading toasts are pure noise there.
-    const isWebOnlyPage =
-      pathname?.startsWith("/nnvolt") || pathname?.startsWith("/comic-book");
+    // Public storefronts and marketing pages are also routinely opened in a
+    // regular browser. Telegram auth is optional there: never surface a failed
+    // WebApp handshake as an error toast to an ordinary web visitor.
+    const isTelegramWebApp =
+      typeof window !== "undefined" &&
+      Boolean((window as Window & { Telegram?: { WebApp?: { initData?: string } } }).Telegram?.WebApp?.initData);
 
     let loadingTimer: NodeJS.Timeout | null = null;
     const shouldShowLoading =
-      !isWebOnlyPage && (isTelegramLoading || isTelegramAuthenticating) && !dbUser;
+      isTelegramWebApp && (isTelegramLoading || isTelegramAuthenticating) && !dbUser;
 
     if (shouldShowLoading) {
       appToast.dismiss("auth-success-toast");
@@ -339,8 +340,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     } else {
       if (loadingTimer) clearTimeout(loadingTimer);
       appToast.dismiss("auth-loading-toast");
-      // Skip telegram error toast on nnvolt pages (regular web page, not Telegram WebApp)
-      if (telegramError && !isWebOnlyPage) {
+      if (telegramError && isTelegramWebApp) {
         appToast.error(`Ошибка: ${telegramError.message}`, { id: "auth-error-toast", duration: 5000 });
       }
     }
@@ -348,7 +348,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     return () => {
       if (loadingTimer) clearTimeout(loadingTimer);
     };
-  }, [isTelegramLoading, isTelegramAuthenticating, telegramError, dbUser, appToast]);
+  }, [isTelegramLoading, isTelegramAuthenticating, telegramError, dbUser, appToast, pathname]);
 
   // ── FIX: Ensure isAdmin is always a callable function ──
   // The old `safeAuth` guard checked `typeof auth.isAdmin !== "function"`,

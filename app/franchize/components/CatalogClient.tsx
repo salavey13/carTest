@@ -1605,7 +1605,7 @@ export function CatalogClient({ crew, slug, items, mode = "rental", ctaPolicy }:
                       ref={(node) => {
                         carouselRefs.current[group.category || group.title || "section"] = node;
                       }}
-                      className="flex snap-x snap-mandatory gap-3 overflow-x-auto [overflow-y:clip] pt-1 pb-2 [touch-action:pan-y_pan-x] overscroll-behavior-x-contain [&::-webkit-scrollbar]:h-2 [&::-webkit-scrollbar-track]:rounded-full [&::-webkit-scrollbar-track:bg-transparent] [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb:bg-current/20] [&::-webkit-scrollbar-thumb:hover:bg-current/30] sm:[&::-webkit-scrollbar]:h-2 sm:[&::-webkit-scrollbar-track]:rounded-full sm:[&::-webkit-scrollbar-track]:bg-transparent sm:[&::-webkit-scrollbar-thumb]:rounded-full sm:[&::-webkit-scrollbar-thumb:bg-current/20] sm:[&::-webkit-scrollbar-thumb:hover:bg-current/30]"
+                      className={`flex snap-x snap-mandatory gap-3 overflow-x-auto [overflow-y:clip] pt-1 pb-2 [touch-action:pan-y_pan-x] overscroll-behavior-x-contain [&::-webkit-scrollbar]:h-2 [&::-webkit-scrollbar-track]:rounded-full [&::-webkit-scrollbar-track:bg-transparent] [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb:bg-current/20] [&::-webkit-scrollbar-thumb:hover:bg-current/30] sm:[&::-webkit-scrollbar]:h-2 sm:[&::-webkit-scrollbar-track]:rounded-full sm:[&::-webkit-scrollbar-track]:bg-transparent sm:[&::-webkit-scrollbar-thumb]:rounded-full sm:[&::-webkit-scrollbar-thumb:bg-current/20] sm:[&::-webkit-scrollbar-thumb:hover:bg-current/30] ${regularItems.length <= 5 ? "xl:justify-center" : ""}`}
                       style={{ scrollbarWidth: "auto" }}
                       tabIndex={0}
                       role="region"
@@ -1702,10 +1702,12 @@ export function CatalogClient({ crew, slug, items, mode = "rental", ctaPolicy }:
                             </div>
                           )}
                           {/* Availability dot on image top-right */}
+                          {!hasServicePrice(item) && (
                           <span className="absolute right-2 top-2 inline-flex items-center gap-1 rounded-full catalog-avail-pill px-2 py-0.5 text-[9px] font-semibold backdrop-blur-sm" style={{ color: rentalStrip.isAvailable ? "#4ade80" : "#f87171" }}>
                             <span className="inline-block h-1.5 w-1.5 rounded-full" style={{ backgroundColor: rentalStrip.isAvailable ? "#4ade80" : "#f87171" }} />
                             {rentalStrip.availabilityLabel}
                           </span>
+                          )}
                         </div>
 
                         {/* ── Info + CTA area ── */}
@@ -1870,10 +1872,12 @@ export function CatalogClient({ crew, slug, items, mode = "rental", ctaPolicy }:
                             </div>
                           )}
                           {/* Availability dot on image top-right */}
+                          {!hasServicePrice(item) && (
                           <span className="absolute right-2 top-2 inline-flex items-center gap-1 rounded-full catalog-avail-pill px-2 py-0.5 text-[9px] font-semibold backdrop-blur-sm" style={{ color: rentalStrip.isAvailable ? "#4ade80" : "#f87171" }}>
                             <span className="inline-block h-1.5 w-1.5 rounded-full" style={{ backgroundColor: rentalStrip.isAvailable ? "#4ade80" : "#f87171" }} />
                             {rentalStrip.availabilityLabel}
                           </span>
+                          )}
                         </div>
 
                         {/* ── Info + CTA area ── */}
