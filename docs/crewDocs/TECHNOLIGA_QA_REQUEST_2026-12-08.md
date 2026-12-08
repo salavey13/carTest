@@ -71,7 +71,9 @@ Repeat the visual pass in both light and dark themes. If the theme toggle is not
 
 ### F. Platform-wide generated landing profile regression
 
-The Technoliga landing has an explicit editorial section configuration. Separately, verify the new automatic section composition on these production samples (their catalogues represent distinct business profiles):
+The Technoliga landing has an explicit editorial section configuration. Separately, verify the new automatic section composition on these production samples (their catalogues represent distinct business profiles).
+
+**Release gate:** run this section only after PR #1393 is merged and its production deployment is READY. Until then, mark profile-classification checks as blocked; the currently live build still has the earlier price-only classifier.
 
 - Rental: https://v0-car-test.vercel.app/franchize/motoprokat1/landing
 - Service-only: https://v0-car-test.vercel.app/franchize/moto-selection/landing
