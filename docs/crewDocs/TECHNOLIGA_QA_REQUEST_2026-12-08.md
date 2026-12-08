@@ -69,6 +69,32 @@ Repeat the visual pass in both light and dark themes. If the theme toggle is not
 - Do not change crew ownership, invite members, alter roles, or send notifications.
 - Do not expose personal customer information in screenshots or this report; redact names, phones and identifiers.
 
+### F. Platform-wide generated landing profile regression
+
+The Technoliga landing has an explicit editorial section configuration. Separately, verify the new automatic section composition on these production samples (their catalogues represent distinct business profiles):
+
+- Rental: https://v0-car-test.vercel.app/franchize/motoprokat1/landing
+- Service-only: https://v0-car-test.vercel.app/franchize/moto-selection/landing
+- Hybrid (bike + service + marketplace items): https://v0-car-test.vercel.app/franchize/sly13/landing
+- Retail / workshop products: https://v0-car-test.vercel.app/franchize/svarprofi/landing
+- General / no catalogue: https://v0-car-test.vercel.app/franchize/georg-electro/landing
+
+For each route:
+- Record the final URL and whether the generated landing renders or redirects.
+- Check that the profile has a relevant section order and no empty placeholder sections.
+- Confirm the rental sample does not look like a generic service landing; the service sample does not show rider/rental copy; hybrid content does not hide one of its catalogue modes; retail does not imply rental; general crews do not get empty catalogue/community sections.
+- Check 390×844 mobile and 1440×900 desktop; additionally check 1920×1080 on at least one sample from each profile.
+- Inspect both light and dark themes on at least one route per profile.
+- Do not submit any callback forms or create test leads.
+
+### G. Crew menu placeholder regression
+
+Some crew metadata uses reusable paths containing a {slug} placeholder. Open the menu and verify these resolve to the current crew's real route, not a literal brace-containing URL:
+- https://v0-car-test.vercel.app/franchize/nnvolt
+- https://v0-car-test.vercel.app/franchize/vip-bike
+
+Report any item that resolves to a 404, wrong crew, or missing anchor. Do not change crew metadata or ownership during QA.
+
 ## Accessibility and robustness
 - Keyboard-only navigation through menu, CTA modal, FAQ and checkout.
 - Visible focus indicators and sensible focus return after modal close.
