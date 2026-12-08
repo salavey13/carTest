@@ -2864,7 +2864,7 @@ export function ItemModal({
                   rel="noopener noreferrer"
                   className="flex items-center justify-center gap-1 rounded-xl border-2 border-[var(--item-accent,#d99a00)] bg-[var(--item-accent,#d99a00)] px-2.5 py-1.5 text-xs font-semibold uppercase tracking-[0.06em] text-[var(--item-accent-contrast,#16130a)] transition hover:brightness-110 active:scale-[0.99]"
                 >
-                  {singleCtaLabel}
+                  {botUsername ? singleCtaLabel : "Связаться"}
                 </a>
               )
             )}
