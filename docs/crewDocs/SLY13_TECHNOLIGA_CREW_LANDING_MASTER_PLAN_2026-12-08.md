@@ -79,6 +79,13 @@
 - ESLint на коммите 1ead38c прошёл, но тот запуск отменён до Vitest после появления нового коммита. Новый CI run 48161871513 на актуальном коде выполняется.
 - Vercel preview блокируется лимитом Hobby: более 100 deployments за сутки. Визуальная QA текущего HEAD пока не выполнена; не использовать старый READY preview как подтверждение новой версии.
 
+### Shared renderer — latest visual iteration (9 Dec 2026)
+
+- Added a responsive editorial bento treatment to the generic `CrewPublicLanding` gallery: when a gallery has at least four entries, the first image becomes a wider/taller lead card; remaining cards keep the existing visual system. Short galleries retain the standard grid. Mobile remains one column and hover transforms are disabled for reduced-motion users.
+- Added source-level regression assertions in `tests/franchize/public-landing-sections.spec.ts`.
+- Updated `CREW_LANDING_VISUAL_DNA_GUIDE_2026-12-08.md`; no crew-specific renderer branch or new metadata requirement was introduced.
+- Latest commit at this point: `eb94329873a7f40d44d6babd37f1cf7d4bcf2893`; CI run `48190112057` is in progress. Wait for it before treating the gallery change as verified.
+
 ### Найдено при аудите PR #1397
 
 - Изначальная версия PR перепутала маршруты: custom component оказался на /franchize/technoliga/landing, а /technoliga редиректил на него. Это архитектурная ошибка.
