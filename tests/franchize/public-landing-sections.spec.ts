@@ -42,6 +42,7 @@ describe("public crew landing section registry", () => {
   });
 
   it("deduplicates footer social links against footer columns and avoids new-tab tel links", () => {
+    expect(footer).toContain("const uniqueColumns = columns.map");
     expect(footer).toContain("const footerColumnHrefs = new Set(");
     expect(footer).toContain("const uniqueSocialLinks = socialLinks.filter");
     expect(footer).toContain("footerColumnHrefs.has(href)");
