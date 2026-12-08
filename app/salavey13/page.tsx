@@ -49,15 +49,15 @@ const HERO_OG =
 
 export const metadata = crewLandingMetadata({
   slug: "salavey13",
-  siteName: "SLY13",
-  title: "SLY13 — Павел, веб-разработчик и создатель цифровых продуктов",
+  siteName: "oneSitePlsBot · SLY13",
+  title: "Павел · oneSitePlsBot — продуктовая разработка с ИИ",
   description:
-    "Портфолио salavey13: самостоятельно развиваю SLY13 — платформу для реального бизнеса по аренде техники. Next.js, TypeScript, Supabase, API и Telegram Mini App. Кейc показывает путь от клиентской заявки до операционных процессов, документов и учёта.",
-  ogTitle: "SLY13 — веб-разработка и цифровые продукты для бизнеса",
+    "Павел, разработчик с 13-летним инженерным бэкграундом. oneSitePlsBot: сайты, каталоги, Telegram Mini Apps и внутренние инструменты для бизнеса. ИИ ускоряет работу, архитектура и ответственность остаются у человека.",
+  ogTitle: "oneSitePlsBot — из бизнес-процесса в работающий продукт",
   ogDescription:
-    "Кейс самостоятельного разработчика: реальный продукт для VIP BIKE, клиентская витрина, Telegram Mini App, бизнес-логика, документы и данные. Открытый исходный код и живая демонстрация.",
+    "Павел · 13 лет в разработке. Сайты, каталоги, Mini Apps и автоматизация. Реальные продукты, открытый процесс, честное применение ИИ.",
   ogImage: HERO_OG,
-  ogImageAlt: "SLY13 — платформа франшиз проката и сервисов",
+  ogImageAlt: "SLY13 — флагманский продукт oneSitePlsBot",
 });
 
 export default async function Sly13Landing() {
@@ -95,7 +95,7 @@ export default async function Sly13Landing() {
         inLanguage: "ru-RU",
         url: `${siteUrl}/salavey13`,
         description:
-          "Платформа франшиз проката и сервисов: витрина с оплатой, лиды и Авито, аренда с договорами и залогами, двойная книга денег, бот-клерк, ИИ-агент.",
+          "oneSitePlsBot — продуктовая мастерская: сайты, каталоги, Telegram Mini Apps, внутренние инструменты и автоматизация бизнес-процессов.",
         publisher: { "@id": `${siteUrl}/salavey13#person` },
       },
       {
@@ -103,7 +103,7 @@ export default async function Sly13Landing() {
         "@id": `${siteUrl}/salavey13#person`,
         name: "Павел",
         alternateName: ["salavey13", "SLY13"],
-        jobTitle: "Веб-разработчик, Нижний Новгород",
+        jobTitle: "Независимый разработчик и создатель цифровых продуктов",
         url: "https://t.me/SALAVEY13",
         email: "salavey13@gmail.com",
         homeLocation: {
