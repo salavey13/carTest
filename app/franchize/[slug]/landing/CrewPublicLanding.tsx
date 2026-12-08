@@ -73,6 +73,11 @@ function publicCardHref(record: PublicLandingCard): string {
   return safeCardHref(record.href ?? record.url ?? record.link);
 }
 
+function publicLocalImage(section: LandingSection, keys: string[]): string {
+  const image = safeCardHref(publicText(asPublicRecord(section), keys, 500));
+  return image.startsWith("/") && !image.startsWith("//") && !image.includes("..") ? image : "";
+}
+
 const DEFAULT_SECTIONS_BY_PROFILE: Record<string, LandingSection[]> = {
   service: [
     { type: "hero", enabled: true },
@@ -372,14 +377,16 @@ export async function CrewPublicLanding({ params }: LandingPageProps) {
               );
             }
             case "story":
-            case "about":
+            case "about": {
               if (!crew.description && !section.subtitle) return null;
+              const storyImage = publicLocalImage(section, ["image", "imageUrl", "src"]);
+              const storyImageAlt = publicText(asPublicRecord(section), ["imageAlt", "alt"], 180) || `${crew.header.brandName} — визуальный образ компании`;
               return (
                 <section key={`story-${index}`} id="technology" className="py-10 sm:py-16">
-                  <div className="relative isolate overflow-hidden rounded-[2rem] border px-6 py-8 shadow-[0_24px_80px_rgba(0,0,0,0.07)] sm:px-10 sm:py-12 lg:px-14" style={{ borderColor: "var(--franchize-border-soft)", background: "linear-gradient(125deg, var(--franchize-bg-card), color-mix(in srgb, var(--franchize-bg-card) 82%, var(--franchize-accent-main)))" }}>
+                  <div className="relative isolate overflow-hidden rounded-[2rem] border px-6 py-8 shadow-[0_24px_80px_rgba(0,0,0,0.07)] sm:px-10 sm:py-12 lg:px-14" style={{ borderColor: "var(--franchize-border-soft)", background: "linear-gradient(125deg, var(--franchize-bg-card), color-mix(in srgb, var(--franchize-bg-card) 82%, var(--franchize-accent-main))" }}>
                     <div className="pointer-events-none absolute -right-20 -top-28 h-80 w-80 rounded-full opacity-15 blur-[90px]" style={{ background: accent }} />
                     <div className="pointer-events-none absolute inset-y-8 left-0 w-1 rounded-r-full" style={{ background: `linear-gradient(180deg, transparent, ${accent}, transparent)` }} />
-                    <div className="relative grid items-start gap-8 lg:grid-cols-[.72fr_1.28fr] lg:gap-14">
+                    <div className={`relative grid min-w-0 items-center gap-8 lg:gap-10 ${storyImage ? "lg:grid-cols-[.62fr_1.1fr_.9fr]" : "lg:grid-cols-[.72fr_1.28fr]"}`}>
                       <div>
                         <p className="text-[10px] font-black uppercase tracking-[0.24em]" style={{ color: "var(--franchize-accent-main)" }}>{section.eyebrow || "О команде"} <span className="opacity-50">/ 01</span></p>
                         <p className="mt-5 max-w-sm text-3xl font-black leading-[1.02] tracking-[-0.045em] sm:text-4xl" style={{ color: "var(--franchize-text-primary)", textWrap: "balance" }}>{crew.header.brandName}</p>
@@ -392,10 +399,17 @@ export async function CrewPublicLanding({ params }: LandingPageProps) {
                         <h2 className="text-2xl font-black tracking-[-0.035em] sm:text-3xl lg:text-4xl" style={{ color: "var(--franchize-text-primary)", textWrap: "balance" }}>{sectionTitle(section, "Здесь начинается наша история")}</h2>
                         <p className="mt-5 whitespace-pre-line text-base leading-8 sm:text-lg" style={{ color: "var(--franchize-text-secondary)", textWrap: "pretty" }}>{section.subtitle || crew.description}</p>
                       </div>
+                      {storyImage && (
+                        <div className="relative mx-auto aspect-[4/3] w-full max-w-xl overflow-hidden rounded-[1.5rem] border shadow-[0_24px_70px_rgba(0,0,0,0.18)]" style={{ borderColor: "var(--franchize-border-soft)", background: "var(--franchize-bg-base)" }}>
+                          <PublicImage src={storyImage} alt={storyImageAlt} className="h-full w-full object-contain p-3 transition duration-700 hover:scale-[1.035] sm:p-5" />
+                          <div className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-transparent via-transparent to-white/[0.08]" />
+                        </div>
+                      )}
                     </div>
                   </div>
                 </section>
               );
+            }
             case "director":
             case "president":
               if (!profile?.name) return null;
