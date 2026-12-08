@@ -26,7 +26,7 @@ Run primary pages at:
 - Desktop: 1440×900
 - Wide desktop: 1920×1080 and 2560×1440 (check max-width, whitespace balance and image scale)
 
-Repeat the visual pass in both light and dark themes. If the theme toggle is not exposed on a route, record how the theme was set and do not infer a successful theme test from OS preference alone.
+For generic crew landings and crew pages, repeat the visual pass in both light and dark themes. The bespoke /technoliga page intentionally uses its fixed brand palette; verify that palette and contrast rather than expecting a theme toggle there. If a theme toggle is not exposed on a generic route, record how the theme was set and do not infer a successful theme test from OS preference alone.
 
 ## Scope and scenarios
 
