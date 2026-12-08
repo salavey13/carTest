@@ -10,6 +10,7 @@ const read = (path: string) => readFileSync(join(repo, path), "utf8");
 describe("public crew landing section registry", () => {
   const page = read("app/franchize/[slug]/landing/CrewPublicLanding.tsx");
   const headerMenu = read("app/franchize/modals/HeaderMenu.tsx");
+  const footer = read("app/franchize/components/CrewFooter.tsx");
   const runtime = read("app/franchize/actions-runtime.ts");
   const css = read("app/globals.css");
   const motion = read("components/landings/CrewLandingMotion.tsx");
@@ -38,6 +39,14 @@ describe("public crew landing section registry", () => {
     expect(page).toContain("lg:grid-cols-[.62fr_1.1fr_.9fr]");
     expect(page).toContain("lg:grid-cols-[minmax(0,1fr)_minmax(18rem,.72fr)]");
     expect(page).toContain("object-contain p-3 transition duration-700 hover:scale-[1.035]");
+  });
+
+  it("deduplicates footer social links against footer columns and avoids new-tab tel links", () => {
+    expect(footer).toContain("const footerColumnHrefs = new Set(");
+    expect(footer).toContain("const uniqueSocialLinks = socialLinks.filter");
+    expect(footer).toContain("footerColumnHrefs.has(href)");
+    expect(footer).toContain('target: "_blank", rel: "noreferrer noopener"');
+    expect(footer).not.toContain('target="_blank"\n                    rel="noreferrer"');
   });
 
   it("routes landing-only menu anchors from the catalogue to the public landing", () => {
