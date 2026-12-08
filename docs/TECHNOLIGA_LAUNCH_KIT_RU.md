@@ -46,7 +46,7 @@ No GTM treatment price list was supplied. The landing must use «Стоимос�
 These are draft operational templates. Their placeholders must be mapped to the actual document renderer and their legal text reviewed before customer use.
 
 ## Requested materials from client
-- Original logo as SVG/PNG if the client wants a pixel-faithful replacement of the current vector interpretation.
+- Официальный исходный брендовый SVG от правообладателя, если он существует; текущая версия уже точно трассирует предоставленное изображение.
 - Proof of official dealer status and permission to use GTM marks.
 - Manufacturer technical description and application regulation.
 - Warranty terms for the 50,000 km statement.
@@ -59,13 +59,13 @@ These are draft operational templates. Their placeholders must be mapped to the 
 - The crew seed is in `supabase/seeds/technoliga.sql`.
 - The landing uses the existing shared public landing engine and theme tokens.
 - The landing uses the shared public landing engine, with the canonical route at `/technoliga`; the standard catalogue is `/franchize/technoliga`.
-- A burgundy geometric vector interpretation is included at `public/images/technoliga/logo.svg` and wired through the crew logo metadata. It is not a literal trace of the unavailable reference photo.
+- `public/images/technoliga/logo.svg` contains a transparent SVG path trace of the exact burgundy monogram from the image supplied by the owner; all existing crew metadata references remain valid.
 - Four consultation/service catalogue rows are seeded (consultation, engine, transmission, complex treatment). They intentionally have no fixed price (`daily_price = NULL`) until the client approves a price list.
 
 ## Production launch gates
 - The crew currently uses the platform operator account as the temporary owner so the crew can be bootstrapped. Replace `crews.owner_id` and the active `crew_members` owner membership with the client's actual account / Telegram chat identity before handing over lead notifications.
 - Obtain the client's full legal details and an approved privacy policy, publish the policy URL, and link it from the shared lead flow before enabling public lead capture.
 - Confirm the Technoliga-only checkout vehicle fields in PR #1385 are merged, built and visible to the operator/CRM before describing them as live.
-- Replace the generated vector interpretation if the client supplies a clean original logo asset.
+- If the brand owner later supplies an approved original vector file, compare it against this trace before replacing the current asset.
 - Confirm the bot username only if Telegram-based lead notifications or a future Web App are required.
 - Confirm the two phone numbers and the written warranty terms with the client before final publication.
