@@ -20,12 +20,7 @@
 <table style="width:100%;border:2px solid #333;margin-top:12pt;margin-bottom:12pt;font-size:10pt;">
   <tr><td colspan="2" style="border:1px solid #999;padding:5pt 8pt;font-weight:bold;background:#f0f0f0;">ДАННЫЕ ЗАЯВКИ</td></tr>
   <tr><td style="border:1px solid #999;padding:4pt 8pt;width:38%;">Исполнитель / дилер:</td><td style="border:1px solid #999;padding:4pt 8pt;font-weight:bold;">ООО «Технолига»</td></tr>
-  <tr><td style="border:1px solid #999;padding:4pt 8pt;">Клиент:</td><td style="border:1px solid #999;padding:4pt 8pt;">{{customer_name}}</td></tr>
   {{#if customer_phone}}<tr><td style="border:1px solid #999;padding:4pt 8pt;">Телефон:</td><td style="border:1px solid #999;padding:4pt 8pt;">{{customer_phone}}</td></tr>{{/if}}
-  <tr><td style="border:1px solid #999;padding:4pt 8pt;">Автомобиль:</td><td style="border:1px solid #999;padding:4pt 8pt;font-weight:bold;">{{vehicle_make}} {{vehicle_model}} {{vehicle_year}}</td></tr>
-  <tr><td style="border:1px solid #999;padding:4pt 8pt;">Пробег:</td><td style="border:1px solid #999;padding:4pt 8pt;">{{vehicle_mileage}}</td></tr>
-  <tr><td style="border:1px solid #999;padding:4pt 8pt;">Двигатель / трансмиссия:</td><td style="border:1px solid #999;padding:4pt 8pt;">{{vehicle_powertrain}}</td></tr>
-  <tr><td style="border:1px solid #999;padding:4pt 8pt;">Направление обращения:</td><td style="border:1px solid #999;padding:4pt 8pt;">{{service_name}}</td></tr>
 </table>
 
 <p style="font-weight:bold;text-align:center;">Запрошенные работы и оценка</p>
@@ -38,9 +33,6 @@
   {{services_table}}
 </table>
 
-{{#if customer_note}}
-<p style="margin-top:12pt;"><b>Со слов клиента / комментарий:</b><br>{{customer_note}}</p>
-{{/if}}
 
 <div style="margin-top:14pt;">
   <p style="text-align:justify;">
@@ -68,7 +60,6 @@
     </td>
     <td style="border:none;width:50%;vertical-align:top;">
       <b>Клиент:</b><br>
-      {{customer_name}}<br>
       {{#if customer_phone}}Телефон: {{customer_phone}}{{/if}}
     </td>
   </tr>
