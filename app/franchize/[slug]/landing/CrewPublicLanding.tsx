@@ -466,11 +466,20 @@ export async function CrewPublicLanding({ params }: LandingPageProps) {
                   </div>
                 </section>
               );
-            case "process":
+            case "process": {
               if (!steps.length) return null;
+              const processImage = publicLocalImage(section, ["image", "imageUrl", "src"]);
+              const processImageAlt = publicText(asPublicRecord(section), ["imageAlt", "alt"], 180) || `${crew.header.brandName} — этапы работы`;
               return (
                 <section key={`process-${index}`} id="process" className="py-10 sm:py-16">
-                  <SectionHeading eyebrow={section.eyebrow || "Понятный путь"} title={sectionTitle(section, "Как всё устроено")} subtitle={section.subtitle} />
+                  <div className={`grid min-w-0 items-center gap-7 ${processImage ? "lg:grid-cols-[minmax(0,1fr)_minmax(18rem,.72fr)] lg:gap-12" : ""}`}>
+                    <SectionHeading eyebrow={section.eyebrow || "Понятный путь"} title={sectionTitle(section, "Как всё устроено")} subtitle={section.subtitle} />
+                    {processImage && (
+                      <div className="relative mx-auto aspect-[16/9] w-full max-w-2xl overflow-hidden rounded-[1.7rem] border shadow-[0_24px_65px_rgba(0,0,0,0.14)]" style={{ borderColor: "var(--franchize-border-soft)", background: "var(--franchize-bg-card)" }}>
+                        <PublicImage src={processImage} alt={processImageAlt} className="h-full w-full object-contain p-3 transition duration-700 hover:scale-[1.035] sm:p-5" />
+                      </div>
+                    )}
+                  </div>
                   <div className="relative mt-8 grid min-w-0 gap-3 sm:mt-9 sm:grid-cols-2 xl:grid-cols-4">
                     <div className="pointer-events-none absolute left-8 right-8 top-7 hidden h-px xl:block" style={{ background: "linear-gradient(90deg, var(--franchize-accent-main), var(--franchize-border-soft) 72%, transparent)" }} />
                     {steps.map((step, stepIndex) => (
@@ -485,11 +494,21 @@ export async function CrewPublicLanding({ params }: LandingPageProps) {
                   </div>
                 </section>
               );
-            case "capabilities":
+            }
+            case "capabilities": {
               if (!capabilities.length) return null;
+              const capabilityImage = publicLocalImage(section, ["image", "imageUrl", "src"]);
+              const capabilityImageAlt = publicText(asPublicRecord(section), ["imageAlt", "alt"], 180) || `${crew.header.brandName} — направления работы`;
               return (
                 <section key={`capabilities-${index}`} id="capabilities" className="py-10 sm:py-16">
-                  <SectionHeading eyebrow={section.eyebrow || "Что мы умеем"} title={sectionTitle(section, "Возможности команды")} subtitle={section.subtitle} />
+                  <div className={`grid min-w-0 items-center gap-7 ${capabilityImage ? "lg:grid-cols-[minmax(0,1fr)_minmax(18rem,.72fr)] lg:gap-12" : ""}`}>
+                    <SectionHeading eyebrow={section.eyebrow || "Что мы умеем"} title={sectionTitle(section, "Возможности команды")} subtitle={section.subtitle} />
+                    {capabilityImage && (
+                      <div className="relative mx-auto aspect-[16/9] w-full max-w-2xl overflow-hidden rounded-[1.7rem] border shadow-[0_24px_65px_rgba(0,0,0,0.14)]" style={{ borderColor: "var(--franchize-border-soft)", background: "var(--franchize-bg-card)" }}>
+                        <PublicImage src={capabilityImage} alt={capabilityImageAlt} className="h-full w-full object-contain p-3 transition duration-700 hover:scale-[1.035] sm:p-5" />
+                      </div>
+                    )}
+                  </div>
                   <div className="mt-8 grid min-w-0 gap-3 sm:mt-9 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
                     {capabilities.map((item, capabilityIndex) => (
                       <article key={`${item.title}-${capabilityIndex}`} className="group relative isolate overflow-hidden rounded-[1.6rem] border p-6 transition duration-500 hover:-translate-y-1 hover:shadow-[0_22px_55px_rgba(0,0,0,0.10)] sm:p-7" style={{ borderColor: "var(--franchize-border-soft)", background: "linear-gradient(145deg, var(--franchize-bg-card), color-mix(in srgb, var(--franchize-bg-card) 86%, var(--franchize-accent-main)))" }}>
@@ -505,6 +524,7 @@ export async function CrewPublicLanding({ params }: LandingPageProps) {
                   </div>
                 </section>
               );
+            }
             case "child-crews":
             case "faculties":
               if (!children.length) return null;
