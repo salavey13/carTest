@@ -1,18 +1,8 @@
-import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { crewLandingMetadata } from "@/app/franchize/lib/landing-meta";
 
 const CONTACT="/franchize/technoliga/contacts";
 const CATALOG="/franchize/technoliga";
-export const metadata: Metadata = crewLandingMetadata({
- slug:"technoliga", siteName:"ООО «Технолига»",
- title:"Технолига — обработка двигателя и трансмиссии ГТМ | Нижний Новгород",
- description:"Официальный дилер ГТМ-технологии в Нижнем Новгороде. Обработка узлов трения двигателя и трансмиссии без разборки — после оценки применимости.",
- ogTitle:"Технолига — дайте двигателю новую жизнь",
- ogDescription:"Оценим применимость технологии к автомобилю и согласуем дальнейшие действия.",
- ogImage:"/images/technoliga/gtm-hero.svg", ogImageAlt:"Концептуальная иллюстрация двигателя и трансмиссии"
-});
 const capabilities=[
  ["Двигатель","Оценка возможности обработки узлов трения с учётом состояния двигателя и требований производителя."],
  ["Трансмиссия","Проверка применимости к конкретному типу трансмиссии и её техническому состоянию."],
