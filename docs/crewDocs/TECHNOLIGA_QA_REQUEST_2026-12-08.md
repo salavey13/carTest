@@ -38,8 +38,8 @@ This route must render the hand-authored Technoliga composition in app/technolig
 - Verify default global header/footer are absent where the standalone landing expects them; check for duplicated navigation/footer.
 - Inspect hero hierarchy, foreground engine illustration, background image, CTA contrast and wrapping.
 - Confirm the main CTA opens the intended lead modal; check focus, close, Escape, validation, keyboard behavior and mobile viewport/keyboard handling.
-- Check section order and spacing: technology/story, rest-break illustration, capabilities, process, services, FAQ, contacts, CTA and gallery.
-- Confirm gallery has seven distinct items and images load without broken placeholders.
+- Check the bespoke page's actual sequence and spacing: hero, technology explanation, capabilities, four-step process, three conceptual gallery illustrations, closing CTA and custom footer. Do not expect generic crew sections such as services, FAQ or the seven-item metadata gallery on this route.
+- Confirm the bespoke gallery has three distinct conceptual illustrations and all images load without broken placeholders.
 - Check image crops, object-fit, alt text, section transitions, hover/focus states, reduced-motion behavior and horizontal overflow.
 - Verify claims are presented as company-provided claims, not guaranteed outcomes. Conceptual illustrations must not be mistaken for technical drawings or measured results.
 - Check phone number and all CTA/contact destinations.
@@ -50,7 +50,7 @@ This route must render the hand-authored Technoliga composition in app/technolig
 - Confirm the standard crew header/footer and theme controls are present exactly once.
 - Confirm canonical and JSON-LD point to /franchize/technoliga/landing, not /technoliga.
 - Confirm section order, imagery, gallery, service cards and lead modal use the shared renderer.
-- Check light and dark themes independently.
+- Confirm the generic metadata gallery has seven configured items where present; check light and dark themes independently.
 
 ### B. Catalogue: /franchize/technoliga
 - Confirm all four service entries appear: engine, transmission, complex treatment and consultation.
