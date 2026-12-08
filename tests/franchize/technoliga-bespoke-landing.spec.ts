@@ -31,9 +31,11 @@ describe("Technoliga bespoke and generated landing routes", () => {
     expect(sharedRenderer).toContain('const landingPath = `/franchize/${resolvedSlug}/landing`;');
   });
 
-  it("uses a clean centered vector emblem", () => {
-    expect(logo).toContain('viewBox="0 0 256 256"');
-    expect(logo).toContain('circle cx="128" cy="128" r="119"');
-    expect(logo).toContain('fill="#FFF8F5"');
+  it("uses the supplied monogram geometry without a white background", () => {
+    expect(logo).toContain('viewBox="0 0 1254 1254"');
+    expect(logo).toContain('fill-rule="evenodd"');
+    expect(logo).toContain('linearGradient id="mark"');
+    expect(logo).toContain("M606,101");
+    expect(logo).not.toContain("#FFF8F5");
   });
 });
