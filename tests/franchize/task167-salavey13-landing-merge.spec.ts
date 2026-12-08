@@ -72,12 +72,12 @@ describe("task167 · canonical route /salavey13 (boss: «real actual landing: /s
   });
 });
 
-describe("task167 · merged «09 · автор» section (bio from the static HTML)", () => {
+describe("task167 · merged «09 · обо мне» section (bio from the static HTML)", () => {
   const sly = read(SLY);
 
   it("section exists with nav anchor and ghost wordmark", () => {
     expect(sly).toContain('id="author"');
-    expect(sly).toContain("09 · автор");
+    expect(sly).toContain("09 · обо мне");
     expect(sly).toContain('href: "#author"'); // NAV_LINKS entry
     expect(sly).toContain('SlyGhostWord word="автор"');
   });

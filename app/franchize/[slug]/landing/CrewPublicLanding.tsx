@@ -73,6 +73,11 @@ function publicCardHref(record: PublicLandingCard): string {
   return safeCardHref(record.href ?? record.url ?? record.link);
 }
 
+function publicLocalImage(section: LandingSection, keys: string[]): string {
+  const image = safeCardHref(publicText(asPublicRecord(section), keys, 500));
+  return image.startsWith("/") && !image.startsWith("//") && !image.includes("..") ? image : "";
+}
+
 const DEFAULT_SECTIONS_BY_PROFILE: Record<string, LandingSection[]> = {
   service: [
     { type: "hero", enabled: true },
@@ -282,13 +287,15 @@ export async function CrewPublicLanding({ params }: LandingPageProps) {
               const rawHeroVisual = safeCardHref(publicText(asPublicRecord(section), ["heroImage", "visualImage", "foregroundImage"], 500));
               const heroVisual = rawHeroVisual && rawHeroVisual.startsWith("/") && !rawHeroVisual.startsWith("//") && !rawHeroVisual.includes("..") ? rawHeroVisual : "";
               const heroVisualAlt = publicText(asPublicRecord(section), ["heroImageAlt", "visualAlt"], 180) || crew.header.brandName;
+              const heroBackgroundAlt = publicText(asPublicRecord(section), ["backgroundImageAlt", "imageAlt"], 180) || `${crew.header.brandName} — фоновая визуализация`;
               const rawHeroCtaHref = safeCardHref(publicText(asPublicRecord(section), ["primaryCtaHref"], 500));
               const heroCtaHref = rawHeroCtaHref.startsWith("/") && !rawHeroCtaHref.startsWith("//") && !rawHeroCtaHref.includes("..") ? rawHeroCtaHref : "";
+              const cinematicHero = section.variant === "cinematic" || Boolean(heroImage && heroVisual);
               return (
-                <section key={`hero-${index}`} className="group relative isolate min-w-0 overflow-hidden rounded-[1.5rem] border px-4 py-8 shadow-[0_24px_90px_rgba(0,0,0,0.10)] sm:rounded-[2rem] sm:px-8 sm:py-12 lg:px-12 lg:py-16 2xl:px-16 2xl:py-24" style={{ borderColor: "var(--franchize-border-soft)", background: "linear-gradient(135deg, var(--franchize-bg-card) 0%, color-mix(in srgb, var(--franchize-bg-card) 88%, var(--franchize-accent-main)) 58%, var(--franchize-bg-base) 100%)" }}>
+                <section key={`hero-${index}`} className={`group relative isolate min-w-0 overflow-hidden border px-4 py-10 shadow-[0_24px_90px_rgba(0,0,0,0.10)] sm:px-8 sm:py-14 lg:px-12 lg:py-16 2xl:px-16 2xl:py-24 ${cinematicHero ? "mx-[calc(50%-50vw)] min-h-[min(88svh,920px)] rounded-none border-x-0 border-y sm:flex sm:items-center sm:py-20 lg:py-24" : "rounded-[1.5rem] sm:rounded-[2rem]"}`} style={{ borderColor: "var(--franchize-border-soft)", background: "linear-gradient(135deg, var(--franchize-bg-card) 0%, color-mix(in srgb, var(--franchize-bg-card) 88%, var(--franchize-accent-main)) 58%, var(--franchize-bg-base) 100%)" }}>
                   {heroImage && <>
-                    <PublicImage src={heroImage} alt="" className="absolute inset-0 h-full w-full object-cover opacity-30 transition duration-700 group-hover:scale-[1.02]" />
-                    <div className="pointer-events-none absolute inset-0" style={{ background: "linear-gradient(90deg, var(--franchize-bg-card) 0%, color-mix(in srgb, var(--franchize-bg-card) 90%, transparent) 48%, color-mix(in srgb, var(--franchize-bg-base) 52%, transparent) 100%)" }} />
+                    <PublicImage src={heroImage} alt={heroBackgroundAlt} className={`absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-[1.02] ${cinematicHero ? "opacity-55" : "opacity-30"}`} />
+                    <div className="pointer-events-none absolute inset-0" style={{ background: cinematicHero ? "linear-gradient(90deg, var(--franchize-bg-base) 0%, color-mix(in srgb, var(--franchize-bg-base) 82%, transparent) 45%, color-mix(in srgb, var(--franchize-bg-base) 26%, transparent) 100%), linear-gradient(0deg, var(--franchize-bg-base), transparent 42%)" : "linear-gradient(90deg, var(--franchize-bg-card) 0%, color-mix(in srgb, var(--franchize-bg-card) 90%, transparent) 48%, color-mix(in srgb, var(--franchize-bg-base) 52%, transparent) 100%)" }} />
                   </>}
                   <div className="pointer-events-none absolute inset-0 opacity-[0.22]" style={{ backgroundImage: "linear-gradient(to right, var(--franchize-border-soft) 1px, transparent 1px), linear-gradient(to bottom, var(--franchize-border-soft) 1px, transparent 1px)", backgroundSize: "42px 42px", maskImage: "linear-gradient(115deg, black, transparent 78%)" }} />
                   <div className="pointer-events-none absolute -right-24 -top-28 h-96 w-96 rounded-full opacity-25 blur-[90px] transition duration-700 group-hover:opacity-40" style={{ background: accent }} />
@@ -367,19 +374,21 @@ export async function CrewPublicLanding({ params }: LandingPageProps) {
                   textPrimary="var(--franchize-text-primary, #171717)"
                   textSecondary="var(--franchize-text-secondary, #525252)"
                   imageOpacity={Number(section.opacity) > 0 && Number(section.opacity) <= 1 ? Number(section.opacity) : 0.88}
-                  className="my-5 rounded-[2rem] border shadow-[0_28px_90px_rgba(0,0,0,0.12)]"
+                  className="mx-[calc(50%-50vw)] my-8 min-h-[100svh] rounded-none border-x-0 border-y shadow-none sm:my-12"
                 />
               );
             }
             case "story":
-            case "about":
+            case "about": {
               if (!crew.description && !section.subtitle) return null;
+              const storyImage = publicLocalImage(section, ["image", "imageUrl", "src"]);
+              const storyImageAlt = publicText(asPublicRecord(section), ["imageAlt", "alt"], 180) || `${crew.header.brandName} — визуальный образ компании`;
               return (
                 <section key={`story-${index}`} id="technology" className="py-10 sm:py-16">
-                  <div className="relative isolate overflow-hidden rounded-[2rem] border px-6 py-8 shadow-[0_24px_80px_rgba(0,0,0,0.07)] sm:px-10 sm:py-12 lg:px-14" style={{ borderColor: "var(--franchize-border-soft)", background: "linear-gradient(125deg, var(--franchize-bg-card), color-mix(in srgb, var(--franchize-bg-card) 82%, var(--franchize-accent-main)))" }}>
+                  <div className="relative isolate overflow-hidden rounded-[2rem] border px-6 py-8 shadow-[0_24px_80px_rgba(0,0,0,0.07)] sm:px-10 sm:py-12 lg:px-14" style={{ borderColor: "var(--franchize-border-soft)", background: "linear-gradient(125deg, var(--franchize-bg-card), color-mix(in srgb, var(--franchize-bg-card) 82%, var(--franchize-accent-main))" }}>
                     <div className="pointer-events-none absolute -right-20 -top-28 h-80 w-80 rounded-full opacity-15 blur-[90px]" style={{ background: accent }} />
                     <div className="pointer-events-none absolute inset-y-8 left-0 w-1 rounded-r-full" style={{ background: `linear-gradient(180deg, transparent, ${accent}, transparent)` }} />
-                    <div className="relative grid items-start gap-8 lg:grid-cols-[.72fr_1.28fr] lg:gap-14">
+                    <div className={`relative grid min-w-0 items-center gap-8 lg:gap-10 ${storyImage ? "lg:grid-cols-[.62fr_1.1fr_.9fr]" : "lg:grid-cols-[.72fr_1.28fr]"}`}>
                       <div>
                         <p className="text-[10px] font-black uppercase tracking-[0.24em]" style={{ color: "var(--franchize-accent-main)" }}>{section.eyebrow || "О команде"} <span className="opacity-50">/ 01</span></p>
                         <p className="mt-5 max-w-sm text-3xl font-black leading-[1.02] tracking-[-0.045em] sm:text-4xl" style={{ color: "var(--franchize-text-primary)", textWrap: "balance" }}>{crew.header.brandName}</p>
@@ -392,10 +401,17 @@ export async function CrewPublicLanding({ params }: LandingPageProps) {
                         <h2 className="text-2xl font-black tracking-[-0.035em] sm:text-3xl lg:text-4xl" style={{ color: "var(--franchize-text-primary)", textWrap: "balance" }}>{sectionTitle(section, "Здесь начинается наша история")}</h2>
                         <p className="mt-5 whitespace-pre-line text-base leading-8 sm:text-lg" style={{ color: "var(--franchize-text-secondary)", textWrap: "pretty" }}>{section.subtitle || crew.description}</p>
                       </div>
+                      {storyImage && (
+                        <div className="relative mx-auto aspect-[4/3] w-full max-w-xl overflow-hidden rounded-[1.5rem] border shadow-[0_24px_70px_rgba(0,0,0,0.18)]" style={{ borderColor: "var(--franchize-border-soft)", background: "var(--franchize-bg-base)" }}>
+                          <PublicImage src={storyImage} alt={storyImageAlt} className="h-full w-full object-contain p-3 transition duration-700 hover:scale-[1.035] sm:p-5" />
+                          <div className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-transparent via-transparent to-white/[0.08]" />
+                        </div>
+                      )}
                     </div>
                   </div>
                 </section>
               );
+            }
             case "director":
             case "president":
               if (!profile?.name) return null;
@@ -452,11 +468,20 @@ export async function CrewPublicLanding({ params }: LandingPageProps) {
                   </div>
                 </section>
               );
-            case "process":
+            case "process": {
               if (!steps.length) return null;
+              const processImage = publicLocalImage(section, ["image", "imageUrl", "src"]);
+              const processImageAlt = publicText(asPublicRecord(section), ["imageAlt", "alt"], 180) || `${crew.header.brandName} — этапы работы`;
               return (
                 <section key={`process-${index}`} id="process" className="py-10 sm:py-16">
-                  <SectionHeading eyebrow={section.eyebrow || "Понятный путь"} title={sectionTitle(section, "Как всё устроено")} subtitle={section.subtitle} />
+                  <div className={`grid min-w-0 items-center gap-7 ${processImage ? "lg:grid-cols-[minmax(0,1fr)_minmax(18rem,.72fr)] lg:gap-12" : ""}`}>
+                    <SectionHeading eyebrow={section.eyebrow || "Понятный путь"} title={sectionTitle(section, "Как всё устроено")} subtitle={section.subtitle} />
+                    {processImage && (
+                      <div className="relative mx-auto aspect-[16/9] w-full max-w-2xl overflow-hidden rounded-[1.7rem] border shadow-[0_24px_65px_rgba(0,0,0,0.14)]" style={{ borderColor: "var(--franchize-border-soft)", background: "var(--franchize-bg-card)" }}>
+                        <PublicImage src={processImage} alt={processImageAlt} className="h-full w-full object-contain p-3 transition duration-700 hover:scale-[1.035] sm:p-5" />
+                      </div>
+                    )}
+                  </div>
                   <div className="relative mt-8 grid min-w-0 gap-3 sm:mt-9 sm:grid-cols-2 xl:grid-cols-4">
                     <div className="pointer-events-none absolute left-8 right-8 top-7 hidden h-px xl:block" style={{ background: "linear-gradient(90deg, var(--franchize-accent-main), var(--franchize-border-soft) 72%, transparent)" }} />
                     {steps.map((step, stepIndex) => (
@@ -471,11 +496,21 @@ export async function CrewPublicLanding({ params }: LandingPageProps) {
                   </div>
                 </section>
               );
-            case "capabilities":
+            }
+            case "capabilities": {
               if (!capabilities.length) return null;
+              const capabilityImage = publicLocalImage(section, ["image", "imageUrl", "src"]);
+              const capabilityImageAlt = publicText(asPublicRecord(section), ["imageAlt", "alt"], 180) || `${crew.header.brandName} — направления работы`;
               return (
                 <section key={`capabilities-${index}`} id="capabilities" className="py-10 sm:py-16">
-                  <SectionHeading eyebrow={section.eyebrow || "Что мы умеем"} title={sectionTitle(section, "Возможности команды")} subtitle={section.subtitle} />
+                  <div className={`grid min-w-0 items-center gap-7 ${capabilityImage ? "lg:grid-cols-[minmax(0,1fr)_minmax(18rem,.72fr)] lg:gap-12" : ""}`}>
+                    <SectionHeading eyebrow={section.eyebrow || "Что мы умеем"} title={sectionTitle(section, "Возможности команды")} subtitle={section.subtitle} />
+                    {capabilityImage && (
+                      <div className="relative mx-auto aspect-[16/9] w-full max-w-2xl overflow-hidden rounded-[1.7rem] border shadow-[0_24px_65px_rgba(0,0,0,0.14)]" style={{ borderColor: "var(--franchize-border-soft)", background: "var(--franchize-bg-card)" }}>
+                        <PublicImage src={capabilityImage} alt={capabilityImageAlt} className="h-full w-full object-contain p-3 transition duration-700 hover:scale-[1.035] sm:p-5" />
+                      </div>
+                    )}
+                  </div>
                   <div className="mt-8 grid min-w-0 gap-3 sm:mt-9 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
                     {capabilities.map((item, capabilityIndex) => (
                       <article key={`${item.title}-${capabilityIndex}`} className="group relative isolate overflow-hidden rounded-[1.6rem] border p-6 transition duration-500 hover:-translate-y-1 hover:shadow-[0_22px_55px_rgba(0,0,0,0.10)] sm:p-7" style={{ borderColor: "var(--franchize-border-soft)", background: "linear-gradient(145deg, var(--franchize-bg-card), color-mix(in srgb, var(--franchize-bg-card) 86%, var(--franchize-accent-main)))" }}>
@@ -491,6 +526,7 @@ export async function CrewPublicLanding({ params }: LandingPageProps) {
                   </div>
                 </section>
               );
+            }
             case "child-crews":
             case "faculties":
               if (!children.length) return null;

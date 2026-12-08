@@ -67,6 +67,28 @@ export function CrewFooter({ crew }: CrewFooterProps) {
             }]
           : [];
 
+  const seenFooterDestinations = new Set<string>();
+  const uniqueColumns = columns.map((column) => ({
+    ...column,
+    items: column.items.filter((item) => {
+      const href = item.href?.replaceAll("{slug}", crew.slug || "") || "";
+      const key = href || item.label || item.value || "";
+      if (!key || seenFooterDestinations.has(key)) return false;
+      seenFooterDestinations.add(key);
+      return true;
+    }),
+  }));
+  const footerColumnHrefs = new Set(
+    uniqueColumns.flatMap((column) => column.items
+      .map((item) => item.href?.replaceAll("{slug}", crew.slug || ""))
+      .filter((href): href is string => Boolean(href))),
+  );
+  const uniqueSocialLinks = socialLinks.filter((item, index, all) => {
+    const href = item.href.replaceAll("{slug}", crew.slug || "");
+    if (footerColumnHrefs.has(href)) return false;
+    return all.findIndex((candidate) => candidate.href.replaceAll("{slug}", crew.slug || "") === href) === index;
+  });
+
   return (
     <footer
       className="mt-8 overflow-hidden border-t border-[var(--footer-border)]"
@@ -79,7 +101,7 @@ export function CrewFooter({ crew }: CrewFooterProps) {
       }}
     >
       <div className="mx-auto grid w-full max-w-7xl gap-x-8 gap-y-6 px-4 py-6 md:grid-cols-3">
-        {columns.map((col, ci) => (
+        {uniqueColumns.map((col, ci) => (
           <section key={ci}>
             {col.title && (
               <h3 className="text-xl font-semibold leading-none text-[var(--footer-text)]">
@@ -155,13 +177,13 @@ export function CrewFooter({ crew }: CrewFooterProps) {
         ))}
 
         {/* Social links section — always shown if available */}
-        {socialLinks.length > 0 && (
+        {uniqueSocialLinks.length > 0 && (
           <section>
             <h3 className="text-xl font-semibold leading-none text-[var(--footer-text)]">
               {crew.slug === "reels-league" ? "Каналы команды" : "Онлайн-каналы экипажа"}
             </h3>
             <ul className="mt-3 grid gap-1 text-sm">
-              {socialLinks.map((item) => {
+              {uniqueSocialLinks.map((item) => {
                 const resolvedHref = item.href.includes("{slug}")
                   ? item.href.replaceAll("{slug}", crew.slug || "")
                   : item.href;
@@ -173,9 +195,7 @@ export function CrewFooter({ crew }: CrewFooterProps) {
                   <a
                     href={resolvedHref}
                     className="flex items-center gap-2 py-2 transition hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
-                    target="_blank"
-                    rel="noreferrer"
-                    aria-label={`${item.label} (откроется в новой вкладке)`}
+                    {...(/^https?:\/\//i.test(resolvedHref) ? { target: "_blank", rel: "noreferrer noopener", "aria-label": `${item.label} (откроется в новой вкладке)` } : {})}
                   >
                     <Send className="h-4 w-4 shrink-0" />
                     <span>{item.label}</span>

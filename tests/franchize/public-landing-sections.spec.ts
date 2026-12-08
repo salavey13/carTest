@@ -9,6 +9,8 @@ const read = (path: string) => readFileSync(join(repo, path), "utf8");
 
 describe("public crew landing section registry", () => {
   const page = read("app/franchize/[slug]/landing/CrewPublicLanding.tsx");
+  const headerMenu = read("app/franchize/modals/HeaderMenu.tsx");
+  const footer = read("app/franchize/components/CrewFooter.tsx");
   const runtime = read("app/franchize/actions-runtime.ts");
   const css = read("app/globals.css");
   const motion = read("components/landings/CrewLandingMotion.tsx");
@@ -26,6 +28,34 @@ describe("public crew landing section registry", () => {
     expect(page).toContain('publicSectionItems(section, ["items", "projects", "gallery"])');
     expect(page).toContain('publicSectionItems(section, ["items", "questions", "faq"])');
     expect(page).toContain('publicSectionItems(section, ["items", "reviews", "testimonials"])');
+  });
+
+  it("supports local editorial imagery in story, process and capability sections", () => {
+    expect(page).toContain("function publicLocalImage(section: LandingSection, keys: string[]): string");
+    expect(page).toContain('publicLocalImage(section, ["image", "imageUrl", "src"])');
+    expect(page).toContain("storyImageAlt");
+    expect(page).toContain("processImageAlt");
+    expect(page).toContain("capabilityImageAlt");
+    expect(page).toContain("lg:grid-cols-[.62fr_1.1fr_.9fr]");
+    expect(page).toContain("lg:grid-cols-[minmax(0,1fr)_minmax(18rem,.72fr)]");
+    expect(page).toContain("object-contain p-3 transition duration-700 hover:scale-[1.035]");
+  });
+
+  it("deduplicates footer social links against footer columns and avoids new-tab tel links", () => {
+    expect(footer).toContain("const uniqueColumns = columns.map");
+    expect(footer).toContain("const footerColumnHrefs = new Set(");
+    expect(footer).toContain("const uniqueSocialLinks = socialLinks.filter");
+    expect(footer).toContain("footerColumnHrefs.has(href)");
+    expect(footer).toContain('target: "_blank", rel: "noreferrer noopener"');
+    expect(footer).not.toContain('target="_blank"\n                    rel="noreferrer"');
+  });
+
+  it("routes landing-only menu anchors from the catalogue to the public landing", () => {
+    expect(headerMenu).toContain('document.getElementById(internalHref.slice(1))');
+    expect(headerMenu).toContain('crew.publicLanding?.sections?.length');
+    expect(headerMenu).toContain('crew.slug === "technoliga"');
+    expect(headerMenu).toContain('`/franchize/${crew.slug}/landing`');
+    expect(headerMenu).toContain('router.push(`${landingPath}${internalHref}`)');
   });
 
   it("does not turn absent section configuration into an explicitly empty configuration", () => {
@@ -96,6 +126,10 @@ describe("public crew landing section registry", () => {
     const catalogUtils = read("app/franchize/lib/catalog-utils.ts");
     const aboutPage = read("app/franchize/[slug]/about/page.tsx");
 
+    expect(seed).toContain('"variant":"cinematic"');
+    expect(seed).toContain('"/images/technoliga/friction-surface-study.svg"');
+    expect(seed).toContain('"backgroundImageAlt":"Техническая иллюстрация ГТМ-технологии для двигателя и трансмиссии"');
+    expect(seed).toContain('"/images/technoliga/diagnostics-report.svg"');
     expect(seed).toContain("technoliga-svc-engine");
     expect(seed).toContain("technoliga-svc-transmission");
     expect(hydration).toContain("'service'");
