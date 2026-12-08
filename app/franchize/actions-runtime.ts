@@ -1241,8 +1241,10 @@ export async function getFranchizeBySlug(slug: string): Promise<FranchizeBySlugR
         (rulesType === "weekends_only" && !isWeekend);
 
       const fallbackStatus: "available" | "busy" = blockedByRules ? "busy" : "available";
-      const fallbackLabel =
-        manualStatus === "busy"
+      const isServiceItem = car.type === "service" || specs.service === true || specs.service === 1;
+      const fallbackLabel = isServiceItem
+        ? ""
+        : manualStatus === "busy"
           ? "Временно занят"
           : manualStatus === "unavailable"
             ? "Временно недоступен"
