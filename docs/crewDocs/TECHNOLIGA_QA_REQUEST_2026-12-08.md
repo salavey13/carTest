@@ -8,12 +8,13 @@
 
 ## Production URLs
 
-- Main public landing: https://v0-car-test.vercel.app/technoliga
+- Bespoke Technoliga landing: https://v0-car-test.vercel.app/technoliga
+- Generic crew landing (must use CrewPublicLanding): https://v0-car-test.vercel.app/franchize/technoliga/landing
 - Service catalogue: https://v0-car-test.vercel.app/franchize/technoliga
 - Dedicated contacts page: https://v0-car-test.vercel.app/franchize/technoliga/contacts
 - About page: https://v0-car-test.vercel.app/franchize/technoliga/about
 - Service cart / checkout: https://v0-car-test.vercel.app/franchize/technoliga/cart
-- Landing compatibility route: https://v0-car-test.vercel.app/franchize/technoliga/landing
+- Both landing URLs are intentional and distinct; neither should redirect to the other.
 
 If a route returns 404 or redirects unexpectedly, record the final URL and capture browser console/network evidence. Do not assume an unavailable route is intended to be hidden.
 
@@ -29,7 +30,10 @@ Repeat the visual pass in both light and dark themes. If the theme toggle is not
 
 ## Scope and scenarios
 
-### A. Landing: /technoliga
+### A. Bespoke landing: /technoliga
+
+This route must render the hand-authored Technoliga composition in app/technoliga/TechnoligaLanding.tsx. It is not the shared crew renderer.
+
 - Verify Technoliga logo is visually centered and not clipped.
 - Verify default global header/footer are absent where the standalone landing expects them; check for duplicated navigation/footer.
 - Inspect hero hierarchy, foreground engine illustration, background image, CTA contrast and wrapping.
@@ -39,6 +43,14 @@ Repeat the visual pass in both light and dark themes. If the theme toggle is not
 - Check image crops, object-fit, alt text, section transitions, hover/focus states, reduced-motion behavior and horizontal overflow.
 - Verify claims are presented as company-provided claims, not guaranteed outcomes. Conceptual illustrations must not be mistaken for technical drawings or measured results.
 - Check phone number and all CTA/contact destinations.
+
+### A2. Generic crew landing: /franchize/technoliga/landing
+
+- Confirm this route renders CrewPublicLanding with Technoliga crew metadata.
+- Confirm the standard crew header/footer and theme controls are present exactly once.
+- Confirm canonical and JSON-LD point to /franchize/technoliga/landing, not /technoliga.
+- Confirm section order, imagery, gallery, service cards and lead modal use the shared renderer.
+- Check light and dark themes independently.
 
 ### B. Catalogue: /franchize/technoliga
 - Confirm all four service entries appear: engine, transmission, complex treatment and consultation.
