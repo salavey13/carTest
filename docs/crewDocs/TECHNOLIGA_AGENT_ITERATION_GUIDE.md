@@ -68,7 +68,7 @@
 - изображения — локальные SVG/растровые assets; gallery cards use a large image-led 2-column layout on desktop;
 - one optional `rest-break` section can create a cinematic visual pause between text sections;
 - подпиши схемы как иллюстрации, а не фотографии реального оборудования или доказательство эффекта;
-- `public/images/technoliga/logo.svg` uses a tightly fitted viewBox so the emblem stays visually centered; don't restore a padded canvas.
+- `public/images/technoliga/logo.svg` is traced from the supplied original 1254×1254 logo artwork. It uses a transparent background, an even-odd compound path for the exact counters/cutouts, and a restrained burgundy gradient. Preserve this silhouette; do not redraw the monogram or add a white backdrop.
 
 ### Публичная заявка и checkout — разные потоки
 1. Landing callback отправляет имя, телефон, consent и объект `quiz` с `vehicle_make` + `vehicle_model`. Technoliga callback отклоняет заявку без согласия и без этих vehicle keys.
