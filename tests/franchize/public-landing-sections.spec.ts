@@ -109,6 +109,7 @@ describe("public crew landing section registry", () => {
 
     expect(seed).toContain('"variant":"cinematic"');
     expect(seed).toContain('"/images/technoliga/friction-surface-study.svg"');
+    expect(seed).toContain('"backgroundImageAlt":"Техническая иллюстрация ГТМ-технологии для двигателя и трансмиссии"');
     expect(seed).toContain('"/images/technoliga/diagnostics-report.svg"');
     expect(seed).toContain("technoliga-svc-engine");
     expect(seed).toContain("technoliga-svc-transmission");
