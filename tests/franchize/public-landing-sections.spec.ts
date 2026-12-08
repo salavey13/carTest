@@ -28,6 +28,10 @@ describe("public crew landing section registry", () => {
     expect(page).toContain('publicSectionItems(section, ["items", "projects", "gallery"])');
     expect(page).toContain('publicSectionItems(section, ["items", "questions", "faq"])');
     expect(page).toContain('publicSectionItems(section, ["items", "reviews", "testimonials"])');
+    expect(page).toContain('data-gallery-layout={projects.length >= 4 ? "editorial-bento" : "standard"}');
+    expect(page).toContain('const featured = projects.length >= 4 && projectIndex === 0;');
+    expect(page).toContain("sm:col-span-2 sm:min-h-[32rem] 2xl:min-h-[42rem]");
+    expect(page).toContain("motion-reduce:transform-none");
   });
 
   it("supports local editorial imagery in story, process and capability sections", () => {
