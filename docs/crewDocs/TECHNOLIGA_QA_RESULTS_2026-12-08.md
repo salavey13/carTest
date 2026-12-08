@@ -32,7 +32,7 @@
 | P1-2 | P1 | Footer social links did not resolve `{slug}` placeholders | **Patched in PR #1395:** footer social links now resolve the current crew slug |
 | P2-1 | P2 | Telegram auth error/loading toast appeared for regular browser visitors | **Patched in PR #1395:** auth toasts are gated on Telegram WebApp init data |
 | P2-2 | P2 | Service cards and detail modal claimed availability without a service schedule | **Patched in PR #1395:** service items no longer receive default availability labels or availability badges |
-| P2-3 | P2 | Four-card desktop catalogue appeared left-aligned with excessive empty space | Open: inspect catalogue carousel/grid sizing and centre the service-only presentation |
+| P2-3 | P2 | Four-card desktop catalogue appeared left-aligned with excessive empty space | **Patched in PR #1395:** short desktop carousels are centred when five or fewer cards fit; requires visual re-check |
 | P3-1 | P3 | Catalogue menu contains landing-only anchors | Open: route those menu actions to the landing section or provide meaningful catalogue-page targets |
 | P3-2 | P3 | Technoliga-specific service template missing; generic template was used | **Template added in PR #1395:** `docs/crewDocs/technoliga_SERVICE_DEAL_TEMPLATE.html`; uses the existing supported placeholder vocabulary and clearly identifies itself as a preliminary request, not a signed contract |
 | P3-3 | P3 | Two hero illustrations lacked alt text | Open: add concise descriptive alt text at both render sites |
@@ -58,7 +58,7 @@ PR #1395 addresses P1-1, P1-2, P2-1, P2-2 and P3-4, and adds the Technoliga serv
 
 ## Remaining follow-up
 
-1. Fix catalogue desktop alignment and landing-only catalogue anchors.
+1. Re-test the desktop catalogue alignment patch and fix landing-only catalogue anchors.
 2. Add alt text to the two hero illustrations.
 3. Deduplicate footer contacts and standardise targets.
 4. Decide whether the legacy route deserves a redirect.
