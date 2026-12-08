@@ -967,7 +967,7 @@ export default function Sly13LandingClient({ palette: p }: { palette: Palette })
                   style={{ background: p.accentMain, boxShadow: `0 0 8px ${p.accentMain}` }}
                   aria-hidden
                 />
-                salavey13 · разработчик цифровых продуктов
+                salavey13 · oneSitePlsBot · продуктовая студия
               </p>
             </Reveal>
 
@@ -1009,12 +1009,12 @@ export default function Sly13LandingClient({ palette: p }: { palette: Palette })
 
             <Reveal delay={0.35}>
               <p className="mx-auto mt-7 max-w-2xl text-balance text-base leading-relaxed sm:text-lg" style={{ color: p.textPrimary }}>
-                Я самостоятельно развиваю SLY13 — платформу, выросшую из реальных процессов
-                проката VIP BIKE. Здесь соединяются клиентская витрина, Telegram Mini App,
-                заявки, аренда, документы и внутренняя операционная логика. Я проектирую
-                сценарии, собираю интерфейсы, связываю API и базу данных, проверяю изменения
-                на живом продукте. ИИ ускоряет разработку, но продуктовые решения и контроль
-                результата — моя ответственность.
+                Я Павел. Создаю oneSitePlsBot — небольшую продуктовую мастерскую, где бизнес-процессы
+                превращаются в работающие сайты, каталоги, Telegram Mini Apps и внутренние инструменты.
+                SLY13 — один из главных полигонов этой работы: платформа выросла из реальных задач
+                проката и связала витрину, заявки, аренду, документы и операционную логику.
+                Я проектирую сценарии, структуру данных и интерфейсы, связываю сервисы и проверяю
+                результат на живых продуктах. ИИ ускоряет разработку, но не принимает решения вместо меня.
               </p>
             </Reveal>
 
@@ -1029,7 +1029,7 @@ export default function Sly13LandingClient({ palette: p }: { palette: Palette })
                     boxShadow: `0 0 24px ${p.accentMain}55, 0 0 64px ${p.accentMain}22`,
                   }}
                 >
-                  Подключить экипаж
+                  Выбрать формат работы
                   <ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
                 </Link>
                 <a
@@ -2233,31 +2233,57 @@ export default function Sly13LandingClient({ palette: p }: { palette: Palette })
               Две карточки ниже — кто строит и где это уже в бою (VIP BIKE).
               Без приватных цифр сезона. */}
           <section id="author" className="relative isolate scroll-mt-20 overflow-hidden">
-            <SlyGhostWord word="автор" />
+            <SlyGhostWord word="история" />
             <Reveal>
               <p className="font-jb text-[11px] font-bold uppercase tracking-[0.3em]" style={{ color: p.accentMain }}>
-                09 · автор
+                09 · обо мне
               </p>
               <p className="font-jb mt-3 text-[11px] font-bold uppercase tracking-[0.22em]" style={{ color: p.accentMain }}>
-                открыт к работе в команде · Нижний Новгород / удалённо
+                независимая продуктовая студия · Нижний Новгород / удалённо
               </p>
-              <h2 className="mt-3 max-w-3xl text-3xl font-black leading-tight tracking-tight sm:text-4xl">
-                Павел. Самоучка, который <span style={{ color: p.accentMain }}>строит работающие продукты.</span>
+              <h2 className="mt-3 max-w-4xl text-3xl font-black leading-tight tracking-tight sm:text-4xl">
+                Павел. 13 лет в разработке — и теперь <span style={{ color: p.accentMain }}>строю своё.</span>
               </h2>
               <p className="mt-4 max-w-3xl text-base leading-relaxed md:text-lg" style={{ color: p.textSecondary }}>
-                Я самостоятельно освоил веб-разработку и каждый день развиваю SLY13 — действующую
-                платформу для бизнеса по аренде техники. Сам проектирую пользовательские сценарии,
-                бизнес-логику и структуру данных, работаю с API и базой, проверяю результат.
-                ИИ ускоряет сборку и помогает исследовать незнакомый код, но решения и ответственность
-                за качество остаются на мне.
+                Я не пришёл в разработку вчера и не начал с промптов. За плечами — около тринадцати
+                лет инженерной работы: от C++ и Java до архитектуры, интеграций и систем, где
+                ошибка быстро становится чьей-то реальной проблемой. Этот опыт никуда не делся —
+                просто теперь я направляю его на собственные продукты и задачи бизнеса.
+              </p>
+              <p className="mt-4 max-w-3xl text-base leading-relaxed md:text-lg" style={{ color: p.textSecondary }}>
+                В какой-то момент мне стало интереснее не добавлять ещё один слой корпоративной
+                сложности, а доводить идею до инструмента, которым человек пользуется каждый день.
+                Так я прошёл через no-code и low-code к TypeScript, React и полноценной веб-разработке.
+                Сейчас развиваю SLY13 и oneSitePlsBot: собираю сайты, каталоги, Telegram Mini Apps,
+                внутренние панели и автоматизацию вокруг реальных процессов.
               </p>
               <p className="mt-4 max-w-3xl border-l-2 pl-5 text-base font-medium leading-relaxed" style={{ borderColor: p.accentMain, color: p.textPrimary }}>
-                Сейчас хочу присоединиться к команде, где смогу приносить пользу на реальных проектах,
-                перенимать инженерные практики и расти рядом с опытными разработчиками.
-                Готов начать с небольшого участка, разобраться в вашем стеке и подтвердить навыки
-                практическим тестовым заданием.
+                ИИ здесь — ускоритель, а не авторитет и не волшебная кнопка. Он помогает исследовать
+                незнакомый код, быстро проверять гипотезы и снимать рутину. Архитектуру, продуктовые
+                решения, проверку и ответственность за результат я оставляю за собой.
+              </p>
+              <p className="mt-4 max-w-3xl text-sm leading-relaxed" style={{ color: p.textSecondary }}>
+                Мой принцип простой: сначала понять, как на самом деле работает бизнес; потом
+                убрать лишние ручные действия; затем показать живой результат. Не обещаю магию —
+                показываю работающие сценарии, ограничения и следующий шаг.
               </p>
             </Reveal>
+
+            <div className="mt-8 grid gap-3 sm:grid-cols-3">
+              {[
+                { n: "01", title: "Инженерный фундамент", text: "C++ и Java, системное мышление, интеграции и ответственность за работающий код." },
+                { n: "02", title: "Поворот к продукту", text: "От no-code и low-code — к TypeScript, React и собственным цифровым продуктам." },
+                { n: "03", title: "Своя мастерская", text: "oneSitePlsBot · GitHub · Supabase · Vercel. Идея превращается в продукт, который можно открыть и проверить." },
+              ].map((step) => (
+                <Reveal key={step.n} delay={Number(step.n) * 0.04}>
+                  <article className="h-full rounded-2xl border p-5" style={{ background: p.bgCard, borderColor: p.borderSoft }}>
+                    <p className="font-jb text-[11px] font-bold tracking-[0.2em]" style={{ color: p.accentMain }}>{step.n} / STORY</p>
+                    <h3 className="mt-3 text-base font-black" style={{ color: p.textPrimary }}>{step.title}</h3>
+                    <p className="mt-2 text-sm leading-relaxed" style={{ color: p.textSecondary }}>{step.text}</p>
+                  </article>
+                </Reveal>
+              ))}
+            </div>
 
             {/* CASE STUDY · конкретный продукт вместо абстрактного списка навыков */}
             <div id="case-study" className="mt-14 scroll-mt-24 border-t pt-12" style={{ borderColor: p.borderSoft }}>
