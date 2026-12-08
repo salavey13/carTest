@@ -73,7 +73,7 @@ Repeat the visual pass in both light and dark themes. If the theme toggle is not
 
 The Technoliga landing has an explicit editorial section configuration. Separately, verify the new automatic section composition on these production samples (their catalogues represent distinct business profiles).
 
-**Release gate:** run this section only after PR #1393 is merged and its production deployment is READY. Until then, mark profile-classification checks as blocked; the currently live build still has the earlier price-only classifier.
+**Release gate — cleared:** PR #1393 (profile classification) and PR #1394 (callback delivery reliability) are merged into main and included in the READY production deployment for PR #1395, commit `7506a69bb520238a48df37876c0ee33590d11f54`. Profile-classification checks are now unblocked and should be executed. Callback reliability is deployed, but successful lead submission remains prohibited without an owner-approved test contact/procedure.
 
 - Rental: https://v0-car-test.vercel.app/franchize/motoprokat1/landing
 - Service-only: https://v0-car-test.vercel.app/franchize/moto-selection/landing
