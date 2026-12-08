@@ -967,7 +967,7 @@ export default function Sly13LandingClient({ palette: p }: { palette: Palette })
                   style={{ background: p.accentMain, boxShadow: `0 0 8px ${p.accentMain}` }}
                   aria-hidden
                 />
-                salavey13 · разработчик цифровых продуктов
+                salavey13 · oneSitePlsBot · продуктовая студия
               </p>
             </Reveal>
 
@@ -1009,12 +1009,12 @@ export default function Sly13LandingClient({ palette: p }: { palette: Palette })
 
             <Reveal delay={0.35}>
               <p className="mx-auto mt-7 max-w-2xl text-balance text-base leading-relaxed sm:text-lg" style={{ color: p.textPrimary }}>
-                Я самостоятельно развиваю SLY13 — платформу, выросшую из реальных процессов
-                проката VIP BIKE. Здесь соединяются клиентская витрина, Telegram Mini App,
-                заявки, аренда, документы и внутренняя операционная логика. Я проектирую
-                сценарии, собираю интерфейсы, связываю API и базу данных, проверяю изменения
-                на живом продукте. ИИ ускоряет разработку, но продуктовые решения и контроль
-                результата — моя ответственность.
+                Я Павел. Создаю oneSitePlsBot — небольшую продуктовую мастерскую, где бизнес-процессы
+                превращаются в работающие сайты, каталоги, Telegram Mini Apps и внутренние инструменты.
+                SLY13 — один из главных полигонов этой работы: платформа выросла из реальных задач
+                проката и связала витрину, заявки, аренду, документы и операционную логику.
+                Я проектирую сценарии, структуру данных и интерфейсы, связываю сервисы и проверяю
+                результат на живых продуктах. ИИ ускоряет разработку, но не принимает решения вместо меня.
               </p>
             </Reveal>
 
@@ -1029,7 +1029,7 @@ export default function Sly13LandingClient({ palette: p }: { palette: Palette })
                     boxShadow: `0 0 24px ${p.accentMain}55, 0 0 64px ${p.accentMain}22`,
                   }}
                 >
-                  Подключить экипаж
+                  Выбрать формат работы
                   <ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
                 </Link>
                 <a
