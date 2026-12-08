@@ -348,7 +348,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     return () => {
       if (loadingTimer) clearTimeout(loadingTimer);
     };
-  }, [isTelegramLoading, isTelegramAuthenticating, telegramError, dbUser, appToast]);
+  }, [isTelegramLoading, isTelegramAuthenticating, telegramError, dbUser, appToast, pathname]);
 
   // ── FIX: Ensure isAdmin is always a callable function ──
   // The old `safeAuth` guard checked `typeof auth.isAdmin !== "function"`,
