@@ -289,11 +289,12 @@ export async function CrewPublicLanding({ params }: LandingPageProps) {
               const heroVisualAlt = publicText(asPublicRecord(section), ["heroImageAlt", "visualAlt"], 180) || crew.header.brandName;
               const rawHeroCtaHref = safeCardHref(publicText(asPublicRecord(section), ["primaryCtaHref"], 500));
               const heroCtaHref = rawHeroCtaHref.startsWith("/") && !rawHeroCtaHref.startsWith("//") && !rawHeroCtaHref.includes("..") ? rawHeroCtaHref : "";
+              const cinematicHero = section.variant === "cinematic";
               return (
-                <section key={`hero-${index}`} className="group relative isolate min-w-0 overflow-hidden rounded-[1.5rem] border px-4 py-8 shadow-[0_24px_90px_rgba(0,0,0,0.10)] sm:rounded-[2rem] sm:px-8 sm:py-12 lg:px-12 lg:py-16 2xl:px-16 2xl:py-24" style={{ borderColor: "var(--franchize-border-soft)", background: "linear-gradient(135deg, var(--franchize-bg-card) 0%, color-mix(in srgb, var(--franchize-bg-card) 88%, var(--franchize-accent-main)) 58%, var(--franchize-bg-base) 100%)" }}>
+                <section key={`hero-${index}`} className={`group relative isolate min-w-0 overflow-hidden border px-4 py-10 shadow-[0_24px_90px_rgba(0,0,0,0.10)] sm:px-8 sm:py-14 lg:px-12 lg:py-16 2xl:px-16 2xl:py-24 ${cinematicHero ? "mx-[calc(50%-50vw)] min-h-[min(88svh,920px)] rounded-none border-x-0 border-y sm:flex sm:items-center sm:py-20 lg:py-24" : "rounded-[1.5rem] sm:rounded-[2rem]"}`} style={{ borderColor: "var(--franchize-border-soft)", background: "linear-gradient(135deg, var(--franchize-bg-card) 0%, color-mix(in srgb, var(--franchize-bg-card) 88%, var(--franchize-accent-main)) 58%, var(--franchize-bg-base) 100%)" }}>
                   {heroImage && <>
-                    <PublicImage src={heroImage} alt="" className="absolute inset-0 h-full w-full object-cover opacity-30 transition duration-700 group-hover:scale-[1.02]" />
-                    <div className="pointer-events-none absolute inset-0" style={{ background: "linear-gradient(90deg, var(--franchize-bg-card) 0%, color-mix(in srgb, var(--franchize-bg-card) 90%, transparent) 48%, color-mix(in srgb, var(--franchize-bg-base) 52%, transparent) 100%)" }} />
+                    <PublicImage src={heroImage} alt="" className={`absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-[1.02] ${cinematicHero ? "opacity-55" : "opacity-30"}`} />
+                    <div className="pointer-events-none absolute inset-0" style={{ background: cinematicHero ? "linear-gradient(90deg, var(--franchize-bg-base) 0%, color-mix(in srgb, var(--franchize-bg-base) 82%, transparent) 45%, color-mix(in srgb, var(--franchize-bg-base) 26%, transparent) 100%), linear-gradient(0deg, var(--franchize-bg-base), transparent 42%)" : "linear-gradient(90deg, var(--franchize-bg-card) 0%, color-mix(in srgb, var(--franchize-bg-card) 90%, transparent) 48%, color-mix(in srgb, var(--franchize-bg-base) 52%, transparent) 100%)" }} />
                   </>}
                   <div className="pointer-events-none absolute inset-0 opacity-[0.22]" style={{ backgroundImage: "linear-gradient(to right, var(--franchize-border-soft) 1px, transparent 1px), linear-gradient(to bottom, var(--franchize-border-soft) 1px, transparent 1px)", backgroundSize: "42px 42px", maskImage: "linear-gradient(115deg, black, transparent 78%)" }} />
                   <div className="pointer-events-none absolute -right-24 -top-28 h-96 w-96 rounded-full opacity-25 blur-[90px] transition duration-700 group-hover:opacity-40" style={{ background: accent }} />
@@ -372,7 +373,7 @@ export async function CrewPublicLanding({ params }: LandingPageProps) {
                   textPrimary="var(--franchize-text-primary, #171717)"
                   textSecondary="var(--franchize-text-secondary, #525252)"
                   imageOpacity={Number(section.opacity) > 0 && Number(section.opacity) <= 1 ? Number(section.opacity) : 0.88}
-                  className="my-5 rounded-[2rem] border shadow-[0_28px_90px_rgba(0,0,0,0.12)]"
+                  className="mx-[calc(50%-50vw)] my-8 min-h-[100svh] rounded-none border-x-0 border-y shadow-none sm:my-12"
                 />
               );
             }
