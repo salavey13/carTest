@@ -14,6 +14,18 @@ describe("salavey13 · developer portfolio case study", () => {
     expect(page).toContain('id="case-study"');
   });
 
+  it("positions Pavel as an experienced independent product builder, not a job applicant", () => {
+    expect(page).toContain("13 лет в разработке");
+    expect(page).toContain("oneSitePlsBot");
+    expect(page).toContain("Архитектуру, продуктовые решения, проверку и ответственность");
+    expect(page).not.toContain("Самоучка, который");
+    expect(page).not.toContain("хочу присоединиться к команде");
+    expect(page).not.toContain("практическим тестовым заданием");
+    expect(page).toContain("Инженерный фундамент");
+    expect(page).toContain("Поворот к продукту");
+    expect(page).toContain("Своя мастерская");
+  });
+
   it("shows a clearly labeled real-business case, not fabricated product screenshots", () => {
     expect(page).toContain("case file / 001");
     expect(page).toContain("реальный бизнес-контекст");
