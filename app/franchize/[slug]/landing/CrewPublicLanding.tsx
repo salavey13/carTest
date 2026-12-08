@@ -573,15 +573,19 @@ export async function CrewPublicLanding({ params }: LandingPageProps) {
               return (
                 <section key={`portfolio-${index}`} id="portfolio" className="py-14 sm:py-20">
                   <SectionHeading eyebrow={section.eyebrow || "Примеры работ"} title={sectionTitle(section, "Портфолио")} subtitle={section.subtitle} />
-                  <div className="mt-7 grid min-w-0 gap-4 sm:mt-9 sm:grid-cols-2 2xl:grid-cols-3">
+                  <div
+                    className="mt-7 grid min-w-0 gap-4 sm:mt-9 sm:grid-cols-2 2xl:grid-cols-3"
+                    data-gallery-layout={projects.length >= 4 ? "editorial-bento" : "standard"}
+                  >
                     {projects.map((project, projectIndex) => {
                       const title = publicText(project, ["title", "name"], 140);
                       const description = publicText(project, ["description", "text", "summary"], 500);
                       const image = safeCardHref(publicText(project, ["image", "imageUrl", "src"], 500));
                       const href = publicCardHref(project);
                       if (!title && !image) return null;
+                      const featured = projects.length >= 4 && projectIndex === 0;
                       const card = (
-                        <article className="group relative isolate h-full min-h-[22rem] overflow-hidden rounded-[1.8rem] border shadow-[0_24px_70px_rgba(0,0,0,0.12)] transition duration-500 hover:-translate-y-1 hover:shadow-[0_32px_90px_rgba(0,0,0,0.2)]" style={{ borderColor: "var(--franchize-border-soft)", background: "linear-gradient(145deg, var(--franchize-bg-card), var(--franchize-bg-base))" }}>
+                        <article className={`group relative isolate h-full min-h-[22rem] overflow-hidden rounded-[1.8rem] border shadow-[0_24px_70px_rgba(0,0,0,0.12)] transition duration-500 hover:-translate-y-1 hover:shadow-[0_32px_90px_rgba(0,0,0,0.2)] motion-reduce:transform-none ${featured ? "sm:col-span-2 sm:min-h-[32rem] 2xl:min-h-[42rem]" : ""}`} style={{ borderColor: "var(--franchize-border-soft)", background: "linear-gradient(145deg, var(--franchize-bg-card), var(--franchize-bg-base))" }}>
                           {image ? (
                             <div className="absolute inset-0 overflow-hidden" style={{ background: "radial-gradient(circle at 50% 38%, color-mix(in srgb, var(--franchize-accent-main) 20%, var(--franchize-bg-card)), var(--franchize-bg-base) 78%)" }}>
                               <PublicImage src={image} alt={title || crew.header.brandName} className="h-full w-full object-cover transition duration-700 group-hover:scale-[1.045]" />
@@ -589,7 +593,7 @@ export async function CrewPublicLanding({ params }: LandingPageProps) {
                               <div className="absolute inset-0 bg-gradient-to-tr from-transparent via-transparent to-white/[0.08]" />
                             </div>
                           ) : null}
-                          <div className="relative z-10 flex min-h-[22rem] flex-col justify-end p-6 sm:p-7">
+                          <div className={`relative z-10 flex min-h-[22rem] flex-col justify-end p-6 sm:p-7 ${featured ? "sm:min-h-[32rem] 2xl:min-h-[42rem] sm:p-9 lg:p-12" : ""}`}>
                             <span className="mb-4 inline-flex w-fit items-center gap-2 rounded-full border border-white/20 bg-black/35 px-3 py-1.5 text-[10px] font-black uppercase tracking-[0.2em] text-white backdrop-blur-md">НАПРАВЛЕНИЕ · {String(projectIndex + 1).padStart(2, "0")}</span>
                             {title && <h3 className="max-w-lg text-2xl font-black tracking-tight text-white sm:text-3xl">{title}</h3>}
                             {description && <p className="mt-3 max-w-xl text-sm leading-7 text-white/75">{description}</p>}
