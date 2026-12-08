@@ -2233,7 +2233,7 @@ export default function Sly13LandingClient({ palette: p }: { palette: Palette })
               Две карточки ниже — кто строит и где это уже в бою (VIP BIKE).
               Без приватных цифр сезона. */}
           <section id="author" className="relative isolate scroll-mt-20 overflow-hidden">
-            <SlyGhostWord word="история" />
+            <SlyGhostWord word="автор" />
             <Reveal>
               <p className="font-jb text-[11px] font-bold uppercase tracking-[0.3em]" style={{ color: p.accentMain }}>
                 09 · обо мне
