@@ -67,8 +67,19 @@ export function CrewFooter({ crew }: CrewFooterProps) {
             }]
           : [];
 
+  const seenFooterDestinations = new Set<string>();
+  const uniqueColumns = columns.map((column) => ({
+    ...column,
+    items: column.items.filter((item) => {
+      const href = item.href?.replaceAll("{slug}", crew.slug || "") || "";
+      const key = href || item.label || item.value || "";
+      if (!key || seenFooterDestinations.has(key)) return false;
+      seenFooterDestinations.add(key);
+      return true;
+    }),
+  }));
   const footerColumnHrefs = new Set(
-    columns.flatMap((column) => column.items
+    uniqueColumns.flatMap((column) => column.items
       .map((item) => item.href?.replaceAll("{slug}", crew.slug || ""))
       .filter((href): href is string => Boolean(href))),
   );
@@ -90,7 +101,7 @@ export function CrewFooter({ crew }: CrewFooterProps) {
       }}
     >
       <div className="mx-auto grid w-full max-w-7xl gap-x-8 gap-y-6 px-4 py-6 md:grid-cols-3">
-        {columns.map((col, ci) => (
+        {uniqueColumns.map((col, ci) => (
           <section key={ci}>
             {col.title && (
               <h3 className="text-xl font-semibold leading-none text-[var(--footer-text)]">
