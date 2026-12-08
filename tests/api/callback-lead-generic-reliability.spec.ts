@@ -242,6 +242,18 @@ describe("generic callback persistence and delivery reliability", () => {
     expect(footerId).not.toBe(landingId);
   });
 
+  it("keeps distinct vehicle enquiries from collapsing for the same phone and form", async () => {
+    await POST(request({ requestId: undefined, quiz: { vehicle_make: "Lada", vehicle_model: "Vesta" } }));
+    const firstVehicleId = String(mocks.intentUpserts[0]?.id || "");
+
+    await POST(request({ requestId: undefined, quiz: { vehicle_make: "Toyota", vehicle_model: "Camry" } }));
+    const secondVehicleId = String(mocks.intentUpserts[1]?.id || "");
+
+    expect(firstVehicleId).toMatch(/^[0-9a-f-]{36}$/i);
+    expect(secondVehicleId).toMatch(/^[0-9a-f-]{36}$/i);
+    expect(secondVehicleId).not.toBe(firstVehicleId);
+  });
+
   it("keeps one request ID across retries in the Technoliga landing modal", () => {
     const modal = readFileSync("app/franchize/components/CrewLeadModal.tsx", "utf8");
     expect(modal).toContain("const requestIdRef = useRef<string | null>(null)");
