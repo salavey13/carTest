@@ -94,4 +94,4 @@ The target is a shared engine capable of producing a page that feels bespoke whe
 - Add an editorial section-order/visual-profile editor to the crew admin, with safe preview before publish.
 - Provide a media inventory audit per crew: missing hero art, missing story/process imagery, repeated assets, weak alt text and broken paths.
 - Add per-section image focal point/crop settings for photographic assets; keep SVG technical diagrams on `object-contain`.
-- Consider a staggered gallery/bento variant after browser QA, rather than imposing one layout on all crews.
+- Implemented: galleries with four or more entries automatically use a responsive editorial bento lead card; shorter galleries retain the standard grid. The first item receives a wider/taller canvas, while mobile remains a single-column flow. The layout is content-count driven and requires no per-crew code branch.
