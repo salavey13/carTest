@@ -28,6 +28,17 @@ describe("public crew landing section registry", () => {
     expect(page).toContain('publicSectionItems(section, ["items", "reviews", "testimonials"])');
   });
 
+  it("supports local editorial imagery in story, process and capability sections", () => {
+    expect(page).toContain("function publicLocalImage(section: LandingSection, keys: string[]): string");
+    expect(page).toContain('publicLocalImage(section, ["image", "imageUrl", "src"])');
+    expect(page).toContain("storyImageAlt");
+    expect(page).toContain("processImageAlt");
+    expect(page).toContain("capabilityImageAlt");
+    expect(page).toContain("lg:grid-cols-[.62fr_1.1fr_.9fr]");
+    expect(page).toContain("lg:grid-cols-[minmax(0,1fr)_minmax(18rem,.72fr)]");
+    expect(page).toContain("object-contain p-3 transition duration-700 hover:scale-[1.035]");
+  });
+
   it("does not turn absent section configuration into an explicitly empty configuration", () => {
     expect(runtime).toContain("sections: sections?.map");
     expect(page).toContain("const sections = configured");
