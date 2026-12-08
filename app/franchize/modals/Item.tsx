@@ -1783,7 +1783,7 @@ export function ItemModal({
   // ── buildStartappLink — MUST be before early return (it's a hook) ──
   const buildStartappLink = useCallback(
     (flowType: "rental" | "sale"): string | null => {
-      if (!item) return null;
+      if (!item || !botUsername.trim()) return null;
       try {
         const state: StartappState = {
           type: flowType === "rental" ? "rental" : "sale",
@@ -2797,7 +2797,7 @@ export function ItemModal({
                 </button>
               ) : (
                 <a
-                  href={buildStartappLink("rental") || `https://t.me/${botUsername}/app`}
+                  href={buildStartappLink("rental") || (botUsername ? `https://t.me/${botUsername}/app` : `/franchize/${slug}/contacts`)}
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() => trackContinueInTgLead("rental")}
@@ -2828,7 +2828,7 @@ export function ItemModal({
                 </button>
               ) : (
                 <a
-                  href={buildStartappLink("sale") || `https://t.me/${botUsername}/app`}
+                  href={buildStartappLink("sale") || (botUsername ? `https://t.me/${botUsername}/app` : `/franchize/${slug}/contacts`)}
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() => trackContinueInTgLead("sale")}
@@ -2858,7 +2858,7 @@ export function ItemModal({
                 </button>
               ) : (
                 <a
-                  href={`https://t.me/${botUsername}/app`}
+                  href={botUsername ? `https://t.me/${botUsername}/app` : `/franchize/${slug}/contacts`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex items-center justify-center gap-1 rounded-xl border-2 border-[var(--item-accent,#d99a00)] bg-[var(--item-accent,#d99a00)] px-2.5 py-1.5 text-xs font-semibold uppercase tracking-[0.06em] text-[var(--item-accent-contrast,#16130a)] transition hover:brightness-110 active:scale-[0.99]"
