@@ -74,6 +74,7 @@ export default function CrewLeadModal({
   const dialogRef = useRef<HTMLDivElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const triggerRef = useRef<HTMLElement | null>(null);
+  const requestIdRef = useRef<string | null>(null);
 
   const close = useCallback(() => {
     if (phase === "sending") return;
@@ -90,6 +91,7 @@ export default function CrewLeadModal({
     setVehicleEngine("");
     setVehicleTransmission("");
     setVehicleSymptoms("");
+    requestIdRef.current = null;
   }, [phase]);
 
   // Триггер открытия: клик-делегация на [data-lead-modal-open] (RSC-кнопки).
@@ -170,10 +172,17 @@ export default function CrewLeadModal({
     }
     setPhase("sending");
     try {
+      const requestId = requestIdRef.current ?? (
+        typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+          ? crypto.randomUUID()
+          : null
+      );
+      if (requestId) requestIdRef.current = requestId;
       const resp = await fetch("/api/franchize/callback-lead", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          ...(requestId ? { requestId } : {}),
           slug,
           name: user.trim(),
           phone: phone.trim(),
@@ -201,6 +210,7 @@ export default function CrewLeadModal({
         throw new Error(data.error || "Не удалось отправить заявку, попробуйте ещё раз");
       }
       setPhase("success");
+      requestIdRef.current = null;
       setUser("");
       setPhone("");
       setConsent(false);
