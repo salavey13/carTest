@@ -241,7 +241,7 @@ export async function CrewPublicLanding({ params }: LandingPageProps) {
   const ctaHref = safeCardHref(crew.cta.buttonHref);
   const ctaExternal = /^https:\/\//i.test(ctaHref);
   const siteUrl = resolveFranchizeSiteUrl();
-  const landingPath = resolvedSlug === "technoliga" ? "/technoliga" : `/franchize/${resolvedSlug}/landing`;
+  const landingPath = `/franchize/${resolvedSlug}/landing`;
   const canonical = `${siteUrl}${landingPath}`;
   const jsonLd = {
     "@context": "https://schema.org",
