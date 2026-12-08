@@ -17,7 +17,8 @@ describe("salavey13 · developer portfolio case study", () => {
   it("positions Pavel as an experienced independent product builder, not a job applicant", () => {
     expect(page).toContain("13 лет в разработке");
     expect(page).toContain("oneSitePlsBot");
-    expect(page).toContain("Архитектуру, продуктовые решения, проверку и ответственность");
+    expect(page).toContain("ИИ здесь — ускоритель");
+    expect(page).toContain("я оставляю за собой.");
     expect(page).not.toContain("Самоучка, который");
     expect(page).not.toContain("хочу присоединиться к команде");
     expect(page).not.toContain("практическим тестовым заданием");
