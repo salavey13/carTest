@@ -107,6 +107,9 @@ describe("public crew landing section registry", () => {
     const catalogUtils = read("app/franchize/lib/catalog-utils.ts");
     const aboutPage = read("app/franchize/[slug]/about/page.tsx");
 
+    expect(seed).toContain('"variant":"cinematic"');
+    expect(seed).toContain('"/images/technoliga/friction-surface-study.svg"');
+    expect(seed).toContain('"/images/technoliga/diagnostics-report.svg"');
     expect(seed).toContain("technoliga-svc-engine");
     expect(seed).toContain("technoliga-svc-transmission");
     expect(hydration).toContain("'service'");
