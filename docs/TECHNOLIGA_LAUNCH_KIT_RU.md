@@ -7,7 +7,7 @@
 - No separate `/technoliga/app` or `/technoliga/services` routes
 - Location: Нижний Новгород, Россия
 - Public phones supplied: 423-60-77; 8-920-033-6-333
-- Logo: `/images/technoliga/logo.svg` is a clean SVG reconstruction based on the user's cropped reference image; it is not an original vector supplied by the brand owner.
+- Logo: `/images/technoliga/logo.svg` is an accurate transparent SVG path reconstruction traced from the supplied 1254×1254 source image; it preserves the original monogram geometry and does not claim to be the brand owner's source file.
 
 ## Product positioning
 ООО «Технолига» — официальный дилер ГТМ-технологии в Нижнем Новгороде. The page explains the company's stated method for treating friction surfaces in engines and transmissions without disassembly, then invites the visitor to request an applicability assessment.
