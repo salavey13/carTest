@@ -1702,10 +1702,12 @@ export function CatalogClient({ crew, slug, items, mode = "rental", ctaPolicy }:
                             </div>
                           )}
                           {/* Availability dot on image top-right */}
+                          {!hasServicePrice(item) && (
                           <span className="absolute right-2 top-2 inline-flex items-center gap-1 rounded-full catalog-avail-pill px-2 py-0.5 text-[9px] font-semibold backdrop-blur-sm" style={{ color: rentalStrip.isAvailable ? "#4ade80" : "#f87171" }}>
                             <span className="inline-block h-1.5 w-1.5 rounded-full" style={{ backgroundColor: rentalStrip.isAvailable ? "#4ade80" : "#f87171" }} />
                             {rentalStrip.availabilityLabel}
                           </span>
+                          )}
                         </div>
 
                         {/* ── Info + CTA area ── */}
@@ -1870,10 +1872,12 @@ export function CatalogClient({ crew, slug, items, mode = "rental", ctaPolicy }:
                             </div>
                           )}
                           {/* Availability dot on image top-right */}
+                          {!hasServicePrice(item) && (
                           <span className="absolute right-2 top-2 inline-flex items-center gap-1 rounded-full catalog-avail-pill px-2 py-0.5 text-[9px] font-semibold backdrop-blur-sm" style={{ color: rentalStrip.isAvailable ? "#4ade80" : "#f87171" }}>
                             <span className="inline-block h-1.5 w-1.5 rounded-full" style={{ backgroundColor: rentalStrip.isAvailable ? "#4ade80" : "#f87171" }} />
                             {rentalStrip.availabilityLabel}
                           </span>
+                          )}
                         </div>
 
                         {/* ── Info + CTA area ── */}
