@@ -3,6 +3,7 @@
 import { X } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { createPortal } from "react-dom";
 import type { FranchizeCrewVM } from "../actions";
 import { toInternalHref } from "../lib/navigation";
@@ -30,6 +31,7 @@ const focusableSelector = [
 
 export function HeaderMenu({ crew, activePath, open, onOpenChange }: HeaderMenuProps) {
   const [mounted, setMounted] = useState(false);
+  const router = useRouter();
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
   const menuRef = useRef<HTMLDivElement | null>(null);
   const palette = useResolvedPalette(crew.theme);
@@ -191,8 +193,18 @@ export function HeaderMenu({ crew, activePath, open, onOpenChange }: HeaderMenuP
                   // For hash links, prevent default and scroll manually.
                   if (internalHref.startsWith("#")) {
                     e.preventDefault();
-                    const target = document.querySelector(internalHref);
-                    target?.scrollIntoView({ behavior: "smooth", block: "start" });
+                    const target = document.getElementById(internalHref.slice(1));
+                    if (target) {
+                      target.scrollIntoView({ behavior: "smooth", block: "start" });
+                    } else if (crew.publicLanding?.sections?.length) {
+                      // Landing-only anchors should still work from the catalogue.
+                      // Technoliga has a canonical standalone route; other crews
+                      // use the shared /landing route.
+                      const landingPath = crew.slug === "technoliga"
+                        ? "/technoliga"
+                        : `/franchize/${crew.slug}/landing`;
+                      router.push(`${landingPath}${internalHref}`);
+                    }
                   }
                   onOpenChange(false);
                 }}
