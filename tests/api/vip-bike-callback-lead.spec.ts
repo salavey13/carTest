@@ -25,11 +25,25 @@ const mocks = vi.hoisted(() => ({
     data: boolean | null;
     error: { message?: string } | null;
   },
+  notifyCalls: [] as Array<Record<string, unknown>>,
 }));
 
 vi.mock("@/lib/supabase-server", () => ({
   supabaseAdmin: { from: mocks.from, rpc: mocks.rpc },
 }));
+
+vi.mock("@/app/franchize/lib/new-lead-notify", async () => {
+  const actual = await vi.importActual<typeof import("@/app/franchize/lib/new-lead-notify")>(
+    "@/app/franchize/lib/new-lead-notify",
+  );
+  return {
+    ...actual,
+    notifyNewLead: vi.fn(async (input: Record<string, unknown>) => {
+      mocks.notifyCalls.push(input);
+      return { recipients: ["123456789"], sent: 1, failed: 0 };
+    }),
+  };
+});
 
 vi.mock("@/lib/rate-limit", () => ({
   enforceRateLimit: () => ({
@@ -48,6 +62,7 @@ vi.mock("@/lib/logger", () => ({
   },
 }));
 
+import { notifyNewLead } from "@/app/franchize/lib/new-lead-notify";
 import { POST as genericPOST } from "../../app/api/franchize/callback-lead/route";
 import { POST } from "../../app/api/franchize/vip-bike/callback-lead/route";
 
@@ -112,6 +127,7 @@ describe("VIP BIKE callback API", () => {
       error: null,
     };
     mocks.finalizeResult = { data: true, error: null };
+    mocks.notifyCalls.length = 0;
     process.env.SUPABASE_SERVICE_ROLE_KEY = "test-service-role";
     process.env.TELEGRAM_BOT_TOKEN = "test-bot-token";
     configureSupabase();
@@ -346,7 +362,17 @@ describe("VIP BIKE callback API", () => {
           return { upsert: vi.fn(async () => ({ error: null })) };
         }
         if (table === "franchize_intents") {
-          return { upsert: vi.fn(async () => ({ error: null })) };
+          const builder: any = {};
+          builder.select = () => builder;
+          builder.eq = () => builder;
+          builder.maybeSingle = async () => ({ data: null, error: null });
+          builder.upsert = () => ({
+            select: () => ({
+              maybeSingle: async () => ({ data: { id: "created" }, error: null }),
+            }),
+          });
+          builder.update = () => ({ eq: async () => ({ error: null }) });
+          return builder;
         }
         if (table === "crews") {
           const crewBuilder = {
@@ -380,7 +406,8 @@ describe("VIP BIKE callback API", () => {
 
       expect(response.status).toBe(200);
       await expect(response.json()).resolves.toMatchObject({ success: true });
-      expect(fetchMock).toHaveBeenCalledOnce();
+      expect(notifyNewLead).toHaveBeenCalledOnce();
+      expect(mocks.notifyCalls[0]).toMatchObject({ slug, name: "Иван", phone: "+79991234567" });
     },
   );
 });
