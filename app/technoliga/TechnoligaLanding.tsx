@@ -22,7 +22,7 @@ const gallery=[
 export default function TechnoligaLanding(){
  return <main className="min-h-screen overflow-hidden bg-[#f5f1ee] text-[#21191b] selection:bg-[#8B263E]/20">
   <header className="relative z-20 border-b border-[#8B263E]/15 bg-[#f5f1ee]/95 backdrop-blur"><div className="mx-auto flex max-w-[1440px] items-center justify-between gap-5 px-5 py-4 sm:px-8 lg:px-12">
-   <Link href="/franchize/technoliga/landing" className="flex min-w-0 items-center gap-3"><Image src="/images/technoliga/logo.svg" alt="Эмблема Технолига" width={54} height={54} priority className="h-12 w-12 sm:h-14 sm:w-14"/><span><b className="block text-sm font-black tracking-[.18em] text-[#8B263E] sm:text-base">ТЕХНОЛИГА</b><small className="text-[10px] font-semibold tracking-[.12em] text-[#76686b] sm:text-xs">ОФИЦИАЛЬНЫЙ ДИЛЕР ГТМ · НИЖНИЙ НОВГОРОД</small></span></Link>
+   <Link href="/technoliga" className="flex min-w-0 items-center gap-3"><Image src="/images/technoliga/logo.svg" alt="Эмблема Технолига" width={54} height={54} priority className="h-12 w-12 sm:h-14 sm:w-14"/><span><b className="block text-sm font-black tracking-[.18em] text-[#8B263E] sm:text-base">ТЕХНОЛИГА</b><small className="text-[10px] font-semibold tracking-[.12em] text-[#76686b] sm:text-xs">ОФИЦИАЛЬНЫЙ ДИЛЕР ГТМ · НИЖНИЙ НОВГОРОД</small></span></Link>
    <nav className="hidden items-center gap-7 text-sm font-semibold text-[#55474a] lg:flex"><a href="#technology">Технология</a><a href="#approach">Как работаем</a><a href="#gallery">Иллюстрации</a><Link href={CATALOG}>Услуги</Link></nav>
    <Link href={CONTACT} className="shrink-0 rounded-full bg-[#8B263E] px-4 py-3 text-xs font-bold text-white shadow-lg transition hover:-translate-y-0.5 sm:px-6 sm:text-sm">Обсудить автомобиль ↗</Link>
   </div></header>
