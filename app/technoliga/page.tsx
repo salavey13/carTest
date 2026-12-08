@@ -4,7 +4,7 @@ import { buildFranchizeSectionMetadata } from "../franchize/[slug]/metadata";
 
 export async function generateMetadata(): Promise<Metadata> {
   return buildFranchizeSectionMetadata("technoliga", {
-    sectionTitle: () => "Технолига — обработка двигателя и трансмиссии ГТМ | Нижний Новгород",
+    sectionTitle: () => "Обработка двигателя и трансмиссии ГТМ",
     sectionDescription: () =>
       "Официальный дилер ГТМ-технологии в Нижнем Новгороде. Обработка узлов трения двигателя и трансмиссии без разборки — после оценки применимости.",
     pathSuffix: "",
