@@ -385,7 +385,7 @@ export async function CrewPublicLanding({ params }: LandingPageProps) {
               const storyImageAlt = publicText(asPublicRecord(section), ["imageAlt", "alt"], 180) || `${crew.header.brandName} — визуальный образ компании`;
               return (
                 <section key={`story-${index}`} id="technology" className="py-10 sm:py-16">
-                  <div className="relative isolate overflow-hidden rounded-[2rem] border px-6 py-8 shadow-[0_24px_80px_rgba(0,0,0,0.07)] sm:px-10 sm:py-12 lg:px-14" style={{ borderColor: "var(--franchize-border-soft)", background: "linear-gradient(125deg, var(--franchize-bg-card), color-mix(in srgb, var(--franchize-bg-card) 82%, var(--franchize-accent-main))" }}>
+                  <div className="relative isolate overflow-hidden rounded-[2rem] border px-6 py-8 shadow-[0_24px_80px_rgba(0,0,0,0.07)] sm:px-10 sm:py-12 lg:px-14" style={{ borderColor: "var(--franchize-border-soft)", background: "linear-gradient(125deg, var(--franchize-bg-card), color-mix(in srgb, var(--franchize-bg-card) 82%, var(--franchize-accent-main)))" }}>
                     <div className="pointer-events-none absolute -right-20 -top-28 h-80 w-80 rounded-full opacity-15 blur-[90px]" style={{ background: accent }} />
                     <div className="pointer-events-none absolute inset-y-8 left-0 w-1 rounded-r-full" style={{ background: `linear-gradient(180deg, transparent, ${accent}, transparent)` }} />
                     <div className={`relative grid min-w-0 items-center gap-8 lg:gap-10 ${storyImage ? "lg:grid-cols-[.62fr_1.1fr_.9fr]" : "lg:grid-cols-[.72fr_1.28fr]"}`}>
