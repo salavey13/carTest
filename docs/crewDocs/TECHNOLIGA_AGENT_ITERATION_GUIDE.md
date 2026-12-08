@@ -2,7 +2,8 @@
 
 **Дата аудита:** 2026-12-07  
 **Crew slug:** `technoliga`  
-**Канонический публичный URL:** `/technoliga`  
+**Авторский лендинг:** `/technoliga`  
+**Универсальный публичный лендинг экипажа:** `/franchize/technoliga/landing`  
 **Каталог услуг:** `/franchize/technoliga`  
 **Регион:** Нижний Новгород, Россия
 
@@ -33,7 +34,9 @@
 
 | Область | Файл / маршрут | Назначение |
 |---|---|---|
-| Каноническая landing | `app/technoliga/page.tsx` → `CrewPublicLanding` | Отдельный URL бренда |
+| Авторский лендинг Технолиги | `app/technoliga/page.tsx` → `TechnoligaLanding` | Ручная композиция, отдельная визуальная история и собственные навигация/подвал |
+| Универсальный публичный лендинг | `app/franchize/[slug]/landing/page.tsx` → `CrewPublicLanding` | Общая data-driven витрина для всех экипажей, включая Technoliga |
+| Общий renderer | `app/franchize/[slug]/landing/CrewPublicLanding.tsx` | Единый набор секций, темизация, CTA, SEO/JSON-LD для публичной витрины экипажа |
 | Общий renderer | `app/franchize/[slug]/landing/CrewPublicLanding.tsx` | Секции hero/story/capabilities/process/services/gallery/FAQ/contacts/CTA |
 | Global shell | `components/layout/ClientLayout.tsx` | `/technoliga` must resolve to a standalone theme with global Header/Footer/BottomNav/StickyChat disabled |
 | Каталог | `app/franchize/[slug]/page.tsx` | Автоматический service-mode для service-only crew |
@@ -48,7 +51,12 @@
 | Tests | `tests/franchize/public-landing-sections.spec.ts`, `tests/franchize/order-draft.spec.ts` | Регрессии секций/каталога/форм |
 
 ### Как устроен публичный контент
-Секции landing берутся из `crew.metadata.franchize.landing.sections`. Не добавляй отдельную Technoliga-страницу, если задача решается настройкой поддерживаемой секции. Перед добавлением нового типа секции проверь renderer, sanitization, тесты и мобильный вид.
+
+- /technoliga — самостоятельная авторская композиция. Не подключать к ней CrewPublicLanding и не превращать в редирект.
+- /franchize/technoliga/landing — универсальная витрина Technoliga на CrewPublicLanding, как и для любого другого slug.
+- /franchize/[slug]/landing всегда остаётся общим маршрутом: без импорта TechnoligaLanding, без slug-specific redirect и без канонического URL на другой маршрут.
+
+Секции универсального landing берутся из crew.metadata.franchize.landing.sections. Не добавляй отдельную Technoliga-страницу, если задача решается настройкой поддерживаемой секции. Перед добавлением нового типа секции проверь renderer, sanitization, тесты и мобильный вид.
 
 Для hero:
 - `backgroundImage` — атмосферный фон;
