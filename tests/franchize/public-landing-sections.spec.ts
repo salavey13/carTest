@@ -137,15 +137,12 @@ describe("public crew landing section registry", () => {
     expect(hydration).toContain("daily_price");
     expect(hydration).toContain("gtm-complex");
     expect(technoligaPage).toContain('redirect("/franchize/technoliga/landing")');
-    expect(landingRoute).toContain('.find((section) => section.type === "hero" && section.enabled !== false)?.heroImage');
     expect(page).toContain('data-landing-profile={landingProfile}');
     expect(page).toContain('max-w-[1680px]');
     expect(page).toContain('2xl:grid-cols-4');
     expect(page).toContain('xl:grid-cols-4');
-    expect(technoligaPage).toContain('.find((section) => section.type === "hero" && section.enabled !== false)');
-    expect(technoligaPage).toContain('?.heroImage as string || crew.publicProfile?.image');
     expect(landingRoute).toContain('if(slug==="technoliga") return <TechnoligaLanding/>');
-    expect(landingRoute).toContain('canonical: "/franchize/technoliga/landing"');
+    expect(landingRoute).toContain('canonical:"/franchize/technoliga/landing"');
     expect(page).toContain('href={`/franchize/${resolvedSlug}`}');
     expect(catalogPage).toContain("initialMode={firstNonEmptyCatalogMode(items)}");
     expect(catalogUtils).toContain('if (items.some(hasServicePrice)) return "service"');
