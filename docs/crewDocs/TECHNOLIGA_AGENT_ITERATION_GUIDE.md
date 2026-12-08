@@ -37,7 +37,6 @@
 | Авторский лендинг Технолиги | `app/technoliga/page.tsx` → `TechnoligaLanding` | Ручная композиция, отдельная визуальная история и собственные навигация/подвал |
 | Универсальный публичный лендинг | `app/franchize/[slug]/landing/page.tsx` → `CrewPublicLanding` | Общая data-driven витрина для всех экипажей, включая Technoliga |
 | Общий renderer | `app/franchize/[slug]/landing/CrewPublicLanding.tsx` | Единый набор секций, темизация, CTA, SEO/JSON-LD для публичной витрины экипажа |
-| Общий renderer | `app/franchize/[slug]/landing/CrewPublicLanding.tsx` | Секции hero/story/capabilities/process/services/gallery/FAQ/contacts/CTA |
 | Global shell | `components/layout/ClientLayout.tsx` | `/technoliga` must resolve to a standalone theme with global Header/Footer/BottomNav/StickyChat disabled |
 | Каталог | `app/franchize/[slug]/page.tsx` | Автоматический service-mode для service-only crew |
 | Seed | `supabase/seeds/technoliga.sql` | Создание crew и начальных service rows |
@@ -56,7 +55,7 @@
 - /franchize/technoliga/landing — универсальная витрина Technoliga на CrewPublicLanding, как и для любого другого slug.
 - /franchize/[slug]/landing всегда остаётся общим маршрутом: без импорта TechnoligaLanding, без slug-specific redirect и без канонического URL на другой маршрут.
 
-Секции универсального landing берутся из crew.metadata.franchize.landing.sections. Не добавляй отдельную Technoliga-страницу, если задача решается настройкой поддерживаемой секции. Перед добавлением нового типа секции проверь renderer, sanitization, тесты и мобильный вид.
+Секции универсального landing берутся из crew.metadata.franchize.landing.sections. Для изменений generic renderer сначала проверь, можно ли выразить задачу настройкой существующей секции. Не добавляй Technoliga-only условия в общий renderer. Авторскую страницу /technoliga меняй только в отдельной композиции TechnoligaLanding. Перед добавлением нового типа секции проверь renderer, sanitization, тесты и мобильный вид.
 
 Для hero:
 - `backgroundImage` — атмосферный фон;
