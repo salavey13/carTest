@@ -183,9 +183,10 @@ export default function PartnerCrmPage() {
     } else {
       const next = result.data as CRMData;
       setData(next);
-      if (!keepSelection || !selectedId || !next.accounts.some((item) => item.id === selectedId)) {
-        setSelectedId(next.accounts[0]?.id || '');
-      }
+      setSelectedId((current) => {
+        if (keepSelection && current && next.accounts.some((item) => item.id === current)) return current;
+        return next.accounts[0]?.id || '';
+      });
     }
     setLoading(false);
   }, []);
