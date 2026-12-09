@@ -241,6 +241,7 @@ export default function PartnerCrmPage() {
   const stats = useMemo(() => ({
     prospects: accounts.filter((item) => item.account_type === 'prospect').length,
     ready: accounts.filter((item) => item.account_type === 'prospect' && item.stage === 'ready').length,
+    researched: accounts.filter((item) => item.account_type === 'prospect' && item.stage === 'researched').length,
     partners: accounts.filter((item) => item.stage === 'partner_active').length,
     followups: accounts.filter((item) => isOverdue(item.next_follow_up_at)).length,
     tasks: tasks.filter((item) => item.status === 'open').length,
@@ -391,7 +392,9 @@ export default function PartnerCrmPage() {
     const selectedName = selected?.name || 'не выбрана';
     const prompt = [
       'Продолжи итеративную разработку oneSitePlsBot Partner CRM в репозитории salavey13/carTest.',
-      'Сначала изучи актуальный main, открытые PR, Supabase-схему и этот экран /partner-crm — не предполагай, что прошлые статусы остались прежними.',
+      'Текущий рабочий PR — #1403, ветка feat/partner-crm-v1. Сначала изучи актуальный main, этот PR, Supabase-схему и экран /partner-crm; не предполагай, что прошлые статусы остались прежними.',
+      'Миграция 20261209031015_partner_crm_v1 уже применена к production Supabase. Не применяй её повторно и не создавай дубликат: сначала сверяй migration history и фактическую схему.',
+      'Vercel preview сейчас может быть заблокирован лимитом 100 deployments/day. Не объявляй маршрут проверенным/задеплоенным без реального deployment; используй GitHub CI и повтори preview smoke test после сброса квоты.',
       'Цель: довести партнёрскую CRM до удобного ежедневного инструмента для Павла и Djorudjov.',
       'Проверь UX на мобильном и desktop, доступы обоих партнёров, Telegram initData/cookie auth, RLS и серверную авторизацию.',
       'Проверь, что статусы меняются только при явной фиксации события, а подготовленный текст не считается отправленным.',
@@ -399,7 +402,7 @@ export default function PartnerCrmPage() {
       'Добавляй поиск, фильтры, follow-up, задачи, историю касаний и полезную аналитику только с проверяемыми данными.',
       'Проверь edge cases, типы, lint/build и реальные Supabase запросы; исправь найденное и продолжай до качественного результата.',
       'Текущий экран: /partner-crm. Выбранная карточка: ' + selectedName + '.',
-      'Сейчас: ' + stats.prospects + ' prospects, ' + stats.ready + ' готовы к контакту, ' + stats.partners + ' активных партнёра, ' + stats.followups + ' просроченных follow-up, ' + stats.tasks + ' открытых задач.',
+      'Сейчас: ' + stats.prospects + ' prospects (' + stats.ready + ' ready, ' + stats.researched + ' researched), ' + stats.partners + ' активных партнёра, ' + stats.followups + ' просроченных follow-up, ' + stats.tasks + ' открытых задач.',
       'Не делай массовых изменений RLS для существующих таблиц. Любое расширение доступа — только по точной модели полномочий.',
       'В конце обнови документацию CRM и оставь короткий отчёт: что изменено, что проверено, что ещё не подтверждено.',
     ].join('\n\n');
@@ -577,7 +580,7 @@ export default function PartnerCrmPage() {
                       <label className="text-xs text-zinc-400 sm:col-span-2">Заголовок *<input required value={activitySubject} onChange={(e) => setActivitySubject(e.target.value)} className="mt-1 w-full rounded-lg border border-white/10 bg-black/30 px-3 py-2.5 text-sm text-white" placeholder="Например: позвонили, ответил владелец" /></label>
                       <label className="text-xs text-zinc-400 sm:col-span-2">Результат / заметка<textarea value={activityBody} onChange={(e) => setActivityBody(e.target.value)} rows={3} className="mt-1 w-full rounded-lg border border-white/10 bg-black/30 px-3 py-2.5 text-sm text-white" placeholder="Что реально произошло? Что подтвердил собеседник?" /></label>
                       <label className="text-xs text-zinc-400">Результат контакта<input value={activityOutcome} onChange={(e) => setActivityOutcome(e.target.value)} className="mt-1 w-full rounded-lg border border-white/10 bg-black/30 px-3 py-2.5 text-sm text-white" placeholder="Ответил / не дозвонились / попросил..." /></label>
-                      <label className="text-xs text-zinc-400">Статус после события<select value={activityStage} onChange={(e) => setActivityStage(e.target.value as StageValue | '')} className="mt-1 w-full rounded-lg border border-white/10 bg-[#090d12] px-3 py-2.5 text-sm text-white"><option value="">Не менять статус</option>{STAGES.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
+                      <label className="text-xs text-zinc-400">Статус после события<select value={activityStage} onChange={(e) => setActivityStage(e.target.value as StageValue | '')} className="mt-1 w-full rounded-lg border border-white/10 bg-[#090d12] px-3 py-2.5 text-sm text-white"><option value="">Не менять статус</option>{STAGES.filter(([value]) => value !== 'researched' && value !== 'ready').map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
                       <label className="text-xs text-zinc-400 sm:col-span-2">Следующий контакт<input type="datetime-local" value={activityFollowUp} onChange={(e) => setActivityFollowUp(e.target.value)} className="mt-1 w-full rounded-lg border border-white/10 bg-black/30 px-3 py-2.5 text-sm text-white" /></label>
                     </div>
                     <p className="mt-3 text-[11px] text-zinc-500">«Контакт состоялся» выбирай только после реального исходящего/входящего звонка, письма, сообщения или встречи. Подготовленный текст не считается касанием.</p>
