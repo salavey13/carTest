@@ -67,6 +67,7 @@ type Task = {
   due_at?: string | null;
   assigned_to_user_id?: string | null;
 };
+type StageValue = (typeof STAGES)[number][0];
 type CRMData = {
   accounts: Account[];
   activities: ActivityItem[];
@@ -172,10 +173,13 @@ export default function PartnerCrmPage() {
   const [accountIndustry, setAccountIndustry] = useState('');
   const [accountContactName, setAccountContactName] = useState('');
   const [accountContactRole, setAccountContactRole] = useState('');
+  const [accountContactChannel, setAccountContactChannel] = useState('');
   const [accountCurrentState, setAccountCurrentState] = useState('');
   const [accountNotes, setAccountNotes] = useState('');
   const [accountSourceConfidence, setAccountSourceConfidence] = useState('D');
   const [accountSourceCheckedAt, setAccountSourceCheckedAt] = useState('');
+  const [accountNextAction, setAccountNextAction] = useState('');
+  const [accountNextFollowUp, setAccountNextFollowUp] = useState('');
   const [accountWebsite, setAccountWebsite] = useState('');
   const [accountPhone, setAccountPhone] = useState('');
   const [accountEmail, setAccountEmail] = useState('');
@@ -186,7 +190,7 @@ export default function PartnerCrmPage() {
   const [activitySubject, setActivitySubject] = useState('');
   const [activityBody, setActivityBody] = useState('');
   const [activityOutcome, setActivityOutcome] = useState('');
-  const [activityStage, setActivityStage] = useState('');
+  const [activityStage, setActivityStage] = useState<StageValue | ''>('');
   const [activityFollowUp, setActivityFollowUp] = useState('');
   const [taskTitle, setTaskTitle] = useState('');
   const [taskDue, setTaskDue] = useState('');
@@ -251,6 +255,7 @@ export default function PartnerCrmPage() {
     setAccountIndustry('');
     setAccountContactName('');
     setAccountContactRole('');
+    setAccountContactChannel('');
     setAccountWebsite('');
     setAccountPhone('');
     setAccountEmail('');
@@ -260,6 +265,8 @@ export default function PartnerCrmPage() {
     setAccountNotes('');
     setAccountSourceConfidence('D');
     setAccountSourceCheckedAt('');
+    setAccountNextAction('');
+    setAccountNextFollowUp('');
   }
 
   function startEditingAccount() {
@@ -272,6 +279,7 @@ export default function PartnerCrmPage() {
     setAccountIndustry(selected.industry || '');
     setAccountContactName(selected.contact_name || '');
     setAccountContactRole(selected.contact_role || '');
+    setAccountContactChannel(selected.contact_channel || '');
     setAccountWebsite(selected.website || '');
     setAccountPhone(selected.contact_phone || '');
     setAccountEmail(selected.contact_email || '');
@@ -281,6 +289,8 @@ export default function PartnerCrmPage() {
     setAccountNotes(selected.notes || '');
     setAccountSourceConfidence(selected.source_confidence || 'D');
     setAccountSourceCheckedAt(toDateTimeLocal(selected.source_checked_at));
+    setAccountNextAction(selected.next_action || '');
+    setAccountNextFollowUp(toDateTimeLocal(selected.next_follow_up_at));
     setShowNewAccount(true);
     setShowActivityForm(false);
     setShowTaskForm(false);
@@ -300,6 +310,7 @@ export default function PartnerCrmPage() {
       industry: accountIndustry,
       contact_name: accountContactName,
       contact_role: accountContactRole,
+      contact_channel: accountContactChannel,
       website: accountWebsite,
       contact_phone: accountPhone,
       contact_email: accountEmail,
@@ -309,7 +320,9 @@ export default function PartnerCrmPage() {
       hypothesis: accountHypothesis,
       current_state: accountCurrentState,
       notes: accountNotes,
-      stage: isEditing && selected ? selected.stage as never : 'researched',
+      next_action: accountNextAction,
+      next_follow_up_at: toIso(accountNextFollowUp),
+      stage: isEditing && selected ? selected.stage as StageValue : 'researched',
     }, getTelegramInitData() || undefined);
     setSaving(false);
     if (!result.success) return toast.error(result.error || 'Не удалось создать карточку');
@@ -335,7 +348,7 @@ export default function PartnerCrmPage() {
       subject: activitySubject,
       body: activityBody,
       outcome: activityOutcome,
-      stage_after: activityStage as never,
+      stage_after: activityStage,
       next_follow_up_at: toIso(activityFollowUp) || '',
     }, getTelegramInitData() || undefined);
     setSaving(false);
@@ -479,6 +492,7 @@ export default function PartnerCrmPage() {
               <label className="text-xs text-zinc-400">Ниша<input value={accountIndustry} onChange={(e) => setAccountIndustry(e.target.value)} className="mt-1 w-full rounded-xl border border-white/10 bg-black/30 px-3 py-2.5 text-sm text-white" placeholder="Например, мотопрокат" /></label>
               <label className="text-xs text-zinc-400">Контактное лицо<input value={accountContactName} onChange={(e) => setAccountContactName(e.target.value)} className="mt-1 w-full rounded-xl border border-white/10 bg-black/30 px-3 py-2.5 text-sm text-white" placeholder="Имя" /></label>
               <label className="text-xs text-zinc-400">Роль<input value={accountContactRole} onChange={(e) => setAccountContactRole(e.target.value)} className="mt-1 w-full rounded-xl border border-white/10 bg-black/30 px-3 py-2.5 text-sm text-white" placeholder="Владелец / управляющий" /></label>
+              <label className="text-xs text-zinc-400">Канал связи<input value={accountContactChannel} onChange={(e) => setAccountContactChannel(e.target.value)} className="mt-1 w-full rounded-xl border border-white/10 bg-black/30 px-3 py-2.5 text-sm text-white" placeholder="Звонок / email / форма" /></label>
               <label className="text-xs text-zinc-400">Официальный сайт<input value={accountWebsite} onChange={(e) => setAccountWebsite(e.target.value)} className="mt-1 w-full rounded-xl border border-white/10 bg-black/30 px-3 py-2.5 text-sm text-white" placeholder="https://" /></label>
               <label className="text-xs text-zinc-400">Телефон<input value={accountPhone} onChange={(e) => setAccountPhone(e.target.value)} className="mt-1 w-full rounded-xl border border-white/10 bg-black/30 px-3 py-2.5 text-sm text-white" placeholder="+7 ..." /></label>
               <label className="text-xs text-zinc-400">Email<input value={accountEmail} onChange={(e) => setAccountEmail(e.target.value)} className="mt-1 w-full rounded-xl border border-white/10 bg-black/30 px-3 py-2.5 text-sm text-white" placeholder="name@company.ru" /></label>
@@ -488,6 +502,8 @@ export default function PartnerCrmPage() {
               <label className="text-xs text-zinc-400 sm:col-span-2 lg:col-span-1">Гипотеза<input value={accountHypothesis} onChange={(e) => setAccountHypothesis(e.target.value)} className="mt-1 w-full rounded-xl border border-white/10 bg-black/30 px-3 py-2.5 text-sm text-white" placeholder="Что можно улучшить?" /></label>
               <label className="text-xs text-zinc-400 sm:col-span-2">Что уже известно<textarea value={accountCurrentState} onChange={(e) => setAccountCurrentState(e.target.value)} rows={2} className="mt-1 w-full rounded-xl border border-white/10 bg-black/30 px-3 py-2.5 text-sm text-white" placeholder="Факты из источников / разговора" /></label>
               <label className="text-xs text-zinc-400 sm:col-span-2">Заметки<textarea value={accountNotes} onChange={(e) => setAccountNotes(e.target.value)} rows={2} className="mt-1 w-full rounded-xl border border-white/10 bg-black/30 px-3 py-2.5 text-sm text-white" placeholder="Внутренние заметки" /></label>
+              <label className="text-xs text-zinc-400 sm:col-span-2">Следующее действие<input value={accountNextAction} onChange={(e) => setAccountNextAction(e.target.value)} className="mt-1 w-full rounded-xl border border-white/10 bg-black/30 px-3 py-2.5 text-sm text-white" placeholder="Например, проверить владельца и позвонить" /></label>
+              <label className="text-xs text-zinc-400 sm:col-span-2">Следующий контакт<input type="datetime-local" value={accountNextFollowUp} onChange={(e) => setAccountNextFollowUp(e.target.value)} className="mt-1 w-full rounded-xl border border-white/10 bg-black/30 px-3 py-2.5 text-sm text-white" /></label>
             </div>
             <div className="mt-4 flex justify-end"><button disabled={saving} className="inline-flex items-center gap-2 rounded-xl bg-lime-300 px-5 py-2.5 text-sm font-bold text-black disabled:opacity-50">{saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />} {editingAccountId ? 'Сохранить изменения' : 'Сохранить карточку'}</button></div>
           </form>
@@ -500,7 +516,7 @@ export default function PartnerCrmPage() {
               <div className="relative"><Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" /><input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Поиск по названию, городу, контакту…" className="w-full rounded-xl border border-white/10 bg-black/30 py-2.5 pl-9 pr-3 text-sm outline-none focus:border-lime-300/40" /></div>
               <div className="mt-2 grid grid-cols-2 gap-2">
                 <select value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)} className="min-w-0 rounded-lg border border-white/10 bg-[#090d12] px-2 py-2 text-xs text-zinc-300"><option value="all">Все типы</option><option value="prospect">Prospects</option><option value="partner">Партнёры</option><option value="client">Клиенты</option><option value="vendor">Поставщики</option></select>
-                <select value={stageFilter} onChange={(e) => setStageFilter(e.target.value)} className="min-w-0 rounded-lg border border-white/10 bg-[#090d12] px-2 py-2 text-xs text-zinc-300"><option value="all">Все статусы</option>{STAGES.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select>
+                <select value={stageFilter} onChange={(e) => setStageFilter(e.target.value)} className="min-w-0 rounded-lg border border-white/10 bg-[#090d12] px-2 py-2 text-xs text-zinc-300"><option value="all">Все статусы</option>{STAGES.filter(([value]) => value !== 'researched' && value !== 'ready').map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select>
               </div>
             </div>
             <div className="max-h-[720px] space-y-1 overflow-y-auto p-2">
@@ -561,7 +577,7 @@ export default function PartnerCrmPage() {
                       <label className="text-xs text-zinc-400 sm:col-span-2">Заголовок *<input required value={activitySubject} onChange={(e) => setActivitySubject(e.target.value)} className="mt-1 w-full rounded-lg border border-white/10 bg-black/30 px-3 py-2.5 text-sm text-white" placeholder="Например: позвонили, ответил владелец" /></label>
                       <label className="text-xs text-zinc-400 sm:col-span-2">Результат / заметка<textarea value={activityBody} onChange={(e) => setActivityBody(e.target.value)} rows={3} className="mt-1 w-full rounded-lg border border-white/10 bg-black/30 px-3 py-2.5 text-sm text-white" placeholder="Что реально произошло? Что подтвердил собеседник?" /></label>
                       <label className="text-xs text-zinc-400">Результат контакта<input value={activityOutcome} onChange={(e) => setActivityOutcome(e.target.value)} className="mt-1 w-full rounded-lg border border-white/10 bg-black/30 px-3 py-2.5 text-sm text-white" placeholder="Ответил / не дозвонились / попросил..." /></label>
-                      <label className="text-xs text-zinc-400">Статус после события<select value={activityStage} onChange={(e) => setActivityStage(e.target.value)} className="mt-1 w-full rounded-lg border border-white/10 bg-[#090d12] px-3 py-2.5 text-sm text-white"><option value="">Не менять статус</option>{STAGES.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
+                      <label className="text-xs text-zinc-400">Статус после события<select value={activityStage} onChange={(e) => setActivityStage(e.target.value as StageValue | '')} className="mt-1 w-full rounded-lg border border-white/10 bg-[#090d12] px-3 py-2.5 text-sm text-white"><option value="">Не менять статус</option>{STAGES.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
                       <label className="text-xs text-zinc-400 sm:col-span-2">Следующий контакт<input type="datetime-local" value={activityFollowUp} onChange={(e) => setActivityFollowUp(e.target.value)} className="mt-1 w-full rounded-lg border border-white/10 bg-black/30 px-3 py-2.5 text-sm text-white" /></label>
                     </div>
                     <p className="mt-3 text-[11px] text-zinc-500">«Контакт состоялся» выбирай только после реального исходящего/входящего звонка, письма, сообщения или встречи. Подготовленный текст не считается касанием.</p>
