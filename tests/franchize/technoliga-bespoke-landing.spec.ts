@@ -24,7 +24,8 @@ describe("Technoliga bespoke and generated landing routes", () => {
     expect(bespoke).toContain('id="technology"');
     expect(bespoke).toContain('href="/technoliga"');
     expect(bespoke).toContain('import CrewLeadModal from "../franchize/components/CrewLeadModal"');
-    expect(bespoke.match(/data-lead-modal-open/g)?.length).toBe(3);
+    expect(bespoke.match(/data-lead-modal-open/g)?.length).toBe(4);
+    expect(bespoke).not.toContain('href={CONTACT}');
     expect(bespoke).toContain('slug="technoliga"');
     expect(bespoke).toContain('landingPath="/technoliga"');
     expect(bespoke).toContain("</main>");
