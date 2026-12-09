@@ -1812,3 +1812,40 @@ path.mr-spot-popup {
     min-width: 0;
   }
 }
+
+
+/* Technoliga bespoke landing: keep editorial heading colors independent from
+   the app-wide theme foreground. Its surfaces are intentionally light except
+   for the marked burgundy/night sections. */
+[data-technoliga-landing] :is(h1,h2,h3,h4,h5,h6) {
+  color: #24151a !important;
+}
+[data-technoliga-landing] [data-tl-dark-surface] :is(h1,h2,h3,h4,h5,h6) {
+  color: #fff !important;
+}
+[data-technoliga-landing] {
+  color-scheme: light;
+}
+@media (max-width: 639px) {
+  [data-technoliga-landing] header > div {
+    gap: 0.5rem;
+    padding-top: 0.65rem;
+    padding-bottom: 0.65rem;
+  }
+  [data-technoliga-landing] header img {
+    width: 2.65rem;
+    height: 2.65rem;
+  }
+  [data-technoliga-landing] header button[data-lead-modal-open] {
+    padding: 0.65rem 0.85rem;
+    font-size: 0.68rem;
+    white-space: nowrap;
+  }
+}
+@media (min-width: 1600px) {
+  [data-technoliga-landing] > section > div,
+  [data-technoliga-landing] > header > div,
+  [data-technoliga-landing] > footer > div {
+    max-width: 1440px;
+  }
+}
