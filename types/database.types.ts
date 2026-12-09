@@ -2850,6 +2850,20 @@ export interface Database {
           vehicle_count: number
         }[]
       }
+      partner_crm_record_activity: {
+        Args: {
+          p_account_id: string
+          p_activity_type: string
+          p_direction: string
+          p_outcome: string | null
+          p_subject: string
+          p_body: string | null
+          p_next_follow_up_at: string | null
+          p_stage_after: string | null
+          p_actor_user_id: string
+        }
+        Returns: Json
+      }
       get_public_crew_details: {
         Args: {
           p_slug: string
