@@ -116,7 +116,8 @@ describe("iter29: migrations apply path is cloner-safe", () => {
     // 182 → 183: 20260929100000_crew_posts_metadata.sql (wall v7: metadata jsonb на crew_posts — серверный ledger рассылки «прошлым арендаторам», chat_id не хранятся)
     // 183 → 184: 20260929120000_storage_bikes_updated_at.sql (winter storage gap parity: BEFORE UPDATE trigger — updated_at живёт как у rentals)
     // 184 → 185: xxxx_update_crews_with_slug.sql (legacy crew slug bootstrap retained for clean installs)
-    expect(files.length).toBe(185);
+    // 185 → 186: 20261209031015_partner_crm_v1.sql (private partner CRM schema + seed)
+    expect(files.length).toBe(186);
     expect(files.every((f) => f.endsWith(".sql"))).toBe(true);
     expect(files.some((f) => /cron/i.test(f))).toBe(false);
     expect(files.some((f) => /NOTAPPLIED/i.test(f))).toBe(false);
