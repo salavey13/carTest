@@ -145,8 +145,8 @@ export async function POST(req: NextRequest) {
     // when the Mini App opens and can be captured. Never mint a fresh six-hour
     // actor cookie from stale or missing auth_date. Keep the trusted preview
     // bypass behavior isolated to its existing deployment-only guard.
-    if (result.isValid && !bypassValidation && !isTelegramInitDataFresh(initData)) {
-      logger.warn("[API_VALIDATE_POST_WARN] Valid Telegram signature rejected because auth_date is stale or missing.");
+    if (result.isValid && !isTelegramInitDataFresh(initData)) {
+      logger.warn("[API_VALIDATE_POST_WARN] Telegram initData rejected because auth_date is stale or missing (including trusted preview bypass).");
       return NextResponse.json(
         { isValid: false, error: "Telegram session expired. Reopen the Mini App and try again." },
         { status: 401 },
@@ -163,7 +163,7 @@ export async function POST(req: NextRequest) {
     // without user payload) — semantics unchanged, just fewer roundtrips.
     let dbUser: Database["public"]["Tables"]["users"]["Row"] | null = null;
     const validatedId = result.user?.id;
-    if (result.isValid && validatedId != null) {
+    if (result.isValid && validatedId != null && !bypassValidation) {
       const userId = String(validatedId);
       const username = result.user.username || null;
       const fullName = `${result.user.first_name || ""} ${result.user.last_name || ""}`.trim() || null;
@@ -196,6 +196,7 @@ export async function POST(req: NextRequest) {
     const userId = result.user?.id;
     const actorCookie =
       result.isValid &&
+      !bypassValidation &&
       (typeof userId === "number" || typeof userId === "string")
         ? createTelegramActorCookieValue(String(userId))
         : null;
