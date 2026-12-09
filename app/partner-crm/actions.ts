@@ -1,0 +1,285 @@
+'use server';
+
+import { supabaseAdmin } from '@/lib/supabase-server';
+import { resolveWallActor } from '@/app/franchize/lib/wall-access';
+
+const STAGES = [
+  'researched', 'ready', 'attempted', 'contacted', 'replied', 'qualified',
+  'meeting', 'proposal', 'won', 'lost', 'nurture', 'not_a_fit',
+  'do_not_contact', 'active_client', 'partner_active',
+] as const;
+const ACCOUNT_TYPES = ['prospect', 'partner', 'client', 'vendor'] as const;
+const PRIORITIES = ['low', 'medium', 'high'] as const;
+const ACTIVITY_TYPES = ['call', 'email', 'message', 'meeting', 'note'] as const;
+
+type Stage = typeof STAGES[number];
+type AccountType = typeof ACCOUNT_TYPES[number];
+type Priority = typeof PRIORITIES[number];
+type ActivityType = typeof ACTIVITY_TYPES[number];
+
+type AccountInput = {
+  id?: string;
+  name: string;
+  account_type?: AccountType;
+  stage?: Stage;
+  priority?: Priority;
+  industry?: string;
+  city?: string;
+  website?: string;
+  contact_name?: string;
+  contact_role?: string;
+  contact_phone?: string;
+  contact_email?: string;
+  contact_channel?: string;
+  source_url?: string;
+  current_state?: string;
+  hypothesis?: string;
+  notes?: string;
+  next_action?: string;
+  next_follow_up_at?: string | null;
+};
+
+type ActivityInput = {
+  account_id: string;
+  activity_type: ActivityType;
+  direction?: 'outbound' | 'inbound' | 'internal';
+  outcome?: string;
+  subject: string;
+  body?: string;
+  stage_after?: Stage | '';
+  next_follow_up_at?: string;
+};
+
+function clean(value: unknown, max = 4000): string | null {
+  if (typeof value !== 'string') return null;
+  const result = value.trim().slice(0, max);
+  return result || null;
+}
+
+function validDate(value?: string | null): string | null {
+  if (!value) return null;
+  const timestamp = Date.parse(value);
+  return Number.isFinite(timestamp) ? new Date(timestamp).toISOString() : null;
+}
+
+async function requirePartnerCrmMember(initData?: string) {
+  const actor = await resolveWallActor(initData);
+  if (!actor?.userId) return { error: 'Не удалось подтвердить Telegram-сессию.' as const };
+
+  const { data: member, error } = await supabaseAdmin
+    .from('partner_crm_members')
+    .select('user_id, member_role')
+    .eq('user_id', actor.userId)
+    .eq('is_active', true)
+    .maybeSingle();
+
+  if (error || !member) return { error: 'Нет доступа к партнёрской CRM.' as const };
+  return { actor, member };
+}
+
+export async function getPartnerCrmData(initData?: string) {
+  try {
+    const access = await requirePartnerCrmMember(initData);
+    if ('error' in access) return { success: false as const, error: access.error };
+
+    const [accountsResult, activitiesResult, tasksResult, membersResult] = await Promise.all([
+      supabaseAdmin.from('partner_crm_accounts').select('*').order('updated_at', { ascending: false }).limit(300),
+      supabaseAdmin.from('partner_crm_activities').select('*').order('occurred_at', { ascending: false }).limit(150),
+      supabaseAdmin.from('partner_crm_tasks').select('*').order('due_at', { ascending: true }).limit(150),
+      supabaseAdmin.from('partner_crm_members').select('user_id, member_role, is_active').eq('is_active', true),
+    ]);
+
+    const error = accountsResult.error || activitiesResult.error || tasksResult.error || membersResult.error;
+    if (error) throw error;
+
+    return {
+      success: true as const,
+      data: {
+        accounts: accountsResult.data ?? [],
+        activities: activitiesResult.data ?? [],
+        tasks: tasksResult.data ?? [],
+        members: membersResult.data ?? [],
+        viewer: { userId: access.actor.userId, role: access.member.member_role },
+      },
+    };
+  } catch (error) {
+    return { success: false as const, error: error instanceof Error ? error.message : 'Не удалось загрузить CRM.' };
+  }
+}
+
+export async function savePartnerCrmAccount(input: AccountInput, initData?: string) {
+  try {
+    const access = await requirePartnerCrmMember(initData);
+    if ('error' in access) return { success: false as const, error: access.error };
+    const name = clean(input?.name, 180);
+    if (!name) return { success: false as const, error: 'Укажите название компании или партнёра.' };
+
+    const accountType = ACCOUNT_TYPES.includes(input.account_type as AccountType) ? input.account_type! : 'prospect';
+    const stage = STAGES.includes(input.stage as Stage) ? input.stage! : 'researched';
+    const priority = PRIORITIES.includes(input.priority as Priority) ? input.priority! : 'medium';
+    const now = new Date().toISOString();
+    const payload = {
+      name,
+      account_type: accountType,
+      stage,
+      priority,
+      industry: clean(input.industry, 160),
+      city: clean(input.city, 120),
+      website: clean(input.website, 500),
+      contact_name: clean(input.contact_name, 180),
+      contact_role: clean(input.contact_role, 160),
+      contact_phone: clean(input.contact_phone, 80),
+      contact_email: clean(input.contact_email, 180),
+      contact_channel: clean(input.contact_channel, 120),
+      source_url: clean(input.source_url, 500),
+      current_state: clean(input.current_state, 3000),
+      hypothesis: clean(input.hypothesis, 3000),
+      notes: clean(input.notes, 5000),
+      next_action: clean(input.next_action, 1000),
+      next_follow_up_at: validDate(input.next_follow_up_at),
+      updated_by: access.actor.userId,
+      updated_at: now,
+    };
+
+    if (input.id) {
+      const { data, error } = await supabaseAdmin
+        .from('partner_crm_accounts')
+        .update(payload)
+        .eq('id', input.id)
+        .select('*')
+        .single();
+      if (error) throw error;
+      return { success: true as const, data };
+    }
+
+    const slugBase = name.toLowerCase()
+      .normalize('NFKD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '')
+      .slice(0, 48) || 'account';
+    const { data, error } = await supabaseAdmin
+      .from('partner_crm_accounts')
+      .insert({
+        ...payload,
+        slug: slugBase + '-' + crypto.randomUUID().slice(0, 8),
+        created_by: access.actor.userId,
+      })
+      .select('*')
+      .single();
+    if (error) throw error;
+    return { success: true as const, data };
+  } catch (error) {
+    return { success: false as const, error: error instanceof Error ? error.message : 'Не удалось сохранить карточку.' };
+  }
+}
+
+export async function addPartnerCrmActivity(input: ActivityInput, initData?: string) {
+  try {
+    const access = await requirePartnerCrmMember(initData);
+    if ('error' in access) return { success: false as const, error: access.error };
+    if (!input?.account_id || !clean(input.subject, 220)) {
+      return { success: false as const, error: 'Укажите компанию и заголовок события.' };
+    }
+    if (!ACTIVITY_TYPES.includes(input.activity_type as ActivityType)) {
+      return { success: false as const, error: 'Неизвестный тип активности.' };
+    }
+    if (input.stage_after && !STAGES.includes(input.stage_after)) {
+      return { success: false as const, error: 'Недопустимый статус.' };
+    }
+    if (input.stage_after === 'contacted' && !['call', 'email', 'message', 'meeting'].includes(input.activity_type)) {
+      return { success: false as const, error: 'Статус «Контакт состоялся» требует реального звонка, письма, сообщения или встречи.' };
+    }
+
+    const nextFollowUp = validDate(input.next_follow_up_at);
+    const { data, error } = await supabaseAdmin
+      .from('partner_crm_activities')
+      .insert({
+        account_id: input.account_id,
+        activity_type: input.activity_type,
+        direction: input.direction || 'internal',
+        outcome: clean(input.outcome, 160),
+        subject: clean(input.subject, 220)!,
+        body: clean(input.body, 5000),
+        next_follow_up_at: nextFollowUp,
+        stage_after: input.stage_after || null,
+        actor_user_id: access.actor.userId,
+      })
+      .select('*')
+      .single();
+    if (error) throw error;
+
+    const accountPatch: Record<string, unknown> = {
+      updated_by: access.actor.userId,
+      updated_at: new Date().toISOString(),
+    };
+    if (input.stage_after) accountPatch.stage = input.stage_after;
+    if (nextFollowUp) accountPatch.next_follow_up_at = nextFollowUp;
+    if (input.stage_after === 'contacted' || input.stage_after === 'replied') {
+      accountPatch.metadata = { last_verified_contact_at: new Date().toISOString() };
+    }
+    const { error: updateError } = await supabaseAdmin
+      .from('partner_crm_accounts')
+      .update(accountPatch)
+      .eq('id', input.account_id);
+    if (updateError) throw updateError;
+
+    return { success: true as const, data };
+  } catch (error) {
+    return { success: false as const, error: error instanceof Error ? error.message : 'Не удалось записать активность.' };
+  }
+}
+
+export async function createPartnerCrmTask(input: {
+  account_id: string;
+  title: string;
+  description?: string;
+  priority?: Priority;
+  due_at?: string;
+}, initData?: string) {
+  try {
+    const access = await requirePartnerCrmMember(initData);
+    if ('error' in access) return { success: false as const, error: access.error };
+    const title = clean(input?.title, 220);
+    if (!title || !input.account_id) return { success: false as const, error: 'Укажите компанию и задачу.' };
+    const priority = PRIORITIES.includes(input.priority as Priority) ? input.priority! : 'medium';
+    const { data, error } = await supabaseAdmin
+      .from('partner_crm_tasks')
+      .insert({
+        account_id: input.account_id,
+        title,
+        description: clean(input.description, 2000),
+        priority,
+        due_at: validDate(input.due_at),
+        assigned_to_user_id: access.actor.userId,
+        created_by: access.actor.userId,
+      })
+      .select('*')
+      .single();
+    if (error) throw error;
+    return { success: true as const, data };
+  } catch (error) {
+    return { success: false as const, error: error instanceof Error ? error.message : 'Не удалось создать задачу.' };
+  }
+}
+
+export async function setPartnerCrmTaskStatus(taskId: string, done: boolean, initData?: string) {
+  try {
+    const access = await requirePartnerCrmMember(initData);
+    if ('error' in access) return { success: false as const, error: access.error };
+    const { data, error } = await supabaseAdmin
+      .from('partner_crm_tasks')
+      .update({
+        status: done ? 'done' : 'open',
+        completed_at: done ? new Date().toISOString() : null,
+        updated_at: new Date().toISOString(),
+      })
+      .eq('id', taskId)
+      .select('*')
+      .single();
+    if (error) throw error;
+    return { success: true as const, data };
+  } catch (error) {
+    return { success: false as const, error: error instanceof Error ? error.message : 'Не удалось обновить задачу.' };
+  }
+}
