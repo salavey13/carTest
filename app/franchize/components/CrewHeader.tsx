@@ -45,6 +45,8 @@ interface CrewHeaderProps {
   sectionLinks?: FranchizeSectionLink[];
   items?: CatalogItemVM[];
   showRail?: boolean;
+  /** Keep public editorial landing navigation visible while scrolling. */
+  keepVisibleOnScroll?: boolean;
   conversionHomeHref?: string;
   conversionContactHref?: string;
 }
@@ -56,11 +58,13 @@ export function CrewHeader({
   sectionLinks = [],
   items,
   showRail = true,
+  keepVisibleOnScroll = false,
   conversionHomeHref,
   conversionContactHref,
 }: CrewHeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [isCompact, setIsCompact] = useState(false);
+  const shouldCollapseHeader = isCompact && !keepVisibleOnScroll;
   const pathname = usePathname();
   const { displayMode, setDisplayMode, isTransitioning } = useDisplayMode();
   const { isInTelegramContext } = useAppContext();
@@ -209,13 +213,13 @@ export function CrewHeader({
             gridTemplateColumns: "44px 1fr auto",
             alignItems: "center",
             gap: "0.75rem",
-            maxHeight: isCompact ? 0 : 112,
-            opacity: isCompact ? 0 : 1,
-            paddingBottom: isCompact ? 0 : "0.5rem",
-            transform: isCompact ? "scaleY(0.85) translateY(-6px)" : "scaleY(1) translateY(0)",
+            maxHeight: shouldCollapseHeader ? 0 : 112,
+            opacity: shouldCollapseHeader ? 0 : 1,
+            paddingBottom: shouldCollapseHeader ? 0 : "0.5rem",
+            transform: shouldCollapseHeader ? "scaleY(0.85) translateY(-6px)" : "scaleY(1) translateY(0)",
             transformOrigin: "top center",
             transition: "transform 0.35s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s ease, padding 0.3s ease, max-height 0.32s ease",
-            pointerEvents: isCompact ? "none" : "auto",
+            pointerEvents: shouldCollapseHeader ? "none" : "auto",
           }}
         >
           {isConversionHeader ? (
@@ -350,13 +354,13 @@ export function CrewHeader({
                   ? "var(--franchize-bg-base)"
                   : withAlpha(palette.bgBase, 0.8),
                 color: crew.theme.isAuto ? "var(--franchize-text-primary)" : palette.textPrimary,
-                pointerEvents: isCompact ? "none" : "auto",
+                pointerEvents: shouldCollapseHeader ? "none" : "auto",
               }}
             >
               <Send className="h-5 w-5" aria-hidden />
             </a>
           ) : (
-          <div className="flex items-center gap-2 justify-self-end relative z-[2] pointer-events-auto" style={{ pointerEvents: isCompact ? "none" : "auto" }}>
+          <div className="flex items-center gap-2 justify-self-end relative z-[2] pointer-events-auto" style={{ pointerEvents: shouldCollapseHeader ? "none" : "auto" }}>
             <CrewButtonErrorBoundary
               bgColor={crew.theme.isAuto ? "var(--franchize-bg-base)" : withAlpha(palette.bgBase, 0.8)}
               textColor={crew.theme.isAuto ? "var(--franchize-text-primary)" : palette.textPrimary}
