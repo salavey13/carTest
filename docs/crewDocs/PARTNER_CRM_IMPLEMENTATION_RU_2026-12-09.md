@@ -70,7 +70,7 @@
 - Карточка с подтверждённым контекстом, гипотезой, контактом, источником и следующим шагом.
 - История касаний и задачи с отметкой выполнения.
 - Добавление и редактирование карточек, включая тип, приоритет, контакты, гипотезу, источник, уровень уверенности и дату последней проверки.
-- Этап pipeline не редактируется через обычную форму карточки — только через запись события.
+- Этап pipeline не редактируется напрямую: `researched` → `ready` переводится только после заполнения даты проверки источника; остальные переходы выполняются через соответствующее событие.
 - Нижняя кнопка **More** копирует в clipboard готовый prompt для следующей итерации. Prompt содержит текущую сводку и просит сначала перепроверить main/PR/CRM, затем делать QA и улучшения.
 
 ## Известные ограничения v1
@@ -94,7 +94,8 @@
 - [ ] Logging a real outbound/inbound call/email/message/meeting may set contacted.
 - [ ] Saving an activity does not overwrite existing account metadata.
 - [ ] Follow-up and task completion survive refresh.
-- [ ] Account edits preserve pipeline stage and JSONB metadata.
+- [ ] Account edits preserve JSONB metadata and do not silently clear next action, follow-up or contact channel.
+- [ ] Source verification promotes only `researched` → `ready`; ordinary edits cannot spoof contacted/replied/won.
 - [ ] Source confidence and source-checked timestamp are editable.
 - [ ] More copies a complete continuation prompt on mobile and desktop.
 - [ ] Production route and server actions are smoke-tested after deployment.
