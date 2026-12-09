@@ -399,3 +399,31 @@ Djorudjov — полноценный партнёр по развитию/про
 ---
 
 **Ближайшая цель:** закрыть route architecture PR #1397, исправить единственный известный Vitest failure, синхронизировать документацию и только после этого продолжать визуальный цикл CrewPublicLanding.
+
+
+## Production QA round 2 — owner-supplied evidence (9 Dec follow-up)
+
+Source: `docs/crewDocs/TECHNOLIGA_QA_ROUND2_2026-12-08.md` and the owner-provided `QA_NOTES_ROUND2` excerpt. The report says all 9 round-one remediation items passed; the editorial visual layer passed its 10-point desktop/dark-theme review; two new P2s remain (light-theme illustration/secondary-copy contrast and motoprokat1 rental catalogue empty state). It also records no lead submissions, Telegram triggers, fake users, reservations or payments.
+
+### Important route interpretation
+
+The QA capture predates the route split now required by the owner. Therefore its `/technoliga` visual findings must not be treated as evidence for the current generic renderer route. New QA must capture separately:
+- `/technoliga` — authored `TechnoligaLanding`.
+- `/franchize/technoliga/landing` — shared `CrewPublicLanding`.
+
+### Round-two follow-up changes on this branch
+
+- Updated live `public.crews` logo references to the owner-uploaded transparent PNG at `https://inmctohsodgdohamhzag.supabase.co/storage/v1/object/public/carpix/technoliga-logo-transparent.png`: `logo_url`, `metadata.franchize.header.logoUrl`, `metadata.franchize.branding.logoUrl`, plus root `metadata.logoUrl`.
+- Updated both logo placements on the bespoke page to use that exact public Storage asset. Generic header/branding consume the crew metadata.
+- Corrected the editorial bento implementation: the featured span now belongs to the direct grid child (anchor/div), not the nested article. This resolves the latest Codex P2.
+- Fixed a brittle source test that expected exact JSX whitespace around the modal.
+- Light-theme contrast: rest-break now uses a neutral dark cinematic scrim and white/shadowed captions so light crew backgrounds do not wash out the lower artwork; shared process/capability secondary text is mixed toward primary text; bespoke Technoliga secondary copy is darker.
+- Added regression assertions for the bento grid, Storage logo, and light-theme contrast.
+
+### Open verification gates
+
+- Latest PR head at time of this update: `f79e1de41818b0651eacbf722cb688f6ddf3e015`.
+- CI run `48202881287` is in progress. Earlier Vitest failure was one brittle assertion in `technoliga-bespoke-landing.spec.ts` about whitespace between `</main>` and `<CrewLeadModal>`; that assertion has been replaced with two stable content assertions. The latest CI must pass before merge.
+- Codex review has been requested on the latest head; wait for a completed review and inspect findings.
+- Vercel deployments are still QUEUED for the branch. No new preview is READY, so visual re-QA of the latest source remains outstanding.
+- motoprokat1 data inspection found 10 `cars` rows of type `bike`, all with category and image but no daily price and no explicit `specs.rent` flag. The empty rental mode is therefore consistent with current `hasRentPrice` rules; do not invent rental prices or change production item flags without confirming the intended rental policy. Track as a separate data/product decision, not a landing visual fix.
