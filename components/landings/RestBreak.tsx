@@ -49,8 +49,6 @@ export function RestBreak({
   note,
   bg,
   accent,
-  textPrimary,
-  textSecondary,
   imageOpacity = 0.9,
   className,
   titleClass,
