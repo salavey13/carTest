@@ -441,3 +441,8 @@ The previous QA branch diverged from the route-refactor work. Its fixes are bein
 - Regression tests target `CrewPublicLanding.tsx`, not the route wrapper `page.tsx`.
 
 Acceptance checks: all changes must preserve bespoke `/technoliga`, generic `/franchize/[slug]/landing`, the Technoliga lead-intake flow, and the default catalogue header behavior.
+
+
+## Scope guard — 2026-12-09
+
+The personal-brand brief is a documentation deliverable only. Do not change the `/salavey13` application page, route, gallery or feature-tour behavior as part of shared crew landing work unless a separate, explicit task asks for it. Keep Djorudjov's promotion plan separate from Pavel's personal-brand copy; Djorudjov is a full partner, and `/leorus` is his page.
