@@ -194,6 +194,21 @@ export async function addPartnerCrmActivity(input: ActivityInput, initData?: str
     if (input.stage_after === 'contacted' && (!['call', 'email', 'message', 'meeting'].includes(input.activity_type) || !['outbound', 'inbound'].includes(input.direction || ''))) {
       return { success: false as const, error: 'Статус «Контакт состоялся» требует реального исходящего или входящего звонка, письма, сообщения или встречи.' };
     }
+    if (input.stage_after === 'attempted' && (!['call', 'email', 'message'].includes(input.activity_type) || input.direction !== 'outbound')) {
+      return { success: false as const, error: 'Статус «Попытка контакта» требует зафиксированной исходящей попытки.' };
+    }
+    if (input.stage_after === 'replied' && (!['call', 'email', 'message'].includes(input.activity_type) || input.direction !== 'inbound')) {
+      return { success: false as const, error: 'Статус «Ответил» требует зафиксированного входящего ответа.' };
+    }
+    if (input.stage_after === 'meeting' && input.activity_type !== 'meeting') {
+      return { success: false as const, error: 'Статус «Встреча» требует события типа «Встреча».' };
+    }
+    if (input.stage_after === 'proposal' && (!['email', 'message', 'meeting'].includes(input.activity_type) || input.direction !== 'outbound')) {
+      return { success: false as const, error: 'Статус «Предложение» требует зафиксированной отправки или презентации предложения.' };
+    }
+    if (input.stage_after === 'won' && !clean(input.outcome, 160) && !clean(input.body, 5000)) {
+      return { success: false as const, error: 'Для успешной сделки добавь подтверждённый результат или детали договорённости.' };
+    }
 
     const nextFollowUp = validDate(input.next_follow_up_at);
     const { data, error } = await supabaseAdmin
