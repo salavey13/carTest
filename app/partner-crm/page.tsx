@@ -1,6 +1,6 @@
 'use client';
 
-import { FormEvent, useCallback, useEffect, useMemo, useState } from 'react';
+import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Activity, ArrowUpRight, CalendarClock, Check, CheckCircle2,
   CircleAlert, Clipboard, Clock3, Filter, Handshake, Loader2,
@@ -162,6 +162,7 @@ export default function PartnerCrmPage() {
   const [activityTotal, setActivityTotal] = useState(0);
   const [activityHasMore, setActivityHasMore] = useState(false);
   const [activityLoading, setActivityLoading] = useState(false);
+  const activityRequestId = useRef(0);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [selectedId, setSelectedId] = useState('');
@@ -223,6 +224,7 @@ export default function PartnerCrmPage() {
   }, [appLoading, refresh]);
 
   useEffect(() => {
+    const requestId = ++activityRequestId.current;
     if (!selectedId || appLoading) {
       setActivities([]);
       setActivityOffset(0);
@@ -234,7 +236,7 @@ export default function PartnerCrmPage() {
     let cancelled = false;
     setActivityLoading(true);
     void getPartnerCrmActivities(selectedId, 0, getTelegramInitData() || undefined).then((result) => {
-      if (cancelled) return;
+      if (cancelled || requestId !== activityRequestId.current) return;
       if (!result.success) {
         setActivities([]);
         setActivityOffset(0);
@@ -248,7 +250,7 @@ export default function PartnerCrmPage() {
       setActivityTotal(result.data.total);
       setActivityHasMore(result.data.hasMore);
     }).finally(() => {
-      if (!cancelled) setActivityLoading(false);
+      if (!cancelled && requestId === activityRequestId.current) setActivityLoading(false);
     });
     return () => { cancelled = true; };
   }, [selectedId, appLoading]);
@@ -657,7 +659,10 @@ export default function PartnerCrmPage() {
                       {activityHasMore && <div className="pt-2 text-center"><button type="button" disabled={activityLoading} onClick={async () => {
                         if (!selectedId || activityLoading) return;
                         setActivityLoading(true);
-                        const result = await getPartnerCrmActivities(selectedId, activityOffset, getTelegramInitData() || undefined);
+                        const requestId = activityRequestId.current;
+                        const requestedAccountId = selectedId;
+                        const result = await getPartnerCrmActivities(requestedAccountId, activityOffset, getTelegramInitData() || undefined);
+                        if (requestId !== activityRequestId.current) return;
                         if (!result.success) toast.error(result.error || 'Не удалось загрузить историю');
                         else {
                           setActivities((current) => [...current, ...(result.data.items as ActivityItem[])]);
@@ -665,7 +670,7 @@ export default function PartnerCrmPage() {
                           setActivityTotal(result.data.total);
                           setActivityHasMore(result.data.hasMore);
                         }
-                        setActivityLoading(false);
+                        if (requestId === activityRequestId.current) setActivityLoading(false);
                       }} className="rounded-lg border border-white/10 px-4 py-2 text-xs text-zinc-300 hover:bg-white/5 disabled:opacity-50">{activityLoading ? 'Загружаем…' : 'Показать ещё'}</button></div>}
                     </div>
                   </div>
