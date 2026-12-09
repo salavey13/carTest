@@ -12,6 +12,8 @@ describe("Technoliga operations kit", () => {
     const guide = read("docs/crewDocs/TECHNOLIGA_AGENT_ITERATION_GUIDE.md");
     expect(guide).toContain("`/technoliga`");
     expect(guide).toContain("`/franchize/technoliga`");
+    expect(guide).toContain("`/franchize/technoliga/landing`");
+    expect(guide).toContain("Авторский лендинг Технолиги");
     expect(guide).toContain("Не выдавать за доказанный технический факт");
     expect(guide).toContain("P0 — до публичного масштабирования");
     expect(guide).toContain("Не запрашивать паспортные данные");

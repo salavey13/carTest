@@ -1,18 +1,19 @@
 import type { Metadata } from "next";
-import { CrewPublicLanding } from "../franchize/[slug]/landing/CrewPublicLanding";
+import TechnoligaLanding from "./TechnoligaLanding";
 import { buildFranchizeSectionMetadata } from "../franchize/[slug]/metadata";
 
 export async function generateMetadata(): Promise<Metadata> {
   return buildFranchizeSectionMetadata("technoliga", {
-    sectionTitle: ({ crew }) => crew.publicLanding?.sections?.find((section) => section.type === "hero" && section.enabled !== false)?.title || crew.header.brandName,
-    sectionDescription: ({ crew }) => crew.description || crew.header.tagline || `Публичная страница ${crew.header.brandName}.`,
+    sectionTitle: () => "Обработка двигателя и трансмиссии ГТМ",
+    sectionDescription: () =>
+      "Официальный дилер ГТМ-технологии в Нижнем Новгороде. Обработка узлов трения двигателя и трансмиссии без разборки — после оценки применимости.",
     pathSuffix: "",
     canonicalPath: "/technoliga",
-    image: ({ crew }) => crew.publicLanding?.sections?.find((section) => section.type === "hero" && section.enabled !== false)?.heroImage as string || crew.publicProfile?.image || crew.header.logoUrl || crew.logoUrl,
-    imageAlt: ({ crew }) => crew.publicLanding?.sections?.find((section) => section.type === "hero" && section.enabled !== false)?.heroImageAlt as string || (crew.publicProfile?.name ? `${crew.publicProfile.name} · ${crew.header.brandName}` : crew.header.brandName),
+    image: () => "/images/technoliga/gtm-hero.svg",
+    imageAlt: () => "Концептуальная иллюстрация двигателя и трансмиссии",
   });
 }
 
 export default function TechnoligaPage() {
-  return <CrewPublicLanding params={Promise.resolve({ slug: "technoliga" })} />;
+  return <TechnoligaLanding />;
 }

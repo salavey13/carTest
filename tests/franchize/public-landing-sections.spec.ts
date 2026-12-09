@@ -28,6 +28,10 @@ describe("public crew landing section registry", () => {
     expect(page).toContain('publicSectionItems(section, ["items", "projects", "gallery"])');
     expect(page).toContain('publicSectionItems(section, ["items", "questions", "faq"])');
     expect(page).toContain('publicSectionItems(section, ["items", "reviews", "testimonials"])');
+    expect(page).toContain('data-gallery-layout={projects.length >= 4 ? "editorial-bento" : "standard"}');
+    expect(page).toContain('const featured = projects.length >= 4 && projectIndex === 0;');
+    expect(page).toContain("sm:col-span-2 sm:min-h-[32rem] 2xl:min-h-[42rem]");
+    expect(page).toContain("motion-reduce:transform-none");
   });
 
   it("supports local editorial imagery in story, process and capability sections", () => {
@@ -99,7 +103,10 @@ describe("public crew landing section registry", () => {
     expect(motion).toContain("IntersectionObserver");
     expect(motion).toContain("prefers-reduced-motion");
     expect(restBreak).toContain("useReducedMotion");
-    expect(restBreak).toContain("color-mix(in srgb, ${bg} 12%, transparent)");
+    expect(restBreak).toContain("rgba(12, 8, 10, 0.82) 100%");
+    expect(restBreak).toContain('color: "#FFFFFF"');
+    expect(restBreak).toContain("rgba(255,255,255,0.86)");
+    expect(restBreak).not.toContain("color-mix(in srgb, ${bg} 12%, transparent)");
     expect(css).toContain(".crew-public-landing.landing-motion-ready > div > section[data-landing-reveal]");
     expect(css).toContain("@media (prefers-reduced-motion: reduce)");
     expect(page).toContain('const accent = "var(--franchize-accent-main, #7c3aed)"');
@@ -136,16 +143,19 @@ describe("public crew landing section registry", () => {
     expect(hydration).toContain("'Стоимость после оценки'");
     expect(hydration).toContain("daily_price");
     expect(hydration).toContain("gtm-complex");
-    expect(technoligaPage).toContain("CrewPublicLanding");
-    expect(landingRoute).toContain('.find((section) => section.type === "hero" && section.enabled !== false)?.heroImage');
+    expect(technoligaPage).toContain("TechnoligaLanding");
+    expect(technoligaPage).toContain('canonicalPath: "/technoliga"');
+    expect(technoligaPage).not.toContain("CrewPublicLanding");
     expect(page).toContain('data-landing-profile={landingProfile}');
     expect(page).toContain('max-w-[1680px]');
     expect(page).toContain('2xl:grid-cols-4');
     expect(page).toContain('xl:grid-cols-4');
-    expect(technoligaPage).toContain('.find((section) => section.type === "hero" && section.enabled !== false)');
-    expect(technoligaPage).toContain('?.heroImage as string || crew.publicProfile?.image');
-    expect(landingRoute).toContain('if (slug === "technoliga") redirect("/technoliga")');
-    expect(landingRoute).toContain('canonicalPath: slug === "technoliga" ? "/technoliga" : undefined');
+    expect(landingRoute).toContain('pathSuffix: "/landing"');
+    expect(landingRoute).toContain("return <CrewPublicLanding");
+    expect(landingRoute).not.toContain("TechnoligaLanding");
+    expect(landingRoute).not.toContain("redirect");
+    expect(landingRoute).not.toContain("canonicalPath:");
+    expect(page).toContain('const landingPath = `/franchize/${resolvedSlug}/landing`;');
     expect(page).toContain('href={`/franchize/${resolvedSlug}`}');
     expect(catalogPage).toContain("initialMode={firstNonEmptyCatalogMode(items)}");
     expect(catalogUtils).toContain('if (items.some(hasServicePrice)) return "service"');
@@ -168,5 +178,21 @@ describe("public crew landing section registry", () => {
     expect(reelsRoute).toContain('dynamic = "force-dynamic"');
     expect(aiFactoryRoute).toContain('redirectLegacyReelsRoute("reels-ai-factory")');
     expect(aiFactoryRoute).toContain('dynamic = "force-dynamic"');
+  });
+});
+
+
+describe("shared landing light-theme contrast safeguards", () => {
+  it("keeps rest-break artwork and captions legible independent of crew theme", () => {
+    const restBreak = read("components/landings/RestBreak.tsx");
+    expect(restBreak).toContain("rgba(12, 8, 10, 0.82) 100%");
+    expect(restBreak).toContain('color: "#FFFFFF"');
+    expect(restBreak).toContain("rgba(255,255,255,0.86)");
+    expect(restBreak).not.toContain("color-mix(in srgb, ${bg} 12%, transparent)");
+  });
+
+  it("strengthens process and capability secondary copy against primary text", () => {
+    const landing = read("app/franchize/[slug]/landing/CrewPublicLanding.tsx");
+    expect(landing.match(/color-mix\(in srgb, var\(--franchize-text-secondary\) 72%, var\(--franchize-text-primary\)\)/g)?.length).toBeGreaterThanOrEqual(2);
   });
 });

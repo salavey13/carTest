@@ -15,9 +15,13 @@ describe("Technoliga visual landing polish", () => {
     expect(layout).toContain('return THEME_CONFIG.technoliga;');
   });
 
-  it("centers the recovered emblem artwork inside its SVG viewBox", () => {
+  it("preserves the supplied monogram as a transparent, accurately traced SVG", () => {
     const logo = read("public/images/technoliga/logo.svg");
-    expect(logo).toContain('viewBox="0 0 162 162"');
+    expect(logo).toContain('viewBox="0 0 1254 1254"');
+    expect(logo).toContain('fill-rule="evenodd"');
+    expect(logo).toContain('linearGradient id="mark"');
+    expect(logo).toContain("M606,101");
+    expect(logo).not.toContain("#FFF8F5");
   });
 
   it("renders image-led two-column visual gallery cards", () => {

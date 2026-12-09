@@ -2,7 +2,8 @@
 
 **Дата аудита:** 2026-12-07  
 **Crew slug:** `technoliga`  
-**Канонический публичный URL:** `/technoliga`  
+**Авторский лендинг:** `/technoliga`  
+**Универсальный публичный лендинг экипажа:** `/franchize/technoliga/landing`  
 **Каталог услуг:** `/franchize/technoliga`  
 **Регион:** Нижний Новгород, Россия
 
@@ -33,8 +34,9 @@
 
 | Область | Файл / маршрут | Назначение |
 |---|---|---|
-| Каноническая landing | `app/technoliga/page.tsx` → `CrewPublicLanding` | Отдельный URL бренда |
-| Общий renderer | `app/franchize/[slug]/landing/CrewPublicLanding.tsx` | Секции hero/story/capabilities/process/services/gallery/FAQ/contacts/CTA |
+| Авторский лендинг Технолиги | `app/technoliga/page.tsx` → `TechnoligaLanding` | Ручная композиция, отдельная визуальная история и собственные навигация/подвал |
+| Универсальный публичный лендинг | `app/franchize/[slug]/landing/page.tsx` → `CrewPublicLanding` | Общая data-driven витрина для всех экипажей, включая Technoliga |
+| Общий renderer | `app/franchize/[slug]/landing/CrewPublicLanding.tsx` | Единый набор секций, темизация, CTA, SEO/JSON-LD для публичной витрины экипажа |
 | Global shell | `components/layout/ClientLayout.tsx` | `/technoliga` must resolve to a standalone theme with global Header/Footer/BottomNav/StickyChat disabled |
 | Каталог | `app/franchize/[slug]/page.tsx` | Автоматический service-mode для service-only crew |
 | Seed | `supabase/seeds/technoliga.sql` | Создание crew и начальных service rows |
@@ -48,7 +50,12 @@
 | Tests | `tests/franchize/public-landing-sections.spec.ts`, `tests/franchize/order-draft.spec.ts` | Регрессии секций/каталога/форм |
 
 ### Как устроен публичный контент
-Секции landing берутся из `crew.metadata.franchize.landing.sections`. Не добавляй отдельную Technoliga-страницу, если задача решается настройкой поддерживаемой секции. Перед добавлением нового типа секции проверь renderer, sanitization, тесты и мобильный вид.
+
+- /technoliga — самостоятельная авторская композиция. Не подключать к ней CrewPublicLanding и не превращать в редирект.
+- /franchize/technoliga/landing — универсальная витрина Technoliga на CrewPublicLanding, как и для любого другого slug.
+- /franchize/[slug]/landing всегда остаётся общим маршрутом: без импорта TechnoligaLanding, без slug-specific redirect и без канонического URL на другой маршрут.
+
+Секции универсального landing берутся из crew.metadata.franchize.landing.sections. Для изменений generic renderer сначала проверь, можно ли выразить задачу настройкой существующей секции. Не добавляй Technoliga-only условия в общий renderer. Авторскую страницу /technoliga меняй только в отдельной композиции TechnoligaLanding. Перед добавлением нового типа секции проверь renderer, sanitization, тесты и мобильный вид.
 
 Для hero:
 - `backgroundImage` — атмосферный фон;
@@ -61,7 +68,7 @@
 - изображения — локальные SVG/растровые assets; gallery cards use a large image-led 2-column layout on desktop;
 - one optional `rest-break` section can create a cinematic visual pause between text sections;
 - подпиши схемы как иллюстрации, а не фотографии реального оборудования или доказательство эффекта;
-- `public/images/technoliga/logo.svg` uses a tightly fitted viewBox so the emblem stays visually centered; don't restore a padded canvas.
+- `public/images/technoliga/logo.svg` is traced from the supplied original 1254×1254 logo artwork. It uses a transparent background, an even-odd compound path for the exact counters/cutouts, and a restrained burgundy gradient. Preserve this silhouette; do not redraw the monogram or add a white backdrop.
 
 ### Публичная заявка и checkout — разные потоки
 1. Landing callback отправляет имя, телефон, consent и объект `quiz` с `vehicle_make` + `vehicle_model`. Technoliga callback отклоняет заявку без согласия и без этих vehicle keys.

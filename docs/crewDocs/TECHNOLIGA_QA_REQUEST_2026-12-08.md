@@ -3,17 +3,18 @@
 **Requested by:** platform owner  
 **Target:** GLM QA agent  
 **Date:** 2026-12-08  
-**Environment:** production only  
+**Environment:** PR preview first; production only after merge and explicit release approval  
 **Crew ownership:** remains with the platform owner; do not edit ownership, membership, roles, or notification recipients.
 
 ## Production URLs
 
-- Main public landing: https://v0-car-test.vercel.app/technoliga
+- Bespoke Technoliga landing: https://v0-car-test.vercel.app/technoliga
+- Generic crew landing (must use CrewPublicLanding): https://v0-car-test.vercel.app/franchize/technoliga/landing
 - Service catalogue: https://v0-car-test.vercel.app/franchize/technoliga
 - Dedicated contacts page: https://v0-car-test.vercel.app/franchize/technoliga/contacts
 - About page: https://v0-car-test.vercel.app/franchize/technoliga/about
 - Service cart / checkout: https://v0-car-test.vercel.app/franchize/technoliga/cart
-- Landing compatibility route: https://v0-car-test.vercel.app/franchize/technoliga/landing
+- Both landing URLs are intentional and distinct; neither should redirect to the other.
 
 If a route returns 404 or redirects unexpectedly, record the final URL and capture browser console/network evidence. Do not assume an unavailable route is intended to be hidden.
 
@@ -25,20 +26,31 @@ Run primary pages at:
 - Desktop: 1440×900
 - Wide desktop: 1920×1080 and 2560×1440 (check max-width, whitespace balance and image scale)
 
-Repeat the visual pass in both light and dark themes. If the theme toggle is not exposed on a route, record how the theme was set and do not infer a successful theme test from OS preference alone.
+For generic crew landings and crew pages, repeat the visual pass in both light and dark themes. The bespoke /technoliga page intentionally uses its fixed brand palette; verify that palette and contrast rather than expecting a theme toggle there. If a theme toggle is not exposed on a generic route, record how the theme was set and do not infer a successful theme test from OS preference alone.
 
 ## Scope and scenarios
 
-### A. Landing: /technoliga
+### A. Bespoke landing: /technoliga
+
+This route must render the hand-authored Technoliga composition in app/technoliga/TechnoligaLanding.tsx. It is not the shared crew renderer.
+
 - Verify Technoliga logo is visually centered and not clipped.
 - Verify default global header/footer are absent where the standalone landing expects them; check for duplicated navigation/footer.
 - Inspect hero hierarchy, foreground engine illustration, background image, CTA contrast and wrapping.
 - Confirm the main CTA opens the intended lead modal; check focus, close, Escape, validation, keyboard behavior and mobile viewport/keyboard handling.
-- Check section order and spacing: technology/story, rest-break illustration, capabilities, process, services, FAQ, contacts, CTA and gallery.
-- Confirm gallery has seven distinct items and images load without broken placeholders.
+- Check the bespoke page's actual sequence and spacing: hero, technology explanation, capabilities, four-step process, three conceptual gallery illustrations, closing CTA and custom footer. Do not expect generic crew sections such as services, FAQ or the seven-item metadata gallery on this route.
+- Confirm the bespoke gallery has three distinct conceptual illustrations and all images load without broken placeholders.
 - Check image crops, object-fit, alt text, section transitions, hover/focus states, reduced-motion behavior and horizontal overflow.
 - Verify claims are presented as company-provided claims, not guaranteed outcomes. Conceptual illustrations must not be mistaken for technical drawings or measured results.
 - Check phone number and all CTA/contact destinations.
+
+### A2. Generic crew landing: /franchize/technoliga/landing
+
+- Confirm this route renders CrewPublicLanding with Technoliga crew metadata.
+- Confirm the standard crew header/footer and theme controls are present exactly once.
+- Confirm canonical and JSON-LD point to /franchize/technoliga/landing, not /technoliga.
+- Confirm section order, imagery, gallery, service cards and lead modal use the shared renderer.
+- Confirm the generic metadata gallery has seven configured items where present; check light and dark themes independently.
 
 ### B. Catalogue: /franchize/technoliga
 - Confirm all four service entries appear: engine, transmission, complex treatment and consultation.
