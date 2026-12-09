@@ -187,8 +187,8 @@ export async function addPartnerCrmActivity(input: ActivityInput, initData?: str
     if (input.stage_after && !STAGES.includes(input.stage_after)) {
       return { success: false as const, error: 'Недопустимый статус.' };
     }
-    if (input.stage_after === 'contacted' && !['call', 'email', 'message', 'meeting'].includes(input.activity_type)) {
-      return { success: false as const, error: 'Статус «Контакт состоялся» требует реального звонка, письма, сообщения или встречи.' };
+    if (input.stage_after === 'contacted' && (!['call', 'email', 'message', 'meeting'].includes(input.activity_type) || !['outbound', 'inbound'].includes(input.direction || ''))) {
+      return { success: false as const, error: 'Статус «Контакт состоялся» требует реального исходящего или входящего звонка, письма, сообщения или встречи.' };
     }
 
     const nextFollowUp = validDate(input.next_follow_up_at);
@@ -215,9 +215,6 @@ export async function addPartnerCrmActivity(input: ActivityInput, initData?: str
     };
     if (input.stage_after) accountPatch.stage = input.stage_after;
     if (nextFollowUp) accountPatch.next_follow_up_at = nextFollowUp;
-    if (input.stage_after === 'contacted' || input.stage_after === 'replied') {
-      accountPatch.metadata = { last_verified_contact_at: new Date().toISOString() };
-    }
     const { error: updateError } = await supabaseAdmin
       .from('partner_crm_accounts')
       .update(accountPatch)
