@@ -119,6 +119,9 @@ export async function savePartnerCrmAccount(input: AccountInput, initData?: stri
     const accountType = ACCOUNT_TYPES.includes(input.account_type as AccountType) ? input.account_type! : 'prospect';
     const stage = STAGES.includes(input.stage as Stage) ? input.stage! : 'researched';
     const priority = PRIORITIES.includes(input.priority as Priority) ? input.priority! : 'medium';
+    const sourceConfidence = ['A', 'B', 'C', 'D', 'user_confirmed'].includes(input.source_confidence || '')
+      ? input.source_confidence!
+      : 'D';
     const now = new Date().toISOString();
     const payload = {
       name,
@@ -134,7 +137,7 @@ export async function savePartnerCrmAccount(input: AccountInput, initData?: stri
       contact_email: clean(input.contact_email, 180),
       contact_channel: clean(input.contact_channel, 120),
       source_url: clean(input.source_url, 500),
-      source_confidence: ['A', 'B', 'C', 'D', 'user_confirmed'].includes(input.source_confidence || '') ? input.source_confidence : 'D',
+      source_confidence: sourceConfidence,
       source_checked_at: validDate(input.source_checked_at),
       current_state: clean(input.current_state, 3000),
       hypothesis: clean(input.hypothesis, 3000),
@@ -228,7 +231,12 @@ export async function addPartnerCrmActivity(input: ActivityInput, initData?: str
       .single();
     if (error) throw error;
 
-    const accountPatch: Record<string, unknown> = {
+    const accountPatch: {
+      updated_by: string;
+      updated_at: string;
+      stage?: Stage;
+      next_follow_up_at?: string;
+    } = {
       updated_by: access.actor.userId,
       updated_at: new Date().toISOString(),
     };
