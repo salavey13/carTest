@@ -97,21 +97,20 @@ export async function getPartnerCrmData(initData?: string) {
     const access = await requirePartnerCrmMember(initData);
     if ('error' in access) return { success: false as const, error: access.error };
 
-    const [accountsResult, activitiesResult, tasksResult, membersResult] = await Promise.all([
+    const [accountsResult, tasksResult, membersResult] = await Promise.all([
       supabaseAdmin.from('partner_crm_accounts').select('*').order('updated_at', { ascending: false }).limit(300),
-      supabaseAdmin.from('partner_crm_activities').select('*').order('occurred_at', { ascending: false }).limit(150),
       supabaseAdmin.from('partner_crm_tasks').select('*').order('due_at', { ascending: true, nullsFirst: false }).limit(150),
       supabaseAdmin.from('partner_crm_members').select('user_id, member_role, is_active').eq('is_active', true),
     ]);
 
-    const error = accountsResult.error || activitiesResult.error || tasksResult.error || membersResult.error;
+    const error = accountsResult.error || tasksResult.error || membersResult.error;
     if (error) throw error;
 
     return {
       success: true as const,
       data: {
         accounts: accountsResult.data ?? [],
-        activities: activitiesResult.data ?? [],
+        activities: [],
         tasks: tasksResult.data ?? [],
         members: membersResult.data ?? [],
         viewer: { userId: access.actor.userId, role: access.member.member_role },
@@ -119,6 +118,38 @@ export async function getPartnerCrmData(initData?: string) {
     };
   } catch (error) {
     return { success: false as const, error: error instanceof Error ? error.message : 'Не удалось загрузить CRM.' };
+  }
+}
+
+export async function getPartnerCrmActivities(accountId: string, offset = 0, initData?: string) {
+  try {
+    const access = await requirePartnerCrmMember(initData);
+    if ('error' in access) return { success: false as const, error: access.error };
+    if (!accountId || !/^[0-9a-f-]{36}$/i.test(accountId)) {
+      return { success: false as const, error: 'Некорректная карточка компании.' };
+    }
+    const safeOffset = Number.isSafeInteger(offset) ? Math.max(0, Math.min(offset, 10000)) : 0;
+    const pageSize = 50;
+    const { data, error, count } = await supabaseAdmin
+      .from('partner_crm_activities')
+      .select('*', { count: 'exact' })
+      .eq('account_id', accountId)
+      .order('occurred_at', { ascending: false })
+      .range(safeOffset, safeOffset + pageSize - 1);
+    if (error) throw error;
+    const items = data ?? [];
+    const total = count ?? items.length;
+    return {
+      success: true as const,
+      data: {
+        items,
+        total,
+        nextOffset: safeOffset + items.length,
+        hasMore: safeOffset + items.length < total,
+      },
+    };
+  } catch (error) {
+    return { success: false as const, error: error instanceof Error ? error.message : 'Не удалось загрузить историю.' };
   }
 }
 
@@ -268,43 +299,18 @@ export async function addPartnerCrmActivity(input: ActivityInput, initData?: str
     if (input.stage_after === 'nurture' && !nextFollowUp) {
       return { success: false as const, error: 'Для статуса «Вернуться позже» назначь дату следующего контакта.' };
     }
-    const { data, error } = await supabaseAdmin
-      .from('partner_crm_activities')
-      .insert({
-        account_id: input.account_id,
-        activity_type: input.activity_type,
-        direction: input.direction || 'internal',
-        outcome: clean(input.outcome, 160),
-        subject: clean(input.subject, 220)!,
-        body: clean(input.body, 5000),
-        next_follow_up_at: nextFollowUp,
-        stage_after: input.stage_after || null,
-        actor_user_id: access.actor.userId,
-      })
-      .select('*')
-      .single();
+    const { data, error } = await supabaseAdmin.rpc('partner_crm_record_activity', {
+      p_account_id: input.account_id,
+      p_activity_type: input.activity_type,
+      p_direction: input.direction || 'internal',
+      p_outcome: clean(input.outcome, 160),
+      p_subject: clean(input.subject, 220)!,
+      p_body: clean(input.body, 5000),
+      p_next_follow_up_at: nextFollowUp,
+      p_stage_after: input.stage_after || null,
+      p_actor_user_id: access.actor.userId,
+    });
     if (error) throw error;
-
-    const accountPatch: {
-      updated_by: string;
-      updated_at: string;
-      stage?: Stage;
-      next_follow_up_at?: string;
-      account_type?: AccountType;
-    } = {
-      updated_by: access.actor.userId,
-      updated_at: new Date().toISOString(),
-    };
-    if (input.stage_after) accountPatch.stage = input.stage_after;
-    if (input.stage_after === 'won' || input.stage_after === 'active_client') accountPatch.account_type = 'client';
-    if (input.stage_after === 'partner_active') accountPatch.account_type = 'partner';
-    if (nextFollowUp) accountPatch.next_follow_up_at = nextFollowUp;
-    const { error: updateError } = await supabaseAdmin
-      .from('partner_crm_accounts')
-      .update(accountPatch)
-      .eq('id', input.account_id);
-    if (updateError) throw updateError;
-
     return { success: true as const, data };
   } catch (error) {
     return { success: false as const, error: error instanceof Error ? error.message : 'Не удалось записать активность.' };
