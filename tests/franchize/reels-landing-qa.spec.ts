@@ -38,7 +38,7 @@ describe("shared public crew landing QA hardening", () => {
     const modal = read("app/franchize/components/CrewLeadModal.tsx");
     expect(modal).toContain("Escape, keyboard focus trap");
     expect(modal).toContain("dialogRef.current?.querySelectorAll");
-    expect(modal).toContain("previouslyFocused.focus()");
+    expect(modal).toContain("triggerRef.current?.focus()");
     expect(modal).toContain('aria-labelledby="crew-lead-modal-title"');
   });
 
