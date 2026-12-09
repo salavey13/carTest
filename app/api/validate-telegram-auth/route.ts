@@ -1,7 +1,7 @@
 // /app/api/validate-telegram-auth/route.ts
 import { NextRequest, NextResponse } from "next/server";
 import { logger } from "@/lib/logger";
-import { computeTelegramWebAppHash } from "@/lib/telegram-webapp-auth";
+import { computeTelegramWebAppHash, isTelegramInitDataFresh } from "@/lib/telegram-webapp-auth";
 import { isTrustedTelegramBypassDeployment } from "@/lib/telegram-bypass-context";
 import {
   createTelegramActorCookieValue,
@@ -140,6 +140,18 @@ export async function POST(req: NextRequest) {
     }
 
     const result = await validateTelegramHash(initData, bypassValidation);
+
+    // A valid HMAC alone does not prevent replay: Telegram initData is signed
+    // when the Mini App opens and can be captured. Never mint a fresh six-hour
+    // actor cookie from stale or missing auth_date. Keep the trusted preview
+    // bypass behavior isolated to its existing deployment-only guard.
+    if (result.isValid && !bypassValidation && !isTelegramInitDataFresh(initData)) {
+      logger.warn("[API_VALIDATE_POST_WARN] Valid Telegram signature rejected because auth_date is stale or missing.");
+      return NextResponse.json(
+        { isValid: false, error: "Telegram session expired. Reopen the Mini App and try again." },
+        { status: 401 },
+      );
+    }
 
     // ── AUTH IN ONE ROUNDTRIP (2026-09-22 routing speed fix) ──
     // The client used to chain validate → fetchDbUserAction → (maybe)
