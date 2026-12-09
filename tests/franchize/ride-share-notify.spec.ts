@@ -82,7 +82,7 @@ describe("summarizeRide", () => {
   });
 
   it("multi-day rides expose days and keep hours", () => {
-    const s = summarizeRide({ ...BASE, startIso: isoAgo(52), endIso: isoAgo(2) });
+    const s = summarizeRide({ ...BASE, startIso: '2026-12-07T12:00:00.000Z', endIso: '2026-12-09T14:00:00.000Z' });
     expect(s.hours).toBe(50);
     expect(s.days).toBe(2);
   });
