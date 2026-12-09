@@ -1,5 +1,3 @@
-const PREVIEW_BYPASS_HOST_MARKER = "salavey13";
-
 function normalizeHost(value: string | undefined | null): string | null {
   if (!value) return null;
   const trimmed = value.trim().toLowerCase();
@@ -24,13 +22,16 @@ function trustedByExplicitAllowlist(host: string | null): boolean {
 }
 
 export function isTrustedTelegramBypassDeployment(): boolean {
+  // Bypass is preview-only and requires an exact host allowlist. A broad
+  // project/owner substring would trust every preview deployment and let
+  // arbitrary visitors mint identities on unrelated feature branches.
+  if (process.env.VERCEL_ENV !== "preview") return false;
+
   const deploymentHosts = [
     process.env.VERCEL_URL,
     process.env.VERCEL_BRANCH_URL,
     process.env.NEXT_PUBLIC_SITE_URL,
   ].map((value) => normalizeHost(value));
 
-  if (deploymentHosts.some((host) => trustedByExplicitAllowlist(host))) return true;
-
-  return process.env.VERCEL_ENV === "preview" && deploymentHosts.some((host) => host?.includes(PREVIEW_BYPASS_HOST_MARKER));
+  return deploymentHosts.some((host) => trustedByExplicitAllowlist(host));
 }
