@@ -103,7 +103,10 @@ describe("public crew landing section registry", () => {
     expect(motion).toContain("IntersectionObserver");
     expect(motion).toContain("prefers-reduced-motion");
     expect(restBreak).toContain("useReducedMotion");
-    expect(restBreak).toContain("color-mix(in srgb, ${bg} 12%, transparent)");
+    expect(restBreak).toContain("rgba(12, 8, 10, 0.82) 100%");
+    expect(restBreak).toContain('color: "#FFFFFF"');
+    expect(restBreak).toContain("rgba(255,255,255,0.86)");
+    expect(restBreak).not.toContain("color-mix(in srgb, ${bg} 12%, transparent)");
     expect(css).toContain(".crew-public-landing.landing-motion-ready > div > section[data-landing-reveal]");
     expect(css).toContain("@media (prefers-reduced-motion: reduce)");
     expect(page).toContain('const accent = "var(--franchize-accent-main, #7c3aed)"');
