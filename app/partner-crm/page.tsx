@@ -13,6 +13,7 @@ import { getTelegramInitData } from '@/lib/telegram-webapp-init-data';
 import {
   addPartnerCrmActivity,
   createPartnerCrmTask,
+  getPartnerCrmActivities,
   getPartnerCrmData,
   savePartnerCrmAccount,
   setPartnerCrmTaskStatus,
@@ -156,6 +157,11 @@ function activityIcon(type: string) {
 export default function PartnerCrmPage() {
   const { isLoading: appLoading } = useAppContext();
   const [data, setData] = useState<CRMData | null>(null);
+  const [activities, setActivities] = useState<ActivityItem[]>([]);
+  const [activityOffset, setActivityOffset] = useState(0);
+  const [activityTotal, setActivityTotal] = useState(0);
+  const [activityHasMore, setActivityHasMore] = useState(false);
+  const [activityLoading, setActivityLoading] = useState(false);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [selectedId, setSelectedId] = useState('');
@@ -216,8 +222,37 @@ export default function PartnerCrmPage() {
     if (!appLoading) void refresh(false);
   }, [appLoading, refresh]);
 
+  useEffect(() => {
+    if (!selectedId || appLoading) {
+      setActivities([]);
+      setActivityOffset(0);
+      setActivityTotal(0);
+      setActivityHasMore(false);
+      return;
+    }
+    let cancelled = false;
+    setActivityLoading(true);
+    void getPartnerCrmActivities(selectedId, 0, getTelegramInitData() || undefined).then((result) => {
+      if (cancelled) return;
+      if (!result.success) {
+        setActivities([]);
+        setActivityOffset(0);
+        setActivityTotal(0);
+        setActivityHasMore(false);
+        toast.error(result.error || 'Не удалось загрузить историю');
+        return;
+      }
+      setActivities(result.data.items as ActivityItem[]);
+      setActivityOffset(result.data.nextOffset);
+      setActivityTotal(result.data.total);
+      setActivityHasMore(result.data.hasMore);
+    }).finally(() => {
+      if (!cancelled) setActivityLoading(false);
+    });
+    return () => { cancelled = true; };
+  }, [selectedId, appLoading]);
+
   const accounts = data?.accounts ?? [];
-  const activities = data?.activities ?? [];
   const tasks = data?.tasks ?? [];
   const selected = accounts.find((item) => item.id === selectedId) ?? null;
   const selectedActivities = activities.filter((item) => item.account_id === selectedId);
@@ -355,6 +390,10 @@ export default function PartnerCrmPage() {
     setSaving(false);
     if (!result.success) return toast.error(result.error || 'Не удалось записать активность');
     toast.success('Активность записана');
+    if (result.data) {
+      setActivities((current) => [result.data as ActivityItem, ...current]);
+      setActivityTotal((current) => current + 1);
+    }
     setActivitySubject('');
     setActivityBody('');
     setActivityOutcome('');
@@ -598,9 +637,9 @@ export default function PartnerCrmPage() {
 
                 <div className="grid gap-4 lg:grid-cols-2">
                   <div className="rounded-2xl border border-white/10 bg-[#10151d]/95 p-4">
-                    <div className="mb-3 flex items-center justify-between"><h3 className="flex items-center gap-2 font-semibold"><Activity className="h-4 w-4 text-cyan-200" /> История</h3><span className="text-xs text-zinc-500">{selectedActivities.length}</span></div>
+                    <div className="mb-3 flex items-center justify-between"><h3 className="flex items-center gap-2 font-semibold"><Activity className="h-4 w-4 text-cyan-200" /> История</h3><span className="text-xs text-zinc-500">{activityTotal}</span></div>
                     <div className="space-y-3">
-                      {selectedActivities.slice(0, 12).map((item) => (
+                      {selectedActivities.map((item) => (
                         <div key={item.id} className="flex gap-3">
                           <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/5 text-cyan-200">{activityIcon(item.activity_type)}</div>
                           <div className="min-w-0 flex-1 border-b border-white/[0.06] pb-3">
@@ -610,7 +649,21 @@ export default function PartnerCrmPage() {
                           </div>
                         </div>
                       ))}
-                      {!selectedActivities.length && <p className="py-6 text-center text-xs text-zinc-500">История пока пустая. Запиши первое реальное касание или заметку.</p>}
+                      {!selectedActivities.length && !activityLoading && <p className="py-6 text-center text-xs text-zinc-500">История пока пустая. Запиши первое реальное касание или заметку.</p>}
+                      {activityLoading && <p className="py-3 text-center text-xs text-zinc-500">Загружаем историю…</p>}
+                      {activityHasMore && <div className="pt-2 text-center"><button type="button" disabled={activityLoading} onClick={async () => {
+                        if (!selectedId || activityLoading) return;
+                        setActivityLoading(true);
+                        const result = await getPartnerCrmActivities(selectedId, activityOffset, getTelegramInitData() || undefined);
+                        if (!result.success) toast.error(result.error || 'Не удалось загрузить историю');
+                        else {
+                          setActivities((current) => [...current, ...(result.data.items as ActivityItem[])]);
+                          setActivityOffset(result.data.nextOffset);
+                          setActivityTotal(result.data.total);
+                          setActivityHasMore(result.data.hasMore);
+                        }
+                        setActivityLoading(false);
+                      }} className="rounded-lg border border-white/10 px-4 py-2 text-xs text-zinc-300 hover:bg-white/5 disabled:opacity-50">{activityLoading ? 'Загружаем…' : 'Показать ещё'}</button></div>}
                     </div>
                   </div>
 
