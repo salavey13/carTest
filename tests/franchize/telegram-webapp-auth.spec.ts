@@ -2,7 +2,7 @@ import { createHmac } from "crypto";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { isTrustedTelegramBypassDeployment } from "@/lib/telegram-bypass-context";
 import { isAllowedMockContext } from "@/lib/telegram-mock-context";
-import { buildTelegramDataCheckString, computeTelegramWebAppHash, computeTelegramWebAppHashDiagnostics, explainTelegramHashMismatchReasons } from "@/lib/telegram-webapp-auth";
+import { buildTelegramDataCheckString, computeTelegramWebAppHash, computeTelegramWebAppHashDiagnostics, explainTelegramHashMismatchReasons, isTelegramInitDataFresh } from "@/lib/telegram-webapp-auth";
 import { extractTelegramLaunchParams } from "@/lib/telegram-launch-params";
 
 function signInitData(initDataWithoutHash: string, botToken: string): string {
@@ -218,6 +218,14 @@ user=${user}`;
     ).resolves.toMatchObject({ isValid: false, hmacIsValid: true, mockContextAllowed: false });
   });
 
+
+  it("requires a fresh auth_date even when callers use a preview validation bypass", () => {
+    const now = 1_800_000_000_000;
+    expect(isTelegramInitDataFresh("auth_date=1799999900", 24 * 60 * 60 * 1000, now)).toBe(true);
+    expect(isTelegramInitDataFresh("auth_date=1700000000", 24 * 60 * 60 * 1000, now)).toBe(false);
+    expect(isTelegramInitDataFresh("user=%7B%7D", 24 * 60 * 60 * 1000, now)).toBe(false);
+  });
+
   it("does not trust caller-controlled query/origin markers for server bypass", () => {
     vi.stubEnv("TEMP_BYPASS_TG_AUTH_VALIDATION", "true");
     vi.stubEnv("VERCEL_ENV", "production");
@@ -227,17 +235,16 @@ user=${user}`;
     expect(isTrustedTelegramBypassDeployment()).toBe(false);
   });
 
-  it("allows bypass only from server-known preview deployment metadata or exact allowlist", () => {
+  it("allows bypass only from exact preview host allowlist", () => {
     vi.stubEnv("VERCEL_ENV", "preview");
     vi.stubEnv("VERCEL_URL", "v0-car-test-git-fix-auth-salavey13s-projects.vercel.app");
+    expect(isTrustedTelegramBypassDeployment()).toBe(false);
+
+    vi.stubEnv("TELEGRAM_AUTH_BYPASS_ALLOWED_HOSTS", "preview-auth.vip-bike.ee");
+    vi.stubEnv("VERCEL_URL", "preview-auth.vip-bike.ee");
     expect(isTrustedTelegramBypassDeployment()).toBe(true);
 
     vi.stubEnv("VERCEL_ENV", "production");
-    vi.stubEnv("VERCEL_URL", "vip-bike.ee");
-    vi.stubEnv("TELEGRAM_AUTH_BYPASS_ALLOWED_HOSTS", "preview-auth.vip-bike.ee");
     expect(isTrustedTelegramBypassDeployment()).toBe(false);
-
-    vi.stubEnv("VERCEL_URL", "preview-auth.vip-bike.ee");
-    expect(isTrustedTelegramBypassDeployment()).toBe(true);
   });
 });

@@ -1478,6 +1478,382 @@ export interface Database {
       processed_orders: LooseSupabaseTable
       processed_services: LooseSupabaseTable
       // NOT exposed in the REST spec (private schema or dropped) — kept loose:
+      partner_crm_accounts: {
+        Row: {
+          account_type: string
+          city: string | null
+          contact_channel: string | null
+          contact_email: string | null
+          contact_name: string | null
+          contact_phone: string | null
+          contact_role: string | null
+          created_at: string
+          created_by: string | null
+          current_state: string | null
+          hypothesis: string | null
+          id: string
+          industry: string | null
+          metadata: NonNullable<Json>
+          name: string
+          next_action: string | null
+          next_follow_up_at: string | null
+          notes: string | null
+          owner_user_id: string | null
+          priority: string
+          slug: string
+          source_checked_at: string | null
+          source_confidence: string
+          source_url: string | null
+          stage: string
+          updated_at: string
+          updated_by: string | null
+          website: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          account_type?: string
+          city?: string | null
+          contact_channel?: string | null
+          contact_email?: string | null
+          contact_name?: string | null
+          contact_phone?: string | null
+          contact_role?: string | null
+          created_at?: string
+          created_by?: string | null
+          current_state?: string | null
+          hypothesis?: string | null
+          id?: string
+          industry?: string | null
+          metadata?: NonNullable<Json>
+          name: string
+          next_action?: string | null
+          next_follow_up_at?: string | null
+          notes?: string | null
+          owner_user_id?: string | null
+          priority?: string
+          slug: string
+          source_checked_at?: string | null
+          source_confidence?: string
+          source_url?: string | null
+          stage?: string
+          updated_at?: string
+          updated_by?: string | null
+          website?: string | null
+        }
+        Update: {
+          account_type?: string
+          city?: string | null
+          contact_channel?: string | null
+          contact_email?: string | null
+          contact_name?: string | null
+          contact_phone?: string | null
+          contact_role?: string | null
+          created_at?: string
+          created_by?: string | null
+          current_state?: string | null
+          hypothesis?: string | null
+          id?: string
+          industry?: string | null
+          metadata?: NonNullable<Json>
+          name?: string
+          next_action?: string | null
+          next_follow_up_at?: string | null
+          notes?: string | null
+          owner_user_id?: string | null
+          priority?: string
+          slug?: string
+          source_checked_at?: string | null
+          source_confidence?: string
+          source_url?: string | null
+          stage?: string
+          updated_at?: string
+          updated_by?: string | null
+          website?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "partner_crm_accounts_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "referral_statistics"
+            referencedColumns: ["referrer_id"]
+          },
+          {
+            foreignKeyName: "partner_crm_accounts_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "referral_statistics"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "partner_crm_accounts_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "partner_crm_accounts_owner_user_id_fkey"
+            columns: ["owner_user_id"]
+            isOneToOne: false
+            referencedRelation: "referral_statistics"
+            referencedColumns: ["referrer_id"]
+          },
+          {
+            foreignKeyName: "partner_crm_accounts_owner_user_id_fkey"
+            columns: ["owner_user_id"]
+            isOneToOne: false
+            referencedRelation: "referral_statistics"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "partner_crm_accounts_owner_user_id_fkey"
+            columns: ["owner_user_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "partner_crm_accounts_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "referral_statistics"
+            referencedColumns: ["referrer_id"]
+          },
+          {
+            foreignKeyName: "partner_crm_accounts_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "referral_statistics"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "partner_crm_accounts_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
+      partner_crm_activities: {
+        Row: {
+          account_id: string
+          activity_type: string
+          actor_user_id: string | null
+          body: string | null
+          created_at: string
+          direction: string | null
+          id: string
+          next_follow_up_at: string | null
+          occurred_at: string
+          outcome: string | null
+          stage_after: string | null
+          subject: string
+        }
+        ComputedFields: never
+        Insert: {
+          account_id: string
+          activity_type: string
+          actor_user_id?: string | null
+          body?: string | null
+          created_at?: string
+          direction?: string | null
+          id?: string
+          next_follow_up_at?: string | null
+          occurred_at?: string
+          outcome?: string | null
+          stage_after?: string | null
+          subject: string
+        }
+        Update: {
+          account_id?: string
+          activity_type?: string
+          actor_user_id?: string | null
+          body?: string | null
+          created_at?: string
+          direction?: string | null
+          id?: string
+          next_follow_up_at?: string | null
+          occurred_at?: string
+          outcome?: string | null
+          stage_after?: string | null
+          subject?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "partner_crm_activities_account_id_fkey"
+            columns: ["account_id"]
+            isOneToOne: false
+            referencedRelation: "partner_crm_accounts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "partner_crm_activities_actor_user_id_fkey"
+            columns: ["actor_user_id"]
+            isOneToOne: false
+            referencedRelation: "referral_statistics"
+            referencedColumns: ["referrer_id"]
+          },
+          {
+            foreignKeyName: "partner_crm_activities_actor_user_id_fkey"
+            columns: ["actor_user_id"]
+            isOneToOne: false
+            referencedRelation: "referral_statistics"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "partner_crm_activities_actor_user_id_fkey"
+            columns: ["actor_user_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
+      partner_crm_members: {
+        Row: {
+          created_at: string
+          is_active: boolean
+          member_role: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          is_active?: boolean
+          member_role: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          is_active?: boolean
+          member_role?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "partner_crm_members_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "referral_statistics"
+            referencedColumns: ["referrer_id"]
+          },
+          {
+            foreignKeyName: "partner_crm_members_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "referral_statistics"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "partner_crm_members_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "users"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
+      partner_crm_tasks: {
+        Row: {
+          account_id: string
+          assigned_to_user_id: string | null
+          completed_at: string | null
+          created_at: string
+          created_by: string | null
+          description: string | null
+          due_at: string | null
+          id: string
+          priority: string
+          status: string
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          account_id: string
+          assigned_to_user_id?: string | null
+          completed_at?: string | null
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          due_at?: string | null
+          id?: string
+          priority?: string
+          status?: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          account_id?: string
+          assigned_to_user_id?: string | null
+          completed_at?: string | null
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          due_at?: string | null
+          id?: string
+          priority?: string
+          status?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "partner_crm_tasks_account_id_fkey"
+            columns: ["account_id"]
+            isOneToOne: false
+            referencedRelation: "partner_crm_accounts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "partner_crm_tasks_assigned_to_user_id_fkey"
+            columns: ["assigned_to_user_id"]
+            isOneToOne: false
+            referencedRelation: "referral_statistics"
+            referencedColumns: ["referrer_id"]
+          },
+          {
+            foreignKeyName: "partner_crm_tasks_assigned_to_user_id_fkey"
+            columns: ["assigned_to_user_id"]
+            isOneToOne: false
+            referencedRelation: "referral_statistics"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "partner_crm_tasks_assigned_to_user_id_fkey"
+            columns: ["assigned_to_user_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "partner_crm_tasks_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "referral_statistics"
+            referencedColumns: ["referrer_id"]
+          },
+          {
+            foreignKeyName: "partner_crm_tasks_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "referral_statistics"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "partner_crm_tasks_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
       profiles: LooseSupabaseTable
       questions: LooseSupabaseTable
       referral_activities: LooseSupabaseTable
@@ -2473,6 +2849,20 @@ export interface Database {
           member_count: number
           vehicle_count: number
         }[]
+      }
+      partner_crm_record_activity: {
+        Args: {
+          p_account_id: string
+          p_activity_type: string
+          p_direction: string
+          p_outcome: string | null
+          p_subject: string
+          p_body: string | null
+          p_next_follow_up_at: string | null
+          p_stage_after: string | null
+          p_actor_user_id: string
+        }
+        Returns: Json
       }
       get_public_crew_details: {
         Args: {
