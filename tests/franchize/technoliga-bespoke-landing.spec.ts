@@ -19,6 +19,8 @@ describe("Technoliga bespoke and generated landing routes", () => {
     expect(bespokeRoute).toContain('canonicalPath: "/technoliga"');
     expect(bespokeRoute).not.toContain("CrewPublicLanding");
     expect(bespoke).toContain("Дайте двигателю");
+    expect(bespoke).toContain("technoliga-logo-transparent.png");
+    expect(bespoke).not.toContain("/images/technoliga/logo.svg");
     expect(bespoke).toContain('id="technology"');
     expect(bespoke).toContain('href="/technoliga"');
     expect(bespoke).toContain('import CrewLeadModal from "../franchize/components/CrewLeadModal"');
