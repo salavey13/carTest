@@ -1,5 +1,15 @@
 # 🏁 ФИНАЛЬНЫЙ ОТЧЕТ: ЗАПУСК ФРАНШИЗЫ
 
+
+## 2026-12-10 — Technoliga public landing + shared image resolver
+
+- `status`: done (implementation + owner visual QA; CI fix queued)
+- `updated_at`: 2026-12-10T00:00:00Z
+- `owner`: codex
+- `notes`: Completed Technoliga theme/responsive polish, direct Supabase Storage logo loading, shared public-landing remote image normalization, 8 owner-provided WebP assets wired into editorial sections and four service cards, and idempotent metadata/image migrations. Independent QA passed 7/7: logo, all image slots, catalogue cards, six other crew logos, zero failed image requests/console errors, and 390/1440 light+dark layouts. Follow-up fixes cover the Vitest parser incompatibility in SmartImage and explicitly mark the dark gallery surface so its headings remain white.
+- `next_step`: Confirm CI and the latest Vercel preview after the SmartImage compatibility fix; merge PR #1404.
+- `risks`: Final keyboard-only focus-state pass is still recommended; header CTA is 37px high on mobile (below the 44px touch-target guideline), but neither was a QA blocker.
+
 **ДАТА:** 26 Февраля 2026
 
 Команда, мы практически у цели. Система построена, дизайн внедрен, платежи работают. Остался последний рывок по безопасности и оптимизации. Это была огромная работа, и финиш уже виден.

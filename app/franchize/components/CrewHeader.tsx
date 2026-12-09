@@ -8,7 +8,6 @@ import { useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import type { CatalogItemVM, FranchizeCrewVM } from "../actions";
 import { isRailPillVisible } from "../lib/crew-rail";
-import { localImageSrc } from "@/lib/image-fallback";
 import { HeaderMenu } from "../modals/HeaderMenu";
 import { FranchizeProfileButton, CrewButtonErrorBoundary } from "./FranchizeProfileButton";
 import { FloatingCartIconLinkBySlug } from "./FloatingCartIconLinkBySlug";
@@ -108,7 +107,7 @@ export function CrewHeader({
   const [logoLoaded, setLogoLoaded] = useState(false);
   const [logoDissolved, setLogoDissolved] = useState(false);
 
-  const logoUrl = crew.header.logoUrl;
+  const logoUrl = crew.header.logoUrl || crew.logoUrl || "";
   const accentMain = palette.accentMain;
 
   // Reset loading/dissolve state when logo URL changes
@@ -277,10 +276,11 @@ export function CrewHeader({
               }}
             >
               {logoUrl ? (
-                !brokenLogoUrls[localImageSrc(logoUrl)] ? (
+                !brokenLogoUrls[logoUrl] ? (
                   <>
                     <Image
-                      src={localImageSrc(logoUrl)}
+                      src={logoUrl}
+                      unoptimized
                       alt={`${crew.header.brandName} logo`}
                       fill
                       sizes="48px"
@@ -291,8 +291,7 @@ export function CrewHeader({
                       className="object-contain"
                       onLoad={() => setLogoLoaded(true)}
                       onError={() => {
-                        const localSrc = localImageSrc(logoUrl);
-                        setBrokenLogoUrls((prev) => ({ ...prev, [localSrc]: true }));
+                        setBrokenLogoUrls((prev) => ({ ...prev, [logoUrl]: true }));
                       }}
                     />
                     {!logoDissolved && (

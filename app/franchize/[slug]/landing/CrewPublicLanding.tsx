@@ -76,7 +76,7 @@ function publicCardHref(record: PublicLandingCard): string {
 
 function publicLocalImage(section: LandingSection, keys: string[]): string {
   const image = safeCardHref(publicText(asPublicRecord(section), keys, 500));
-  return image.startsWith("/") && !image.startsWith("//") && !image.includes("..") ? image : "";
+  return normalizePublicLandingImageSrc(image);
 }
 
 const DEFAULT_SECTIONS_BY_PROFILE: Record<string, LandingSection[]> = {
@@ -285,10 +285,10 @@ export async function CrewPublicLanding({ params }: LandingPageProps) {
           switch (section.type) {
             case "hero": {
               const rawHeroImage = safeCardHref(publicText(asPublicRecord(section), ["backgroundImage", "image", "imageUrl"], 500));
-              const heroImage = rawHeroImage && rawHeroImage.startsWith("/") && !rawHeroImage.startsWith("//") && !rawHeroImage.includes("..") ? rawHeroImage : "";
+              const heroImage = normalizePublicLandingImageSrc(rawHeroImage);
               // Foreground hero art is separate from the atmospheric background.
               const rawHeroVisual = safeCardHref(publicText(asPublicRecord(section), ["heroImage", "visualImage", "foregroundImage"], 500));
-              const heroVisual = rawHeroVisual && rawHeroVisual.startsWith("/") && !rawHeroVisual.startsWith("//") && !rawHeroVisual.includes("..") ? rawHeroVisual : "";
+              const heroVisual = normalizePublicLandingImageSrc(rawHeroVisual);
               const heroVisualAlt = publicText(asPublicRecord(section), ["heroImageAlt", "visualAlt"], 180) || crew.header.brandName;
               const heroBackgroundAlt = publicText(asPublicRecord(section), ["backgroundImageAlt", "imageAlt"], 180) || `${crew.header.brandName} — фоновая визуализация`;
               const rawHeroCtaHref = safeCardHref(publicText(asPublicRecord(section), ["primaryCtaHref"], 500));
@@ -361,9 +361,9 @@ export async function CrewPublicLanding({ params }: LandingPageProps) {
             }
             case "rest-break":
             case "interlude": {
-              const image = safeCardHref(publicText(asPublicRecord(section), ["src", "image", "imageUrl"], 500));
-              // Rest-break media is intentionally local-only: no arbitrary remote image hosts.
-              if (!image || !image.startsWith("/") || image.startsWith("//") || image.includes("..")) return null;
+              const rawImage = safeCardHref(publicText(asPublicRecord(section), ["src", "image", "imageUrl"], 500));
+              const image = normalizePublicLandingImageSrc(rawImage);
+              if (!image) return null;
               return (
                 <RestBreak
                   key={`rest-break-${index}`}

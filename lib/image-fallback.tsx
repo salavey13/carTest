@@ -1,13 +1,11 @@
 /**
  * lib/image-fallback.ts
  * 
- * Utility for local-first image loading with Supabase fallback.
+ * Utility for resolving public image URLs with a legacy Supabase fallback.
  * 
  * Strategy:
- *   1. Convert Supabase URL to local mirror path
- *   2. <img src={localPath} onError={() => src = supabaseUrl} />
- *   3. If local exists → instant load (no network)
- *   4. If local missing → fallback to Supabase
+ *   1. Use canonical public Supabase Storage URLs directly.
+ *   2. Preserve reverse normalization for legacy /supabase-mirror paths.
  * 
  * Usage in components:
  *   import { localImageSrc, handleImageError } from '@/lib/image-fallback';
@@ -23,10 +21,10 @@
  */
 
 /**
- * Convert a Supabase storage URL to a local mirror path.
+ * Return the canonical public Supabase Storage URL directly.
  * 
  * https://xxx.supabase.co/storage/v1/object/public/carpix/bike/image_1.jpg
- *   → /supabase-mirror/carpix/bike/image_1.jpg
+ *   → original Supabase CDN URL (no local mirror route exists)
  * 
  * Non-Supabase URLs are returned as-is.
  */
@@ -35,13 +33,9 @@ export function localImageSrc(supabaseUrl: string | null | undefined): string {
     return '/placeholder-bike.svg';
   }
 
-  // Check if it's a Supabase storage URL
-  const match = supabaseUrl.match(/\/storage\/v1\/object\/public\/(.+)$/);
-  if (match) {
-    return `/supabase-mirror/${match[1]}`;
-  }
-
-  // Non-Supabase URL (external, data URI, local path) — return as-is
+  // Public Supabase objects must be requested from their real CDN URL.
+  // The historical /supabase-mirror path has no matching route in this app,
+  // so using it caused a guaranteed 404 before the original URL could load.
   return supabaseUrl;
 }
 
@@ -131,14 +125,12 @@ export function SmartImage({
 }: React.ImgHTMLAttributes<HTMLImageElement>) {
   const localSrc = localImageSrc(src);
   
-  return (
-    <img
-      src={localSrc}
-      alt={alt}
-      className={className}
-      onError={handleImageError(src)}
-      loading="lazy"
-      {...props}
-    />
-  );
+  return React.createElement("img", {
+    src: localSrc,
+    alt,
+    className,
+    onError: handleImageError(src),
+    loading: "lazy",
+    ...props,
+  });
 }
