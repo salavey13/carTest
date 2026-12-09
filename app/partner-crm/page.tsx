@@ -393,6 +393,7 @@ export default function PartnerCrmPage() {
     toast.success('Активность записана');
     if (result.data) {
       setActivities((current) => [result.data as ActivityItem, ...current]);
+      setActivityOffset((current) => current + 1);
       setActivityTotal((current) => current + 1);
     }
     setActivitySubject('');
