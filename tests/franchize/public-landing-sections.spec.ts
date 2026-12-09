@@ -177,3 +177,19 @@ describe("public crew landing section registry", () => {
     expect(aiFactoryRoute).toContain('dynamic = "force-dynamic"');
   });
 });
+
+
+describe("shared landing light-theme contrast safeguards", () => {
+  it("keeps rest-break artwork and captions legible independent of crew theme", () => {
+    const restBreak = read("components/landings/RestBreak.tsx");
+    expect(restBreak).toContain("rgba(12, 8, 10, 0.82) 100%");
+    expect(restBreak).toContain('color: "#FFFFFF"');
+    expect(restBreak).toContain("rgba(255,255,255,0.86)");
+    expect(restBreak).not.toContain("color-mix(in srgb, ${bg} 12%, transparent)");
+  });
+
+  it("strengthens process and capability secondary copy against primary text", () => {
+    const landing = read("app/franchize/[slug]/landing/CrewPublicLanding.tsx");
+    expect(landing.match(/color-mix\(in srgb, var\(--franchize-text-secondary\) 72%, var\(--franchize-text-primary\)\)/g)?.length).toBeGreaterThanOrEqual(2);
+  });
+});
