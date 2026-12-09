@@ -188,7 +188,7 @@ export default function PartnerCrmPage() {
       }
     }
     setLoading(false);
-  }, [selectedId]);
+  }, []);
 
   useEffect(() => {
     if (!appLoading) void refresh(false);
