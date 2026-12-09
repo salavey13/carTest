@@ -26,6 +26,7 @@ type Account = {
   stage: string;
   priority: string;
   source_confidence: string;
+  source_checked_at?: string | null;
   industry?: string | null;
   city?: string | null;
   website?: string | null;
@@ -159,6 +160,7 @@ export default function PartnerCrmPage() {
   const [showTaskForm, setShowTaskForm] = useState(false);
   const [accountName, setAccountName] = useState('');
   const [accountType, setAccountType] = useState('prospect');
+  const [accountPriority, setAccountPriority] = useState('medium');
   const [accountCity, setAccountCity] = useState('');
   const [accountIndustry, setAccountIndustry] = useState('');
   const [accountContactName, setAccountContactName] = useState('');
@@ -237,6 +239,7 @@ export default function PartnerCrmPage() {
     setEditingAccountId('');
     setAccountName('');
     setAccountType('prospect');
+    setAccountPriority('medium');
     setAccountCity('');
     setAccountIndustry('');
     setAccountContactName('');
@@ -257,6 +260,7 @@ export default function PartnerCrmPage() {
     setEditingAccountId(selected.id);
     setAccountName(selected.name);
     setAccountType(selected.account_type);
+    setAccountPriority(selected.priority || 'medium');
     setAccountCity(selected.city || '');
     setAccountIndustry(selected.industry || '');
     setAccountContactName(selected.contact_name || '');
@@ -284,8 +288,7 @@ export default function PartnerCrmPage() {
       id: editingAccountId || undefined,
       name: accountName,
       account_type: accountType as 'prospect' | 'partner' | 'client' | 'vendor',
-      stage: 'researched',
-      priority: 'medium',
+      priority: accountPriority as 'low' | 'medium' | 'high',
       city: accountCity,
       industry: accountIndustry,
       contact_name: accountContactName,
@@ -464,6 +467,7 @@ export default function PartnerCrmPage() {
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
               <label className="text-xs text-zinc-400">Название *<input required value={accountName} onChange={(e) => setAccountName(e.target.value)} className="mt-1 w-full rounded-xl border border-white/10 bg-black/30 px-3 py-2.5 text-sm text-white outline-none focus:border-lime-300/50" placeholder="Компания / партнёр" /></label>
               <label className="text-xs text-zinc-400">Тип<select value={accountType} onChange={(e) => setAccountType(e.target.value)} className="mt-1 w-full rounded-xl border border-white/10 bg-[#090d12] px-3 py-2.5 text-sm text-white"><option value="prospect">Потенциальный клиент</option><option value="partner">Партнёр</option><option value="client">Клиент</option><option value="vendor">Поставщик</option></select></label>
+              <label className="text-xs text-zinc-400">Приоритет<select value={accountPriority} onChange={(e) => setAccountPriority(e.target.value)} className="mt-1 w-full rounded-xl border border-white/10 bg-[#090d12] px-3 py-2.5 text-sm text-white"><option value="high">Высокий</option><option value="medium">Средний</option><option value="low">Низкий</option></select></label>
               <label className="text-xs text-zinc-400">Город<input value={accountCity} onChange={(e) => setAccountCity(e.target.value)} className="mt-1 w-full rounded-xl border border-white/10 bg-black/30 px-3 py-2.5 text-sm text-white" placeholder="Город" /></label>
               <label className="text-xs text-zinc-400">Ниша<input value={accountIndustry} onChange={(e) => setAccountIndustry(e.target.value)} className="mt-1 w-full rounded-xl border border-white/10 bg-black/30 px-3 py-2.5 text-sm text-white" placeholder="Например, мотопрокат" /></label>
               <label className="text-xs text-zinc-400">Контактное лицо<input value={accountContactName} onChange={(e) => setAccountContactName(e.target.value)} className="mt-1 w-full rounded-xl border border-white/10 bg-black/30 px-3 py-2.5 text-sm text-white" placeholder="Имя" /></label>
@@ -516,7 +520,7 @@ export default function PartnerCrmPage() {
                 <div className="rounded-2xl border border-white/10 bg-[#10151d]/95 p-4 sm:p-6">
                   <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
                     <div className="min-w-0">
-                      <div className="mb-2 flex flex-wrap items-center gap-2"><span className="rounded-md border border-white/10 bg-white/5 px-2 py-1 text-[10px] uppercase tracking-wider text-zinc-400">{TYPE_LABELS[selected.account_type]}</span><span className="rounded-md border border-white/10 bg-white/5 px-2 py-1 text-[10px] text-zinc-400">Источник: {selected.source_confidence === 'user_confirmed' ? 'подтверждён' : selected.source_confidence}</span></div>
+                      <div className="mb-2 flex flex-wrap items-center gap-2"><span className="rounded-md border border-white/10 bg-white/5 px-2 py-1 text-[10px] uppercase tracking-wider text-zinc-400">{TYPE_LABELS[selected.account_type]}</span><span className="rounded-md border border-white/10 bg-white/5 px-2 py-1 text-[10px] text-zinc-400">Источник: {selected.source_confidence === 'user_confirmed' ? 'подтверждён' : selected.source_confidence}{selected.source_checked_at ? ' · ' + formatDate(selected.source_checked_at) : ' · не перепроверен'}</span></div>
                       <h2 className="break-words text-2xl font-bold">{selected.name}</h2>
                       <p className="mt-1 text-sm text-zinc-400">{[selected.industry, selected.city].filter(Boolean).join(' · ') || 'Описание пока не добавлено'}</p>
                     </div>
