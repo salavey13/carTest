@@ -95,3 +95,11 @@ The target is a shared engine capable of producing a page that feels bespoke whe
 - Provide a media inventory audit per crew: missing hero art, missing story/process imagery, repeated assets, weak alt text and broken paths.
 - Add per-section image focal point/crop settings for photographic assets; keep SVG technical diagrams on `object-contain`.
 - Implemented: galleries with four or more entries automatically use a responsive editorial bento lead card; shorter galleries retain the standard grid. The first item receives a wider/taller canvas, while mobile remains a single-column flow. The layout is content-count driven and requires no per-crew code branch.
+
+
+## Light-theme contrast remediation — 9 Dec 2026
+
+- Rest-break image scrims no longer blend the bottom of the artwork into the crew's light background. A neutral dark cinematic scrim protects the image edge and caption area in both themes.
+- Rest-break captions use a white foreground with restrained text shadow; the accent kicker is mixed toward white for predictable contrast over imagery.
+- The process-card secondary copy is being darkened against the crew's primary text color in the shared renderer; the bespoke Technoliga process cards retain a fixed high-contrast palette.
+- QA should cover both `/technoliga` (bespoke) and `/franchize/technoliga/landing` (generic). The Round-2 notes predate the corrected route split, so record each route separately in the next capture set.
