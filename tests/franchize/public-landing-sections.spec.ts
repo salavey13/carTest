@@ -34,7 +34,7 @@ describe("public crew landing section registry", () => {
     expect(page).toContain("motion-reduce:transform-none");
   });
 
-  it("supports local editorial imagery in story, process and capability sections", () => {
+  it("supports local and trusted remote editorial imagery in story, process and capability sections", () => {
     expect(page).toContain("function publicLocalImage(section: LandingSection, keys: string[]): string");
     expect(page).toContain('publicLocalImage(section, ["image", "imageUrl", "src"])');
     expect(page).toContain("storyImageAlt");
@@ -80,15 +80,17 @@ describe("public crew landing section registry", () => {
   it("sanitizes public image and link destinations before rendering", () => {
     expect(page).toContain("safeCardHref(publicText(project, [\"image\", \"imageUrl\", \"src\"], 500))");
     expect(page).toContain("return safeCardHref(record.href ?? record.url ?? record.link)");
+    expect(page).toContain("return normalizePublicLandingImageSrc(image)");
+    expect(page).toContain("const heroVisual = normalizePublicLandingImageSrc(rawHeroVisual)");
     expect(page).toContain("const hasPartnerConfig = Array.isArray(section.items) || Array.isArray(section.partners)");
     expect(page).toContain("const partners = hasPartnerConfig ? configuredPartners");
     expect(page).toContain("group relative isolate overflow-hidden rounded-[2rem]");
     expect(page).toContain("hover:-translate-y-2");
-    expect(page).toContain("const image = safeCardHref(publicText(asPublicRecord(section), [\"src\", \"image\", \"imageUrl\"], 500))");
+    expect(page).toContain("const rawImage = safeCardHref(publicText(asPublicRecord(section), [\"src\", \"image\", \"imageUrl\"], 500))");
     expect(page).toContain("const rawHeroImage = safeCardHref(publicText(asPublicRecord(section), [\"backgroundImage\", \"image\", \"imageUrl\"], 500))");
-    expect(page).toContain("const heroImage = rawHeroImage && rawHeroImage.startsWith(\"/\")");
+    expect(page).toContain("const heroImage = normalizePublicLandingImageSrc(rawHeroImage)");
     expect(page).toContain("backgroundImage");
-    expect(page).toContain("image.startsWith(\"//\") || image.includes(\"..\")");
+    expect(page).toContain("const image = normalizePublicLandingImageSrc(rawImage)");
     expect(page).toContain("case \"rest-break\":");
     expect(page).toContain("linear-gradient(155deg, var(--franchize-bg-card)");
     expect(page).toContain("CAPABILITY /");
