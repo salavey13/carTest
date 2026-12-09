@@ -2,8 +2,8 @@
 
 import { FormEvent, useCallback, useEffect, useMemo, useState } from 'react';
 import {
-  Activity, ArrowDownRight, ArrowUpRight, CalendarClock, Check, CheckCircle2,
-  ChevronRight, CircleAlert, Clipboard, Clock3, Filter, Handshake, Loader2,
+  Activity, ArrowUpRight, CalendarClock, Check, CheckCircle2,
+  CircleAlert, Clipboard, Clock3, Filter, Handshake, Loader2,
   Mail, MessageSquare, Plus, RefreshCw, Search, Send, Sparkles, Target,
   Users, X,
 } from 'lucide-react';
@@ -467,6 +467,8 @@ export default function PartnerCrmPage() {
                     <button onClick={() => setShowActivityForm((value) => !value)} className="inline-flex items-center gap-2 rounded-xl bg-lime-300 px-4 py-2.5 text-sm font-bold text-black"><Plus className="h-4 w-4" /> Записать касание</button>
                     <button onClick={() => setShowTaskForm((value) => !value)} className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm text-white hover:bg-white/10"><CalendarClock className="h-4 w-4" /> Добавить задачу</button>
                     {selected.website && <a href={selected.website} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm text-zinc-300 hover:bg-white/10">Сайт <ArrowUpRight className="h-3 w-3" /></a>}
+                    {typeof selected.metadata?.our_landing === 'string' && <a href={selected.metadata.our_landing} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-xl border border-lime-300/20 bg-lime-300/5 px-4 py-2.5 text-sm text-lime-100 hover:bg-lime-300/10">Наша страница <ArrowUpRight className="h-3 w-3" /></a>}
+                    {typeof selected.metadata?.our_demo_landing === 'string' && <a href={selected.metadata.our_demo_landing} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-xl border border-cyan-300/20 bg-cyan-300/5 px-4 py-2.5 text-sm text-cyan-100 hover:bg-cyan-300/10">Наше демо <ArrowUpRight className="h-3 w-3" /></a>}
                     {selected.contact_email && <a href={'mailto:' + selected.contact_email} className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm text-zinc-300 hover:bg-white/10"><Mail className="h-4 w-4" /> Email</a>}
                   </div>
                 </div>
