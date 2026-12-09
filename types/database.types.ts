@@ -1,3 +1,12 @@
+// AUTO-GENERATED FILE — DO NOT EDIT ROW/TABLE SHAPES BY HAND.
+// Regenerate with: npm run gen:db-types   (reads the live PostgREST OpenAPI spec)
+// Generated: 2026-08-31T02:22:44.841Z
+//
+// Layout: strict shapes for franchize product tables (list in
+// scripts/gen-db-types.mjs), loose rows for legacy sandbox tables and views,
+// and a MANUAL Functions block that is carried over on each regeneration —
+// edit Functions directly in this file, they survive regeneration.
+
 export type Json =
   | string
   | number
@@ -6,981 +15,364 @@ export type Json =
   | { [key: string]: Json | undefined }
   | Json[]
 
-export type Database = {
-  // Allows to automatically instantiate createClient with right options
-  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
-  __InternalSupabase: {
-    PostgrestVersion: "12.2.3"
-  }
+type LooseSupabaseRow = { [key: string]: any }
+type LooseSupabaseTable = {
+  Row: LooseSupabaseRow
+  Insert: LooseSupabaseRow
+  Update: LooseSupabaseRow
+  Relationships: []
+}
+type LooseSupabaseView = {
+  Row: LooseSupabaseRow
+  Relationships: []
+}
+
+export interface Database {
   public: {
     Tables: {
-      actions: {
-        Row: {
-          action_type: string
-          created_at: string | null
-          id: number
-          performed_by: string
-          target_username: string
-        }
-        ComputedFields: never
-        Insert: {
-          action_type: string
-          created_at?: string | null
-          id?: number
-          performed_by: string
-          target_username: string
-        }
-        Update: {
-          action_type?: string
-          created_at?: string | null
-          id?: number
-          performed_by?: string
-          target_username?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "actions_performed_by_fkey"
-            columns: ["performed_by"]
-            isOneToOne: false
-            referencedRelation: "referral_statistics"
-            referencedColumns: ["referrer_id"]
-          },
-          {
-            foreignKeyName: "actions_performed_by_fkey"
-            columns: ["performed_by"]
-            isOneToOne: false
-            referencedRelation: "referral_statistics"
-            referencedColumns: ["user_id"]
-          },
-          {
-            foreignKeyName: "actions_performed_by_fkey"
-            columns: ["performed_by"]
-            isOneToOne: false
-            referencedRelation: "users"
-            referencedColumns: ["user_id"]
-          },
-        ]
-      }
-      ai_requests: {
-        Row: {
-          created_at: string
-          error_message: string | null
-          generation_config: Json | null
-          id: string
-          model_name: string | null
-          prompt: string
-          response: string | null
-          safety_settings: Json | null
-          status: Database["public"]["Enums"]["ai_request_status"]
-          updated_at: string
-          user_id: string | null
-        }
-        ComputedFields: never
-        Insert: {
-          created_at?: string
-          error_message?: string | null
-          generation_config?: Json | null
-          id?: string
-          model_name?: string | null
-          prompt: string
-          response?: string | null
-          safety_settings?: Json | null
-          status?: Database["public"]["Enums"]["ai_request_status"]
-          updated_at?: string
-          user_id?: string | null
-        }
-        Update: {
-          created_at?: string
-          error_message?: string | null
-          generation_config?: Json | null
-          id?: string
-          model_name?: string | null
-          prompt?: string
-          response?: string | null
-          safety_settings?: Json | null
-          status?: Database["public"]["Enums"]["ai_request_status"]
-          updated_at?: string
-          user_id?: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "ai_requests_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
-            referencedRelation: "referral_statistics"
-            referencedColumns: ["referrer_id"]
-          },
-          {
-            foreignKeyName: "ai_requests_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
-            referencedRelation: "referral_statistics"
-            referencedColumns: ["user_id"]
-          },
-          {
-            foreignKeyName: "ai_requests_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
-            referencedRelation: "users"
-            referencedColumns: ["user_id"]
-          },
-        ]
-      }
-      analytics_passwords: {
-        Row: {
-          created_at: string
-          created_by: string
-          crew_id: string
-          crew_owner_id: string
-          expires_at: string
-          id: string
-          password: string
-          slug: string
-        }
-        ComputedFields: never
-        Insert: {
-          created_at?: string
-          created_by: string
-          crew_id: string
-          crew_owner_id: string
-          expires_at: string
-          id?: string
-          password: string
-          slug: string
-        }
-        Update: {
-          created_at?: string
-          created_by?: string
-          crew_id?: string
-          crew_owner_id?: string
-          expires_at?: string
-          id?: string
-          password?: string
-          slug?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "analytics_passwords_crew_id_fkey"
-            columns: ["crew_id"]
-            isOneToOne: false
-            referencedRelation: "crews"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      answers: {
-        Row: {
-          id: number
-          next_question: number | null
-          question_id: number | null
-          text: string
-        }
-        ComputedFields: never
-        Insert: {
-          id?: number
-          next_question?: number | null
-          question_id?: number | null
-          text: string
-        }
-        Update: {
-          id?: number
-          next_question?: number | null
-          question_id?: number | null
-          text?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "answers_question_id_fkey"
-            columns: ["question_id"]
-            isOneToOne: false
-            referencedRelation: "questions"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      arbitrage_user_settings: {
-        Row: {
-          last_updated: string
-          settings: NonNullable<Json>
-          user_id: string
-        }
-        ComputedFields: never
-        Insert: {
-          last_updated?: string
-          settings: NonNullable<Json>
-          user_id: string
-        }
-        Update: {
-          last_updated?: string
-          settings?: NonNullable<Json>
-          user_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "arbitrage_user_settings_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: true
-            referencedRelation: "referral_statistics"
-            referencedColumns: ["referrer_id"]
-          },
-          {
-            foreignKeyName: "arbitrage_user_settings_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: true
-            referencedRelation: "referral_statistics"
-            referencedColumns: ["user_id"]
-          },
-          {
-            foreignKeyName: "arbitrage_user_settings_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: true
-            referencedRelation: "users"
-            referencedColumns: ["user_id"]
-          },
-        ]
-      }
-      article_sections: {
-        Row: {
-          article_id: string
-          content: string
-          created_at: string
-          id: string
-          section_order: number
-          title: string | null
-          updated_at: string
-        }
-        ComputedFields: never
-        Insert: {
-          article_id: string
-          content: string
-          created_at?: string
-          id?: string
-          section_order: number
-          title?: string | null
-          updated_at?: string
-        }
-        Update: {
-          article_id?: string
-          content?: string
-          created_at?: string
-          id?: string
-          section_order?: number
-          title?: string | null
-          updated_at?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "article_sections_article_id_fkey"
-            columns: ["article_id"]
-            isOneToOne: false
-            referencedRelation: "articles"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      articles: {
-        Row: {
-          created_at: string
-          description: string | null
-          id: string
-          slug: string
-          title: string
-          updated_at: string
-        }
-        ComputedFields: never
-        Insert: {
-          created_at?: string
-          description?: string | null
-          id?: string
-          slug: string
-          title: string
-          updated_at?: string
-        }
-        Update: {
-          created_at?: string
-          description?: string | null
-          id?: string
-          slug?: string
-          title?: string
-          updated_at?: string
-        }
-        Relationships: []
-      }
-      audit_progress: {
-        Row: {
-          answers_snapshot: Json | null
-          current_step: number | null
-          estimated_completion: string | null
-          updated_at: string | null
-          user_id: string
-        }
-        ComputedFields: never
-        Insert: {
-          answers_snapshot?: Json | null
-          current_step?: number | null
-          estimated_completion?: string | null
-          updated_at?: string | null
-          user_id: string
-        }
-        Update: {
-          answers_snapshot?: Json | null
-          current_step?: number | null
-          estimated_completion?: string | null
-          updated_at?: string | null
-          user_id?: string
-        }
-        Relationships: []
-      }
-      audit_reports: {
-        Row: {
-          answers: NonNullable<Json>
-          calculation: NonNullable<Json>
-          created_at: string | null
-          efficiency: number | null
-          id: string
-          recommendations: Json | null
-          roadmap: Json | null
-          total_losses: number | null
-          user_id: string
-        }
-        ComputedFields: never
-        Insert: {
-          answers: NonNullable<Json>
-          calculation: NonNullable<Json>
-          created_at?: string | null
-          efficiency?: number | null
-          id?: string
-          recommendations?: Json | null
-          roadmap?: Json | null
-          total_losses?: number | null
-          user_id: string
-        }
-        Update: {
-          answers?: NonNullable<Json>
-          calculation?: NonNullable<Json>
-          created_at?: string | null
-          efficiency?: number | null
-          id?: string
-          recommendations?: Json | null
-          roadmap?: Json | null
-          total_losses?: number | null
-          user_id?: string
-        }
-        Relationships: []
-      }
-      bots: {
-        Row: {
-          account_id: number | null
-          active_ts: number | null
-          confirmed: boolean | null
-          create_time: string | null
-          creation_ts: number | null
-          full_name: string | null
-          id: number
-          last_active_time: string | null
-          last_updated: string | null
-          submitted_by: string
-          user_id: string | null
-          user_name: string
-        }
-        ComputedFields: never
-        Insert: {
-          account_id?: number | null
-          active_ts?: number | null
-          confirmed?: boolean | null
-          create_time?: string | null
-          creation_ts?: number | null
-          full_name?: string | null
-          id?: number
-          last_active_time?: string | null
-          last_updated?: string | null
-          submitted_by?: string
-          user_id?: string | null
-          user_name: string
-        }
-        Update: {
-          account_id?: number | null
-          active_ts?: number | null
-          confirmed?: boolean | null
-          create_time?: string | null
-          creation_ts?: number | null
-          full_name?: string | null
-          id?: number
-          last_active_time?: string | null
-          last_updated?: string | null
-          submitted_by?: string
-          user_id?: string | null
-          user_name?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "bots_submitted_by_fkey"
-            columns: ["submitted_by"]
-            isOneToOne: false
-            referencedRelation: "referral_statistics"
-            referencedColumns: ["referrer_id"]
-          },
-          {
-            foreignKeyName: "bots_submitted_by_fkey"
-            columns: ["submitted_by"]
-            isOneToOne: false
-            referencedRelation: "referral_statistics"
-            referencedColumns: ["user_id"]
-          },
-          {
-            foreignKeyName: "bots_submitted_by_fkey"
-            columns: ["submitted_by"]
-            isOneToOne: false
-            referencedRelation: "users"
-            referencedColumns: ["user_id"]
-          },
-        ]
-      }
-      car_sizes: {
-        Row: {
-          id: number
-          name: string
-        }
-        ComputedFields: never
-        Insert: {
-          id?: number
-          name: string
-        }
-        Update: {
-          id?: number
-          name?: string
-        }
-        Relationships: []
-      }
+      actions: LooseSupabaseTable
+      ai_requests: LooseSupabaseTable
+      analytics_passwords: LooseSupabaseTable
+      answers: LooseSupabaseTable
+      arbitrage_user_settings: LooseSupabaseTable
+      article_sections: LooseSupabaseTable
+      articles: LooseSupabaseTable
+      audit_progress: LooseSupabaseTable
+      audit_reports: LooseSupabaseTable
+      bots: LooseSupabaseTable
+      car_sizes: LooseSupabaseTable
       cars: {
         Row: {
-          availability_rules: Json | null
-          crew_id: string | null
-          daily_price: number | null
+          id: string
+          make: string
+          model: string
           description: string
           embedding: string | null
-          id: string
+          daily_price: number | null
           image_url: string
+          rent_link: string | null
           is_test_result: boolean | null
+          specs: Json | null
+          owner_id: string | null
+          type: string
+          crew_id: string | null
+          availability_rules: Json | null
+          quantity: number | null
+        }
+        Insert: {
+          id: string
           make: string
           model: string
-          owner_id: string | null
-          quantity: number | null
-          rent_link: string | null
-          specs: Json | null
-          type: string
-        }
-        ComputedFields: never
-        Insert: {
-          availability_rules?: Json | null
-          crew_id?: string | null
-          daily_price?: number | null
           description: string
           embedding?: string | null
-          id: string
+          daily_price?: number | null
           image_url: string
-          is_test_result?: boolean | null
-          make: string
-          model: string
-          owner_id?: string | null
-          quantity?: number | null
           rent_link?: string | null
+          is_test_result?: boolean | null
           specs?: Json | null
+          owner_id?: string | null
           type?: string
+          crew_id?: string | null
+          availability_rules?: Json | null
+          quantity?: number | null
         }
         Update: {
-          availability_rules?: Json | null
-          crew_id?: string | null
-          daily_price?: number | null
-          description?: string
-          embedding?: string | null
           id?: string
-          image_url?: string
-          is_test_result?: boolean | null
           make?: string
           model?: string
-          owner_id?: string | null
-          quantity?: number | null
-          rent_link?: string | null
-          specs?: Json | null
+          description?: string
+          embedding?: string
+          daily_price?: number
+          image_url?: string
+          rent_link?: string
+          is_test_result?: boolean
+          specs?: Json
+          owner_id?: string
           type?: string
+          crew_id?: string
+          availability_rules?: Json
+          quantity?: number
         }
-        Relationships: []
+        Relationships: [
+        ]
       }
       cash_transactions: {
         Row: {
-          amount: number
-          category: string | null
-          created_at: string
-          created_by: string | null
-          crew_id: string
-          description: string | null
-          equipment_rental_id: string | null
-          flow_direction: string
-          from_user_id: string | null
           id: string
-          metadata: Json | null
-          payment_method: string | null
+          crew_id: string
           rental_id: string | null
-          salary_calc_id: string | null
           sale_contract_id: string | null
-          to_user_id: string | null
-          transaction_date: string
+          equipment_rental_id: string | null
+          salary_calc_id: string | null
           transaction_type: string
+          flow_direction: string
+          amount: number
+          payment_method: string | null
+          from_user_id: string | null
+          to_user_id: string | null
+          category: string | null
+          description: string | null
+          transaction_date: string
+          created_by: string | null
+          created_at: string
           updated_at: string
         }
-        ComputedFields: never
         Insert: {
-          amount: number
-          category?: string | null
-          created_at?: string
-          created_by?: string | null
-          crew_id: string
-          description?: string | null
-          equipment_rental_id?: string | null
-          flow_direction: string
-          from_user_id?: string | null
           id?: string
-          metadata?: Json | null
-          payment_method?: string | null
+          crew_id: string
           rental_id?: string | null
-          salary_calc_id?: string | null
           sale_contract_id?: string | null
-          to_user_id?: string | null
-          transaction_date?: string
+          equipment_rental_id?: string | null
+          salary_calc_id?: string | null
           transaction_type: string
+          flow_direction: string
+          amount: number
+          payment_method?: string | null
+          from_user_id?: string | null
+          to_user_id?: string | null
+          category?: string | null
+          description?: string | null
+          transaction_date?: string
+          created_by?: string | null
+          created_at?: string
           updated_at?: string
         }
         Update: {
-          amount?: number
-          category?: string | null
-          created_at?: string
-          created_by?: string | null
-          crew_id?: string
-          description?: string | null
-          equipment_rental_id?: string | null
-          flow_direction?: string
-          from_user_id?: string | null
           id?: string
-          metadata?: Json | null
-          payment_method?: string | null
-          rental_id?: string | null
-          salary_calc_id?: string | null
-          sale_contract_id?: string | null
-          to_user_id?: string | null
-          transaction_date?: string
+          crew_id?: string
+          rental_id?: string
+          sale_contract_id?: string
+          equipment_rental_id?: string
+          salary_calc_id?: string
           transaction_type?: string
+          flow_direction?: string
+          amount?: number
+          payment_method?: string
+          from_user_id?: string
+          to_user_id?: string
+          category?: string
+          description?: string
+          transaction_date?: string
+          created_by?: string
+          created_at?: string
           updated_at?: string
         }
         Relationships: [
           {
-            foreignKeyName: "cash_transactions_crew_id_fkey"
+            foreignKeyName: "crews_crew_id_fkey"
             columns: ["crew_id"]
             isOneToOne: false
             referencedRelation: "crews"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "cash_transactions_equipment_rental_id_fkey"
-            columns: ["equipment_rental_id"]
-            isOneToOne: false
-            referencedRelation: "equipment_rentals"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "cash_transactions_from_user_id_fkey"
-            columns: ["from_user_id"]
-            isOneToOne: false
-            referencedRelation: "referral_statistics"
-            referencedColumns: ["referrer_id"]
-          },
-          {
-            foreignKeyName: "cash_transactions_from_user_id_fkey"
-            columns: ["from_user_id"]
-            isOneToOne: false
-            referencedRelation: "referral_statistics"
-            referencedColumns: ["user_id"]
-          },
-          {
-            foreignKeyName: "cash_transactions_from_user_id_fkey"
-            columns: ["from_user_id"]
-            isOneToOne: false
-            referencedRelation: "users"
-            referencedColumns: ["user_id"]
-          },
-          {
-            foreignKeyName: "cash_transactions_rental_id_fkey"
+            foreignKeyName: "rentals_rental_id_fkey"
             columns: ["rental_id"]
             isOneToOne: false
             referencedRelation: "rentals"
             referencedColumns: ["rental_id"]
           },
           {
-            foreignKeyName: "cash_transactions_to_user_id_fkey"
-            columns: ["to_user_id"]
+            foreignKeyName: "equipment_rentals_equipment_rental_id_fkey"
+            columns: ["equipment_rental_id"]
             isOneToOne: false
-            referencedRelation: "referral_statistics"
-            referencedColumns: ["referrer_id"]
+            referencedRelation: "equipment_rentals"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "cash_transactions_to_user_id_fkey"
-            columns: ["to_user_id"]
-            isOneToOne: false
-            referencedRelation: "referral_statistics"
-            referencedColumns: ["user_id"]
-          },
-          {
-            foreignKeyName: "cash_transactions_to_user_id_fkey"
-            columns: ["to_user_id"]
-            isOneToOne: false
-            referencedRelation: "users"
-            referencedColumns: ["user_id"]
-          },
-          {
-            foreignKeyName: "fk_cash_transactions_salary_calc"
+            foreignKeyName: "salary_calculations_salary_calc_id_fkey"
             columns: ["salary_calc_id"]
             isOneToOne: false
             referencedRelation: "salary_calculations"
             referencedColumns: ["id"]
           },
-        ]
-      }
-      characters: {
-        Row: {
-          description: string | null
-          id: number
-          image_url: string | null
-          name: string
-          video_url: string | null
-        }
-        ComputedFields: never
-        Insert: {
-          description?: string | null
-          id?: number
-          image_url?: string | null
-          name: string
-          video_url?: string | null
-        }
-        Update: {
-          description?: string | null
-          id?: number
-          image_url?: string | null
-          name?: string
-          video_url?: string | null
-        }
-        Relationships: []
-      }
-      checklist_state: {
-        Row: {
-          items: NonNullable<Json>
-          type: string
-          updated_at: string
-        }
-        ComputedFields: never
-        Insert: {
-          items?: NonNullable<Json>
-          type: string
-          updated_at?: string
-        }
-        Update: {
-          items?: NonNullable<Json>
-          type?: string
-          updated_at?: string
-        }
-        Relationships: []
-      }
-      chemicals: {
-        Row: {
-          id: number
-          name: string
-          quantity: number
-          unit: string | null
-        }
-        ComputedFields: never
-        Insert: {
-          id?: number
-          name: string
-          quantity?: number
-          unit?: string | null
-        }
-        Update: {
-          id?: number
-          name?: string
-          quantity?: number
-          unit?: string | null
-        }
-        Relationships: []
-      }
-      commission_rates: {
-        Row: {
-          commission_type: string
-          commission_value: number
-          created_at: string
-          crew_id: string
-          id: string
-          is_active: boolean
-          operation_type: string
-          priority: number
-          updated_at: string
-        }
-        ComputedFields: never
-        Insert: {
-          commission_type: string
-          commission_value: number
-          created_at?: string
-          crew_id: string
-          id?: string
-          is_active?: boolean
-          operation_type: string
-          priority?: number
-          updated_at?: string
-        }
-        Update: {
-          commission_type?: string
-          commission_value?: number
-          created_at?: string
-          crew_id?: string
-          id?: string
-          is_active?: boolean
-          operation_type?: string
-          priority?: number
-          updated_at?: string
-        }
-        Relationships: [
           {
-            foreignKeyName: "commission_rates_crew_id_fkey"
-            columns: ["crew_id"]
+            foreignKeyName: "users_from_user_id_fkey"
+            columns: ["from_user_id"]
             isOneToOne: false
-            referencedRelation: "crews"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      config: {
-        Row: {
-          key: string
-          value: string | null
-        }
-        ComputedFields: never
-        Insert: {
-          key: string
-          value?: string | null
-        }
-        Update: {
-          key?: string
-          value?: string | null
-        }
-        Relationships: []
-      }
-      consumption_rates: {
-        Row: {
-          amount: number
-          car_size_id: number | null
-          chemical_id: number | null
-          id: number
-          service_type_id: number | null
-        }
-        ComputedFields: never
-        Insert: {
-          amount: number
-          car_size_id?: number | null
-          chemical_id?: number | null
-          id?: number
-          service_type_id?: number | null
-        }
-        Update: {
-          amount?: number
-          car_size_id?: number | null
-          chemical_id?: number | null
-          id?: number
-          service_type_id?: number | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "consumption_rates_car_size_id_fkey"
-            columns: ["car_size_id"]
-            isOneToOne: false
-            referencedRelation: "car_sizes"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "consumption_rates_chemical_id_fkey"
-            columns: ["chemical_id"]
-            isOneToOne: false
-            referencedRelation: "chemicals"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "consumption_rates_service_type_id_fkey"
-            columns: ["service_type_id"]
-            isOneToOne: false
-            referencedRelation: "service_types"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      coze_responses: {
-        Row: {
-          bot_id: string
-          content: string
-          created_at: string | null
-          id: string
-          metadata: Json | null
-          response: NonNullable<Json>
-          user_id: string
-        }
-        ComputedFields: never
-        Insert: {
-          bot_id: string
-          content: string
-          created_at?: string | null
-          id?: string
-          metadata?: Json | null
-          response: NonNullable<Json>
-          user_id: string
-        }
-        Update: {
-          bot_id?: string
-          content?: string
-          created_at?: string | null
-          id?: string
-          metadata?: Json | null
-          response?: NonNullable<Json>
-          user_id?: string
-        }
-        Relationships: []
-      }
-      crew_member_shifts: {
-        Row: {
-          actions: Json | null
-          checkpoint: Json | null
-          clock_in_time: string
-          clock_out_time: string | null
-          crew_id: string
-          duration_minutes: number | null
-          hourly_rate: number | null
-          id: string
-          member_id: string
-          notes: string | null
-          salary_amount: number | null
-          shift_type: string
-        }
-        ComputedFields: never
-        Insert: {
-          actions?: Json | null
-          checkpoint?: Json | null
-          clock_in_time?: string
-          clock_out_time?: string | null
-          crew_id: string
-          duration_minutes?: never
-          hourly_rate?: number | null
-          id?: string
-          member_id: string
-          notes?: string | null
-          salary_amount?: number | null
-          shift_type?: string
-        }
-        Update: {
-          actions?: Json | null
-          checkpoint?: Json | null
-          clock_in_time?: string
-          clock_out_time?: string | null
-          crew_id?: string
-          duration_minutes?: never
-          hourly_rate?: number | null
-          id?: string
-          member_id?: string
-          notes?: string | null
-          salary_amount?: number | null
-          shift_type?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "crew_member_shifts_crew_id_fkey"
-            columns: ["crew_id"]
-            isOneToOne: false
-            referencedRelation: "crews"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "crew_member_shifts_member_id_fkey"
-            columns: ["member_id"]
-            isOneToOne: false
-            referencedRelation: "referral_statistics"
-            referencedColumns: ["referrer_id"]
-          },
-          {
-            foreignKeyName: "crew_member_shifts_member_id_fkey"
-            columns: ["member_id"]
-            isOneToOne: false
-            referencedRelation: "referral_statistics"
+            referencedRelation: "users"
             referencedColumns: ["user_id"]
           },
           {
-            foreignKeyName: "crew_member_shifts_member_id_fkey"
+            foreignKeyName: "users_to_user_id_fkey"
+            columns: ["to_user_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
+      characters: LooseSupabaseTable
+      checklist_state: {
+        Row: {
+          type: string
+          items: Json
+          updated_at: string
+        }
+        Insert: {
+          type: string
+          items: Json
+          updated_at?: string
+        }
+        Update: {
+          type?: string
+          items?: Json
+          updated_at?: string
+        }
+        Relationships: [
+        ]
+      }
+      chemicals: LooseSupabaseTable
+      // NOT exposed in the REST spec (private schema or dropped) — kept loose:
+      commercial_proposal_artifacts: LooseSupabaseTable
+      commission_rates: {
+        Row: {
+          id: string
+          crew_id: string
+          operation_type: string
+          commission_type: string
+          commission_value: number
+          priority: number
+          is_active: boolean
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          crew_id: string
+          operation_type: string
+          commission_type: string
+          commission_value: number
+          priority?: number
+          is_active?: boolean
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          crew_id?: string
+          operation_type?: string
+          commission_type?: string
+          commission_value?: number
+          priority?: number
+          is_active?: boolean
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "crews_crew_id_fkey"
+            columns: ["crew_id"]
+            isOneToOne: false
+            referencedRelation: "crews"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      config: LooseSupabaseTable
+      consumption_rates: LooseSupabaseTable
+      coze_responses: LooseSupabaseTable
+      crew_member_shifts: {
+        Row: {
+          id: string
+          member_id: string
+          crew_id: string
+          clock_in_time: string
+          clock_out_time: string | null
+          duration_minutes: number | null
+          shift_type: string
+          checkpoint: Json | null
+          actions: Json | null
+          hourly_rate: number | null
+          salary_amount: number | null
+          notes: string | null
+        }
+        Insert: {
+          id?: string
+          member_id: string
+          crew_id: string
+          clock_in_time?: string
+          clock_out_time?: string | null
+          duration_minutes?: number | null
+          shift_type?: string
+          checkpoint?: Json | null
+          actions?: Json | null
+          hourly_rate?: number | null
+          salary_amount?: number | null
+          notes?: string | null
+        }
+        Update: {
+          id?: string
+          member_id?: string
+          crew_id?: string
+          clock_in_time?: string
+          clock_out_time?: string
+          duration_minutes?: number
+          shift_type?: string
+          checkpoint?: Json
+          actions?: Json
+          hourly_rate?: number
+          salary_amount?: number
+          notes?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "users_member_id_fkey"
             columns: ["member_id"]
             isOneToOne: false
             referencedRelation: "users"
             referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "crews_crew_id_fkey"
+            columns: ["crew_id"]
+            isOneToOne: false
+            referencedRelation: "crews"
+            referencedColumns: ["id"]
           },
         ]
       }
       crew_members: {
         Row: {
-          crew_id: string
           id: string
-          joined_at: string | null
-          last_location: unknown
-          live_status: string
-          membership_status: string
-          role: string
-          user_id: string
-        }
-        ComputedFields: never
-        Insert: {
           crew_id: string
-          id?: string
-          joined_at?: string | null
-          last_location?: unknown
-          live_status?: string
-          membership_status?: string
-          role?: string
           user_id: string
+          role: string
+          joined_at: string | null
+          membership_status: string
+          last_location: string | null
+          live_status: string
+        }
+        Insert: {
+          id?: string
+          crew_id: string
+          user_id: string
+          role?: string
+          joined_at?: string | null
+          membership_status?: string
+          last_location?: string | null
+          live_status?: string
         }
         Update: {
-          crew_id?: string
           id?: string
-          joined_at?: string | null
-          last_location?: unknown
-          live_status?: string
-          membership_status?: string
-          role?: string
+          crew_id?: string
           user_id?: string
+          role?: string
+          joined_at?: string
+          membership_status?: string
+          last_location?: string
+          live_status?: string
         }
         Relationships: [
           {
-            foreignKeyName: "crew_members_crew_id_fkey"
+            foreignKeyName: "crews_crew_id_fkey"
             columns: ["crew_id"]
             isOneToOne: false
             referencedRelation: "crews"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "crew_members_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
-            referencedRelation: "referral_statistics"
-            referencedColumns: ["referrer_id"]
-          },
-          {
-            foreignKeyName: "crew_members_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
-            referencedRelation: "referral_statistics"
-            referencedColumns: ["user_id"]
-          },
-          {
-            foreignKeyName: "crew_members_user_id_fkey"
+            foreignKeyName: "users_user_id_fkey"
             columns: ["user_id"]
             isOneToOne: false
             referencedRelation: "users"
@@ -988,30 +380,43 @@ export type Database = {
           },
         ]
       }
+      // NOTE: crew_posts / crew_post_comments / crew_post_likes /
+      // crew_post_photos / crew_post_bikes blocks below were hand-inserted to
+      // match the 20260919000000_onlybike_community_wall.sql +
+      // 20260919220000_onlybike_wall_photos_bikes.sql migrations BEFORE they
+      // were applied to the live DB (gen:db-types can only see tables that
+      // exist). Shapes follow scripts/gen-db-types.mjs output exactly — after
+      // applying the migrations, `npm run gen:db-types` regenerates them identically.
       crew_post_bikes: {
         Row: {
+          post_id: string
           bike_id: string
-          created_at: string
           crew_id: string
           position: number
-          post_id: string
+          created_at: string
         }
-        ComputedFields: never
         Insert: {
+          post_id: string
           bike_id: string
-          created_at?: string
           crew_id: string
           position?: number
-          post_id: string
+          created_at?: string
         }
         Update: {
+          post_id?: string
           bike_id?: string
-          created_at?: string
           crew_id?: string
           position?: number
-          post_id?: string
+          created_at?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "crew_post_bikes_post_id_fkey"
+            columns: ["post_id"]
+            isOneToOne: false
+            referencedRelation: "crew_posts"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "crew_post_bikes_bike_id_fkey"
             columns: ["bike_id"]
@@ -1026,165 +431,128 @@ export type Database = {
             referencedRelation: "crews"
             referencedColumns: ["id"]
           },
+        ]
+      }
+      crew_post_comments: {
+        Row: {
+          id: string
+          post_id: string
+          crew_id: string
+          author_id: string
+          body: string
+          is_hidden: boolean
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          post_id: string
+          crew_id: string
+          author_id: string
+          body: string
+          is_hidden?: boolean
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          post_id?: string
+          crew_id?: string
+          author_id?: string
+          body?: string
+          is_hidden?: boolean
+          created_at?: string
+        }
+        Relationships: [
           {
-            foreignKeyName: "crew_post_bikes_post_id_fkey"
+            foreignKeyName: "crew_posts_post_id_fkey"
             columns: ["post_id"]
             isOneToOne: false
             referencedRelation: "crew_posts"
             referencedColumns: ["id"]
           },
-        ]
-      }
-      crew_post_comments: {
-        Row: {
-          author_id: string
-          body: string
-          created_at: string
-          crew_id: string
-          id: string
-          is_hidden: boolean
-          post_id: string
-          reply_to_id: string | null
-        }
-        ComputedFields: never
-        Insert: {
-          author_id: string
-          body: string
-          created_at?: string
-          crew_id: string
-          id?: string
-          is_hidden?: boolean
-          post_id: string
-          reply_to_id?: string | null
-        }
-        Update: {
-          author_id?: string
-          body?: string
-          created_at?: string
-          crew_id?: string
-          id?: string
-          is_hidden?: boolean
-          post_id?: string
-          reply_to_id?: string | null
-        }
-        Relationships: [
           {
-            foreignKeyName: "crew_post_comments_author_id_fkey"
-            columns: ["author_id"]
+            foreignKeyName: "crews_crew_id_fkey"
+            columns: ["crew_id"]
             isOneToOne: false
-            referencedRelation: "referral_statistics"
-            referencedColumns: ["referrer_id"]
+            referencedRelation: "crews"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "crew_post_comments_author_id_fkey"
-            columns: ["author_id"]
-            isOneToOne: false
-            referencedRelation: "referral_statistics"
-            referencedColumns: ["user_id"]
-          },
-          {
-            foreignKeyName: "crew_post_comments_author_id_fkey"
+            foreignKeyName: "users_author_id_fkey"
             columns: ["author_id"]
             isOneToOne: false
             referencedRelation: "users"
             referencedColumns: ["user_id"]
           },
-          {
-            foreignKeyName: "crew_post_comments_crew_id_fkey"
-            columns: ["crew_id"]
-            isOneToOne: false
-            referencedRelation: "crews"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "crew_post_comments_post_id_fkey"
-            columns: ["post_id"]
-            isOneToOne: false
-            referencedRelation: "crew_posts"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "crew_post_comments_reply_to_id_fkey"
-            columns: ["reply_to_id"]
-            isOneToOne: false
-            referencedRelation: "crew_post_comments"
-            referencedColumns: ["id"]
-          },
         ]
       }
-      crew_post_notify_log: {
+      crew_post_likes: {
         Row: {
+          post_id: string
+          user_id: string
           created_at: string
-          key: string
-          kind: string
-          post_id: string
         }
-        ComputedFields: never
         Insert: {
-          created_at?: string
-          key: string
-          kind: string
           post_id: string
+          user_id: string
+          created_at?: string
         }
         Update: {
-          created_at?: string
-          key?: string
-          kind?: string
           post_id?: string
+          user_id?: string
+          created_at?: string
         }
         Relationships: [
           {
-            foreignKeyName: "crew_post_notify_log_post_id_fkey"
+            foreignKeyName: "crew_posts_post_id_fkey"
             columns: ["post_id"]
             isOneToOne: false
             referencedRelation: "crew_posts"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "users_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["user_id"]
           },
         ]
       }
       crew_post_photos: {
         Row: {
-          byte_size: number | null
-          created_at: string
-          crew_id: string
-          height: number | null
           id: string
-          position: number
           post_id: string
+          crew_id: string
           storage_path: string
           width: number | null
+          height: number | null
+          byte_size: number | null
+          position: number
+          created_at: string
         }
-        ComputedFields: never
         Insert: {
-          byte_size?: number | null
-          created_at?: string
-          crew_id: string
-          height?: number | null
           id?: string
-          position?: number
           post_id: string
+          crew_id: string
           storage_path: string
           width?: number | null
+          height?: number | null
+          byte_size?: number | null
+          position?: number
+          created_at?: string
         }
         Update: {
-          byte_size?: number | null
-          created_at?: string
-          crew_id?: string
-          height?: number | null
           id?: string
-          position?: number
           post_id?: string
+          crew_id?: string
           storage_path?: string
           width?: number | null
+          height?: number | null
+          byte_size?: number | null
+          position?: number
+          created_at?: string
         }
         Relationships: [
-          {
-            foreignKeyName: "crew_post_photos_crew_id_fkey"
-            columns: ["crew_id"]
-            isOneToOne: false
-            referencedRelation: "crews"
-            referencedColumns: ["id"]
-          },
           {
             foreignKeyName: "crew_post_photos_post_id_fkey"
             columns: ["post_id"]
@@ -1192,333 +560,178 @@ export type Database = {
             referencedRelation: "crew_posts"
             referencedColumns: ["id"]
           },
-        ]
-      }
-      crew_post_reactions: {
-        Row: {
-          created_at: string
-          emoji: string
-          post_id: string
-          user_id: string
-        }
-        ComputedFields: never
-        Insert: {
-          created_at?: string
-          emoji: string
-          post_id: string
-          user_id: string
-        }
-        Update: {
-          created_at?: string
-          emoji?: string
-          post_id?: string
-          user_id?: string
-        }
-        Relationships: [
           {
-            foreignKeyName: "crew_post_reactions_post_id_fkey"
-            columns: ["post_id"]
-            isOneToOne: false
-            referencedRelation: "crew_posts"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "crew_post_reactions_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
-            referencedRelation: "referral_statistics"
-            referencedColumns: ["referrer_id"]
-          },
-          {
-            foreignKeyName: "crew_post_reactions_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
-            referencedRelation: "referral_statistics"
-            referencedColumns: ["user_id"]
-          },
-          {
-            foreignKeyName: "crew_post_reactions_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
-            referencedRelation: "users"
-            referencedColumns: ["user_id"]
-          },
-        ]
-      }
-      crew_post_tags: {
-        Row: {
-          created_at: string
-          crew_id: string
-          post_id: string
-          tag: string
-        }
-        ComputedFields: never
-        Insert: {
-          created_at?: string
-          crew_id: string
-          post_id: string
-          tag: string
-        }
-        Update: {
-          created_at?: string
-          crew_id?: string
-          post_id?: string
-          tag?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "crew_post_tags_crew_id_fkey"
+            foreignKeyName: "crew_post_photos_crew_id_fkey"
             columns: ["crew_id"]
             isOneToOne: false
             referencedRelation: "crews"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "crew_post_tags_post_id_fkey"
-            columns: ["post_id"]
-            isOneToOne: false
-            referencedRelation: "crew_posts"
             referencedColumns: ["id"]
           },
         ]
       }
       crew_posts: {
         Row: {
+          id: string
+          crew_id: string
           author_id: string
           author_scope: string
-          body: string
-          comment_count: number
-          created_at: string
-          crew_id: string
-          geo_label: string | null
-          geo_lat: number | null
-          geo_lng: number | null
-          hidden_at: string | null
-          hidden_by: string | null
-          id: string
-          is_hidden: boolean
-          is_pinned: boolean
           kind: string
-          like_count: number
-          metadata: Json | null
-          reaction_counts: NonNullable<Json>
-          rental_id: string | null
-          search_tsv: unknown
+          body: string
           stats: Json | null
+          rental_id: string | null
+          like_count: number
+          comment_count: number
+          is_pinned: boolean
+          is_hidden: boolean
+          hidden_by: string | null
+          hidden_at: string | null
+          created_at: string
           updated_at: string
         }
-        ComputedFields: never
         Insert: {
+          id?: string
+          crew_id: string
           author_id: string
           author_scope?: string
-          body?: string
-          comment_count?: number
-          created_at?: string
-          crew_id: string
-          geo_label?: string | null
-          geo_lat?: number | null
-          geo_lng?: number | null
-          hidden_at?: string | null
-          hidden_by?: string | null
-          id?: string
-          is_hidden?: boolean
-          is_pinned?: boolean
           kind?: string
-          like_count?: number
-          metadata?: Json | null
-          reaction_counts?: NonNullable<Json>
-          rental_id?: string | null
-          search_tsv?: never
+          body?: string
           stats?: Json | null
+          rental_id?: string | null
+          like_count?: number
+          comment_count?: number
+          is_pinned?: boolean
+          is_hidden?: boolean
+          hidden_by?: string | null
+          hidden_at?: string | null
+          created_at?: string
           updated_at?: string
         }
         Update: {
+          id?: string
+          crew_id?: string
           author_id?: string
           author_scope?: string
-          body?: string
-          comment_count?: number
-          created_at?: string
-          crew_id?: string
-          geo_label?: string | null
-          geo_lat?: number | null
-          geo_lng?: number | null
-          hidden_at?: string | null
-          hidden_by?: string | null
-          id?: string
-          is_hidden?: boolean
-          is_pinned?: boolean
           kind?: string
+          body?: string
+          stats?: Json
+          rental_id?: string
           like_count?: number
-          metadata?: Json | null
-          reaction_counts?: NonNullable<Json>
-          rental_id?: string | null
-          search_tsv?: never
-          stats?: Json | null
+          comment_count?: number
+          is_pinned?: boolean
+          is_hidden?: boolean
+          hidden_by?: string
+          hidden_at?: string
+          created_at?: string
           updated_at?: string
         }
         Relationships: [
           {
-            foreignKeyName: "crew_posts_author_id_fkey"
-            columns: ["author_id"]
-            isOneToOne: false
-            referencedRelation: "referral_statistics"
-            referencedColumns: ["referrer_id"]
-          },
-          {
-            foreignKeyName: "crew_posts_author_id_fkey"
-            columns: ["author_id"]
-            isOneToOne: false
-            referencedRelation: "referral_statistics"
-            referencedColumns: ["user_id"]
-          },
-          {
-            foreignKeyName: "crew_posts_author_id_fkey"
-            columns: ["author_id"]
-            isOneToOne: false
-            referencedRelation: "users"
-            referencedColumns: ["user_id"]
-          },
-          {
-            foreignKeyName: "crew_posts_crew_id_fkey"
+            foreignKeyName: "crews_crew_id_fkey"
             columns: ["crew_id"]
             isOneToOne: false
             referencedRelation: "crews"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "crew_posts_hidden_by_fkey"
-            columns: ["hidden_by"]
-            isOneToOne: false
-            referencedRelation: "referral_statistics"
-            referencedColumns: ["referrer_id"]
-          },
-          {
-            foreignKeyName: "crew_posts_hidden_by_fkey"
-            columns: ["hidden_by"]
-            isOneToOne: false
-            referencedRelation: "referral_statistics"
-            referencedColumns: ["user_id"]
-          },
-          {
-            foreignKeyName: "crew_posts_hidden_by_fkey"
-            columns: ["hidden_by"]
+            foreignKeyName: "users_author_id_fkey"
+            columns: ["author_id"]
             isOneToOne: false
             referencedRelation: "users"
             referencedColumns: ["user_id"]
           },
           {
-            foreignKeyName: "crew_posts_rental_id_fkey"
+            foreignKeyName: "rentals_rental_id_fkey"
             columns: ["rental_id"]
             isOneToOne: false
             referencedRelation: "rentals"
             referencedColumns: ["rental_id"]
           },
+          {
+            foreignKeyName: "users_hidden_by_fkey"
+            columns: ["hidden_by"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["user_id"]
+          },
         ]
       }
+      // NOT exposed in the REST spec (private schema or dropped) — kept loose:
+      crew_secrets: LooseSupabaseTable
       crew_todos: {
         Row: {
+          id: string
+          crew_id: string
           assigned_to: string | null
+          title: string
+          description: string | null
           category: string
-          completed_at: string | null
+          status: string
+          priority: string
+          due_date: string | null
           created_at: string
           created_by: string | null
-          crew_id: string
-          description: string | null
-          due_date: string | null
-          id: string
-          lead_id: string | null
-          phone: string | null
-          priority: string
-          rental_id: string | null
-          status: string
-          title: string
           updated_at: string
+          completed_at: string | null
+          lead_id: string | null
           user_id: string | null
+          phone: string | null
+          rental_id: string | null
         }
-        ComputedFields: never
         Insert: {
+          id: string
+          crew_id: string
           assigned_to?: string | null
+          title: string
+          description?: string | null
           category?: string
-          completed_at?: string | null
+          status?: string
+          priority?: string
+          due_date?: string | null
           created_at?: string
           created_by?: string | null
-          crew_id: string
-          description?: string | null
-          due_date?: string | null
-          id: string
-          lead_id?: string | null
-          phone?: string | null
-          priority?: string
-          rental_id?: string | null
-          status?: string
-          title: string
           updated_at?: string
+          completed_at?: string | null
+          lead_id?: string | null
           user_id?: string | null
+          phone?: string | null
+          rental_id?: string | null
         }
         Update: {
-          assigned_to?: string | null
-          category?: string
-          completed_at?: string | null
-          created_at?: string
-          created_by?: string | null
-          crew_id?: string
-          description?: string | null
-          due_date?: string | null
           id?: string
-          lead_id?: string | null
-          phone?: string | null
-          priority?: string
-          rental_id?: string | null
-          status?: string
+          crew_id?: string
+          assigned_to?: string
           title?: string
+          description?: string
+          category?: string
+          status?: string
+          priority?: string
+          due_date?: string
+          created_at?: string
+          created_by?: string
           updated_at?: string
-          user_id?: string | null
+          completed_at?: string
+          lead_id?: string
+          user_id?: string
+          phone?: string
+          rental_id?: string
         }
         Relationships: [
           {
-            foreignKeyName: "crew_todos_assigned_to_fkey"
-            columns: ["assigned_to"]
-            isOneToOne: false
-            referencedRelation: "referral_statistics"
-            referencedColumns: ["referrer_id"]
-          },
-          {
-            foreignKeyName: "crew_todos_assigned_to_fkey"
-            columns: ["assigned_to"]
-            isOneToOne: false
-            referencedRelation: "referral_statistics"
-            referencedColumns: ["user_id"]
-          },
-          {
-            foreignKeyName: "crew_todos_assigned_to_fkey"
+            foreignKeyName: "users_assigned_to_fkey"
             columns: ["assigned_to"]
             isOneToOne: false
             referencedRelation: "users"
             referencedColumns: ["user_id"]
           },
           {
-            foreignKeyName: "crew_todos_created_by_fkey"
-            columns: ["created_by"]
-            isOneToOne: false
-            referencedRelation: "referral_statistics"
-            referencedColumns: ["referrer_id"]
-          },
-          {
-            foreignKeyName: "crew_todos_created_by_fkey"
-            columns: ["created_by"]
-            isOneToOne: false
-            referencedRelation: "referral_statistics"
-            referencedColumns: ["user_id"]
-          },
-          {
-            foreignKeyName: "crew_todos_created_by_fkey"
+            foreignKeyName: "users_created_by_fkey"
             columns: ["created_by"]
             isOneToOne: false
             referencedRelation: "users"
             referencedColumns: ["user_id"]
           },
           {
-            foreignKeyName: "crew_todos_rental_id_fkey"
+            foreignKeyName: "rentals_rental_id_fkey"
             columns: ["rental_id"]
             isOneToOne: false
             referencedRelation: "rentals"
@@ -1528,59 +741,44 @@ export type Database = {
       }
       crews: {
         Row: {
-          created_at: string | null
-          description: string | null
-          hq_location: string | null
           id: string
+          name: string
+          description: string | null
           logo_url: string | null
-          metadata: Json | null
-          name: string
           owner_id: string
-          slug: string | null
+          created_at: string | null
           updated_at: string | null
+          slug: string | null
+          hq_location: string | null
+          metadata: Json | null
         }
-        ComputedFields: never
         Insert: {
-          created_at?: string | null
-          description?: string | null
-          hq_location?: string | null
           id?: string
-          logo_url?: string | null
-          metadata?: Json | null
           name: string
+          description?: string | null
+          logo_url?: string | null
           owner_id: string
-          slug?: string | null
+          created_at?: string | null
           updated_at?: string | null
+          slug?: string | null
+          hq_location?: string | null
+          metadata?: Json | null
         }
         Update: {
-          created_at?: string | null
-          description?: string | null
-          hq_location?: string | null
           id?: string
-          logo_url?: string | null
-          metadata?: Json | null
           name?: string
+          description?: string
+          logo_url?: string
           owner_id?: string
-          slug?: string | null
-          updated_at?: string | null
+          created_at?: string
+          updated_at?: string
+          slug?: string
+          hq_location?: string
+          metadata?: Json
         }
         Relationships: [
           {
-            foreignKeyName: "crews_owner_id_fkey"
-            columns: ["owner_id"]
-            isOneToOne: false
-            referencedRelation: "referral_statistics"
-            referencedColumns: ["referrer_id"]
-          },
-          {
-            foreignKeyName: "crews_owner_id_fkey"
-            columns: ["owner_id"]
-            isOneToOne: false
-            referencedRelation: "referral_statistics"
-            referencedColumns: ["user_id"]
-          },
-          {
-            foreignKeyName: "crews_owner_id_fkey"
+            foreignKeyName: "users_owner_id_fkey"
             columns: ["owner_id"]
             isOneToOne: false
             referencedRelation: "users"
@@ -1590,42 +788,41 @@ export type Database = {
       }
       deposit_entries: {
         Row: {
-          amount: number
-          created_at: string
-          destination: string
-          direction: string
-          entry_type: string
           id: string
-          notes: string | null
-          operator_chat_id: string | null
           rental_id: string
-        }
-        ComputedFields: never
-        Insert: {
-          amount: number
-          created_at?: string
-          destination: string
-          direction: string
           entry_type: string
+          amount: number
+          direction: string
+          destination: string
+          operator_chat_id: string | null
+          notes: string | null
+          created_at: string
+        }
+        Insert: {
           id?: string
-          notes?: string | null
-          operator_chat_id?: string | null
           rental_id: string
+          entry_type: string
+          amount: number
+          direction: string
+          destination: string
+          operator_chat_id?: string | null
+          notes?: string | null
+          created_at?: string
         }
         Update: {
-          amount?: number
-          created_at?: string
-          destination?: string
-          direction?: string
+          id?: string
+          rental_id?: string
           entry_type?: string
-          id?: string
-          notes?: string | null
-          operator_chat_id?: string | null
-          rental_id?: string
+          amount?: number
+          direction?: string
+          destination?: string
+          operator_chat_id?: string
+          notes?: string
+          created_at?: string
         }
         Relationships: [
           {
-            foreignKeyName: "deposit_entries_rental_id_fkey"
+            foreignKeyName: "rentals_rental_id_fkey"
             columns: ["rental_id"]
             isOneToOne: false
             referencedRelation: "rentals"
@@ -1633,231 +830,149 @@ export type Database = {
           },
         ]
       }
-      deposit_log: {
-        Row: {
-          action: string
-          amount: number | null
-          created_at: string
-          id: string
-          method: string | null
-          notes: string | null
-          operator_chat_id: string | null
-          rental_id: string
-        }
-        ComputedFields: never
-        Insert: {
-          action: string
-          amount?: number | null
-          created_at?: string
-          id?: string
-          method?: string | null
-          notes?: string | null
-          operator_chat_id?: string | null
-          rental_id: string
-        }
-        Update: {
-          action?: string
-          amount?: number | null
-          created_at?: string
-          id?: string
-          method?: string | null
-          notes?: string | null
-          operator_chat_id?: string | null
-          rental_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "deposit_log_rental_id_fkey"
-            columns: ["rental_id"]
-            isOneToOne: false
-            referencedRelation: "rentals"
-            referencedColumns: ["rental_id"]
-          },
-        ]
-      }
+      deposit_log: LooseSupabaseTable
       doc_verifier_records: {
         Row: {
-          created_at: string
-          document_key: string
           id: string
           integration_scope: string
-          original_sha256: string
-          original_storage_path: string
-          source_file_name: string
-          updated_at: string
-          uploaded_by: string
-        }
-        ComputedFields: never
-        Insert: {
-          created_at?: string
           document_key: string
+          source_file_name: string
+          original_storage_path: string
+          original_sha256: string
+          uploaded_by: string
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
           id?: string
           integration_scope?: string
-          original_sha256: string
-          original_storage_path: string
+          document_key: string
           source_file_name: string
-          updated_at?: string
+          original_storage_path: string
+          original_sha256: string
           uploaded_by?: string
+          created_at?: string
+          updated_at?: string
         }
         Update: {
-          created_at?: string
-          document_key?: string
           id?: string
           integration_scope?: string
-          original_sha256?: string
-          original_storage_path?: string
+          document_key?: string
           source_file_name?: string
-          updated_at?: string
+          original_storage_path?: string
+          original_sha256?: string
           uploaded_by?: string
+          created_at?: string
+          updated_at?: string
         }
-        Relationships: []
+        Relationships: [
+        ]
       }
+      // NOT exposed in the REST spec (private schema or dropped) — kept loose:
+      docpix: LooseSupabaseTable
       equipment_rentals: {
         Row: {
-          condition_notes: string | null
-          created_at: string
-          created_by: string | null
-          crew_id: string
-          daily_price: number
-          end_date: string | null
-          equipment_id: string
-          expected_return_date: string | null
           id: string
-          issued_at: string | null
-          issued_by: string | null
-          primary_rental_id: string | null
-          received_by: string | null
+          crew_id: string
+          equipment_id: string
           renter_user_id: string | null
-          returned_at: string | null
+          primary_rental_id: string | null
           start_date: string
-          status: string
+          end_date: string | null
+          expected_return_date: string | null
+          daily_price: number
           total_cost: number
+          status: string
+          issued_by: string | null
+          received_by: string | null
+          issued_at: string | null
+          returned_at: string | null
+          condition_notes: string | null
+          created_by: string | null
+          created_at: string
           updated_at: string
         }
-        ComputedFields: never
         Insert: {
-          condition_notes?: string | null
-          created_at?: string
-          created_by?: string | null
-          crew_id: string
-          daily_price?: number
-          end_date?: string | null
-          equipment_id: string
-          expected_return_date?: string | null
           id?: string
-          issued_at?: string | null
-          issued_by?: string | null
-          primary_rental_id?: string | null
-          received_by?: string | null
+          crew_id: string
+          equipment_id: string
           renter_user_id?: string | null
-          returned_at?: string | null
+          primary_rental_id?: string | null
           start_date?: string
-          status?: string
+          end_date?: string | null
+          expected_return_date?: string | null
+          daily_price?: number
           total_cost?: number
+          status?: string
+          issued_by?: string | null
+          received_by?: string | null
+          issued_at?: string | null
+          returned_at?: string | null
+          condition_notes?: string | null
+          created_by?: string | null
+          created_at?: string
           updated_at?: string
         }
         Update: {
-          condition_notes?: string | null
-          created_at?: string
-          created_by?: string | null
-          crew_id?: string
-          daily_price?: number
-          end_date?: string | null
-          equipment_id?: string
-          expected_return_date?: string | null
           id?: string
-          issued_at?: string | null
-          issued_by?: string | null
-          primary_rental_id?: string | null
-          received_by?: string | null
-          renter_user_id?: string | null
-          returned_at?: string | null
+          crew_id?: string
+          equipment_id?: string
+          renter_user_id?: string
+          primary_rental_id?: string
           start_date?: string
-          status?: string
+          end_date?: string
+          expected_return_date?: string
+          daily_price?: number
           total_cost?: number
+          status?: string
+          issued_by?: string
+          received_by?: string
+          issued_at?: string
+          returned_at?: string
+          condition_notes?: string
+          created_by?: string
+          created_at?: string
           updated_at?: string
         }
         Relationships: [
           {
-            foreignKeyName: "equipment_rentals_crew_id_fkey"
+            foreignKeyName: "crews_crew_id_fkey"
             columns: ["crew_id"]
             isOneToOne: false
             referencedRelation: "crews"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "equipment_rentals_equipment_id_fkey"
+            foreignKeyName: "cars_equipment_id_fkey"
             columns: ["equipment_id"]
             isOneToOne: false
             referencedRelation: "cars"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "equipment_rentals_issued_by_fkey"
-            columns: ["issued_by"]
-            isOneToOne: false
-            referencedRelation: "referral_statistics"
-            referencedColumns: ["referrer_id"]
-          },
-          {
-            foreignKeyName: "equipment_rentals_issued_by_fkey"
-            columns: ["issued_by"]
-            isOneToOne: false
-            referencedRelation: "referral_statistics"
-            referencedColumns: ["user_id"]
-          },
-          {
-            foreignKeyName: "equipment_rentals_issued_by_fkey"
-            columns: ["issued_by"]
+            foreignKeyName: "users_renter_user_id_fkey"
+            columns: ["renter_user_id"]
             isOneToOne: false
             referencedRelation: "users"
             referencedColumns: ["user_id"]
           },
           {
-            foreignKeyName: "equipment_rentals_primary_rental_id_fkey"
+            foreignKeyName: "rentals_primary_rental_id_fkey"
             columns: ["primary_rental_id"]
             isOneToOne: false
             referencedRelation: "rentals"
             referencedColumns: ["rental_id"]
           },
           {
-            foreignKeyName: "equipment_rentals_received_by_fkey"
-            columns: ["received_by"]
-            isOneToOne: false
-            referencedRelation: "referral_statistics"
-            referencedColumns: ["referrer_id"]
-          },
-          {
-            foreignKeyName: "equipment_rentals_received_by_fkey"
-            columns: ["received_by"]
-            isOneToOne: false
-            referencedRelation: "referral_statistics"
-            referencedColumns: ["user_id"]
-          },
-          {
-            foreignKeyName: "equipment_rentals_received_by_fkey"
-            columns: ["received_by"]
+            foreignKeyName: "users_issued_by_fkey"
+            columns: ["issued_by"]
             isOneToOne: false
             referencedRelation: "users"
             referencedColumns: ["user_id"]
           },
           {
-            foreignKeyName: "equipment_rentals_renter_user_id_fkey"
-            columns: ["renter_user_id"]
-            isOneToOne: false
-            referencedRelation: "referral_statistics"
-            referencedColumns: ["referrer_id"]
-          },
-          {
-            foreignKeyName: "equipment_rentals_renter_user_id_fkey"
-            columns: ["renter_user_id"]
-            isOneToOne: false
-            referencedRelation: "referral_statistics"
-            referencedColumns: ["user_id"]
-          },
-          {
-            foreignKeyName: "equipment_rentals_renter_user_id_fkey"
-            columns: ["renter_user_id"]
+            foreignKeyName: "users_received_by_fkey"
+            columns: ["received_by"]
             isOneToOne: false
             referencedRelation: "users"
             referencedColumns: ["user_id"]
@@ -1866,459 +981,304 @@ export type Database = {
       }
       events: {
         Row: {
-          created_at: string | null
-          created_by: string
           id: string
-          payload: Json | null
           rental_id: string
+          type: string
           status: string
-          type: string
-        }
-        ComputedFields: never
-        Insert: {
-          created_at?: string | null
+          payload: Json | null
           created_by: string
+          created_at: string | null
+        }
+        Insert: {
           id?: string
-          payload?: Json | null
           rental_id: string
-          status?: string
           type: string
+          status?: string
+          payload?: Json | null
+          created_by: string
+          created_at?: string | null
         }
         Update: {
-          created_at?: string | null
-          created_by?: string
           id?: string
-          payload?: Json | null
           rental_id?: string
-          status?: string
           type?: string
+          status?: string
+          payload?: Json
+          created_by?: string
+          created_at?: string
         }
         Relationships: [
           {
-            foreignKeyName: "events_created_by_fkey"
-            columns: ["created_by"]
-            isOneToOne: false
-            referencedRelation: "referral_statistics"
-            referencedColumns: ["referrer_id"]
-          },
-          {
-            foreignKeyName: "events_created_by_fkey"
-            columns: ["created_by"]
-            isOneToOne: false
-            referencedRelation: "referral_statistics"
-            referencedColumns: ["user_id"]
-          },
-          {
-            foreignKeyName: "events_created_by_fkey"
-            columns: ["created_by"]
-            isOneToOne: false
-            referencedRelation: "users"
-            referencedColumns: ["user_id"]
-          },
-          {
-            foreignKeyName: "events_rental_id_fkey"
+            foreignKeyName: "rentals_rental_id_fkey"
             columns: ["rental_id"]
             isOneToOne: false
             referencedRelation: "rentals"
             referencedColumns: ["rental_id"]
           },
+          {
+            foreignKeyName: "users_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["user_id"]
+          },
         ]
       }
       franchize_intents: {
         Row: {
-          bike_id: string | null
-          contact_channel: string | null
-          created_at: string
           id: string
-          intent_type: string
-          last_seen_at: string
-          metadata: NonNullable<Json>
-          phone: string | null
           slug: string
+          bike_id: string | null
+          intent_type: string
+          stage: string
           source_route: string | null
-          stage: string
-          telegram_user_id: string | null
-          updated_at: string
+          contact_channel: string | null
           urgency_score: number
+          metadata: Json
+          telegram_user_id: string | null
+          phone: string | null
+          last_seen_at: string
+          created_at: string
+          updated_at: string
         }
-        ComputedFields: never
         Insert: {
-          bike_id?: string | null
-          contact_channel?: string | null
-          created_at?: string
           id?: string
-          intent_type: string
-          last_seen_at?: string
-          metadata?: NonNullable<Json>
-          phone?: string | null
           slug: string
-          source_route?: string | null
+          bike_id?: string | null
+          intent_type: string
           stage: string
-          telegram_user_id?: string | null
-          updated_at?: string
+          source_route?: string | null
+          contact_channel?: string | null
           urgency_score?: number
+          metadata: Json
+          telegram_user_id?: string | null
+          phone?: string | null
+          last_seen_at?: string
+          created_at?: string
+          updated_at?: string
         }
         Update: {
-          bike_id?: string | null
-          contact_channel?: string | null
-          created_at?: string
           id?: string
-          intent_type?: string
-          last_seen_at?: string
-          metadata?: NonNullable<Json>
-          phone?: string | null
           slug?: string
-          source_route?: string | null
+          bike_id?: string
+          intent_type?: string
           stage?: string
-          telegram_user_id?: string | null
-          updated_at?: string
+          source_route?: string
+          contact_channel?: string
           urgency_score?: number
+          metadata?: Json
+          telegram_user_id?: string
+          phone?: string
+          last_seen_at?: string
+          created_at?: string
+          updated_at?: string
         }
-        Relationships: []
+        Relationships: [
+        ]
       }
       franchize_order_notifications: {
         Row: {
-          attempts: number
-          created_at: string
-          doc_file_name: string | null
           id: string
-          last_error: string | null
-          order_id: string
-          payload: NonNullable<Json>
-          rendered_markdown: string | null
-          send_status: string
           slug: string
+          order_id: string
+          payload: Json
+          send_status: string
+          attempts: number
+          rendered_markdown: string | null
+          doc_file_name: string | null
+          last_error: string | null
+          created_at: string
           updated_at: string
         }
-        ComputedFields: never
         Insert: {
-          attempts?: number
-          created_at?: string
-          doc_file_name?: string | null
           id?: string
-          last_error?: string | null
-          order_id: string
-          payload: NonNullable<Json>
-          rendered_markdown?: string | null
-          send_status?: string
           slug: string
+          order_id: string
+          payload: Json
+          send_status?: string
+          attempts?: number
+          rendered_markdown?: string | null
+          doc_file_name?: string | null
+          last_error?: string | null
+          created_at?: string
           updated_at?: string
         }
         Update: {
-          attempts?: number
-          created_at?: string
-          doc_file_name?: string | null
           id?: string
-          last_error?: string | null
-          order_id?: string
-          payload?: NonNullable<Json>
-          rendered_markdown?: string | null
-          send_status?: string
           slug?: string
+          order_id?: string
+          payload?: Json
+          send_status?: string
+          attempts?: number
+          rendered_markdown?: string
+          doc_file_name?: string
+          last_error?: string
+          created_at?: string
           updated_at?: string
         }
-        Relationships: []
+        Relationships: [
+        ]
       }
       god_mode_simulations: {
         Row: {
-          created_at: string
           id: string
+          user_id: string
+          created_at: string
+          simulation_result: Json
           is_viewed: boolean
-          simulation_result: NonNullable<Json>
-          user_id: string
         }
-        ComputedFields: never
         Insert: {
-          created_at?: string
           id?: string
-          is_viewed?: boolean
-          simulation_result: NonNullable<Json>
           user_id: string
+          created_at?: string
+          simulation_result: Json
+          is_viewed?: boolean
         }
         Update: {
-          created_at?: string
           id?: string
-          is_viewed?: boolean
-          simulation_result?: NonNullable<Json>
           user_id?: string
+          created_at?: string
+          simulation_result?: Json
+          is_viewed?: boolean
         }
-        Relationships: []
+        Relationships: [
+        ]
       }
-      greenbox_irrigation_queue: {
-        Row: {
-          completed_at: string | null
-          created_at: string
-          id: string
-          intensity: string
-          requested_at: string
-          source: string | null
-          status: string
-          zone: string
-        }
-        ComputedFields: never
-        Insert: {
-          completed_at?: string | null
-          created_at?: string
-          id?: string
-          intensity: string
-          requested_at?: string
-          source?: string | null
-          status?: string
-          zone: string
-        }
-        Update: {
-          completed_at?: string | null
-          created_at?: string
-          id?: string
-          intensity?: string
-          requested_at?: string
-          source?: string | null
-          status?: string
-          zone?: string
-        }
-        Relationships: []
-      }
-      greenbox_plants: {
-        Row: {
-          created_at: string
-          ec: number
-          fruit_count: number
-          health: string
-          hydration: number
-          id: string
-          is_demo: boolean
-          name: string
-          note: string | null
-          ph: number
-          progress: number
-          slug: string
-          stage: string
-          updated_at: string
-        }
-        ComputedFields: never
-        Insert: {
-          created_at?: string
-          ec?: number
-          fruit_count?: number
-          health: string
-          hydration?: number
-          id?: string
-          is_demo?: boolean
-          name: string
-          note?: string | null
-          ph?: number
-          progress?: number
-          slug: string
-          stage: string
-          updated_at?: string
-        }
-        Update: {
-          created_at?: string
-          ec?: number
-          fruit_count?: number
-          health?: string
-          hydration?: number
-          id?: string
-          is_demo?: boolean
-          name?: string
-          note?: string | null
-          ph?: number
-          progress?: number
-          slug?: string
-          stage?: string
-          updated_at?: string
-        }
-        Relationships: []
-      }
+      greenbox_irrigation_queue: LooseSupabaseTable
+      greenbox_plants: LooseSupabaseTable
       homework_daily_solutions: {
         Row: {
-          answer: string
-          created_at: string
-          full_solution_rich: string | null
-          given: string
-          homework_date: string
           id: string
-          rewrite_for_notebook: string | null
-          screenshot_url: string | null
+          homework_date: string
           solution_key: string
-          solution_markdown: string | null
-          source_hints: NonNullable<Json>
-          steps: NonNullable<Json>
           subject: string | null
           topic: string
+          given: string
+          steps: Json
+          answer: string
+          solution_markdown: string | null
+          full_solution_rich: string | null
+          rewrite_for_notebook: string | null
+          source_hints: Json
+          screenshot_url: string | null
+          created_at: string
           updated_at: string
         }
-        ComputedFields: never
         Insert: {
-          answer: string
-          created_at?: string
-          full_solution_rich?: string | null
-          given: string
-          homework_date?: string
           id?: string
-          rewrite_for_notebook?: string | null
-          screenshot_url?: string | null
+          homework_date?: string
           solution_key: string
-          solution_markdown?: string | null
-          source_hints?: NonNullable<Json>
-          steps?: NonNullable<Json>
           subject?: string | null
           topic: string
+          given: string
+          steps: Json
+          answer: string
+          solution_markdown?: string | null
+          full_solution_rich?: string | null
+          rewrite_for_notebook?: string | null
+          source_hints: Json
+          screenshot_url?: string | null
+          created_at?: string
           updated_at?: string
         }
         Update: {
-          answer?: string
-          created_at?: string
-          full_solution_rich?: string | null
-          given?: string
-          homework_date?: string
           id?: string
-          rewrite_for_notebook?: string | null
-          screenshot_url?: string | null
+          homework_date?: string
           solution_key?: string
-          solution_markdown?: string | null
-          source_hints?: NonNullable<Json>
-          steps?: NonNullable<Json>
-          subject?: string | null
+          subject?: string
           topic?: string
+          given?: string
+          steps?: Json
+          answer?: string
+          solution_markdown?: string
+          full_solution_rich?: string
+          rewrite_for_notebook?: string
+          source_hints?: Json
+          screenshot_url?: string
+          created_at?: string
           updated_at?: string
         }
-        Relationships: []
+        Relationships: [
+        ]
       }
       invoices: {
         Row: {
-          amount: number
-          created_at: string | null
-          currency: string | null
           id: string
-          metadata: Json | null
+          user_id: string
+          subscription_id: string
           status: string | null
-          subscription_id: string
-          type: string | null
-          updated_at: string | null
-          user_id: string
-        }
-        ComputedFields: never
-        Insert: {
           amount: number
-          created_at?: string | null
-          currency?: string | null
+          currency: string | null
+          created_at: string | null
+          updated_at: string | null
+          metadata: Json | null
+          type: string | null
+        }
+        Insert: {
           id: string
-          metadata?: Json | null
-          status?: string | null
-          subscription_id: string
-          type?: string | null
-          updated_at?: string | null
           user_id: string
+          subscription_id: string
+          status?: string | null
+          amount: number
+          currency?: string | null
+          created_at?: string | null
+          updated_at?: string | null
+          metadata?: Json | null
+          type?: string | null
         }
         Update: {
-          amount?: number
-          created_at?: string | null
-          currency?: string | null
           id?: string
-          metadata?: Json | null
-          status?: string | null
-          subscription_id?: string
-          type?: string | null
-          updated_at?: string | null
           user_id?: string
+          subscription_id?: string
+          status?: string
+          amount?: number
+          currency?: string
+          created_at?: string
+          updated_at?: string
+          metadata?: Json
+          type?: string
         }
         Relationships: [
           {
-            foreignKeyName: "invoices_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
-            referencedRelation: "referral_statistics"
-            referencedColumns: ["referrer_id"]
-          },
-          {
-            foreignKeyName: "invoices_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
-            referencedRelation: "referral_statistics"
-            referencedColumns: ["user_id"]
-          },
-          {
-            foreignKeyName: "invoices_user_id_fkey"
+            foreignKeyName: "users_user_id_fkey"
             columns: ["user_id"]
             isOneToOne: false
             referencedRelation: "users"
             referencedColumns: ["user_id"]
           },
         ]
-      }
-      lead_events: {
-        Row: {
-          actor: string | null
-          actor_name: string | null
-          created_at: string
-          crew_slug: string
-          detail: string | null
-          id: number
-          label: string
-          lead_id: string
-          points: number
-          type: string
-        }
-        ComputedFields: never
-        Insert: {
-          actor?: string | null
-          actor_name?: string | null
-          created_at?: string
-          crew_slug: string
-          detail?: string | null
-          id?: number
-          label: string
-          lead_id: string
-          points?: number
-          type: string
-        }
-        Update: {
-          actor?: string | null
-          actor_name?: string | null
-          created_at?: string
-          crew_slug?: string
-          detail?: string | null
-          id?: number
-          label?: string
-          lead_id?: string
-          points?: number
-          type?: string
-        }
-        Relationships: []
       }
       lead_notes: {
         Row: {
-          created_at: string
-          created_by: string | null
-          crew_id: string
           id: string
           lead_id: string
+          crew_id: string
           text: string
+          created_by: string | null
+          created_at: string
           updated_at: string
         }
-        ComputedFields: never
         Insert: {
-          created_at?: string
-          created_by?: string | null
-          crew_id: string
           id?: string
           lead_id: string
+          crew_id: string
           text: string
+          created_by?: string | null
+          created_at?: string
           updated_at?: string
         }
         Update: {
-          created_at?: string
-          created_by?: string | null
-          crew_id?: string
           id?: string
           lead_id?: string
+          crew_id?: string
           text?: string
+          created_by?: string
+          created_at?: string
           updated_at?: string
         }
         Relationships: [
           {
-            foreignKeyName: "lead_notes_crew_id_fkey"
+            foreignKeyName: "crews_crew_id_fkey"
             columns: ["crew_id"]
             isOneToOne: false
             referencedRelation: "crews"
@@ -2326,582 +1286,48 @@ export type Database = {
           },
         ]
       }
-      leads: {
-        Row: {
-          assigned_to_carry: string | null
-          assigned_to_support: string | null
-          assigned_to_tank: string | null
-          budget_range: string | null
-          client_name: string | null
-          created_at: string | null
-          generated_offer: string | null
-          github_issue_links: Json | null
-          id: string
-          identified_tweaks: Json | null
-          lead_url: string | null
-          missing_features: Json | null
-          notes: string | null
-          posted_at: string | null
-          project_description: string
-          project_type_guess: string | null
-          raw_html_description: string | null
-          similarity_score: number | null
-          source: string
-          status: string | null
-          supervibe_studio_links: Json | null
-          updated_at: string | null
-        }
-        ComputedFields: never
-        Insert: {
-          assigned_to_carry?: string | null
-          assigned_to_support?: string | null
-          assigned_to_tank?: string | null
-          budget_range?: string | null
-          client_name?: string | null
-          created_at?: string | null
-          generated_offer?: string | null
-          github_issue_links?: Json | null
-          id?: string
-          identified_tweaks?: Json | null
-          lead_url?: string | null
-          missing_features?: Json | null
-          notes?: string | null
-          posted_at?: string | null
-          project_description: string
-          project_type_guess?: string | null
-          raw_html_description?: string | null
-          similarity_score?: number | null
-          source?: string
-          status?: string | null
-          supervibe_studio_links?: Json | null
-          updated_at?: string | null
-        }
-        Update: {
-          assigned_to_carry?: string | null
-          assigned_to_support?: string | null
-          assigned_to_tank?: string | null
-          budget_range?: string | null
-          client_name?: string | null
-          created_at?: string | null
-          generated_offer?: string | null
-          github_issue_links?: Json | null
-          id?: string
-          identified_tweaks?: Json | null
-          lead_url?: string | null
-          missing_features?: Json | null
-          notes?: string | null
-          posted_at?: string | null
-          project_description?: string
-          project_type_guess?: string | null
-          raw_html_description?: string | null
-          similarity_score?: number | null
-          source?: string
-          status?: string | null
-          supervibe_studio_links?: Json | null
-          updated_at?: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "leads_assigned_to_carry_fkey"
-            columns: ["assigned_to_carry"]
-            isOneToOne: false
-            referencedRelation: "referral_statistics"
-            referencedColumns: ["referrer_id"]
-          },
-          {
-            foreignKeyName: "leads_assigned_to_carry_fkey"
-            columns: ["assigned_to_carry"]
-            isOneToOne: false
-            referencedRelation: "referral_statistics"
-            referencedColumns: ["user_id"]
-          },
-          {
-            foreignKeyName: "leads_assigned_to_carry_fkey"
-            columns: ["assigned_to_carry"]
-            isOneToOne: false
-            referencedRelation: "users"
-            referencedColumns: ["user_id"]
-          },
-          {
-            foreignKeyName: "leads_assigned_to_support_fkey"
-            columns: ["assigned_to_support"]
-            isOneToOne: false
-            referencedRelation: "referral_statistics"
-            referencedColumns: ["referrer_id"]
-          },
-          {
-            foreignKeyName: "leads_assigned_to_support_fkey"
-            columns: ["assigned_to_support"]
-            isOneToOne: false
-            referencedRelation: "referral_statistics"
-            referencedColumns: ["user_id"]
-          },
-          {
-            foreignKeyName: "leads_assigned_to_support_fkey"
-            columns: ["assigned_to_support"]
-            isOneToOne: false
-            referencedRelation: "users"
-            referencedColumns: ["user_id"]
-          },
-          {
-            foreignKeyName: "leads_assigned_to_tank_fkey"
-            columns: ["assigned_to_tank"]
-            isOneToOne: false
-            referencedRelation: "referral_statistics"
-            referencedColumns: ["referrer_id"]
-          },
-          {
-            foreignKeyName: "leads_assigned_to_tank_fkey"
-            columns: ["assigned_to_tank"]
-            isOneToOne: false
-            referencedRelation: "referral_statistics"
-            referencedColumns: ["user_id"]
-          },
-          {
-            foreignKeyName: "leads_assigned_to_tank_fkey"
-            columns: ["assigned_to_tank"]
-            isOneToOne: false
-            referencedRelation: "users"
-            referencedColumns: ["user_id"]
-          },
-        ]
-      }
-      leads_optima: {
-        Row: {
-          created_at: string | null
-          email: string | null
-          id: string
-          message: string | null
-          metadata: Json | null
-          name: string | null
-          notified: boolean | null
-          phone: string | null
-          source: string | null
-          status: string | null
-          telegram_user_id: string | null
-          updated_at: string | null
-        }
-        ComputedFields: never
-        Insert: {
-          created_at?: string | null
-          email?: string | null
-          id?: string
-          message?: string | null
-          metadata?: Json | null
-          name?: string | null
-          notified?: boolean | null
-          phone?: string | null
-          source?: string | null
-          status?: string | null
-          telegram_user_id?: string | null
-          updated_at?: string | null
-        }
-        Update: {
-          created_at?: string | null
-          email?: string | null
-          id?: string
-          message?: string | null
-          metadata?: Json | null
-          name?: string | null
-          notified?: boolean | null
-          phone?: string | null
-          source?: string | null
-          status?: string | null
-          telegram_user_id?: string | null
-          updated_at?: string | null
-        }
-        Relationships: []
-      }
+      leads: LooseSupabaseTable
+      leads_optima: LooseSupabaseTable
       live_locations: {
         Row: {
+          id: string
+          user_id: string
           crew_slug: string | null
-          heading: number | null
-          id: string
-          is_riding: boolean | null
           lat: number
           lng: number
-          location: unknown
           speed_kmh: number | null
+          heading: number | null
+          is_riding: boolean | null
           updated_at: string | null
-          user_id: string
+          location: string | null
         }
-        ComputedFields: never
         Insert: {
-          crew_slug?: string | null
-          heading?: number | null
           id?: string
-          is_riding?: boolean | null
+          user_id: string
+          crew_slug?: string | null
           lat: number
           lng: number
-          location?: never
           speed_kmh?: number | null
+          heading?: number | null
+          is_riding?: boolean | null
           updated_at?: string | null
-          user_id: string
+          location?: string | null
         }
         Update: {
-          crew_slug?: string | null
-          heading?: number | null
           id?: string
-          is_riding?: boolean | null
+          user_id?: string
+          crew_slug?: string
           lat?: number
           lng?: number
-          location?: never
-          speed_kmh?: number | null
-          updated_at?: string | null
-          user_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "live_locations_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
-            referencedRelation: "referral_statistics"
-            referencedColumns: ["referrer_id"]
-          },
-          {
-            foreignKeyName: "live_locations_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
-            referencedRelation: "referral_statistics"
-            referencedColumns: ["user_id"]
-          },
-          {
-            foreignKeyName: "live_locations_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
-            referencedRelation: "users"
-            referencedColumns: ["user_id"]
-          },
-        ]
-      }
-      lobbies: {
-        Row: {
-          created_at: string | null
-          crew_id: string | null
-          field_id: string | null
-          id: string
-          is_public: boolean | null
-          max_players: number | null
-          metadata: Json | null
-          mode: string | null
-          name: string
-          owner_id: string
-          provider_id: string | null
-          qr_code_hash: string | null
-          start_at: string | null
-          status: string | null
-        }
-        ComputedFields: never
-        Insert: {
-          created_at?: string | null
-          crew_id?: string | null
-          field_id?: string | null
-          id?: string
-          is_public?: boolean | null
-          max_players?: number | null
-          metadata?: Json | null
-          mode?: string | null
-          name: string
-          owner_id: string
-          provider_id?: string | null
-          qr_code_hash?: string | null
-          start_at?: string | null
-          status?: string | null
-        }
-        Update: {
-          created_at?: string | null
-          crew_id?: string | null
-          field_id?: string | null
-          id?: string
-          is_public?: boolean | null
-          max_players?: number | null
-          metadata?: Json | null
-          mode?: string | null
-          name?: string
-          owner_id?: string
-          provider_id?: string | null
-          qr_code_hash?: string | null
-          start_at?: string | null
-          status?: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "lobbies_crew_id_fkey"
-            columns: ["crew_id"]
-            isOneToOne: false
-            referencedRelation: "crews"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      lobby_checkpoints: {
-        Row: {
-          captured_at: string | null
-          captured_by: string | null
-          created_at: string | null
-          id: string
-          lobby_id: string | null
-          name: string
-          owner_team: string | null
-        }
-        ComputedFields: never
-        Insert: {
-          captured_at?: string | null
-          captured_by?: string | null
-          created_at?: string | null
-          id?: string
-          lobby_id?: string | null
-          name: string
-          owner_team?: string | null
-        }
-        Update: {
-          captured_at?: string | null
-          captured_by?: string | null
-          created_at?: string | null
-          id?: string
-          lobby_id?: string | null
-          name?: string
-          owner_team?: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "lobby_checkpoints_lobby_id_fkey"
-            columns: ["lobby_id"]
-            isOneToOne: false
-            referencedRelation: "lobbies"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      lobby_geo_pings: {
-        Row: {
-          coords: unknown
-          id: string
-          lat: number
-          lng: number
-          lobby_id: string | null
-          timestamp: string | null
-          user_id: string | null
-        }
-        ComputedFields: never
-        Insert: {
-          coords?: unknown
-          id?: string
-          lat: number
-          lng: number
-          lobby_id?: string | null
-          timestamp?: string | null
-          user_id?: string | null
-        }
-        Update: {
-          coords?: unknown
-          id?: string
-          lat?: number
-          lng?: number
-          lobby_id?: string | null
-          timestamp?: string | null
-          user_id?: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "lobby_geo_pings_lobby_id_fkey"
-            columns: ["lobby_id"]
-            isOneToOne: false
-            referencedRelation: "lobbies"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "lobby_geo_pings_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
-            referencedRelation: "referral_statistics"
-            referencedColumns: ["referrer_id"]
-          },
-          {
-            foreignKeyName: "lobby_geo_pings_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
-            referencedRelation: "referral_statistics"
-            referencedColumns: ["user_id"]
-          },
-          {
-            foreignKeyName: "lobby_geo_pings_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
-            referencedRelation: "users"
-            referencedColumns: ["user_id"]
-          },
-        ]
-      }
-      lobby_members: {
-        Row: {
-          id: string
-          is_bot: boolean | null
-          joined_at: string | null
-          lobby_id: string | null
-          metadata: Json | null
-          role: string | null
-          status: string | null
-          team: string | null
-          user_id: string
-        }
-        ComputedFields: never
-        Insert: {
-          id?: string
-          is_bot?: boolean | null
-          joined_at?: string | null
-          lobby_id?: string | null
-          metadata?: Json | null
-          role?: string | null
-          status?: string | null
-          team?: string | null
-          user_id: string
-        }
-        Update: {
-          id?: string
-          is_bot?: boolean | null
-          joined_at?: string | null
-          lobby_id?: string | null
-          metadata?: Json | null
-          role?: string | null
-          status?: string | null
-          team?: string | null
-          user_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "lobby_members_lobby_id_fkey"
-            columns: ["lobby_id"]
-            isOneToOne: false
-            referencedRelation: "lobbies"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      map_rider_meetups: {
-        Row: {
-          comment: string | null
-          created_at: string
-          created_by_user_id: string
-          crew_slug: string
-          id: string
-          lat: number
-          lon: number
-          photo_url: string | null
-          scheduled_at: string | null
-          title: string
-        }
-        ComputedFields: never
-        Insert: {
-          comment?: string | null
-          created_at?: string
-          created_by_user_id: string
-          crew_slug: string
-          id?: string
-          lat: number
-          lon: number
-          photo_url?: string | null
-          scheduled_at?: string | null
-          title: string
-        }
-        Update: {
-          comment?: string | null
-          created_at?: string
-          created_by_user_id?: string
-          crew_slug?: string
-          id?: string
-          lat?: number
-          lon?: number
-          photo_url?: string | null
-          scheduled_at?: string | null
-          title?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "map_rider_meetups_created_by_user_id_fkey"
-            columns: ["created_by_user_id"]
-            isOneToOne: false
-            referencedRelation: "referral_statistics"
-            referencedColumns: ["referrer_id"]
-          },
-          {
-            foreignKeyName: "map_rider_meetups_created_by_user_id_fkey"
-            columns: ["created_by_user_id"]
-            isOneToOne: false
-            referencedRelation: "referral_statistics"
-            referencedColumns: ["user_id"]
-          },
-          {
-            foreignKeyName: "map_rider_meetups_created_by_user_id_fkey"
-            columns: ["created_by_user_id"]
-            isOneToOne: false
-            referencedRelation: "users"
-            referencedColumns: ["user_id"]
-          },
-        ]
-      }
-      map_rider_points: {
-        Row: {
-          accuracy_meters: number | null
-          captured_at: string
-          crew_slug: string
-          heading_deg: number | null
-          id: number
-          lat: number
-          lon: number
-          session_id: string
-          speed_kmh: number
-          user_id: string
-        }
-        ComputedFields: never
-        Insert: {
-          accuracy_meters?: number | null
-          captured_at?: string
-          crew_slug: string
-          heading_deg?: number | null
-          id?: number
-          lat: number
-          lon: number
-          session_id: string
           speed_kmh?: number
-          user_id: string
-        }
-        Update: {
-          accuracy_meters?: number | null
-          captured_at?: string
-          crew_slug?: string
-          heading_deg?: number | null
-          id?: number
-          lat?: number
-          lon?: number
-          session_id?: string
-          speed_kmh?: number
-          user_id?: string
+          heading?: number
+          is_riding?: boolean
+          updated_at?: string
+          location?: string
         }
         Relationships: [
           {
-            foreignKeyName: "map_rider_points_session_id_fkey"
-            columns: ["session_id"]
-            isOneToOne: false
-            referencedRelation: "map_rider_sessions"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "map_rider_points_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
-            referencedRelation: "referral_statistics"
-            referencedColumns: ["referrer_id"]
-          },
-          {
-            foreignKeyName: "map_rider_points_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
-            referencedRelation: "referral_statistics"
-            referencedColumns: ["user_id"]
-          },
-          {
-            foreignKeyName: "map_rider_points_user_id_fkey"
+            foreignKeyName: "users_user_id_fkey"
             columns: ["user_id"]
             isOneToOne: false
             referencedRelation: "users"
@@ -2909,159 +1335,50 @@ export type Database = {
           },
         ]
       }
-      map_rider_sessions: {
-        Row: {
-          avg_speed_kmh: number
-          created_at: string
-          crew_slug: string
-          duration_seconds: number
-          ended_at: string | null
-          id: string
-          last_ping_at: string | null
-          latest_lat: number | null
-          latest_lon: number | null
-          latest_speed_kmh: number
-          max_speed_kmh: number
-          ride_mode: string
-          ride_name: string | null
-          route_bounds: NonNullable<Json>
-          sharing_enabled: boolean
-          started_at: string
-          stats: NonNullable<Json>
-          status: string
-          total_distance_km: number
-          updated_at: string
-          user_id: string
-          vehicle_label: string | null
-          visibility: string
-        }
-        ComputedFields: never
-        Insert: {
-          avg_speed_kmh?: number
-          created_at?: string
-          crew_slug: string
-          duration_seconds?: number
-          ended_at?: string | null
-          id?: string
-          last_ping_at?: string | null
-          latest_lat?: number | null
-          latest_lon?: number | null
-          latest_speed_kmh?: number
-          max_speed_kmh?: number
-          ride_mode?: string
-          ride_name?: string | null
-          route_bounds?: NonNullable<Json>
-          sharing_enabled?: boolean
-          started_at?: string
-          stats?: NonNullable<Json>
-          status?: string
-          total_distance_km?: number
-          updated_at?: string
-          user_id: string
-          vehicle_label?: string | null
-          visibility?: string
-        }
-        Update: {
-          avg_speed_kmh?: number
-          created_at?: string
-          crew_slug?: string
-          duration_seconds?: number
-          ended_at?: string | null
-          id?: string
-          last_ping_at?: string | null
-          latest_lat?: number | null
-          latest_lon?: number | null
-          latest_speed_kmh?: number
-          max_speed_kmh?: number
-          ride_mode?: string
-          ride_name?: string | null
-          route_bounds?: NonNullable<Json>
-          sharing_enabled?: boolean
-          started_at?: string
-          stats?: NonNullable<Json>
-          status?: string
-          total_distance_km?: number
-          updated_at?: string
-          user_id?: string
-          vehicle_label?: string | null
-          visibility?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "map_rider_sessions_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
-            referencedRelation: "referral_statistics"
-            referencedColumns: ["referrer_id"]
-          },
-          {
-            foreignKeyName: "map_rider_sessions_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
-            referencedRelation: "referral_statistics"
-            referencedColumns: ["user_id"]
-          },
-          {
-            foreignKeyName: "map_rider_sessions_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
-            referencedRelation: "users"
-            referencedColumns: ["user_id"]
-          },
-        ]
-      }
+      lobbies: LooseSupabaseTable
+      lobby_checkpoints: LooseSupabaseTable
+      lobby_geo_pings: LooseSupabaseTable
+      lobby_members: LooseSupabaseTable
+      map_rider_meetups: LooseSupabaseTable
+      map_rider_points: LooseSupabaseTable
+      map_rider_sessions: LooseSupabaseTable
       maps: {
         Row: {
-          bounds: NonNullable<Json>
-          created_at: string | null
           id: string
-          is_default: boolean | null
-          map_image_url: string
-          metadata: NonNullable<Json>
           name: string
-          owner_id: string | null
+          map_image_url: string
+          bounds: Json
           points_of_interest: Json | null
+          is_default: boolean | null
+          created_at: string | null
+          owner_id: string | null
+          metadata: Json
         }
-        ComputedFields: never
         Insert: {
-          bounds: NonNullable<Json>
-          created_at?: string | null
           id?: string
-          is_default?: boolean | null
-          map_image_url: string
-          metadata?: NonNullable<Json>
           name: string
-          owner_id?: string | null
+          map_image_url: string
+          bounds: Json
           points_of_interest?: Json | null
+          is_default?: boolean | null
+          created_at?: string | null
+          owner_id?: string | null
+          metadata: Json
         }
         Update: {
-          bounds?: NonNullable<Json>
-          created_at?: string | null
           id?: string
-          is_default?: boolean | null
-          map_image_url?: string
-          metadata?: NonNullable<Json>
           name?: string
-          owner_id?: string | null
-          points_of_interest?: Json | null
+          map_image_url?: string
+          bounds?: Json
+          points_of_interest?: Json
+          is_default?: boolean
+          created_at?: string
+          owner_id?: string
+          metadata?: Json
         }
         Relationships: [
           {
-            foreignKeyName: "maps_owner_id_fkey"
-            columns: ["owner_id"]
-            isOneToOne: false
-            referencedRelation: "referral_statistics"
-            referencedColumns: ["referrer_id"]
-          },
-          {
-            foreignKeyName: "maps_owner_id_fkey"
-            columns: ["owner_id"]
-            isOneToOne: false
-            referencedRelation: "referral_statistics"
-            referencedColumns: ["user_id"]
-          },
-          {
-            foreignKeyName: "maps_owner_id_fkey"
+            foreignKeyName: "users_owner_id_fkey"
             columns: ["owner_id"]
             isOneToOne: false
             referencedRelation: "users"
@@ -3071,85 +1388,84 @@ export type Database = {
       }
       market_data: {
         Row: {
-          ask_price: number
-          bid_price: number
-          exchange: string
           id: number
-          is_simulated: boolean
-          last_price: number
-          symbol: string
-          timestamp: string
-          volume: number
-        }
-        ComputedFields: never
-        Insert: {
-          ask_price: number
-          bid_price: number
           exchange: string
-          id?: never
-          is_simulated?: boolean
-          last_price: number
           symbol: string
-          timestamp?: string
+          bid_price: number
+          ask_price: number
+          last_price: number
           volume: number
+          timestamp: string
+          is_simulated: boolean
+        }
+        Insert: {
+          id: number
+          exchange: string
+          symbol: string
+          bid_price: number
+          ask_price: number
+          last_price: number
+          volume: number
+          timestamp?: string
+          is_simulated?: boolean
         }
         Update: {
-          ask_price?: number
-          bid_price?: number
+          id?: number
           exchange?: string
-          id?: never
-          is_simulated?: boolean
-          last_price?: number
           symbol?: string
-          timestamp?: string
+          bid_price?: number
+          ask_price?: number
+          last_price?: number
           volume?: number
+          timestamp?: string
+          is_simulated?: boolean
         }
-        Relationships: []
+        Relationships: [
+        ]
       }
       message_templates: {
         Row: {
-          body: string
-          channel: string
-          created_at: string
-          crew_id: string | null
           id: string
-          is_active: boolean | null
-          language: string
+          crew_id: string | null
+          template_key: string
           name: string
           subject: string | null
-          template_key: string
+          body: string
+          channel: string
+          language: string
+          is_active: boolean | null
+          created_at: string
           updated_at: string
         }
-        ComputedFields: never
         Insert: {
-          body: string
-          channel?: string
-          created_at?: string
-          crew_id?: string | null
           id?: string
-          is_active?: boolean | null
-          language?: string
+          crew_id?: string | null
+          template_key: string
           name: string
           subject?: string | null
-          template_key: string
+          body: string
+          channel?: string
+          language?: string
+          is_active?: boolean | null
+          created_at?: string
           updated_at?: string
         }
         Update: {
+          id?: string
+          crew_id?: string
+          template_key?: string
+          name?: string
+          subject?: string
           body?: string
           channel?: string
-          created_at?: string
-          crew_id?: string | null
-          id?: string
-          is_active?: boolean | null
           language?: string
-          name?: string
-          subject?: string | null
-          template_key?: string
+          is_active?: boolean
+          created_at?: string
           updated_at?: string
         }
         Relationships: [
           {
-            foreignKeyName: "message_templates_crew_id_fkey"
+            foreignKeyName: "crews_crew_id_fkey"
             columns: ["crew_id"]
             isOneToOne: false
             referencedRelation: "crews"
@@ -3157,144 +1473,11 @@ export type Database = {
           },
         ]
       }
-      notified_opportunities: {
-        Row: {
-          cooldown_expires_at: string
-          id: number
-          last_notified_at: string
-          opportunity_signature: string
-          user_id: string
-        }
-        ComputedFields: never
-        Insert: {
-          cooldown_expires_at: string
-          id?: never
-          last_notified_at?: string
-          opportunity_signature: string
-          user_id: string
-        }
-        Update: {
-          cooldown_expires_at?: string
-          id?: never
-          last_notified_at?: string
-          opportunity_signature?: string
-          user_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "fk_user"
-            columns: ["user_id"]
-            isOneToOne: false
-            referencedRelation: "referral_statistics"
-            referencedColumns: ["referrer_id"]
-          },
-          {
-            foreignKeyName: "fk_user"
-            columns: ["user_id"]
-            isOneToOne: false
-            referencedRelation: "referral_statistics"
-            referencedColumns: ["user_id"]
-          },
-          {
-            foreignKeyName: "fk_user"
-            columns: ["user_id"]
-            isOneToOne: false
-            referencedRelation: "users"
-            referencedColumns: ["user_id"]
-          },
-        ]
-      }
-      orders: {
-        Row: {
-          car_size: string
-          completed_at: string
-          crm_name: string
-          id: number
-          processed: boolean | null
-          service_id: string
-          service_type: string
-        }
-        ComputedFields: never
-        Insert: {
-          car_size: string
-          completed_at: string
-          crm_name: string
-          id?: number
-          processed?: boolean | null
-          service_id: string
-          service_type: string
-        }
-        Update: {
-          car_size?: string
-          completed_at?: string
-          crm_name?: string
-          id?: number
-          processed?: boolean | null
-          service_id?: string
-          service_type?: string
-        }
-        Relationships: []
-      }
-      owner_cash_entries: {
-        Row: {
-          amount: number
-          created_at: string
-          created_by: string | null
-          crew_id: string
-          direction: string
-          entry_date: string
-          id: string
-          kind: string
-          metadata: NonNullable<Json>
-          owner_user_id: string | null
-          person: string | null
-          source: string
-          title: string
-          updated_at: string
-        }
-        ComputedFields: never
-        Insert: {
-          amount: number
-          created_at?: string
-          created_by?: string | null
-          crew_id: string
-          direction: string
-          entry_date?: string
-          id?: string
-          kind?: string
-          metadata?: NonNullable<Json>
-          owner_user_id?: string | null
-          person?: string | null
-          source?: string
-          title: string
-          updated_at?: string
-        }
-        Update: {
-          amount?: number
-          created_at?: string
-          created_by?: string | null
-          crew_id?: string
-          direction?: string
-          entry_date?: string
-          id?: string
-          kind?: string
-          metadata?: NonNullable<Json>
-          owner_user_id?: string | null
-          person?: string | null
-          source?: string
-          title?: string
-          updated_at?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "owner_cash_entries_crew_id_fkey"
-            columns: ["crew_id"]
-            isOneToOne: false
-            referencedRelation: "crews"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
+      notified_opportunities: LooseSupabaseTable
+      orders: LooseSupabaseTable
+      processed_orders: LooseSupabaseTable
+      processed_services: LooseSupabaseTable
+      // NOT exposed in the REST spec (private schema or dropped) — kept loose:
       partner_crm_accounts: {
         Row: {
           account_type: string
@@ -3671,459 +1854,146 @@ export type Database = {
           },
         ]
       }
-      processed_orders: {
-        Row: {
-          items: Json | null
-          order_id: string
-          platform: string
-          processed_at: string | null
-        }
-        ComputedFields: never
-        Insert: {
-          items?: Json | null
-          order_id: string
-          platform: string
-          processed_at?: string | null
-        }
-        Update: {
-          items?: Json | null
-          order_id?: string
-          platform?: string
-          processed_at?: string | null
-        }
-        Relationships: []
-      }
-      processed_services: {
-        Row: {
-          id: number
-          order_id: number | null
-          processed_at: string | null
-        }
-        ComputedFields: never
-        Insert: {
-          id?: number
-          order_id?: number | null
-          processed_at?: string | null
-        }
-        Update: {
-          id?: number
-          order_id?: number | null
-          processed_at?: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "processed_services_order_id_fkey"
-            columns: ["order_id"]
-            isOneToOne: false
-            referencedRelation: "orders"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      questions: {
-        Row: {
-          id: number
-          position: number
-          text: string
-          theme: string
-        }
-        ComputedFields: never
-        Insert: {
-          id?: number
-          position: number
-          text: string
-          theme: string
-        }
-        Update: {
-          id?: number
-          position?: number
-          text?: string
-          theme?: string
-        }
-        Relationships: []
-      }
-      referral_activities: {
-        Row: {
-          activity_data: Json | null
-          activity_type: string
-          created_at: string | null
-          id: string
-          points_earned: number | null
-          user_id: string
-        }
-        ComputedFields: never
-        Insert: {
-          activity_data?: Json | null
-          activity_type: string
-          created_at?: string | null
-          id?: string
-          points_earned?: number | null
-          user_id: string
-        }
-        Update: {
-          activity_data?: Json | null
-          activity_type?: string
-          created_at?: string | null
-          id?: string
-          points_earned?: number | null
-          user_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "referral_activities_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
-            referencedRelation: "referral_statistics"
-            referencedColumns: ["referrer_id"]
-          },
-          {
-            foreignKeyName: "referral_activities_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
-            referencedRelation: "referral_statistics"
-            referencedColumns: ["user_id"]
-          },
-          {
-            foreignKeyName: "referral_activities_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
-            referencedRelation: "users"
-            referencedColumns: ["user_id"]
-          },
-        ]
-      }
-      referral_codes: {
-        Row: {
-          code: string
-          created_at: string | null
-          expires_at: string | null
-          id: string
-          is_active: boolean | null
-          user_id: string
-        }
-        ComputedFields: never
-        Insert: {
-          code: string
-          created_at?: string | null
-          expires_at?: string | null
-          id?: string
-          is_active?: boolean | null
-          user_id: string
-        }
-        Update: {
-          code?: string
-          created_at?: string | null
-          expires_at?: string | null
-          id?: string
-          is_active?: boolean | null
-          user_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "referral_codes_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
-            referencedRelation: "referral_statistics"
-            referencedColumns: ["referrer_id"]
-          },
-          {
-            foreignKeyName: "referral_codes_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
-            referencedRelation: "referral_statistics"
-            referencedColumns: ["user_id"]
-          },
-          {
-            foreignKeyName: "referral_codes_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
-            referencedRelation: "users"
-            referencedColumns: ["user_id"]
-          },
-        ]
-      }
-      referral_commissions: {
-        Row: {
-          commission_amount: number
-          commission_level: number
-          created_at: string | null
-          id: string
-          order_amount: number
-          order_id: string
-          processed_at: string | null
-          referred_id: string
-          referrer_id: string
-          status: string | null
-        }
-        ComputedFields: never
-        Insert: {
-          commission_amount: number
-          commission_level: number
-          created_at?: string | null
-          id?: string
-          order_amount: number
-          order_id: string
-          processed_at?: string | null
-          referred_id: string
-          referrer_id: string
-          status?: string | null
-        }
-        Update: {
-          commission_amount?: number
-          commission_level?: number
-          created_at?: string | null
-          id?: string
-          order_amount?: number
-          order_id?: string
-          processed_at?: string | null
-          referred_id?: string
-          referrer_id?: string
-          status?: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "referral_commissions_referred_id_fkey"
-            columns: ["referred_id"]
-            isOneToOne: false
-            referencedRelation: "referral_statistics"
-            referencedColumns: ["referrer_id"]
-          },
-          {
-            foreignKeyName: "referral_commissions_referred_id_fkey"
-            columns: ["referred_id"]
-            isOneToOne: false
-            referencedRelation: "referral_statistics"
-            referencedColumns: ["user_id"]
-          },
-          {
-            foreignKeyName: "referral_commissions_referred_id_fkey"
-            columns: ["referred_id"]
-            isOneToOne: false
-            referencedRelation: "users"
-            referencedColumns: ["user_id"]
-          },
-          {
-            foreignKeyName: "referral_commissions_referrer_id_fkey"
-            columns: ["referrer_id"]
-            isOneToOne: false
-            referencedRelation: "referral_statistics"
-            referencedColumns: ["referrer_id"]
-          },
-          {
-            foreignKeyName: "referral_commissions_referrer_id_fkey"
-            columns: ["referrer_id"]
-            isOneToOne: false
-            referencedRelation: "referral_statistics"
-            referencedColumns: ["user_id"]
-          },
-          {
-            foreignKeyName: "referral_commissions_referrer_id_fkey"
-            columns: ["referrer_id"]
-            isOneToOne: false
-            referencedRelation: "users"
-            referencedColumns: ["user_id"]
-          },
-        ]
-      }
-      referral_relationships: {
-        Row: {
-          created_at: string | null
-          id: string
-          referral_level: number
-          referred_id: string
-          referrer_id: string
-        }
-        ComputedFields: never
-        Insert: {
-          created_at?: string | null
-          id?: string
-          referral_level: number
-          referred_id: string
-          referrer_id: string
-        }
-        Update: {
-          created_at?: string | null
-          id?: string
-          referral_level?: number
-          referred_id?: string
-          referrer_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "referral_relationships_referred_id_fkey"
-            columns: ["referred_id"]
-            isOneToOne: false
-            referencedRelation: "referral_statistics"
-            referencedColumns: ["referrer_id"]
-          },
-          {
-            foreignKeyName: "referral_relationships_referred_id_fkey"
-            columns: ["referred_id"]
-            isOneToOne: false
-            referencedRelation: "referral_statistics"
-            referencedColumns: ["user_id"]
-          },
-          {
-            foreignKeyName: "referral_relationships_referred_id_fkey"
-            columns: ["referred_id"]
-            isOneToOne: false
-            referencedRelation: "users"
-            referencedColumns: ["user_id"]
-          },
-          {
-            foreignKeyName: "referral_relationships_referrer_id_fkey"
-            columns: ["referrer_id"]
-            isOneToOne: false
-            referencedRelation: "referral_statistics"
-            referencedColumns: ["referrer_id"]
-          },
-          {
-            foreignKeyName: "referral_relationships_referrer_id_fkey"
-            columns: ["referrer_id"]
-            isOneToOne: false
-            referencedRelation: "referral_statistics"
-            referencedColumns: ["user_id"]
-          },
-          {
-            foreignKeyName: "referral_relationships_referrer_id_fkey"
-            columns: ["referrer_id"]
-            isOneToOne: false
-            referencedRelation: "users"
-            referencedColumns: ["user_id"]
-          },
-        ]
-      }
+      profiles: LooseSupabaseTable
+      questions: LooseSupabaseTable
+      referral_activities: LooseSupabaseTable
+      referral_codes: LooseSupabaseTable
+      referral_commissions: LooseSupabaseTable
+      referral_relationships: LooseSupabaseTable
+      // NOT exposed in the REST spec (private schema or dropped) — kept loose:
+      rental_contract_artefacts: LooseSupabaseTable
+      // NOT exposed in the REST spec (private schema or dropped) — kept loose:
+      rental_contract_artifacts: LooseSupabaseTable
       rental_handoffs: {
         Row: {
-          bag_issued: boolean | null
-          battery_level_end: number | null
+          id: string
+          rental_id: string
+          phase: string
+          passport_checked: boolean | null
+          license_checked: boolean | null
+          deposit_collected: boolean | null
+          helmet_issued: boolean | null
+          keys_issued: boolean | null
+          instructions_given: boolean | null
+          photos_taken: boolean | null
+          condition_checked: boolean | null
+          helmet_returned: boolean | null
+          keys_returned: boolean | null
+          deposit_returned: boolean | null
+          no_damages_confirmed: boolean | null
+          odometer_start: number | null
+          odometer_end: number | null
+          fuel_level_start: number | null
+          fuel_level_end: number | null
           battery_level_start: number | null
-          camera_mount_issued: boolean | null
+          battery_level_end: number | null
+          damage_notes: string | null
+          handout_notes: string | null
+          return_notes: string | null
+          keys_count: number | null
           charger_included: boolean | null
+          lock_cable_included: boolean | null
+          jacket_issued: boolean | null
+          second_helmet_issued: boolean | null
+          bag_issued: boolean | null
+          net_issued: boolean | null
+          camera_mount_issued: boolean | null
+          moto_cover_issued: boolean | null
+          ebike_charger_issued: boolean | null
+          other_equipment: string | null
+          equipment_condition_return: string | null
           completed_at: string | null
           completed_by: string | null
-          condition_checked: boolean | null
           created_at: string
-          damage_notes: string | null
-          deposit_collected: boolean | null
-          deposit_returned: boolean | null
-          ebike_charger_issued: boolean | null
-          equipment_condition_return: string | null
-          fuel_level_end: number | null
-          fuel_level_start: number | null
-          handout_notes: string | null
-          helmet_issued: boolean | null
-          helmet_returned: boolean | null
-          id: string
-          instructions_given: boolean | null
-          jacket_issued: boolean | null
-          keys_count: number | null
-          keys_issued: boolean | null
-          keys_returned: boolean | null
-          license_checked: boolean | null
-          lock_cable_included: boolean | null
-          moto_cover_issued: boolean | null
-          net_issued: boolean | null
-          no_damages_confirmed: boolean | null
-          odometer_end: number | null
-          odometer_start: number | null
-          other_equipment: string | null
-          passport_checked: boolean | null
-          phase: string
-          photos_taken: boolean | null
-          rental_id: string
-          return_notes: string | null
-          second_helmet_issued: boolean | null
           updated_at: string
         }
-        ComputedFields: never
         Insert: {
-          bag_issued?: boolean | null
-          battery_level_end?: number | null
+          id?: string
+          rental_id: string
+          phase: string
+          passport_checked?: boolean | null
+          license_checked?: boolean | null
+          deposit_collected?: boolean | null
+          helmet_issued?: boolean | null
+          keys_issued?: boolean | null
+          instructions_given?: boolean | null
+          photos_taken?: boolean | null
+          condition_checked?: boolean | null
+          helmet_returned?: boolean | null
+          keys_returned?: boolean | null
+          deposit_returned?: boolean | null
+          no_damages_confirmed?: boolean | null
+          odometer_start?: number | null
+          odometer_end?: number | null
+          fuel_level_start?: number | null
+          fuel_level_end?: number | null
           battery_level_start?: number | null
-          camera_mount_issued?: boolean | null
+          battery_level_end?: number | null
+          damage_notes?: string | null
+          handout_notes?: string | null
+          return_notes?: string | null
+          keys_count?: number | null
           charger_included?: boolean | null
+          lock_cable_included?: boolean | null
+          jacket_issued?: boolean | null
+          second_helmet_issued?: boolean | null
+          bag_issued?: boolean | null
+          net_issued?: boolean | null
+          camera_mount_issued?: boolean | null
+          moto_cover_issued?: boolean | null
+          ebike_charger_issued?: boolean | null
+          other_equipment?: string | null
+          equipment_condition_return?: string | null
           completed_at?: string | null
           completed_by?: string | null
-          condition_checked?: boolean | null
           created_at?: string
-          damage_notes?: string | null
-          deposit_collected?: boolean | null
-          deposit_returned?: boolean | null
-          ebike_charger_issued?: boolean | null
-          equipment_condition_return?: string | null
-          fuel_level_end?: number | null
-          fuel_level_start?: number | null
-          handout_notes?: string | null
-          helmet_issued?: boolean | null
-          helmet_returned?: boolean | null
-          id?: string
-          instructions_given?: boolean | null
-          jacket_issued?: boolean | null
-          keys_count?: number | null
-          keys_issued?: boolean | null
-          keys_returned?: boolean | null
-          license_checked?: boolean | null
-          lock_cable_included?: boolean | null
-          moto_cover_issued?: boolean | null
-          net_issued?: boolean | null
-          no_damages_confirmed?: boolean | null
-          odometer_end?: number | null
-          odometer_start?: number | null
-          other_equipment?: string | null
-          passport_checked?: boolean | null
-          phase: string
-          photos_taken?: boolean | null
-          rental_id: string
-          return_notes?: string | null
-          second_helmet_issued?: boolean | null
           updated_at?: string
         }
         Update: {
-          bag_issued?: boolean | null
-          battery_level_end?: number | null
-          battery_level_start?: number | null
-          camera_mount_issued?: boolean | null
-          charger_included?: boolean | null
-          completed_at?: string | null
-          completed_by?: string | null
-          condition_checked?: boolean | null
-          created_at?: string
-          damage_notes?: string | null
-          deposit_collected?: boolean | null
-          deposit_returned?: boolean | null
-          ebike_charger_issued?: boolean | null
-          equipment_condition_return?: string | null
-          fuel_level_end?: number | null
-          fuel_level_start?: number | null
-          handout_notes?: string | null
-          helmet_issued?: boolean | null
-          helmet_returned?: boolean | null
           id?: string
-          instructions_given?: boolean | null
-          jacket_issued?: boolean | null
-          keys_count?: number | null
-          keys_issued?: boolean | null
-          keys_returned?: boolean | null
-          license_checked?: boolean | null
-          lock_cable_included?: boolean | null
-          moto_cover_issued?: boolean | null
-          net_issued?: boolean | null
-          no_damages_confirmed?: boolean | null
-          odometer_end?: number | null
-          odometer_start?: number | null
-          other_equipment?: string | null
-          passport_checked?: boolean | null
-          phase?: string
-          photos_taken?: boolean | null
           rental_id?: string
-          return_notes?: string | null
-          second_helmet_issued?: boolean | null
+          phase?: string
+          passport_checked?: boolean
+          license_checked?: boolean
+          deposit_collected?: boolean
+          helmet_issued?: boolean
+          keys_issued?: boolean
+          instructions_given?: boolean
+          photos_taken?: boolean
+          condition_checked?: boolean
+          helmet_returned?: boolean
+          keys_returned?: boolean
+          deposit_returned?: boolean
+          no_damages_confirmed?: boolean
+          odometer_start?: number
+          odometer_end?: number
+          fuel_level_start?: number
+          fuel_level_end?: number
+          battery_level_start?: number
+          battery_level_end?: number
+          damage_notes?: string
+          handout_notes?: string
+          return_notes?: string
+          keys_count?: number
+          charger_included?: boolean
+          lock_cable_included?: boolean
+          jacket_issued?: boolean
+          second_helmet_issued?: boolean
+          bag_issued?: boolean
+          net_issued?: boolean
+          camera_mount_issued?: boolean
+          moto_cover_issued?: boolean
+          ebike_charger_issued?: boolean
+          other_equipment?: string
+          equipment_condition_return?: string
+          completed_at?: string
+          completed_by?: string
+          created_at?: string
           updated_at?: string
         }
         Relationships: [
           {
-            foreignKeyName: "rental_handoffs_rental_id_fkey"
+            foreignKeyName: "rentals_rental_id_fkey"
             columns: ["rental_id"]
             isOneToOne: false
             referencedRelation: "rentals"
@@ -4133,84 +2003,69 @@ export type Database = {
       }
       rental_photos: {
         Row: {
-          archived_at: string | null
-          created_at: string
-          deleted_at: string | null
-          file_size_bytes: number
-          height: number | null
           id: string
-          metadata: Json | null
-          mime_type: string
-          photo_type: string
           rental_id: string
-          sha256_hash: string
-          source: string
+          photo_type: string
           storage_path: string
-          uploaded_by: string
-          uploader_role: string
-          width: number | null
-        }
-        ComputedFields: never
-        Insert: {
-          archived_at?: string | null
-          created_at?: string
-          deleted_at?: string | null
           file_size_bytes: number
-          height?: number | null
-          id?: string
-          metadata?: Json | null
-          mime_type?: string
-          photo_type: string
-          rental_id: string
           sha256_hash: string
-          source?: string
-          storage_path: string
+          mime_type: string
+          width: number | null
+          height: number | null
           uploaded_by: string
           uploader_role: string
+          source: string
+          archived_at: string | null
+          deleted_at: string | null
+          metadata: Json | null
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          rental_id: string
+          photo_type: string
+          storage_path: string
+          file_size_bytes: number
+          sha256_hash: string
+          mime_type?: string
           width?: number | null
+          height?: number | null
+          uploaded_by: string
+          uploader_role: string
+          source?: string
+          archived_at?: string | null
+          deleted_at?: string | null
+          metadata?: Json | null
+          created_at?: string
         }
         Update: {
-          archived_at?: string | null
-          created_at?: string
-          deleted_at?: string | null
-          file_size_bytes?: number
-          height?: number | null
           id?: string
-          metadata?: Json | null
-          mime_type?: string
-          photo_type?: string
           rental_id?: string
-          sha256_hash?: string
-          source?: string
+          photo_type?: string
           storage_path?: string
+          file_size_bytes?: number
+          sha256_hash?: string
+          mime_type?: string
+          width?: number
+          height?: number
           uploaded_by?: string
           uploader_role?: string
-          width?: number | null
+          source?: string
+          archived_at?: string
+          deleted_at?: string
+          metadata?: Json
+          created_at?: string
         }
         Relationships: [
           {
-            foreignKeyName: "rental_photos_rental_id_fkey"
+            foreignKeyName: "rentals_rental_id_fkey"
             columns: ["rental_id"]
             isOneToOne: false
             referencedRelation: "rentals"
             referencedColumns: ["rental_id"]
           },
           {
-            foreignKeyName: "rental_photos_uploaded_by_fkey"
-            columns: ["uploaded_by"]
-            isOneToOne: false
-            referencedRelation: "referral_statistics"
-            referencedColumns: ["referrer_id"]
-          },
-          {
-            foreignKeyName: "rental_photos_uploaded_by_fkey"
-            columns: ["uploaded_by"]
-            isOneToOne: false
-            referencedRelation: "referral_statistics"
-            referencedColumns: ["user_id"]
-          },
-          {
-            foreignKeyName: "rental_photos_uploaded_by_fkey"
+            foreignKeyName: "users_uploaded_by_fkey"
             columns: ["uploaded_by"]
             isOneToOne: false
             referencedRelation: "users"
@@ -4220,572 +2075,340 @@ export type Database = {
       }
       rental_reviews: {
         Row: {
-          bike_id: string
-          created_at: string
-          crew_id: string
-          hidden_at: string | null
           id: string
-          moderated_by: string | null
-          rating: number
           rental_id: string
-          text: string
-          updated_at: string
           user_id: string
-        }
-        ComputedFields: never
-        Insert: {
           bike_id: string
-          created_at?: string
           crew_id: string
-          hidden_at?: string | null
-          id?: string
-          moderated_by?: string | null
           rating: number
+          text: string
+          hidden_at: string | null
+          moderated_by: string | null
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
           rental_id: string
-          text?: string
-          updated_at?: string
           user_id: string
+          bike_id: string
+          crew_id: string
+          rating: number
+          text?: string
+          hidden_at?: string | null
+          moderated_by?: string | null
+          created_at?: string
+          updated_at?: string
         }
         Update: {
-          bike_id?: string
-          created_at?: string
-          crew_id?: string
-          hidden_at?: string | null
           id?: string
-          moderated_by?: string | null
-          rating?: number
           rental_id?: string
-          text?: string
-          updated_at?: string
           user_id?: string
+          bike_id?: string
+          crew_id?: string
+          rating?: number
+          text?: string
+          hidden_at?: string
+          moderated_by?: string
+          created_at?: string
+          updated_at?: string
         }
         Relationships: [
           {
-            foreignKeyName: "rental_reviews_bike_id_fkey"
+            foreignKeyName: "rentals_rental_id_fkey"
+            columns: ["rental_id"]
+            isOneToOne: false
+            referencedRelation: "rentals"
+            referencedColumns: ["rental_id"]
+          },
+          {
+            foreignKeyName: "users_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "cars_bike_id_fkey"
             columns: ["bike_id"]
             isOneToOne: false
             referencedRelation: "cars"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "rental_reviews_crew_id_fkey"
+            foreignKeyName: "crews_crew_id_fkey"
             columns: ["crew_id"]
             isOneToOne: false
             referencedRelation: "crews"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "rental_reviews_moderated_by_fkey"
+            foreignKeyName: "users_moderated_by_fkey"
             columns: ["moderated_by"]
-            isOneToOne: false
-            referencedRelation: "referral_statistics"
-            referencedColumns: ["referrer_id"]
-          },
-          {
-            foreignKeyName: "rental_reviews_moderated_by_fkey"
-            columns: ["moderated_by"]
-            isOneToOne: false
-            referencedRelation: "referral_statistics"
-            referencedColumns: ["user_id"]
-          },
-          {
-            foreignKeyName: "rental_reviews_moderated_by_fkey"
-            columns: ["moderated_by"]
-            isOneToOne: false
-            referencedRelation: "users"
-            referencedColumns: ["user_id"]
-          },
-          {
-            foreignKeyName: "rental_reviews_rental_id_fkey"
-            columns: ["rental_id"]
-            isOneToOne: true
-            referencedRelation: "rentals"
-            referencedColumns: ["rental_id"]
-          },
-          {
-            foreignKeyName: "rental_reviews_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
-            referencedRelation: "referral_statistics"
-            referencedColumns: ["referrer_id"]
-          },
-          {
-            foreignKeyName: "rental_reviews_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
-            referencedRelation: "referral_statistics"
-            referencedColumns: ["user_id"]
-          },
-          {
-            foreignKeyName: "rental_reviews_user_id_fkey"
-            columns: ["user_id"]
             isOneToOne: false
             referencedRelation: "users"
             referencedColumns: ["user_id"]
           },
         ]
       }
-      rental_verification_docs: {
-        Row: {
-          created_at: string | null
-          driver_license: string | null
-          expires_at: string | null
-          id: string
-          passport: string | null
-          rental_id: string
-          renter_user_id: string
-        }
-        ComputedFields: never
-        Insert: {
-          created_at?: string | null
-          driver_license?: string | null
-          expires_at?: string | null
-          id?: string
-          passport?: string | null
-          rental_id: string
-          renter_user_id: string
-        }
-        Update: {
-          created_at?: string | null
-          driver_license?: string | null
-          expires_at?: string | null
-          id?: string
-          passport?: string | null
-          rental_id?: string
-          renter_user_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "rental_verification_docs_rental_id_fkey"
-            columns: ["rental_id"]
-            isOneToOne: true
-            referencedRelation: "rentals"
-            referencedColumns: ["rental_id"]
-          },
-          {
-            foreignKeyName: "rental_verification_docs_renter_user_id_fkey"
-            columns: ["renter_user_id"]
-            isOneToOne: false
-            referencedRelation: "referral_statistics"
-            referencedColumns: ["referrer_id"]
-          },
-          {
-            foreignKeyName: "rental_verification_docs_renter_user_id_fkey"
-            columns: ["renter_user_id"]
-            isOneToOne: false
-            referencedRelation: "referral_statistics"
-            referencedColumns: ["user_id"]
-          },
-          {
-            foreignKeyName: "rental_verification_docs_renter_user_id_fkey"
-            columns: ["renter_user_id"]
-            isOneToOne: false
-            referencedRelation: "users"
-            referencedColumns: ["user_id"]
-          },
-        ]
-      }
-      rental_verifications: {
-        Row: {
-          created_at: string
-          crew_id: string | null
-          crew_slug: string | null
-          dispute_reason: string | null
-          disputed_by: string | null
-          id: string
-          negotiation: NonNullable<Json>
-          operator_chat_id: string | null
-          operator_confirmed_at: string | null
-          owner_chat_id: string | null
-          owner_confirmed_at: string | null
-          payout: Json | null
-          rental_id: string
-          requested_at: string
-          requested_by: string | null
-          snapshot: NonNullable<Json>
-          source: string | null
-          status: string
-          updated_at: string
-          verified_at: string | null
-        }
-        ComputedFields: never
-        Insert: {
-          created_at?: string
-          crew_id?: string | null
-          crew_slug?: string | null
-          dispute_reason?: string | null
-          disputed_by?: string | null
-          id?: string
-          negotiation?: NonNullable<Json>
-          operator_chat_id?: string | null
-          operator_confirmed_at?: string | null
-          owner_chat_id?: string | null
-          owner_confirmed_at?: string | null
-          payout?: Json | null
-          rental_id: string
-          requested_at?: string
-          requested_by?: string | null
-          snapshot?: NonNullable<Json>
-          source?: string | null
-          status?: string
-          updated_at?: string
-          verified_at?: string | null
-        }
-        Update: {
-          created_at?: string
-          crew_id?: string | null
-          crew_slug?: string | null
-          dispute_reason?: string | null
-          disputed_by?: string | null
-          id?: string
-          negotiation?: NonNullable<Json>
-          operator_chat_id?: string | null
-          operator_confirmed_at?: string | null
-          owner_chat_id?: string | null
-          owner_confirmed_at?: string | null
-          payout?: Json | null
-          rental_id?: string
-          requested_at?: string
-          requested_by?: string | null
-          snapshot?: NonNullable<Json>
-          source?: string | null
-          status?: string
-          updated_at?: string
-          verified_at?: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "rental_verifications_rental_id_fkey"
-            columns: ["rental_id"]
-            isOneToOne: true
-            referencedRelation: "rentals"
-            referencedColumns: ["rental_id"]
-          },
-        ]
-      }
+      rental_verification_docs: LooseSupabaseTable
       rentals: {
         Row: {
-          agreed_end_date: string | null
+          rental_id: string
+          user_id: string
+          vehicle_id: string
+          owner_id: string
+          status: string
+          payment_status: string
+          interest_amount: number | null
+          total_cost: number | null
+          requested_start_date: string | null
+          requested_end_date: string | null
           agreed_start_date: string | null
-          created_at: string | null
-          created_by_operator_chat_id: string | null
-          crew_id: string | null
+          agreed_end_date: string | null
           delivery_address: string | null
+          created_at: string | null
+          updated_at: string | null
+          metadata: Json | null
+          passport_mainpage_photo: string | null
+          passport_registration_photo: string | null
+          drivers_licence_frontal_photo: string | null
+          crew_id: string | null
+          created_by_operator_chat_id: string | null
           deposit_amount: number | null
+          deposit_method: string | null
           deposit_collected_at: string | null
           deposit_collected_by: string | null
-          deposit_method: string | null
-          deposit_notes: string | null
           deposit_returned: boolean | null
           deposit_returned_at: string | null
           deposit_returned_by: string | null
-          drivers_licence_frontal_photo: string | null
-          end_photo_count: number
-          interest_amount: number | null
-          metadata: Json | null
-          owner_id: string
-          passport_mainpage_photo: string | null
-          passport_registration_photo: string | null
-          payment_status: string
-          rental_id: string
-          requested_end_date: string | null
-          requested_start_date: string | null
+          deposit_notes: string | null
           start_photo_count: number
-          status: string
-          total_cost: number | null
-          updated_at: string | null
+          end_photo_count: number
+        }
+        Insert: {
+          rental_id?: string
           user_id: string
           vehicle_id: string
-        }
-        ComputedFields: never
-        Insert: {
-          agreed_end_date?: string | null
+          owner_id: string
+          status?: string
+          payment_status?: string
+          interest_amount?: number | null
+          total_cost?: number | null
+          requested_start_date?: string | null
+          requested_end_date?: string | null
           agreed_start_date?: string | null
-          created_at?: string | null
-          created_by_operator_chat_id?: string | null
-          crew_id?: string | null
+          agreed_end_date?: string | null
           delivery_address?: string | null
+          created_at?: string | null
+          updated_at?: string | null
+          metadata?: Json | null
+          passport_mainpage_photo?: string | null
+          passport_registration_photo?: string | null
+          drivers_licence_frontal_photo?: string | null
+          crew_id?: string | null
+          created_by_operator_chat_id?: string | null
           deposit_amount?: number | null
+          deposit_method?: string | null
           deposit_collected_at?: string | null
           deposit_collected_by?: string | null
-          deposit_method?: string | null
-          deposit_notes?: string | null
           deposit_returned?: boolean | null
           deposit_returned_at?: string | null
           deposit_returned_by?: string | null
-          drivers_licence_frontal_photo?: string | null
-          end_photo_count?: number
-          interest_amount?: number | null
-          metadata?: Json | null
-          owner_id: string
-          passport_mainpage_photo?: string | null
-          passport_registration_photo?: string | null
-          payment_status?: string
-          rental_id?: string
-          requested_end_date?: string | null
-          requested_start_date?: string | null
+          deposit_notes?: string | null
           start_photo_count?: number
-          status?: string
-          total_cost?: number | null
-          updated_at?: string | null
-          user_id: string
-          vehicle_id: string
+          end_photo_count?: number
         }
         Update: {
-          agreed_end_date?: string | null
-          agreed_start_date?: string | null
-          created_at?: string | null
-          created_by_operator_chat_id?: string | null
-          crew_id?: string | null
-          delivery_address?: string | null
-          deposit_amount?: number | null
-          deposit_collected_at?: string | null
-          deposit_collected_by?: string | null
-          deposit_method?: string | null
-          deposit_notes?: string | null
-          deposit_returned?: boolean | null
-          deposit_returned_at?: string | null
-          deposit_returned_by?: string | null
-          drivers_licence_frontal_photo?: string | null
-          end_photo_count?: number
-          interest_amount?: number | null
-          metadata?: Json | null
-          owner_id?: string
-          passport_mainpage_photo?: string | null
-          passport_registration_photo?: string | null
-          payment_status?: string
           rental_id?: string
-          requested_end_date?: string | null
-          requested_start_date?: string | null
-          start_photo_count?: number
-          status?: string
-          total_cost?: number | null
-          updated_at?: string | null
           user_id?: string
           vehicle_id?: string
+          owner_id?: string
+          status?: string
+          payment_status?: string
+          interest_amount?: number
+          total_cost?: number
+          requested_start_date?: string
+          requested_end_date?: string
+          agreed_start_date?: string
+          agreed_end_date?: string
+          delivery_address?: string
+          created_at?: string
+          updated_at?: string
+          metadata?: Json
+          passport_mainpage_photo?: string
+          passport_registration_photo?: string
+          drivers_licence_frontal_photo?: string
+          crew_id?: string
+          created_by_operator_chat_id?: string
+          deposit_amount?: number
+          deposit_method?: string
+          deposit_collected_at?: string
+          deposit_collected_by?: string
+          deposit_returned?: boolean
+          deposit_returned_at?: string
+          deposit_returned_by?: string
+          deposit_notes?: string
+          start_photo_count?: number
+          end_photo_count?: number
         }
         Relationships: [
           {
-            foreignKeyName: "rentals_crew_id_fkey"
-            columns: ["crew_id"]
-            isOneToOne: false
-            referencedRelation: "crews"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "rentals_owner_id_fkey"
-            columns: ["owner_id"]
-            isOneToOne: false
-            referencedRelation: "referral_statistics"
-            referencedColumns: ["referrer_id"]
-          },
-          {
-            foreignKeyName: "rentals_owner_id_fkey"
-            columns: ["owner_id"]
-            isOneToOne: false
-            referencedRelation: "referral_statistics"
-            referencedColumns: ["user_id"]
-          },
-          {
-            foreignKeyName: "rentals_owner_id_fkey"
-            columns: ["owner_id"]
-            isOneToOne: false
-            referencedRelation: "users"
-            referencedColumns: ["user_id"]
-          },
-          {
-            foreignKeyName: "rentals_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
-            referencedRelation: "referral_statistics"
-            referencedColumns: ["referrer_id"]
-          },
-          {
-            foreignKeyName: "rentals_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
-            referencedRelation: "referral_statistics"
-            referencedColumns: ["user_id"]
-          },
-          {
-            foreignKeyName: "rentals_user_id_fkey"
+            foreignKeyName: "users_user_id_fkey"
             columns: ["user_id"]
             isOneToOne: false
             referencedRelation: "users"
             referencedColumns: ["user_id"]
           },
           {
-            foreignKeyName: "rentals_vehicle_id_fkey"
+            foreignKeyName: "cars_vehicle_id_fkey"
             columns: ["vehicle_id"]
             isOneToOne: false
             referencedRelation: "cars"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "users_owner_id_fkey"
+            columns: ["owner_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "crews_crew_id_fkey"
+            columns: ["crew_id"]
+            isOneToOne: false
+            referencedRelation: "crews"
+            referencedColumns: ["id"]
+          },
         ]
       }
-      salary_calc: {
-        Row: {
-          date: string
-          decreased_qty: number | null
-          item_id: string
-          platform: string
-        }
-        ComputedFields: never
-        Insert: {
-          date: string
-          decreased_qty?: number | null
-          item_id: string
-          platform: string
-        }
-        Update: {
-          date?: string
-          decreased_qty?: number | null
-          item_id?: string
-          platform?: string
-        }
-        Relationships: []
-      }
+      salary_calc: LooseSupabaseTable
       salary_calculations: {
         Row: {
-          bonus_income: number
-          cash_transaction_id: string | null
-          commission_income: number
-          created_at: string
           id: string
-          paid_at: string | null
+          salary_plan_id: string
+          period_start: string
+          period_end: string
+          shift_income: number
+          commission_income: number
+          bonus_income: number
+          total_income: number
           payout_date: string
           payout_status: string
-          period_end: string
-          period_start: string
-          salary_plan_id: string
-          shift_income: number
-          total_income: number
+          paid_at: string | null
+          cash_transaction_id: string | null
+          created_at: string
           updated_at: string
         }
-        ComputedFields: never
         Insert: {
-          bonus_income?: number
-          cash_transaction_id?: string | null
-          commission_income?: number
-          created_at?: string
           id?: string
-          paid_at?: string | null
+          salary_plan_id: string
+          period_start: string
+          period_end: string
+          shift_income?: number
+          commission_income?: number
+          bonus_income?: number
+          total_income?: number
           payout_date: string
           payout_status?: string
-          period_end: string
-          period_start: string
-          salary_plan_id: string
-          shift_income?: number
-          total_income?: number
+          paid_at?: string | null
+          cash_transaction_id?: string | null
+          created_at?: string
           updated_at?: string
         }
         Update: {
-          bonus_income?: number
-          cash_transaction_id?: string | null
-          commission_income?: number
-          created_at?: string
           id?: string
-          paid_at?: string | null
+          salary_plan_id?: string
+          period_start?: string
+          period_end?: string
+          shift_income?: number
+          commission_income?: number
+          bonus_income?: number
+          total_income?: number
           payout_date?: string
           payout_status?: string
-          period_end?: string
-          period_start?: string
-          salary_plan_id?: string
-          shift_income?: number
-          total_income?: number
+          paid_at?: string
+          cash_transaction_id?: string
+          created_at?: string
           updated_at?: string
         }
         Relationships: [
           {
-            foreignKeyName: "fk_salary_calculations_cash_transaction"
-            columns: ["cash_transaction_id"]
-            isOneToOne: false
-            referencedRelation: "cash_transactions"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "salary_calculations_salary_plan_id_fkey"
+            foreignKeyName: "salary_plans_salary_plan_id_fkey"
             columns: ["salary_plan_id"]
             isOneToOne: false
             referencedRelation: "salary_plans"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "cash_transactions_cash_transaction_id_fkey"
+            columns: ["cash_transaction_id"]
+            isOneToOne: false
+            referencedRelation: "cash_transactions"
             referencedColumns: ["id"]
           },
         ]
       }
       salary_plans: {
         Row: {
-          balance_due: number
-          base_salary: number
-          created_at: string
-          crew_id: string
           id: string
-          last_payout_date: string | null
+          crew_id: string
           member_id: string
-          notes: string | null
-          payout_schedule: string[]
-          period_end: string
           period_start: string
+          period_end: string
+          payout_schedule: string[]
+          base_salary: number
           total_accrued: number
           total_paid: number
+          balance_due: number
+          last_payout_date: string | null
+          notes: string | null
+          created_at: string
           updated_at: string
         }
-        ComputedFields: never
         Insert: {
-          balance_due?: number
-          base_salary?: number
-          created_at?: string
-          crew_id: string
           id?: string
-          last_payout_date?: string | null
+          crew_id: string
           member_id: string
-          notes?: string | null
-          payout_schedule?: string[]
-          period_end: string
           period_start: string
+          period_end: string
+          payout_schedule: string[]
+          base_salary?: number
           total_accrued?: number
           total_paid?: number
+          balance_due?: number
+          last_payout_date?: string | null
+          notes?: string | null
+          created_at?: string
           updated_at?: string
         }
         Update: {
-          balance_due?: number
-          base_salary?: number
-          created_at?: string
-          crew_id?: string
           id?: string
-          last_payout_date?: string | null
+          crew_id?: string
           member_id?: string
-          notes?: string | null
-          payout_schedule?: string[]
-          period_end?: string
           period_start?: string
+          period_end?: string
+          payout_schedule?: string[]
+          base_salary?: number
           total_accrued?: number
           total_paid?: number
+          balance_due?: number
+          last_payout_date?: string
+          notes?: string
+          created_at?: string
           updated_at?: string
         }
         Relationships: [
           {
-            foreignKeyName: "salary_plans_crew_id_fkey"
+            foreignKeyName: "crews_crew_id_fkey"
             columns: ["crew_id"]
             isOneToOne: false
             referencedRelation: "crews"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "salary_plans_member_id_fkey"
-            columns: ["member_id"]
-            isOneToOne: false
-            referencedRelation: "referral_statistics"
-            referencedColumns: ["referrer_id"]
-          },
-          {
-            foreignKeyName: "salary_plans_member_id_fkey"
-            columns: ["member_id"]
-            isOneToOne: false
-            referencedRelation: "referral_statistics"
-            referencedColumns: ["user_id"]
-          },
-          {
-            foreignKeyName: "salary_plans_member_id_fkey"
+            foreignKeyName: "users_member_id_fkey"
             columns: ["member_id"]
             isOneToOne: false
             referencedRelation: "users"
@@ -4793,93 +2416,39 @@ export type Database = {
           },
         ]
       }
-      service_types: {
-        Row: {
-          id: number
-          name: string
-        }
-        ComputedFields: never
-        Insert: {
-          id?: number
-          name: string
-        }
-        Update: {
-          id?: number
-          name?: string
-        }
-        Relationships: []
-      }
-      settings: {
-        Row: {
-          background_color: string
-          case_sensitive: boolean
-          character_set: string
-          distortion: number
-          font_size: number
-          id: number
-          noise_level: number
-          string_length: number
-          text_color: string
-        }
-        ComputedFields: never
-        Insert: {
-          background_color?: string
-          case_sensitive?: boolean
-          character_set?: string
-          distortion?: number
-          font_size?: number
-          id: number
-          noise_level?: number
-          string_length?: number
-          text_color?: string
-        }
-        Update: {
-          background_color?: string
-          case_sensitive?: boolean
-          character_set?: string
-          distortion?: number
-          font_size?: number
-          id?: number
-          noise_level?: number
-          string_length?: number
-          text_color?: string
-        }
-        Relationships: []
-      }
+      // 20260927120000_winter_storage.sql — hand-added strict shapes (the
+      // migration is manual for the boss; after it lands, `npm run
+      // gen:db-types` regenerates these from the live spec verbatim).
       storage_bike_events: {
         Row: {
+          id: number
+          bike_id: string
+          type: string
+          status: string | null
           actor: string
           actor_name: string
-          bike_id: string
-          created_at: string
-          id: number
           message: string
-          photo_paths: NonNullable<Json>
-          status: string | null
-          type: string
+          created_at: string
         }
-        ComputedFields: never
         Insert: {
+          id?: number
+          bike_id: string
+          type?: string
+          status?: string | null
           actor?: string
           actor_name?: string
-          bike_id: string
-          created_at?: string
-          id?: number
           message?: string
-          photo_paths?: NonNullable<Json>
-          status?: string | null
-          type?: string
+          created_at?: string
         }
         Update: {
+          id?: number
+          bike_id?: string
+          type?: string
+          status?: string | null
           actor?: string
           actor_name?: string
-          bike_id?: string
-          created_at?: string
-          id?: number
           message?: string
-          photo_paths?: NonNullable<Json>
-          status?: string | null
-          type?: string
+          created_at?: string
         }
         Relationships: [
           {
@@ -4893,672 +2462,197 @@ export type Database = {
       }
       storage_bikes: {
         Row: {
-          accessories: string
-          bike_year: number | null
-          color: string
-          created_at: string
-          crew_slug: string
-          doc_path: string | null
-          estimated_value_rub: number
           id: string
-          make: string
-          mileage_km: number | null
-          model: string
-          monthly_price_rub: number
-          notes: string
-          notice_address: string
-          order_id: string | null
+          crew_slug: string
+          owner_user_id: string | null
           owner_name: string
           owner_phone: string
-          owner_user_id: string | null
-          paid_until: string | null
-          pep_signed: boolean
+          make: string
+          model: string
           reg_number: string
-          season_end: string | null
-          season_start: string | null
-          source: string
-          status: string
-          storage_address: string
-          total_price_rub: number
-          updated_at: string
           vin: string
-        }
-        ComputedFields: never
-        Insert: {
-          accessories?: string
-          bike_year?: number | null
-          color?: string
-          created_at?: string
-          crew_slug: string
-          doc_path?: string | null
-          estimated_value_rub?: number
-          id?: string
-          make?: string
-          mileage_km?: number | null
-          model?: string
-          monthly_price_rub?: number
-          notes?: string
-          notice_address?: string
-          order_id?: string | null
-          owner_name?: string
-          owner_phone?: string
-          owner_user_id?: string | null
-          paid_until?: string | null
-          pep_signed?: boolean
-          reg_number?: string
-          season_end?: string | null
-          season_start?: string | null
-          source?: string
-          status?: string
-          storage_address?: string
-          total_price_rub?: number
-          updated_at?: string
-          vin?: string
-        }
-        Update: {
-          accessories?: string
-          bike_year?: number | null
-          color?: string
-          created_at?: string
-          crew_slug?: string
-          doc_path?: string | null
-          estimated_value_rub?: number
-          id?: string
-          make?: string
-          mileage_km?: number | null
-          model?: string
-          monthly_price_rub?: number
-          notes?: string
-          notice_address?: string
-          order_id?: string | null
-          owner_name?: string
-          owner_phone?: string
-          owner_user_id?: string | null
-          paid_until?: string | null
-          pep_signed?: boolean
-          reg_number?: string
-          season_end?: string | null
-          season_start?: string | null
-          source?: string
-          status?: string
-          storage_address?: string
-          total_price_rub?: number
-          updated_at?: string
-          vin?: string
-        }
-        Relationships: []
-      }
-      subjects: {
-        Row: {
-          created_at: string | null
-          description: string | null
-          grade_level: number
-          id: number
-          name: string
-        }
-        ComputedFields: never
-        Insert: {
-          created_at?: string | null
-          description?: string | null
-          grade_level?: number
-          id?: number
-          name: string
-        }
-        Update: {
-          created_at?: string | null
-          description?: string | null
-          grade_level?: number
-          id?: number
-          name?: string
-        }
-        Relationships: []
-      }
-      supaplan_agents: {
-        Row: {
-          capabilities: string[] | null
-          id: string
-          last_seen: string | null
-          metadata: Json | null
-        }
-        ComputedFields: never
-        Insert: {
-          capabilities?: string[] | null
-          id: string
-          last_seen?: string | null
-          metadata?: Json | null
-        }
-        Update: {
-          capabilities?: string[] | null
-          id?: string
-          last_seen?: string | null
-          metadata?: Json | null
-        }
-        Relationships: []
-      }
-      supaplan_claims: {
-        Row: {
-          agent_id: string
-          claim_token: string
-          claimed_at: string | null
-          id: string
-          last_heartbeat: string | null
+          bike_year: number | null
+          color: string
+          mileage_km: number | null
+          accessories: string
+          estimated_value_rub: number
+          monthly_price_rub: number
+          total_price_rub: number
+          storage_address: string
+          notice_address: string
+          season_start: string | null
+          season_end: string | null
           status: string
-          task_id: string | null
-          ttl_seconds: number | null
-        }
-        ComputedFields: never
-        Insert: {
-          agent_id: string
-          claim_token: string
-          claimed_at?: string | null
-          id?: string
-          last_heartbeat?: string | null
-          status?: string
-          task_id?: string | null
-          ttl_seconds?: number | null
-        }
-        Update: {
-          agent_id?: string
-          claim_token?: string
-          claimed_at?: string | null
-          id?: string
-          last_heartbeat?: string | null
-          status?: string
-          task_id?: string | null
-          ttl_seconds?: number | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "supaplan_claims_task_id_fkey"
-            columns: ["task_id"]
-            isOneToOne: false
-            referencedRelation: "supaplan_tasks"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      supaplan_events: {
-        Row: {
-          created_at: string | null
-          id: number
-          payload: Json | null
-          source: string | null
-          type: string | null
-        }
-        ComputedFields: never
-        Insert: {
-          created_at?: string | null
-          id?: number
-          payload?: Json | null
-          source?: string | null
-          type?: string | null
-        }
-        Update: {
-          created_at?: string | null
-          id?: number
-          payload?: Json | null
-          source?: string | null
-          type?: string | null
-        }
-        Relationships: []
-      }
-      supaplan_tasks: {
-        Row: {
-          body: string | null
-          capability: string | null
-          created_at: string | null
-          created_by: string | null
-          id: string
-          metadata: Json | null
-          plugin: string | null
-          pr_url: string | null
-          status: string
-          title: string
-          todo_path: string | null
-          updated_at: string | null
-        }
-        ComputedFields: never
-        Insert: {
-          body?: string | null
-          capability?: string | null
-          created_at?: string | null
-          created_by?: string | null
-          id?: string
-          metadata?: Json | null
-          plugin?: string | null
-          pr_url?: string | null
-          status?: string
-          title: string
-          todo_path?: string | null
-          updated_at?: string | null
-        }
-        Update: {
-          body?: string | null
-          capability?: string | null
-          created_at?: string | null
-          created_by?: string | null
-          id?: string
-          metadata?: Json | null
-          plugin?: string | null
-          pr_url?: string | null
-          status?: string
-          title?: string
-          todo_path?: string | null
-          updated_at?: string | null
-        }
-        Relationships: []
-      }
-      tasks: {
-        Row: {
-          assigned_to: string | null
-          created_at: string | null
-          deadline: string | null
-          description: string | null
-          id: number
-          status: string | null
-          title: string
-        }
-        ComputedFields: never
-        Insert: {
-          assigned_to?: string | null
-          created_at?: string | null
-          deadline?: string | null
-          description?: string | null
-          id?: number
-          status?: string | null
-          title: string
-        }
-        Update: {
-          assigned_to?: string | null
-          created_at?: string | null
-          deadline?: string | null
-          description?: string | null
-          id?: number
-          status?: string | null
-          title?: string
-        }
-        Relationships: []
-      }
-      temp_franchize_carts: {
-        Row: {
-          cart_by_slug: NonNullable<Json>
-          cart_id: string
-          consumed_at: string | null
-          consumed_by_user_id: string | null
-          created_at: string
-          updated_at: string
-        }
-        ComputedFields: never
-        Insert: {
-          cart_by_slug?: NonNullable<Json>
-          cart_id: string
-          consumed_at?: string | null
-          consumed_by_user_id?: string | null
-          created_at?: string
-          updated_at?: string
-        }
-        Update: {
-          cart_by_slug?: NonNullable<Json>
-          cart_id?: string
-          consumed_at?: string | null
-          consumed_by_user_id?: string | null
-          created_at?: string
-          updated_at?: string
-        }
-        Relationships: []
-      }
-      testimonials: {
-        Row: {
-          avatar_url: string | null
-          content: string
-          created_at: string | null
-          id: string
-          is_approved: boolean | null
-          rating: number | null
-          user_id: string
-          username: string | null
-        }
-        ComputedFields: never
-        Insert: {
-          avatar_url?: string | null
-          content: string
-          created_at?: string | null
-          id?: string
-          is_approved?: boolean | null
-          rating?: number | null
-          user_id: string
-          username?: string | null
-        }
-        Update: {
-          avatar_url?: string | null
-          content?: string
-          created_at?: string | null
-          id?: string
-          is_approved?: boolean | null
-          rating?: number | null
-          user_id?: string
-          username?: string | null
-        }
-        Relationships: []
-      }
-      todos: {
-        Row: {
-          created_at: string
-          date: string
-          done: boolean
-          id: string
+          pep_signed: boolean
+          order_id: string | null
+          doc_path: string | null
+          // hand-added 2026-09-27 (migration 20260927130000 v2) — gen:db-types
+          // regenerates 1:1 after Paul runs it in Supabase SQL Editor.
+          paid_until: string | null
           source: string
-          text: string
+          notes: string
+          created_at: string
           updated_at: string
         }
-        ComputedFields: never
         Insert: {
-          created_at?: string
-          date: string
-          done?: boolean
           id?: string
+          crew_slug: string
+          owner_user_id?: string | null
+          owner_name?: string
+          owner_phone?: string
+          make?: string
+          model?: string
+          reg_number?: string
+          vin?: string
+          bike_year?: number | null
+          color?: string
+          mileage_km?: number | null
+          accessories?: string
+          estimated_value_rub?: number
+          monthly_price_rub?: number
+          total_price_rub?: number
+          storage_address?: string
+          notice_address?: string
+          season_start?: string | null
+          season_end?: string | null
+          status?: string
+          pep_signed?: boolean
+          order_id?: string | null
+          doc_path?: string | null
+          paid_until?: string | null
           source?: string
-          text: string
+          notes?: string
+          created_at?: string
           updated_at?: string
         }
         Update: {
-          created_at?: string
-          date?: string
-          done?: boolean
           id?: string
+          crew_slug?: string
+          owner_user_id?: string | null
+          owner_name?: string
+          owner_phone?: string
+          make?: string
+          model?: string
+          reg_number?: string
+          vin?: string
+          bike_year?: number | null
+          color?: string
+          mileage_km?: number | null
+          accessories?: string
+          estimated_value_rub?: number
+          monthly_price_rub?: number
+          total_price_rub?: number
+          storage_address?: string
+          notice_address?: string
+          season_start?: string | null
+          season_end?: string | null
+          status?: string
+          pep_signed?: boolean
+          order_id?: string | null
+          doc_path?: string | null
+          paid_until?: string | null
           source?: string
-          text?: string
+          notes?: string
+          created_at?: string
           updated_at?: string
         }
+        // No owner_user_id FK on purpose (migration 20260927120000): checkout
+        // rows can carry a non-users id — the column is a soft reference.
         Relationships: []
       }
-      tournament_matches: {
-        Row: {
-          crew1_id: string | null
-          crew2_id: string | null
-          id: string
-          lobby_id: string | null
-          match_order: number
-          next_match_id: string | null
-          next_match_slot: number | null
-          round: number
-          status: string | null
-          tournament_id: string | null
-          winner_crew_id: string | null
-        }
-        ComputedFields: never
-        Insert: {
-          crew1_id?: string | null
-          crew2_id?: string | null
-          id?: string
-          lobby_id?: string | null
-          match_order: number
-          next_match_id?: string | null
-          next_match_slot?: number | null
-          round: number
-          status?: string | null
-          tournament_id?: string | null
-          winner_crew_id?: string | null
-        }
-        Update: {
-          crew1_id?: string | null
-          crew2_id?: string | null
-          id?: string
-          lobby_id?: string | null
-          match_order?: number
-          next_match_id?: string | null
-          next_match_slot?: number | null
-          round?: number
-          status?: string | null
-          tournament_id?: string | null
-          winner_crew_id?: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "tournament_matches_crew1_id_fkey"
-            columns: ["crew1_id"]
-            isOneToOne: false
-            referencedRelation: "crews"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "tournament_matches_crew2_id_fkey"
-            columns: ["crew2_id"]
-            isOneToOne: false
-            referencedRelation: "crews"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "tournament_matches_lobby_id_fkey"
-            columns: ["lobby_id"]
-            isOneToOne: false
-            referencedRelation: "lobbies"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "tournament_matches_tournament_id_fkey"
-            columns: ["tournament_id"]
-            isOneToOne: false
-            referencedRelation: "tournaments"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "tournament_matches_winner_crew_id_fkey"
-            columns: ["winner_crew_id"]
-            isOneToOne: false
-            referencedRelation: "crews"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      tournaments: {
-        Row: {
-          created_at: string | null
-          created_by: string
-          format: string | null
-          id: string
-          metadata: Json | null
-          name: string
-          status: string | null
-        }
-        ComputedFields: never
-        Insert: {
-          created_at?: string | null
-          created_by: string
-          format?: string | null
-          id?: string
-          metadata?: Json | null
-          name: string
-          status?: string | null
-        }
-        Update: {
-          created_at?: string | null
-          created_by?: string
-          format?: string | null
-          id?: string
-          metadata?: Json | null
-          name?: string
-          status?: string | null
-        }
-        Relationships: []
-      }
+      // NOT exposed in the REST spec (private schema or dropped) — kept loose:
+      sale_contract_artifacts: LooseSupabaseTable
+      service_types: LooseSupabaseTable
+      settings: LooseSupabaseTable
+      subjects: LooseSupabaseTable
+      // NOT exposed in the REST spec (private schema or dropped) — kept loose:
+      subrent_contract_artifacts: LooseSupabaseTable
+      supaplan_agents: LooseSupabaseTable
+      supaplan_claims: LooseSupabaseTable
+      supaplan_events: LooseSupabaseTable
+      supaplan_tasks: LooseSupabaseTable
+      tasks: LooseSupabaseTable
+      temp_franchize_carts: LooseSupabaseTable
+      // NOT exposed in the REST spec (private schema or dropped) — kept loose:
+      testdrive_contract_artifacts: LooseSupabaseTable
+      testimonials: LooseSupabaseTable
+      todos: LooseSupabaseTable
+      tournament_matches: LooseSupabaseTable
+      tournaments: LooseSupabaseTable
       user_purchases: {
         Row: {
-          created_at: string | null
           id: string
+          user_id: string
           item_id: string
-          metadata: Json | null
           quantity: number | null
+          total_price: number
           status: string | null
-          total_price: number
-          user_id: string
-        }
-        ComputedFields: never
-        Insert: {
-          created_at?: string | null
-          id?: string
-          item_id: string
-          metadata?: Json | null
-          quantity?: number | null
-          status?: string | null
-          total_price: number
-          user_id: string
-        }
-        Update: {
-          created_at?: string | null
-          id?: string
-          item_id?: string
-          metadata?: Json | null
-          quantity?: number | null
-          status?: string | null
-          total_price?: number
-          user_id?: string
-        }
-        Relationships: []
-      }
-      user_referral_balances: {
-        Row: {
-          balance: number | null
-          lifetime_earnings: number | null
-          updated_at: string | null
-          user_id: string
-        }
-        ComputedFields: never
-        Insert: {
-          balance?: number | null
-          lifetime_earnings?: number | null
-          updated_at?: string | null
-          user_id: string
-        }
-        Update: {
-          balance?: number | null
-          lifetime_earnings?: number | null
-          updated_at?: string | null
-          user_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "user_referral_balances_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: true
-            referencedRelation: "referral_statistics"
-            referencedColumns: ["referrer_id"]
-          },
-          {
-            foreignKeyName: "user_referral_balances_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: true
-            referencedRelation: "referral_statistics"
-            referencedColumns: ["user_id"]
-          },
-          {
-            foreignKeyName: "user_referral_balances_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: true
-            referencedRelation: "users"
-            referencedColumns: ["user_id"]
-          },
-        ]
-      }
-      user_results: {
-        Row: {
-          car_id: string | null
           created_at: string | null
-          user_id: string | null
+          metadata: Json | null
         }
-        ComputedFields: never
         Insert: {
-          car_id?: string | null
+          id?: string
+          user_id: string
+          item_id: string
+          quantity?: number | null
+          total_price: number
+          status?: string | null
           created_at?: string | null
-          user_id?: string | null
+          metadata?: Json | null
         }
         Update: {
-          car_id?: string | null
-          created_at?: string | null
-          user_id?: string | null
+          id?: string
+          user_id?: string
+          item_id?: string
+          quantity?: number
+          total_price?: number
+          status?: string
+          created_at?: string
+          metadata?: Json
         }
         Relationships: [
-          {
-            foreignKeyName: "user_results_car_id_fkey"
-            columns: ["car_id"]
-            isOneToOne: false
-            referencedRelation: "cars"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "user_results_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
-            referencedRelation: "referral_statistics"
-            referencedColumns: ["referrer_id"]
-          },
-          {
-            foreignKeyName: "user_results_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
-            referencedRelation: "referral_statistics"
-            referencedColumns: ["user_id"]
-          },
-          {
-            foreignKeyName: "user_results_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
-            referencedRelation: "users"
-            referencedColumns: ["user_id"]
-          },
         ]
       }
+      user_referral_balances: LooseSupabaseTable
+      // NOT exposed in the REST spec (private schema or dropped) — kept loose:
+      user_rental_secrets: LooseSupabaseTable
+      user_results: LooseSupabaseTable
       user_states: {
         Row: {
+          user_id: string
+          state: string
           context: Json | null
-          corrected_steps: number[] | null
+          expires_at: string | null
           created_at: string | null
           current_step: number | null
-          expires_at: string | null
-          state: string
           total_steps: number | null
-          user_id: string
+          corrected_steps: number[] | null
         }
-        ComputedFields: never
         Insert: {
+          user_id: string
+          state: string
           context?: Json | null
-          corrected_steps?: number[] | null
+          expires_at?: string | null
           created_at?: string | null
           current_step?: number | null
-          expires_at?: string | null
-          state: string
           total_steps?: number | null
-          user_id: string
+          corrected_steps?: number[] | null
         }
         Update: {
-          context?: Json | null
-          corrected_steps?: number[] | null
-          created_at?: string | null
-          current_step?: number | null
-          expires_at?: string | null
-          state?: string
-          total_steps?: number | null
           user_id?: string
+          state?: string
+          context?: Json
+          expires_at?: string
+          created_at?: string
+          current_step?: number
+          total_steps?: number
+          corrected_steps?: number[]
         }
         Relationships: [
           {
-            foreignKeyName: "user_states_user_id_fkey"
+            foreignKeyName: "users_user_id_fkey"
             columns: ["user_id"]
-            isOneToOne: true
-            referencedRelation: "referral_statistics"
-            referencedColumns: ["referrer_id"]
-          },
-          {
-            foreignKeyName: "user_states_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: true
-            referencedRelation: "referral_statistics"
-            referencedColumns: ["user_id"]
-          },
-          {
-            foreignKeyName: "user_states_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: true
+            isOneToOne: false
             referencedRelation: "users"
             referencedColumns: ["user_id"]
           },
@@ -5566,46 +2660,31 @@ export type Database = {
       }
       user_survey_state: {
         Row: {
-          answers: NonNullable<Json>
+          user_id: string
           current_step: number
+          answers: Json
           last_updated_at: string
           message_id: number | null
-          user_id: string
         }
-        ComputedFields: never
         Insert: {
-          answers?: NonNullable<Json>
+          user_id: string
           current_step?: number
+          answers: Json
           last_updated_at?: string
           message_id?: number | null
-          user_id: string
         }
         Update: {
-          answers?: NonNullable<Json>
-          current_step?: number
-          last_updated_at?: string
-          message_id?: number | null
           user_id?: string
+          current_step?: number
+          answers?: Json
+          last_updated_at?: string
+          message_id?: number
         }
         Relationships: [
           {
-            foreignKeyName: "fk_user"
+            foreignKeyName: "users_user_id_fkey"
             columns: ["user_id"]
-            isOneToOne: true
-            referencedRelation: "referral_statistics"
-            referencedColumns: ["referrer_id"]
-          },
-          {
-            foreignKeyName: "fk_user"
-            columns: ["user_id"]
-            isOneToOne: true
-            referencedRelation: "referral_statistics"
-            referencedColumns: ["user_id"]
-          },
-          {
-            foreignKeyName: "fk_user"
-            columns: ["user_id"]
-            isOneToOne: true
+            isOneToOne: false
             referencedRelation: "users"
             referencedColumns: ["user_id"]
           },
@@ -5613,44 +2692,29 @@ export type Database = {
       }
       user_surveys: {
         Row: {
-          completed_at: string
           id: string
-          survey_data: NonNullable<Json>
           user_id: string
           username: string | null
+          survey_data: Json
+          completed_at: string
         }
-        ComputedFields: never
         Insert: {
-          completed_at?: string
           id?: string
-          survey_data: NonNullable<Json>
           user_id: string
           username?: string | null
+          survey_data: Json
+          completed_at?: string
         }
         Update: {
-          completed_at?: string
           id?: string
-          survey_data?: NonNullable<Json>
           user_id?: string
-          username?: string | null
+          username?: string
+          survey_data?: Json
+          completed_at?: string
         }
         Relationships: [
           {
-            foreignKeyName: "fk_user"
-            columns: ["user_id"]
-            isOneToOne: false
-            referencedRelation: "referral_statistics"
-            referencedColumns: ["referrer_id"]
-          },
-          {
-            foreignKeyName: "fk_user"
-            columns: ["user_id"]
-            isOneToOne: false
-            referencedRelation: "referral_statistics"
-            referencedColumns: ["user_id"]
-          },
-          {
-            foreignKeyName: "fk_user"
+            foreignKeyName: "users_user_id_fkey"
             columns: ["user_id"]
             isOneToOne: false
             referencedRelation: "users"
@@ -5660,561 +2724,110 @@ export type Database = {
       }
       users: {
         Row: {
-          active_organizer_id: string | null
-          avatar_url: string | null
-          badges: Json | null
-          created_at: string | null
-          description: string | null
-          full_name: string | null
-          has_script_access: boolean | null
-          language_code: string | null
-          metadata: NonNullable<Json>
-          project_type_guess: string | null
-          role: string | null
-          status: string | null
-          subscription_id: string | null
-          test_progress: Json | null
-          updated_at: string | null
           user_id: string
           username: string | null
+          full_name: string | null
+          avatar_url: string | null
           website: string | null
-        }
-        ComputedFields: never
-        Insert: {
-          active_organizer_id?: string | null
-          avatar_url?: string | null
-          badges?: Json | null
-          created_at?: string | null
-          description?: string | null
-          full_name?: string | null
-          has_script_access?: boolean | null
-          language_code?: string | null
-          metadata?: NonNullable<Json>
-          project_type_guess?: string | null
-          role?: string | null
-          status?: string | null
-          subscription_id?: string | null
-          test_progress?: Json | null
-          updated_at?: string | null
-          user_id: string
-          username?: string | null
-          website?: string | null
-        }
-        Update: {
-          active_organizer_id?: string | null
-          avatar_url?: string | null
-          badges?: Json | null
-          created_at?: string | null
-          description?: string | null
-          full_name?: string | null
-          has_script_access?: boolean | null
-          language_code?: string | null
-          metadata?: NonNullable<Json>
-          project_type_guess?: string | null
-          role?: string | null
-          status?: string | null
-          subscription_id?: string | null
-          test_progress?: Json | null
-          updated_at?: string | null
-          user_id?: string
-          username?: string | null
-          website?: string | null
-        }
-        Relationships: []
-      }
-      vpr_answers: {
-        Row: {
-          created_at: string | null
-          id: number
-          is_correct: boolean
-          question_id: number
-          text: string
-        }
-        ComputedFields: never
-        Insert: {
-          created_at?: string | null
-          id?: number
-          is_correct?: boolean
-          question_id: number
-          text: string
-        }
-        Update: {
-          created_at?: string | null
-          id?: number
-          is_correct?: boolean
-          question_id?: number
-          text?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "vpr_answers_question_id_fkey"
-            columns: ["question_id"]
-            isOneToOne: false
-            referencedRelation: "vpr_questions"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      vpr_attempt_answers: {
-        Row: {
-          answered_at: string | null
-          attempt_id: string
-          id: number
-          question_id: number
-          selected_answer_id: number | null
-          was_correct: boolean
-        }
-        ComputedFields: never
-        Insert: {
-          answered_at?: string | null
-          attempt_id: string
-          id?: number
-          question_id: number
-          selected_answer_id?: number | null
-          was_correct: boolean
-        }
-        Update: {
-          answered_at?: string | null
-          attempt_id?: string
-          id?: number
-          question_id?: number
-          selected_answer_id?: number | null
-          was_correct?: boolean
-        }
-        Relationships: [
-          {
-            foreignKeyName: "vpr_attempt_answers_attempt_id_fkey"
-            columns: ["attempt_id"]
-            isOneToOne: false
-            referencedRelation: "vpr_test_attempts"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "vpr_attempt_answers_question_id_fkey"
-            columns: ["question_id"]
-            isOneToOne: false
-            referencedRelation: "vpr_questions"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "vpr_attempt_answers_selected_answer_id_fkey"
-            columns: ["selected_answer_id"]
-            isOneToOne: false
-            referencedRelation: "vpr_answers"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      vpr_questions: {
-        Row: {
-          created_at: string | null
-          explanation: string | null
-          id: number
-          position: number
-          subject_id: number
-          text: string
-          variant_number: number
-          visual_data: Json | null
-        }
-        ComputedFields: never
-        Insert: {
-          created_at?: string | null
-          explanation?: string | null
-          id?: number
-          position: number
-          subject_id: number
-          text: string
-          variant_number?: number
-          visual_data?: Json | null
-        }
-        Update: {
-          created_at?: string | null
-          explanation?: string | null
-          id?: number
-          position?: number
-          subject_id?: number
-          text?: string
-          variant_number?: number
-          visual_data?: Json | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "vpr_questions_subject_id_fkey"
-            columns: ["subject_id"]
-            isOneToOne: false
-            referencedRelation: "subjects"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      vpr_test_attempts: {
-        Row: {
-          completed_at: string | null
-          created_at: string | null
-          id: string
-          last_question_index: number | null
-          metadata: Json | null
-          score: number | null
-          started_at: string | null
           status: string | null
-          subject_id: number
-          total_questions: number | null
+          role: string | null
+          created_at: string | null
           updated_at: string | null
-          user_id: string
-          variant_number: number
+          active_organizer_id: string | null
+          metadata: Json
+          description: string | null
+          badges: Json | null
+          test_progress: Json | null
+          language_code: string | null
+          subscription_id: string | null
+          has_script_access: boolean | null
+          project_type_guess: string | null
         }
-        ComputedFields: never
         Insert: {
-          completed_at?: string | null
-          created_at?: string | null
-          id?: string
-          last_question_index?: number | null
-          metadata?: Json | null
-          score?: number | null
-          started_at?: string | null
-          status?: string | null
-          subject_id: number
-          total_questions?: number | null
-          updated_at?: string | null
           user_id: string
-          variant_number?: number
+          username?: string | null
+          full_name?: string | null
+          avatar_url?: string | null
+          website?: string | null
+          status?: string | null
+          role?: string | null
+          created_at?: string | null
+          updated_at?: string | null
+          active_organizer_id?: string | null
+          metadata: Json
+          description?: string | null
+          badges?: Json | null
+          test_progress?: Json | null
+          language_code?: string | null
+          subscription_id?: string | null
+          has_script_access?: boolean | null
+          project_type_guess?: string | null
         }
         Update: {
-          completed_at?: string | null
-          created_at?: string | null
-          id?: string
-          last_question_index?: number | null
-          metadata?: Json | null
-          score?: number | null
-          started_at?: string | null
-          status?: string | null
-          subject_id?: number
-          total_questions?: number | null
-          updated_at?: string | null
           user_id?: string
-          variant_number?: number
+          username?: string
+          full_name?: string
+          avatar_url?: string
+          website?: string
+          status?: string
+          role?: string
+          created_at?: string
+          updated_at?: string
+          active_organizer_id?: string
+          metadata?: Json
+          description?: string
+          badges?: Json
+          test_progress?: Json
+          language_code?: string
+          subscription_id?: string
+          has_script_access?: boolean
+          project_type_guess?: string
         }
         Relationships: [
-          {
-            foreignKeyName: "vpr_test_attempts_subject_id_fkey"
-            columns: ["subject_id"]
-            isOneToOne: false
-            referencedRelation: "subjects"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "vpr_test_attempts_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
-            referencedRelation: "referral_statistics"
-            referencedColumns: ["referrer_id"]
-          },
-          {
-            foreignKeyName: "vpr_test_attempts_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
-            referencedRelation: "referral_statistics"
-            referencedColumns: ["user_id"]
-          },
-          {
-            foreignKeyName: "vpr_test_attempts_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
-            referencedRelation: "users"
-            referencedColumns: ["user_id"]
-          },
         ]
       }
+      vpr_answers: LooseSupabaseTable
+      vpr_attempt_answers: LooseSupabaseTable
+      vpr_questions: LooseSupabaseTable
+      vpr_test_attempts: LooseSupabaseTable
     }
     Views: {
       arbitrage_opportunities: {
-        Row: {
-          ask_price_a: number | null
-          ask_price_b: number | null
-          bid_price_a: number | null
-          bid_price_b: number | null
-          exchange_a: string | null
-          exchange_b: string | null
-          potential_profit_pct_a_to_b: number | null
-          potential_profit_pct_b_to_a: number | null
-          symbol: string | null
-          timestamp_a: string | null
-          timestamp_b: string | null
-        }
-        ComputedFields: never
-        Relationships: []
+        Row: LooseSupabaseRow
       }
       daily_cash_flow: {
-        Row: {
-          crew_id: string | null
-          date: string | null
-          net_flow: number | null
-          total_in: number | null
-          total_out: number | null
-          transaction_count: number | null
-        }
-        ComputedFields: never
-        Relationships: [
-          {
-            foreignKeyName: "cash_transactions_crew_id_fkey"
-            columns: ["crew_id"]
-            isOneToOne: false
-            referencedRelation: "crews"
-            referencedColumns: ["id"]
-          },
-        ]
+        Row: LooseSupabaseRow
       }
       daily_deposit_summary: {
-        Row: {
-          destination: string | null
-          entry_count: number | null
-          entry_type: string | null
-          flow_date: string | null
-          net: number | null
-          total_in: number | null
-          total_out: number | null
-        }
-        ComputedFields: never
-        Relationships: []
+        Row: LooseSupabaseRow
       }
       mv_map_riders_weekly_leaderboard: {
-        Row: {
-          avg_speed_kmh: number | null
-          crew_slug: string | null
-          distance_km: number | null
-          max_speed_kmh: number | null
-          rank: number | null
-          rider_name: string | null
-          sessions: number | null
-          user_id: string | null
-        }
-        ComputedFields: never
-        Relationships: [
-          {
-            foreignKeyName: "map_rider_sessions_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
-            referencedRelation: "referral_statistics"
-            referencedColumns: ["referrer_id"]
-          },
-          {
-            foreignKeyName: "map_rider_sessions_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
-            referencedRelation: "referral_statistics"
-            referencedColumns: ["user_id"]
-          },
-          {
-            foreignKeyName: "map_rider_sessions_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
-            referencedRelation: "users"
-            referencedColumns: ["user_id"]
-          },
-        ]
+        Row: LooseSupabaseRow
       }
       prepayment_summary: {
-        Row: {
-          crew_id: string | null
-          date: string | null
-          prepayment_count: number | null
-          total_prepayments: number | null
-          unique_rentals_reserved: number | null
-        }
-        ComputedFields: never
-        Relationships: [
-          {
-            foreignKeyName: "cash_transactions_crew_id_fkey"
-            columns: ["crew_id"]
-            isOneToOne: false
-            referencedRelation: "crews"
-            referencedColumns: ["id"]
-          },
-        ]
+        Row: LooseSupabaseRow
       }
       referral_statistics: {
-        Row: {
-          level1_count: number | null
-          level1_earnings: number | null
-          level2_count: number | null
-          level2_earnings: number | null
-          level3_count: number | null
-          level3_earnings: number | null
-          paid_earnings: number | null
-          pending_earnings: number | null
-          referrer_id: string | null
-          total_earnings: number | null
-          user_id: string | null
-        }
-        ComputedFields: never
-        Relationships: []
-      }
-      v_crew_member_salary_ledger: {
-        Row: {
-          amount: number | null
-          crew_id: string | null
-          description: string | null
-          member_id: string | null
-          paid_at: string | null
-          ref_id: string | null
-          source: string | null
-        }
-        ComputedFields: never
-        Relationships: []
+        Row: LooseSupabaseRow
       }
     }
     Functions: {
-      adjust_kilovibes: {
-        Args: { p_kv_adjustment: number; p_user_id: string }
-        Returns: {
-          message: string
-          new_balance: number
-          success: boolean
-        }[]
-      }
-      backup_users_to_csv: {
-        Args: Record<PropertyKey, never>
-        Returns: undefined
-      }
-      can_access_rental_photo: {
-        Args: { object_path: string; p_user_id: string }
-        Returns: boolean
-      }
       capture_vip_bike_callback_intent: {
         Args: {
-          p_bike_id: string
           p_intent_id: string
+          p_bike_id: string | null
+          p_phone: string
+          p_source_route: string
           p_ip_hash: string
           p_metadata: Json
           p_notification_attempt_id: string
-          p_phone: string
-          p_source_route: string
         }
         Returns: {
+          result_status: string
           intent_id: string
           intent_metadata: Json
-          result_status: string
           retry_after_seconds: number
         }[]
-      }
-      claim_rental_by_qr: {
-        Args: { p_doc_sha256: string; p_renter_chat_id: string }
-        Returns: Record<string, unknown>
-      }
-      cleanup_expired_user_states: {
-        Args: Record<PropertyKey, never>
-        Returns: undefined
-      }
-      create_invoice:
-        | {
-            Args: {
-              p_amount: number
-              p_id: string
-              p_metadata?: Json
-              p_subscription_id: number
-              p_user_id: string
-            }
-            Returns: {
-              amount: number
-              created_at: string | null
-              currency: string | null
-              id: string
-              metadata: Json | null
-              status: string | null
-              subscription_id: string
-              type: string | null
-              updated_at: string | null
-              user_id: string
-            }
-            SetofOptions: {
-              from: "*"
-              to: "invoices"
-              isOneToOne: true
-              isSetofReturn: false
-            }
-          }
-        | {
-            Args: {
-              p_amount: number
-              p_id: string
-              p_metadata?: Json
-              p_subscription_id: number
-              p_type: string
-              p_user_id: string
-            }
-            Returns: {
-              amount: number
-              created_at: string | null
-              currency: string | null
-              id: string
-              metadata: Json | null
-              status: string | null
-              subscription_id: string
-              type: string | null
-              updated_at: string | null
-              user_id: string
-            }
-            SetofOptions: {
-              from: "*"
-              to: "invoices"
-              isOneToOne: true
-              isSetofReturn: false
-            }
-          }
-        | {
-            Args: { p_amount: number; p_metadata?: Json; p_user_id: string }
-            Returns: {
-              amount: number
-              created_at: string | null
-              currency: string | null
-              id: string
-              metadata: Json | null
-              status: string | null
-              subscription_id: string
-              type: string | null
-              updated_at: string | null
-              user_id: string
-            }
-            SetofOptions: {
-              from: "*"
-              to: "invoices"
-              isOneToOne: true
-              isSetofReturn: false
-            }
-          }
-        | {
-            Args: {
-              p_amount: number
-              p_metadata?: Json
-              p_subscription_id: number
-              p_user_id: string
-            }
-            Returns: {
-              amount: number
-              created_at: string | null
-              currency: string | null
-              id: string
-              metadata: Json | null
-              status: string | null
-              subscription_id: string
-              type: string | null
-              updated_at: string | null
-              user_id: string
-            }
-            SetofOptions: {
-              from: "*"
-              to: "invoices"
-              isOneToOne: true
-              isSetofReturn: false
-            }
-          }
-      create_public_bucket: {
-        Args: { bucket_name: string }
-        Returns: undefined
-      }
-      crew_reaction_bump: {
-        Args: { counts: Json; delta: number; emoji: string }
-        Returns: Json
       }
       finalize_vip_bike_callback_notification: {
         Args: {
@@ -6224,495 +2837,34 @@ export type Database = {
         }
         Returns: boolean
       }
-      generate_analytics_password: {
-        Args: { p_created_by: string; p_crew_id: string; p_slug: string }
-        Returns: {
-          expires_at: string
-          password: string
-        }[]
-      }
-      get_all_provider_activities: {
-        Args: Record<PropertyKey, never>
-        Returns: {
-          activity_id: string
-          activity_name: string
-        }[]
-      }
-      get_crew_for_invite: {
-        Args: { p_slug: string }
-        Returns: {
-          description: string
-          hq_location: string
-          id: string
-          logo_url: string
-          name: string
-          owner_id: string
-          owner_username: string
-        }[]
-      }
-      get_crew_live_details: {
-        Args: { p_slug: string }
-        Returns: {
-          description: string
-          hq_location: string
-          id: string
-          logo_url: string
-          members: Json
-          name: string
-          owner: Json
-          vehicles: Json
-        }[]
-      }
-      get_current_chat_id: { Args: Record<PropertyKey, never>; Returns: string }
       get_public_crews: {
-        Args: Record<PropertyKey, never>
+        Args: Record<string, unknown>
         Returns: {
-          description: string
           id: string
-          logo_url: string
-          member_count: number
           name: string
-          owner_username: string
           slug: string
+          description: string
+          logo_url: string
+          owner_username: string
+          member_count: number
           vehicle_count: number
         }[]
       }
-      get_rental_handoff_summary: {
-        Args: { p_rental_id: string }
-        Returns: Json
-      }
-      get_top_crews: {
-        Args: Record<PropertyKey, never>
-        Returns: {
-          crew_id: string
-          crew_name: string
-          debug_info: Json
-          logo_url: string
-          owner_avatar_url: string
-          owner_id: string
-          owner_username: string
-          slug: string
-          total_fleet_value: number
-          total_members: number
-        }[]
-      }
-      get_top_fleets: {
-        Args: Record<PropertyKey, never>
-        Returns: {
-          avatar_url: string
-          debug_info: Json
-          owner_id: string
-          total_revenue: number
-          total_vehicles: number
-          username: string
-        }[]
-      }
-      get_user_crew_command_deck: {
-        Args: { p_user_id: string }
-        Returns: {
-          crew_id: string
-          crew_logo_url: string
-          crew_name: string
-          crew_slug: string
-          photo_completeness_percentage: number
-          total_vehicles: number
-          vehicles_needing_gallery: number
-          vehicles_with_primary_photo: number
-        }[]
-      }
-      get_user_fleet_with_stats: {
-        Args: { p_user_id: string }
-        Returns: {
-          active_rentals: number
-          crew_id: string
-          crew_logo_url: string
-          crew_name: string
-          crew_slug: string
-          daily_price: number
-          description: string
-          id: string
-          image_url: string
-          make: string
-          model: string
-          owner_id: string
-          rent_link: string
-          rental_count: number
-          specs: Json
-          total_revenue: number
-          type: string
-        }[]
-      }
-      get_user_invoices: {
-        Args: { p_user_id: string }
-        Returns: {
-          amount: number
-          created_at: string | null
-          currency: string | null
-          id: string
-          metadata: Json | null
-          status: string | null
-          subscription_id: string
-          type: string | null
-          updated_at: string | null
-          user_id: string
-        }[]
-        SetofOptions: {
-          from: "*"
-          to: "invoices"
-          isOneToOne: false
-          isSetofReturn: true
-        }
-      }
-      get_user_rentals_dashboard: {
+      get_public_crew_details: {
         Args: {
-          p_minimal?: boolean
-          p_owned_crew_ids: string[]
-          p_user_id: string
-        }
-        Returns: {
-          agreed_end_date: string
-          agreed_start_date: string
-          created_at: string
-          delivery_address: string
-          interest_amount: number
-          metadata: Json
-          owner_id: string
-          payment_status: string
-          rental_id: string
-          requested_end_date: string
-          requested_start_date: string
-          status: string
-          total_cost: number
-          updated_at: string
-          user_id: string
-          user_role: string
-          vehicle_id: string
-          vehicle_image_url: string
-          vehicle_make: string
-          vehicle_model: string
-        }[]
-      }
-      get_user_rentals_dashboard_new: {
-        Args: { p_minimal?: boolean; p_user_id: string }
-        Returns: {
-          agreed_end_date: string
-          agreed_start_date: string
-          created_at: string
-          delivery_address: string
-          interest_amount: number
-          metadata: Json
-          owner_id: string
-          payment_status: string
-          rental_id: string
-          requested_end_date: string
-          requested_start_date: string
-          status: string
-          total_cost: number
-          updated_at: string
-          user_id: string
-          vehicle_id: string
-        }[]
-      }
-      get_vehicle_calendar: {
-        Args: { p_vehicle_id: string }
-        Returns: {
-          end_date: string
-          start_date: string
-        }[]
-      }
-      get_vehicles_with_status: {
-        Args: Record<PropertyKey, never>
-        Returns: {
-          active_booking_end: string
-          active_booking_start: string
-          availability: string
-          crew_id: string
-          crew_logo_url: string
-          crew_name: string
-          daily_price: number
-          description: string
-          embedding: string
-          id: string
-          image_url: string
-          is_test_result: boolean
-          make: string
-          model: string
-          owner_id: string
-          rent_link: string
-          specs: Json
-          type: string
-        }[]
-      }
-      get_vpr_leaderboard: {
-        Args: { limit_count: number }
-        Returns: {
-          avatar_url: string
-          total_score: number
-          user_id: string
-          username: string
-        }[]
-      }
-      get_weekly_leaderboard: {
-        Args: { p_crew_slug: string }
-        Returns: {
-          avg_speed_kmh: number
-          distance_km: number
-          max_speed_kmh: number
-          rider_name: string
-          session_count: number
-          user_id: string
-        }[]
-      }
-      grant_protocard_access: {
-        Args: { p_card_details: Json; p_card_id: string; p_user_id: string }
-        Returns: undefined
-      }
-      has_commission_rates: { Args: { p_crew_id: string }; Returns: boolean }
-      increment_photo_count: {
-        Args: { p_column: string; p_delta?: number; p_rental_id: string }
-        Returns: undefined
-      }
-      increment_vpr_score: {
-        Args: { attempt_uuid: string; increment_value: number }
-        Returns: undefined
-      }
-      link_artifact_rental_id_by_sha256: {
-        Args: { p_doc_sha256: string; p_rental_id: string }
-        Returns: string
-      }
-      refresh_map_riders_weekly_leaderboard: {
-        Args: Record<PropertyKey, never>
-        Returns: undefined
-      }
-      refresh_referral_stats: {
-        Args: Record<PropertyKey, never>
-        Returns: undefined
-      }
-      render_template: {
-        Args: { p_template_id: string; p_variables?: Json }
-        Returns: string
-      }
-      search_cars: {
-        Args: { match_count: number; query_embedding: string }
-        Returns: {
-          description: string
-          id: string
-          image_url: string
-          make: string
-          model: string
-          owner: string
-          rent_link: string
-          similarity: number
-        }[]
-      }
-      show_limit: { Args: Record<PropertyKey, never>; Returns: number }
-      show_trgm: { Args: { "": string }; Returns: string[] }
-      similar_cars: {
-        Args: { car_id: string; match_count?: number }
-        Returns: {
-          availability_rules: Json | null
-          crew_id: string | null
-          daily_price: number | null
-          description: string
-          embedding: string | null
-          id: string
-          image_url: string
-          is_test_result: boolean | null
-          make: string
-          model: string
-          owner_id: string | null
-          quantity: number | null
-          rent_link: string | null
-          specs: Json | null
-          type: string
-        }[]
-        SetofOptions: {
-          from: "*"
-          to: "cars"
-          isOneToOne: false
-          isSetofReturn: true
-        }
-      }
-      supaplan_claim_task: {
-        Args: { p_agent: string; p_capability: string }
-        Returns: Json
-      }
-      toggle_post_reaction: {
-        Args: { p_emoji: string; p_post_id: string; p_user_id: string }
-        Returns: Json
-      }
-      update_invoice_status: {
-        Args: { p_invoice_id: string; p_status: string }
-        Returns: {
-          amount: number
-          created_at: string | null
-          currency: string | null
-          id: string
-          metadata: Json | null
-          status: string | null
-          subscription_id: string
-          type: string | null
-          updated_at: string | null
-          user_id: string
-        }
-        SetofOptions: {
-          from: "*"
-          to: "invoices"
-          isOneToOne: true
-          isSetofReturn: false
-        }
-      }
-      update_user_cyber_stats: {
-        Args: {
-          p_feature_key?: string
-          p_feature_val?: Json
-          p_gv_delta?: number
-          p_kv_delta?: number
-          p_new_achievement?: string
-          p_user_id: string
+          p_slug: string
         }
         Returns: Json
       }
-      validate_analytics_password: {
-        Args: { p_password: string }
-        Returns: {
-          crew_id: string
-          crew_owner_id: string
-          is_valid: boolean
-          slug: string
-        }[]
-      }
+      // Add other functions if needed, for example:
+      // search_cars: { ... }
+      // similar_cars: { ... }
     }
     Enums: {
-      ai_request_status: "pending" | "processing" | "completed" | "failed"
+      [_ in never]: never
     }
     CompositeTypes: {
       [_ in never]: never
     }
   }
 }
-
-type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">
-
-type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">]
-
-export type Tables<
-  DefaultSchemaTableNameOrOptions extends
-    | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
-    | { schema: keyof DatabaseWithoutInternals },
-  TableName extends (DefaultSchemaTableNameOrOptions extends {
-    schema: keyof DatabaseWithoutInternals
-  }
-    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
-        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
-    : never) = never,
-> = DefaultSchemaTableNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals
-}
-  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
-      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
-      Row: infer R
-    }
-    ? R
-    : never
-  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] &
-        DefaultSchema["Views"])
-    ? (DefaultSchema["Tables"] &
-        DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
-        Row: infer R
-      }
-      ? R
-      : never
-    : never
-
-export type TablesInsert<
-  DefaultSchemaTableNameOrOptions extends
-    | keyof DefaultSchema["Tables"]
-    | { schema: keyof DatabaseWithoutInternals },
-  TableName extends (DefaultSchemaTableNameOrOptions extends {
-    schema: keyof DatabaseWithoutInternals
-  }
-    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
-    : never) = never,
-> = DefaultSchemaTableNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals
-}
-  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
-      Insert: infer I
-    }
-    ? I
-    : never
-  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
-    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
-        Insert: infer I
-      }
-      ? I
-      : never
-    : never
-
-export type TablesUpdate<
-  DefaultSchemaTableNameOrOptions extends
-    | keyof DefaultSchema["Tables"]
-    | { schema: keyof DatabaseWithoutInternals },
-  TableName extends (DefaultSchemaTableNameOrOptions extends {
-    schema: keyof DatabaseWithoutInternals
-  }
-    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
-    : never) = never,
-> = DefaultSchemaTableNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals
-}
-  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
-      Update: infer U
-    }
-    ? U
-    : never
-  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
-    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
-        Update: infer U
-      }
-      ? U
-      : never
-    : never
-
-export type Enums<
-  DefaultSchemaEnumNameOrOptions extends
-    | keyof DefaultSchema["Enums"]
-    | { schema: keyof DatabaseWithoutInternals },
-  EnumName extends (DefaultSchemaEnumNameOrOptions extends {
-    schema: keyof DatabaseWithoutInternals
-  }
-    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
-    : never) = never,
-> = DefaultSchemaEnumNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals
-}
-  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
-  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
-    ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
-    : never
-
-export type CompositeTypes<
-  PublicCompositeTypeNameOrOptions extends
-    | keyof DefaultSchema["CompositeTypes"]
-    | { schema: keyof DatabaseWithoutInternals },
-  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
-    schema: keyof DatabaseWithoutInternals
-  }
-    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
-    : never) = never,
-> = PublicCompositeTypeNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals
-}
-  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
-  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
-    ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
-    : never
-
-export const Constants = {
-  public: {
-    Enums: {
-      ai_request_status: ["pending", "processing", "completed", "failed"],
-    },
-  },
-} as const
