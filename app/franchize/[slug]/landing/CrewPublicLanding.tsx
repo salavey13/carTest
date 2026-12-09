@@ -490,7 +490,7 @@ export async function CrewPublicLanding({ params }: LandingPageProps) {
                         <span className="absolute -right-1 -top-4 text-7xl font-black tracking-[-0.08em] opacity-[0.07]" style={{ color: "var(--franchize-accent-main)" }}>0{stepIndex + 1}</span>
                         <span className="relative grid h-11 w-11 place-items-center rounded-2xl border text-sm font-black shadow-sm" style={{ borderColor: "var(--franchize-border-soft)", color: "var(--franchize-accent-main)", background: "var(--franchize-bg-base)" }}>0{stepIndex + 1}</span>
                         <h3 className="relative mt-7 text-lg font-extrabold tracking-tight" style={{ color: "var(--franchize-text-primary)" }}>{step.title}</h3>
-                        <p className="relative mt-3 text-sm leading-7" style={{ color: "var(--franchize-text-secondary)" }}>{step.text}</p>
+                        <p className="relative mt-3 text-sm leading-7" style={{ color: "color-mix(in srgb, var(--franchize-text-secondary) 72%, var(--franchize-text-primary))" }}>{step.text}</p>
                       </article>
                     ))}
                   </div>
@@ -520,7 +520,7 @@ export async function CrewPublicLanding({ params }: LandingPageProps) {
                           <span className="text-[10px] font-black tracking-[0.2em] opacity-35" style={{ color: "var(--franchize-text-secondary)" }}>CAPABILITY / {String(capabilityIndex + 1).padStart(2,"0")}</span>
                         </div>
                         <h3 className="relative mt-7 text-lg font-extrabold tracking-tight" style={{ color: "var(--franchize-text-primary)" }}>{item.title}</h3>
-                        <p className="relative mt-3 text-sm leading-7" style={{ color: "var(--franchize-text-secondary)" }}>{item.text}</p>
+                        <p className="relative mt-3 text-sm leading-7" style={{ color: "color-mix(in srgb, var(--franchize-text-secondary) 72%, var(--franchize-text-primary))" }}>{item.text}</p>
                       </article>
                     ))}
                   </div>
