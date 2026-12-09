@@ -426,3 +426,18 @@ The user can delegate screenshot capture to GLM using the capture brief in docs/
 - Include URL, viewport, theme and commit SHA in QA notes; do not enter real personal data.
 
 This avoids creating a billable Vercel desktop sandbox. The screenshot QA status remains open until the captures are reviewed and defects triaged.
+
+
+## QA hardening — 2026-12-09 (rebased Reels League / AI Factory fixes)
+
+The previous QA branch diverged from the route-refactor work. Its fixes are being carried into the current shared renderer rather than restoring the old route page.
+
+- **Public image URLs:** normalize legacy `v0-car-test.vercel.app/images/...` and malformed prefixed local paths before rendering; retain valid external HTTPS images and reject unsafe schemes / traversal.
+- **Persistent landing navigation:** public editorial landings opt into `keepVisibleOnScroll`; catalogue pages retain the existing compact-on-scroll behavior.
+- **Lead-modal accessibility:** preserve the current Technoliga-aware intake implementation and its focus trap, Escape handling, scroll lock and focus restoration. Do not replace it with the older branch's modal.
+- **Telegram noise:** suppress auth loading/error toast behavior on public crew landing visits outside Telegram.
+- **Reveal resilience:** register reveal targets before applying the motion-ready class and fail open after 2.4 seconds if an embedded browser drops IntersectionObserver callbacks. Reduced-motion and no-JS content remain visible.
+- **Interlude readability:** REELS LEAGUE gets a light caption foreground on its dark interlude; the shared RestBreak text shadow remains in place.
+- Regression tests target `CrewPublicLanding.tsx`, not the route wrapper `page.tsx`.
+
+Acceptance checks: all changes must preserve bespoke `/technoliga`, generic `/franchize/[slug]/landing`, the Technoliga lead-intake flow, and the default catalogue header behavior.
