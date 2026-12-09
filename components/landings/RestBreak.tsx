@@ -84,7 +84,7 @@ export function RestBreak({
         <div
           className="absolute inset-0"
           style={{
-            background: `linear-gradient(to bottom, ${bg} 0%, color-mix(in srgb, ${bg} 12%, transparent) 20%, color-mix(in srgb, ${bg} 12%, transparent) 70%, ${bg} 100%)`,
+            background: "linear-gradient(to bottom, rgba(12, 8, 10, 0.30) 0%, rgba(12, 8, 10, 0.08) 24%, rgba(12, 8, 10, 0.22) 58%, rgba(12, 8, 10, 0.82) 100%)",
           }}
         />
         {/* soft accent glow for depth (same recipe as sly13 rest acts) */}
@@ -94,12 +94,12 @@ export function RestBreak({
         />
       </div>
       <div className="relative z-10 mx-auto w-full max-w-7xl px-4 pb-14 sm:px-6 sm:pb-20">
-        <p className="text-[11px] font-bold uppercase tracking-[0.3em]" style={{ color: accent }}>
+        <p className="text-[11px] font-bold uppercase tracking-[0.3em]" style={{ color: "color-mix(in srgb, var(--franchize-accent-main, #9E3048) 58%, white)" }}>
           {kicker}
         </p>
         <p
           className={`mt-2 text-2xl font-extrabold uppercase leading-tight tracking-tight sm:text-4xl ${titleClass ?? ""}`}
-          style={{ color: textPrimary }}
+          style={{ color: "#FFFFFF", textShadow: "0 2px 18px rgba(0,0,0,0.62)" }}
         >
           {title}
           {accentWord ? (
@@ -112,7 +112,7 @@ export function RestBreak({
         {note ? (
           <p
             className="mt-3 text-[10px] uppercase leading-relaxed tracking-[0.22em] sm:text-[11px]"
-            style={{ color: textSecondary }}
+            style={{ color: "rgba(255,255,255,0.86)", textShadow: "0 1px 8px rgba(0,0,0,0.72)" }}
           >
             {note}
           </p>
