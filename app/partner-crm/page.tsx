@@ -519,7 +519,7 @@ export default function PartnerCrmPage() {
               <div className="relative"><Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" /><input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Поиск по названию, городу, контакту…" className="w-full rounded-xl border border-white/10 bg-black/30 py-2.5 pl-9 pr-3 text-sm outline-none focus:border-lime-300/40" /></div>
               <div className="mt-2 grid grid-cols-2 gap-2">
                 <select value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)} className="min-w-0 rounded-lg border border-white/10 bg-[#090d12] px-2 py-2 text-xs text-zinc-300"><option value="all">Все типы</option><option value="prospect">Prospects</option><option value="partner">Партнёры</option><option value="client">Клиенты</option><option value="vendor">Поставщики</option></select>
-                <select value={stageFilter} onChange={(e) => setStageFilter(e.target.value)} className="min-w-0 rounded-lg border border-white/10 bg-[#090d12] px-2 py-2 text-xs text-zinc-300"><option value="all">Все статусы</option>{STAGES.filter(([value]) => value !== 'researched' && value !== 'ready').map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select>
+                <select value={stageFilter} onChange={(e) => setStageFilter(e.target.value)} className="min-w-0 rounded-lg border border-white/10 bg-[#090d12] px-2 py-2 text-xs text-zinc-300"><option value="all">Все статусы</option>{STAGES.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select>
               </div>
             </div>
             <div className="max-h-[720px] space-y-1 overflow-y-auto p-2">
