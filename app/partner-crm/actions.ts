@@ -138,6 +138,7 @@ export async function savePartnerCrmAccount(input: AccountInput, initData?: stri
     if (sourceCheckedAt && new Date(sourceCheckedAt).getTime() > Date.now()) {
       return { success: false as const, error: 'Дата проверки источника не может быть в будущем.' };
     }
+    const sourceIsVerified = !!sourceCheckedAt && sourceConfidence !== 'D';
     const now = new Date().toISOString();
     const payload = {
       name,
@@ -179,8 +180,8 @@ export async function savePartnerCrmAccount(input: AccountInput, initData?: stri
       if (accountType === 'partner' && existing.account_type !== 'partner') nextStage = 'partner_active';
       else if (accountType === 'client' && existing.account_type !== 'client') nextStage = 'active_client';
       else if (accountType === 'prospect' && ['partner_active', 'active_client'].includes(existing.stage)) nextStage = 'researched';
-      else if (existing.stage === 'researched' && sourceCheckedAt) nextStage = 'ready';
-      else if (existing.stage === 'ready' && existing.source_checked_at && !validDate(input.source_checked_at)) nextStage = 'researched';
+      else if (existing.stage === 'researched' && sourceIsVerified) nextStage = 'ready';
+      else if (existing.stage === 'ready' && existing.source_checked_at && !sourceIsVerified) nextStage = 'researched';
 
       const { data, error } = await supabaseAdmin
         .from('partner_crm_accounts')
@@ -202,7 +203,7 @@ export async function savePartnerCrmAccount(input: AccountInput, initData?: stri
       ? 'partner_active'
       : accountType === 'client'
         ? 'active_client'
-        : accountType === 'prospect' && sourceCheckedAt
+        : accountType === 'prospect' && sourceIsVerified
           ? 'ready'
           : 'researched';
     const { data, error } = await supabaseAdmin
@@ -247,8 +248,8 @@ export async function addPartnerCrmActivity(input: ActivityInput, initData?: str
     if (input.stage_after === 'replied' && (!['call', 'email', 'message'].includes(input.activity_type) || input.direction !== 'inbound')) {
       return { success: false as const, error: 'Статус «Ответил» требует зафиксированного входящего ответа.' };
     }
-    if (input.stage_after === 'meeting' && input.activity_type !== 'meeting') {
-      return { success: false as const, error: 'Статус «Встреча» требует события типа «Встреча».' };
+    if (input.stage_after === 'meeting' && (input.activity_type !== 'meeting' || !['inbound', 'outbound'].includes(input.direction || ''))) {
+      return { success: false as const, error: 'Статус «Встреча» требует реальной встречи с другой стороной.' };
     }
     if (input.stage_after === 'proposal' && (!['email', 'message', 'meeting'].includes(input.activity_type) || input.direction !== 'outbound')) {
       return { success: false as const, error: 'Статус «Предложение» требует зафиксированной отправки или презентации предложения.' };
