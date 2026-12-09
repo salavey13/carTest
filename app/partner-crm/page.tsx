@@ -127,6 +127,13 @@ function formatDate(value?: string | null) {
     : new Intl.DateTimeFormat('ru-RU', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }).format(date);
 }
 
+function toDateTimeLocal(value?: string | null) {
+  if (!value) return '';
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return '';
+  return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+}
+
 function toIso(value: string) {
   if (!value) return undefined;
   const date = new Date(value);
@@ -273,7 +280,7 @@ export default function PartnerCrmPage() {
     setAccountCurrentState(selected.current_state || '');
     setAccountNotes(selected.notes || '');
     setAccountSourceConfidence(selected.source_confidence || 'D');
-    setAccountSourceCheckedAt(selected.source_checked_at ? new Date(selected.source_checked_at).toISOString().slice(0, 16) : '');
+    setAccountSourceCheckedAt(toDateTimeLocal(selected.source_checked_at));
     setShowNewAccount(true);
     setShowActivityForm(false);
     setShowTaskForm(false);
@@ -441,7 +448,7 @@ export default function PartnerCrmPage() {
           <div className="flex flex-wrap gap-2">
             <span className="inline-flex items-center gap-2 rounded-full border border-lime-300/20 bg-lime-300/10 px-3 py-2 text-xs text-lime-100"><span className="h-2 w-2 rounded-full bg-lime-300" /> {data.viewer.role === 'owner' ? 'Owner' : 'Partner access'}</span>
             <button onClick={() => void refresh()} className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-zinc-200 hover:bg-white/10"><RefreshCw className="h-4 w-4" /> Обновить</button>
-            <button onClick={() => { resetAccountForm(); setShowNewAccount((value) => !value); }} className="inline-flex items-center gap-2 rounded-xl bg-lime-300 px-4 py-2 text-sm font-bold text-black hover:bg-lime-200"><Plus className="h-4 w-4" /> Новая карточка</button>
+            <button onClick={() => { resetAccountForm(); setShowNewAccount(true); }} className="inline-flex items-center gap-2 rounded-xl bg-lime-300 px-4 py-2 text-sm font-bold text-black hover:bg-lime-200"><Plus className="h-4 w-4" /> Новая карточка</button>
           </div>
         </header>
 
