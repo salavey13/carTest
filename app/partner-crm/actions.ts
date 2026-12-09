@@ -61,7 +61,8 @@ function clean(value: unknown, max = 4000): string | null {
 function cleanHttpUrl(value: unknown, max = 500): string | null {
   const raw = clean(value, max);
   if (!raw) return null;
-  const candidate = /^https?:\\/\\//i.test(raw) ? raw : 'https://' + raw;
+  const lower = raw.toLowerCase();
+  const candidate = lower.startsWith('http://') || lower.startsWith('https://') ? raw : 'https://' + raw;
   try {
     const parsed = new URL(candidate);
     return parsed.protocol === 'http:' || parsed.protocol === 'https:' ? parsed.toString() : null;
@@ -161,7 +162,7 @@ export async function savePartnerCrmAccount(input: AccountInput, initData?: stri
     if (input.id) {
       const { data: existing, error: existingError } = await supabaseAdmin
         .from('partner_crm_accounts')
-        .select('stage, account_type')
+        .select('stage, account_type, source_checked_at')
         .eq('id', input.id)
         .maybeSingle();
       if (existingError) throw existingError;
@@ -172,7 +173,7 @@ export async function savePartnerCrmAccount(input: AccountInput, initData?: stri
       else if (accountType === 'client' && existing.account_type !== 'client') nextStage = 'active_client';
       else if (accountType === 'prospect' && ['partner_active', 'active_client'].includes(existing.stage)) nextStage = 'researched';
       else if (existing.stage === 'researched' && validDate(input.source_checked_at)) nextStage = 'ready';
-      else if (existing.stage === 'ready' && !validDate(input.source_checked_at)) nextStage = 'researched';
+      else if (existing.stage === 'ready' && existing.source_checked_at && !validDate(input.source_checked_at)) nextStage = 'researched';
 
       const { data, error } = await supabaseAdmin
         .from('partner_crm_accounts')
@@ -248,11 +249,11 @@ export async function addPartnerCrmActivity(input: ActivityInput, initData?: str
     if (['qualified', 'won', 'lost', 'not_a_fit', 'do_not_contact'].includes(input.stage_after || '') && !clean(input.outcome, 160) && !clean(input.body, 5000)) {
       return { success: false as const, error: 'Для этого статуса добавь подтверждённый результат или причину.' };
     }
-    if (input.stage_after === 'active_client' && !['meeting', 'email', 'message'].includes(input.activity_type)) {
-      return { success: false as const, error: 'Подтверждение клиента должно быть связано со встречей или зафиксированным соглашением.' };
+    if (input.stage_after === 'active_client' && (!['meeting', 'email', 'message'].includes(input.activity_type) || !['inbound', 'outbound'].includes(input.direction || '') || (!clean(input.outcome, 160) && !clean(input.body, 5000)))) {
+      return { success: false as const, error: 'Подтверждение клиента требует реального контакта и описания договорённости.' };
     }
-    if (input.stage_after === 'partner_active' && input.activity_type !== 'meeting') {
-      return { success: false as const, error: 'Подтверждение партнёрства требует события типа «Встреча».' };
+    if (input.stage_after === 'partner_active' && (input.activity_type !== 'meeting' || !['inbound', 'outbound'].includes(input.direction || '') || (!clean(input.outcome, 160) && !clean(input.body, 5000)))) {
+      return { success: false as const, error: 'Подтверждение партнёрства требует встречи и описания договорённости.' };
     }
 
     const nextFollowUp = validDate(input.next_follow_up_at);
