@@ -1,0 +1,97 @@
+# Partner CRM v1 — архитектура и рабочий регламент
+
+**Дата:** 9 декабря 2026  
+**Репозиторий:** `salavey13/carTest`  
+**Маршрут:** `/partner-crm`  
+**Supabase:** production project `inmctohsodgdohamhzag`
+
+## Зачем
+
+Партнёрский dossier перестаёт быть единственным местом, где вручную поддерживается pipeline. CRM фиксирует организации, подтверждённые отношения, реальные касания, задачи и follow-up. Документ dossier остаётся контекстной базой и объяснением продукта; CRM — изменяемый журнал работы.
+
+## Участники и доступ
+
+- Pavel / Telegram user ID `413553377` — `owner`.
+- Djorudjov / Telegram user ID `7813830016` — `partner`.
+- Доступ задаётся только активной записью в `public.partner_crm_members`.
+- Идентичность разрешается сервером через подписанную Telegram actor cookie или проверенный Telegram WebApp initData с freshness check.
+- Каждое server action повторно проверяет членство. Нельзя полагаться только на скрытие UI.
+- CRM-таблицы имеют RLS enabled, но не выдают доступ ролям `anon` / `authenticated`; права на Data API отозваны. Server actions используют service-role клиент только после проверки actor + allowlist.
+- Не добавлять публичные RLS policies и не переносить CRM в пользовательский клиентский запрос.
+
+## Таблицы
+
+| Таблица | Назначение |
+|---|---|
+| `partner_crm_members` | Allowlist участников и их роль |
+| `partner_crm_accounts` | Компания / партнёр / клиент, этап, источник, контакты, гипотеза, следующий шаг |
+| `partner_crm_activities` | Неизменяемая история звонков, писем, сообщений, встреч и заметок |
+| `partner_crm_tasks` | Конкретные задачи, срок, назначение и выполнение |
+
+Миграция: `supabase/migrations/20261209031015_partner_crm_v1.sql`. Схема применена к production Supabase через миграцию `partner_crm_v1`; миграционная запись версии `20261209031015`.
+
+## Начальная загрузка
+
+В CRM загружены 12 записей:
+- VIP BIKE — действующий клиент / production-кейс. История фиксирует, что это единственная компания, подтверждённая как contacted в исходном плане; не использовать как cold lead.
+- Djorudjov / LEORUS — подтверждённый партнёрский контекст.
+- 10 подготовленных prospects из плана продаж: Moto.selection, МотоПрокат №1 СПб, Эндуро Горький, Мотопрокат52, Квадро Н, Мама Я на Мото!, Snegoprokat, Snowmobile-NN, Рента-Кар, AktivMoto.
+
+Все десять prospects имеют stage `ready`: это означает «исследованы и подготовлены к персональному касанию», а не «письмо отправлено» или «звонок состоялся». Контакты из исторического snapshot требуют повторной проверки перед обращением. Demo crew не превращает компанию в клиента.
+
+## Правила pipeline
+
+- `researched` — найден кандидат, собраны источники.
+- `ready` — есть персональный повод, подходящий канал и следующий шаг.
+- `attempted` — была попытка, но разговор/ответ не состоялся.
+- `contacted` — реальное исходящее или входящее касание зафиксировано событием.
+- `replied` — получен ответ.
+- `qualified` — собеседник подтвердил задачу, fit и следующий шаг.
+- `meeting` / `proposal` — встреча назначена / конкретное предложение отправлено.
+- `won` / `lost` / `nurture` / `not_a_fit` / `do_not_contact` — результат с причиной в истории.
+- `active_client` / `partner_active` — подтверждённые существующие отношения.
+
+Не менять этап только потому, что подготовлен текст, создан demo landing или добавлена компания в базу. Для `contacted` сервер требует тип события call/email/message/meeting и направление inbound/outbound.
+
+## Ежедневный сценарий
+
+1. Открыть `/partner-crm`, выбрать prospect со статусом Ready.
+2. Перепроверить сайт, контакт, роль адресата и источник; обновить карточку при необходимости.
+3. Провести одно персональное касание и сразу записать результат.
+4. Если договорились вернуться — поставить follow-up и/или задачу с ответственным и сроком.
+5. Записать подтверждённую потребность отдельно от нашей гипотезы.
+6. На встрече/предложении сохранить конкретный scope, цену, ограничения и дату.
+7. В конце дня проверить просроченные follow-up и открытые задачи.
+
+## UI v1
+
+- Сводка: prospects, ready, active partners, overdue follow-ups, open tasks.
+- Поиск по названию, городу и контактным полям; фильтры по типу и этапу.
+- Карточка с подтверждённым контекстом, гипотезой, контактом, источником и следующим шагом.
+- История касаний и задачи с отметкой выполнения.
+- Добавление новых карточек, событий и задач.
+- Нижняя кнопка **More** копирует в clipboard готовый prompt для следующей итерации. Prompt содержит текущую сводку и просит сначала перепроверить main/PR/CRM, затем делать QA и улучшения.
+
+## Известные ограничения v1
+
+- Контактные данные — snapshot из dossier на 2026-12-09, не live-проверка.
+- Пока нет интеграции с почтой, телефонией или Telegram-отправкой; запись активности не отправляет сообщение.
+- Нет автоматического назначения владельца по очереди и нет автоматических напоминаний.
+- Нет отдельного UI для управления составом CRM members; изменение allowlist — контролируемая миграция/админская операция.
+- Форма v1 позволяет добавлять карточку, но не редактирует все поля существующей карточки; последующая итерация должна добавить полноценный edit flow.
+- События и задачи доступны обоим активным участникам; это общий партнёрский pipeline, не персональные CRM-воронки.
+
+## QA checklist
+
+- [ ] Pavel opens the page from an authenticated Telegram session.
+- [ ] Djorudjov opens the same page and can read/write shared records.
+- [ ] Non-member Telegram account is denied by server actions.
+- [ ] Anonymous browser without a signed cookie/initData is denied.
+- [ ] Public anon/authenticated Data API requests cannot select CRM tables.
+- [ ] Creating a prospect leaves stage at researched unless explicitly advanced.
+- [ ] Logging a note cannot set contacted.
+- [ ] Logging a real outbound/inbound call/email/message/meeting may set contacted.
+- [ ] Saving an activity does not overwrite existing account metadata.
+- [ ] Follow-up and task completion survive refresh.
+- [ ] More copies a complete continuation prompt on mobile and desktop.
+- [ ] Production route and server actions are smoke-tested after deployment.
