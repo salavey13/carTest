@@ -28,7 +28,7 @@
 | `partner_crm_activities` | Неизменяемая история звонков, писем, сообщений, встреч и заметок |
 | `partner_crm_tasks` | Конкретные задачи, срок, назначение и выполнение |
 
-Миграция: `supabase/migrations/20261209031015_partner_crm_v1.sql`. Схема применена к production Supabase через миграцию `partner_crm_v1`; миграционная запись версии `20261209031015`.
+Миграции: `supabase/migrations/20261209031015_partner_crm_v1.sql` и `supabase/migrations/20261209174446_partner_crm_atomic_activity_v1.sql`. Вторая добавляет server-only RPC для атомарной записи активности и обновления карточки. Обе миграции применены к production Supabase.
 
 ## Начальная загрузка
 
@@ -68,7 +68,8 @@
 - Сводка: prospects, ready, active partners, overdue follow-ups, open tasks.
 - Поиск по названию, городу и контактным полям; фильтры по типу и этапу.
 - Карточка с подтверждённым контекстом, гипотезой, контактом, источником и следующим шагом.
-- История касаний и задачи с отметкой выполнения.
+- История касаний загружается постранично отдельно для выбранной компании (по 50 событий); старые события не теряются из-за общего лимита CRM.
+- Запись касания и обновление этапа/следующего контакта выполняются одной PostgreSQL RPC-транзакцией `partner_crm_record_activity`; частичный успех невозможен.
 - Добавление и редактирование карточек, включая тип, приоритет, контакты, гипотезу, источник, уровень уверенности и дату последней проверки.
 - Этап pipeline не редактируется напрямую: `researched` → `ready` переводится только после заполнения даты проверки источника; остальные переходы выполняются через соответствующее событие.
 - Нижняя кнопка **More** копирует в clipboard готовый prompt для следующей итерации. Prompt содержит текущую сводку и просит сначала перепроверить main/PR/CRM, затем делать QA и улучшения.
@@ -94,6 +95,8 @@
 - [ ] Logging a real outbound/inbound call/email/message/meeting may set contacted.
 - [ ] Saving an activity does not overwrite existing account metadata.
 - [ ] Follow-up and task completion survive refresh.
+- [ ] Activity history loads per account in pages of 50, including older history beyond the former global 150-event cap.
+- [ ] Activity insertion and account stage/follow-up update are atomic; a failed update leaves no orphan activity.
 - [ ] Account edits preserve JSONB metadata and do not silently clear next action, follow-up or contact channel.
 - [ ] Source verification promotes only `researched` → `ready`; ordinary edits cannot spoof contacted/replied/won.
 - [ ] Source confidence and source-checked timestamp are editable.
