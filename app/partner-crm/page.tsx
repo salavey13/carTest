@@ -228,6 +228,7 @@ export default function PartnerCrmPage() {
       setActivityOffset(0);
       setActivityTotal(0);
       setActivityHasMore(false);
+      setActivityLoading(false);
       return;
     }
     let cancelled = false;
