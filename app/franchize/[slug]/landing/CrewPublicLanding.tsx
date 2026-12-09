@@ -22,6 +22,7 @@ import { DisplayModeProvider } from "../../components/DisplayModeContext";
 import { ThemeInitializer } from "../../components/ThemeInitializer";
 import { crewPaletteWithCssVars } from "../../lib/theme";
 import { safeCardHref } from "../../lib/catalog-cards-shared";
+import { normalizePublicLandingImageSrc } from "../../lib/public-image-src";
 import { resolveFranchizeSiteUrl, toAbsoluteFranchizeUrl } from "../metadata";
 import { getPublicChildCrews, type PublicChildCrewCard } from "../../server-actions/public-landing";
 import { RestBreak } from "@/components/landings/RestBreak";
@@ -132,10 +133,11 @@ function sectionTitle(section: LandingSection, fallback: string) {
 }
 
 function PublicImage({ src, alt, className = "" }: { src: string; alt: string; className?: string }) {
-  if (!src) return null;
+  const normalizedSrc = normalizePublicLandingImageSrc(src);
+  if (!normalizedSrc) return null;
   return (
     <Image
-      src={src}
+      src={normalizedSrc}
       alt={alt}
       width={1200}
       height={900}
@@ -271,6 +273,7 @@ export async function CrewPublicLanding({ params }: LandingPageProps) {
           groupLinks={items.map((item) => item.category)}
           items={items}
           showRail={false}
+          keepVisibleOnScroll
         />
       </DisplayModeProvider>
 
@@ -372,7 +375,7 @@ export async function CrewPublicLanding({ params }: LandingPageProps) {
                   bg="var(--franchize-bg-base, #ffffff)"
                   accent="var(--franchize-accent-main, #7c3aed)"
                   textPrimary="var(--franchize-text-primary, #171717)"
-                  textSecondary="var(--franchize-text-secondary, #525252)"
+                  textSecondary={resolvedSlug === "reels-league" ? "#FFF8FF" : "var(--franchize-text-secondary, #525252)"}
                   imageOpacity={Number(section.opacity) > 0 && Number(section.opacity) <= 1 ? Number(section.opacity) : 0.88}
                   className="mx-[calc(50%-50vw)] my-8 min-h-[100svh] rounded-none border-x-0 border-y shadow-none sm:my-12"
                 />
