@@ -73,6 +73,7 @@ export function RestBreak({
             src={src}
             alt=""
             fill
+            unoptimized
             sizes="100vw"
             className="object-cover"
             style={{ opacity: imageOpacity }}
