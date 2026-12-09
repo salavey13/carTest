@@ -181,7 +181,7 @@ export async function savePartnerCrmAccount(input: AccountInput, initData?: stri
       else if (accountType === 'client' && existing.account_type !== 'client') nextStage = 'active_client';
       else if (accountType === 'prospect' && ['partner_active', 'active_client'].includes(existing.stage)) nextStage = 'researched';
       else if (existing.stage === 'researched' && sourceIsVerified) nextStage = 'ready';
-      else if (existing.stage === 'ready' && existing.source_checked_at && !sourceIsVerified) nextStage = 'researched';
+      else if (existing.stage === 'ready' && (sourceConfidence === 'D' || (existing.source_checked_at && !sourceIsVerified))) nextStage = 'researched';
 
       const { data, error } = await supabaseAdmin
         .from('partner_crm_accounts')
