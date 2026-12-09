@@ -601,7 +601,7 @@ export async function CrewPublicLanding({ params }: LandingPageProps) {
                           </div>
                         </article>
                       );
-                      return href ? <a key={`project-${projectIndex}`} href={href} {...(/^https:\/\//i.test(href) ? { target: "_blank", rel: "noreferrer noopener" } : {})}>{card}</a> : <div key={`project-${projectIndex}`}>{card}</div>;
+                      return href ? <a key={`project-${projectIndex}`} href={href} className={featured ? "sm:col-span-2" : ""} {...(/^https:\/\//i.test(href) ? { target: "_blank", rel: "noreferrer noopener" } : {})}>{card}</a> : <div key={`project-${projectIndex}`} className={featured ? "sm:col-span-2" : ""}>{card}</div>;
                     })}
                   </div>
                 </section>
