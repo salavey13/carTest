@@ -134,6 +134,10 @@ export async function savePartnerCrmAccount(input: AccountInput, initData?: stri
     const sourceConfidence = ['A', 'B', 'C', 'D', 'user_confirmed'].includes(input.source_confidence || '')
       ? input.source_confidence!
       : 'D';
+    const sourceCheckedAt = validDate(input.source_checked_at);
+    if (sourceCheckedAt && new Date(sourceCheckedAt).getTime() > Date.now()) {
+      return { success: false as const, error: 'Дата проверки источника не может быть в будущем.' };
+    }
     const now = new Date().toISOString();
     const payload = {
       name,
@@ -149,7 +153,7 @@ export async function savePartnerCrmAccount(input: AccountInput, initData?: stri
       contact_channel: clean(input.contact_channel, 120),
       source_url: cleanHttpUrl(input.source_url, 500),
       source_confidence: sourceConfidence,
-      source_checked_at: validDate(input.source_checked_at),
+      source_checked_at: sourceCheckedAt,
       current_state: clean(input.current_state, 3000),
       hypothesis: clean(input.hypothesis, 3000),
       notes: clean(input.notes, 5000),
@@ -167,12 +171,15 @@ export async function savePartnerCrmAccount(input: AccountInput, initData?: stri
         .maybeSingle();
       if (existingError) throw existingError;
       if (!existing) return { success: false as const, error: 'Карточка не найдена.' };
+      if (accountType !== existing.account_type) {
+        return { success: false as const, error: 'Тип отношения меняется через подтверждённое событие pipeline, а не через редактирование карточки.' };
+      }
 
       let nextStage = existing.stage as Stage;
       if (accountType === 'partner' && existing.account_type !== 'partner') nextStage = 'partner_active';
       else if (accountType === 'client' && existing.account_type !== 'client') nextStage = 'active_client';
       else if (accountType === 'prospect' && ['partner_active', 'active_client'].includes(existing.stage)) nextStage = 'researched';
-      else if (existing.stage === 'researched' && validDate(input.source_checked_at)) nextStage = 'ready';
+      else if (existing.stage === 'researched' && sourceCheckedAt) nextStage = 'ready';
       else if (existing.stage === 'ready' && existing.source_checked_at && !validDate(input.source_checked_at)) nextStage = 'researched';
 
       const { data, error } = await supabaseAdmin
@@ -195,7 +202,7 @@ export async function savePartnerCrmAccount(input: AccountInput, initData?: stri
       ? 'partner_active'
       : accountType === 'client'
         ? 'active_client'
-        : accountType === 'prospect' && validDate(input.source_checked_at)
+        : accountType === 'prospect' && sourceCheckedAt
           ? 'ready'
           : 'researched';
     const { data, error } = await supabaseAdmin
