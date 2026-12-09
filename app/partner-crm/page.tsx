@@ -154,11 +154,19 @@ export default function PartnerCrmPage() {
   const [stageFilter, setStageFilter] = useState('all');
   const [typeFilter, setTypeFilter] = useState('all');
   const [showNewAccount, setShowNewAccount] = useState(false);
+  const [editingAccountId, setEditingAccountId] = useState('');
   const [showActivityForm, setShowActivityForm] = useState(false);
   const [showTaskForm, setShowTaskForm] = useState(false);
   const [accountName, setAccountName] = useState('');
   const [accountType, setAccountType] = useState('prospect');
   const [accountCity, setAccountCity] = useState('');
+  const [accountIndustry, setAccountIndustry] = useState('');
+  const [accountContactName, setAccountContactName] = useState('');
+  const [accountContactRole, setAccountContactRole] = useState('');
+  const [accountCurrentState, setAccountCurrentState] = useState('');
+  const [accountNotes, setAccountNotes] = useState('');
+  const [accountSourceConfidence, setAccountSourceConfidence] = useState('D');
+  const [accountSourceCheckedAt, setAccountSourceCheckedAt] = useState('');
   const [accountWebsite, setAccountWebsite] = useState('');
   const [accountPhone, setAccountPhone] = useState('');
   const [accountEmail, setAccountEmail] = useState('');
@@ -225,35 +233,85 @@ export default function PartnerCrmPage() {
     tasks: tasks.filter((item) => item.status === 'open').length,
   }), [accounts, tasks]);
 
-  async function handleCreateAccount(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (!accountName.trim()) return;
-    setSaving(true);
-    const result = await savePartnerCrmAccount({
-      name: accountName,
-      account_type: accountType as 'prospect' | 'partner' | 'client' | 'vendor',
-      stage: 'researched',
-      priority: 'medium',
-      city: accountCity,
-      website: accountWebsite,
-      contact_phone: accountPhone,
-      contact_email: accountEmail,
-      source_url: accountSource,
-      hypothesis: accountHypothesis,
-    }, getTelegramInitData() || undefined);
-    setSaving(false);
-    if (!result.success) return toast.error(result.error || 'Не удалось создать карточку');
-    toast.success('Карточка добавлена');
-    setShowNewAccount(false);
+  function resetAccountForm() {
+    setEditingAccountId('');
     setAccountName('');
+    setAccountType('prospect');
     setAccountCity('');
+    setAccountIndustry('');
+    setAccountContactName('');
+    setAccountContactRole('');
     setAccountWebsite('');
     setAccountPhone('');
     setAccountEmail('');
     setAccountSource('');
     setAccountHypothesis('');
-    await refresh(false);
-    if (result.data?.id) setSelectedId(result.data.id);
+    setAccountCurrentState('');
+    setAccountNotes('');
+    setAccountSourceConfidence('D');
+    setAccountSourceCheckedAt('');
+  }
+
+  function startEditingAccount() {
+    if (!selected) return;
+    setEditingAccountId(selected.id);
+    setAccountName(selected.name);
+    setAccountType(selected.account_type);
+    setAccountCity(selected.city || '');
+    setAccountIndustry(selected.industry || '');
+    setAccountContactName(selected.contact_name || '');
+    setAccountContactRole(selected.contact_role || '');
+    setAccountWebsite(selected.website || '');
+    setAccountPhone(selected.contact_phone || '');
+    setAccountEmail(selected.contact_email || '');
+    setAccountSource(selected.source_url || '');
+    setAccountHypothesis(selected.hypothesis || '');
+    setAccountCurrentState(selected.current_state || '');
+    setAccountNotes(selected.notes || '');
+    setAccountSourceConfidence(selected.source_confidence || 'D');
+    setAccountSourceCheckedAt(selected.source_checked_at ? new Date(selected.source_checked_at).toISOString().slice(0, 16) : '');
+    setShowNewAccount(true);
+    setShowActivityForm(false);
+    setShowTaskForm(false);
+  }
+
+  async function handleCreateAccount(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!accountName.trim()) return;
+    setSaving(true);
+    const isEditing = !!editingAccountId;
+    const result = await savePartnerCrmAccount({
+      id: editingAccountId || undefined,
+      name: accountName,
+      account_type: accountType as 'prospect' | 'partner' | 'client' | 'vendor',
+      stage: 'researched',
+      priority: 'medium',
+      city: accountCity,
+      industry: accountIndustry,
+      contact_name: accountContactName,
+      contact_role: accountContactRole,
+      website: accountWebsite,
+      contact_phone: accountPhone,
+      contact_email: accountEmail,
+      source_url: accountSource,
+      source_confidence: accountSourceConfidence as 'A' | 'B' | 'C' | 'D' | 'user_confirmed',
+      source_checked_at: toIso(accountSourceCheckedAt),
+      hypothesis: accountHypothesis,
+      current_state: accountCurrentState,
+      notes: accountNotes,
+      stage: isEditing && selected ? selected.stage as never : 'researched',
+    }, getTelegramInitData() || undefined);
+    setSaving(false);
+    if (!result.success) return toast.error(result.error || 'Не удалось создать карточку');
+    toast.success(isEditing ? 'Карточка обновлена' : 'Карточка добавлена');
+    setShowNewAccount(false);
+    resetAccountForm();
+    if (isEditing) {
+      await refresh();
+    } else {
+      await refresh(false);
+      if (result.data?.id) setSelectedId(result.data.id);
+    }
   }
 
   async function handleAddActivity(event: FormEvent<HTMLFormElement>) {
@@ -380,7 +438,7 @@ export default function PartnerCrmPage() {
           <div className="flex flex-wrap gap-2">
             <span className="inline-flex items-center gap-2 rounded-full border border-lime-300/20 bg-lime-300/10 px-3 py-2 text-xs text-lime-100"><span className="h-2 w-2 rounded-full bg-lime-300" /> {data.viewer.role === 'owner' ? 'Owner' : 'Partner access'}</span>
             <button onClick={() => void refresh()} className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-zinc-200 hover:bg-white/10"><RefreshCw className="h-4 w-4" /> Обновить</button>
-            <button onClick={() => setShowNewAccount((value) => !value)} className="inline-flex items-center gap-2 rounded-xl bg-lime-300 px-4 py-2 text-sm font-bold text-black hover:bg-lime-200"><Plus className="h-4 w-4" /> Новая карточка</button>
+            <button onClick={() => { resetAccountForm(); setShowNewAccount((value) => !value); }} className="inline-flex items-center gap-2 rounded-xl bg-lime-300 px-4 py-2 text-sm font-bold text-black hover:bg-lime-200"><Plus className="h-4 w-4" /> Новая карточка</button>
           </div>
         </header>
 
@@ -402,18 +460,25 @@ export default function PartnerCrmPage() {
 
         {showNewAccount && (
           <form onSubmit={handleCreateAccount} className="mb-5 rounded-2xl border border-lime-300/20 bg-[#111820] p-4 sm:p-5">
-            <div className="mb-4 flex items-center justify-between"><h2 className="font-semibold">Новая карточка</h2><button type="button" onClick={() => setShowNewAccount(false)} className="rounded-lg p-2 text-zinc-400 hover:bg-white/10"><X className="h-4 w-4" /></button></div>
+            <div className="mb-4 flex items-center justify-between"><h2 className="font-semibold">{editingAccountId ? 'Редактировать карточку' : 'Новая карточка'}</h2><button type="button" onClick={() => { setShowNewAccount(false); setEditingAccountId(''); }} className="rounded-lg p-2 text-zinc-400 hover:bg-white/10"><X className="h-4 w-4" /></button></div>
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
               <label className="text-xs text-zinc-400">Название *<input required value={accountName} onChange={(e) => setAccountName(e.target.value)} className="mt-1 w-full rounded-xl border border-white/10 bg-black/30 px-3 py-2.5 text-sm text-white outline-none focus:border-lime-300/50" placeholder="Компания / партнёр" /></label>
               <label className="text-xs text-zinc-400">Тип<select value={accountType} onChange={(e) => setAccountType(e.target.value)} className="mt-1 w-full rounded-xl border border-white/10 bg-[#090d12] px-3 py-2.5 text-sm text-white"><option value="prospect">Потенциальный клиент</option><option value="partner">Партнёр</option><option value="client">Клиент</option><option value="vendor">Поставщик</option></select></label>
               <label className="text-xs text-zinc-400">Город<input value={accountCity} onChange={(e) => setAccountCity(e.target.value)} className="mt-1 w-full rounded-xl border border-white/10 bg-black/30 px-3 py-2.5 text-sm text-white" placeholder="Город" /></label>
-              <label className="text-xs text-zinc-400">Сайт<input value={accountWebsite} onChange={(e) => setAccountWebsite(e.target.value)} className="mt-1 w-full rounded-xl border border-white/10 bg-black/30 px-3 py-2.5 text-sm text-white" placeholder="https://" /></label>
+              <label className="text-xs text-zinc-400">Ниша<input value={accountIndustry} onChange={(e) => setAccountIndustry(e.target.value)} className="mt-1 w-full rounded-xl border border-white/10 bg-black/30 px-3 py-2.5 text-sm text-white" placeholder="Например, мотопрокат" /></label>
+              <label className="text-xs text-zinc-400">Контактное лицо<input value={accountContactName} onChange={(e) => setAccountContactName(e.target.value)} className="mt-1 w-full rounded-xl border border-white/10 bg-black/30 px-3 py-2.5 text-sm text-white" placeholder="Имя" /></label>
+              <label className="text-xs text-zinc-400">Роль<input value={accountContactRole} onChange={(e) => setAccountContactRole(e.target.value)} className="mt-1 w-full rounded-xl border border-white/10 bg-black/30 px-3 py-2.5 text-sm text-white" placeholder="Владелец / управляющий" /></label>
+              <label className="text-xs text-zinc-400">Официальный сайт<input value={accountWebsite} onChange={(e) => setAccountWebsite(e.target.value)} className="mt-1 w-full rounded-xl border border-white/10 bg-black/30 px-3 py-2.5 text-sm text-white" placeholder="https://" /></label>
               <label className="text-xs text-zinc-400">Телефон<input value={accountPhone} onChange={(e) => setAccountPhone(e.target.value)} className="mt-1 w-full rounded-xl border border-white/10 bg-black/30 px-3 py-2.5 text-sm text-white" placeholder="+7 ..." /></label>
               <label className="text-xs text-zinc-400">Email<input value={accountEmail} onChange={(e) => setAccountEmail(e.target.value)} className="mt-1 w-full rounded-xl border border-white/10 bg-black/30 px-3 py-2.5 text-sm text-white" placeholder="name@company.ru" /></label>
               <label className="text-xs text-zinc-400">Источник<input value={accountSource} onChange={(e) => setAccountSource(e.target.value)} className="mt-1 w-full rounded-xl border border-white/10 bg-black/30 px-3 py-2.5 text-sm text-white" placeholder="Ссылка на источник" /></label>
+              <label className="text-xs text-zinc-400">Уверенность источника<select value={accountSourceConfidence} onChange={(e) => setAccountSourceConfidence(e.target.value)} className="mt-1 w-full rounded-xl border border-white/10 bg-[#090d12] px-3 py-2.5 text-sm text-white"><option value="A">A · официальный</option><option value="B">B · каталог / карты</option><option value="C">C · внутренняя metadata</option><option value="D">D · гипотеза / рекомендация</option><option value="user_confirmed">Подтверждено пользователем</option></select></label>
+              <label className="text-xs text-zinc-400">Источник проверен<input type="datetime-local" value={accountSourceCheckedAt} onChange={(e) => setAccountSourceCheckedAt(e.target.value)} className="mt-1 w-full rounded-xl border border-white/10 bg-black/30 px-3 py-2.5 text-sm text-white" /></label>
               <label className="text-xs text-zinc-400 sm:col-span-2 lg:col-span-1">Гипотеза<input value={accountHypothesis} onChange={(e) => setAccountHypothesis(e.target.value)} className="mt-1 w-full rounded-xl border border-white/10 bg-black/30 px-3 py-2.5 text-sm text-white" placeholder="Что можно улучшить?" /></label>
+              <label className="text-xs text-zinc-400 sm:col-span-2">Что уже известно<textarea value={accountCurrentState} onChange={(e) => setAccountCurrentState(e.target.value)} rows={2} className="mt-1 w-full rounded-xl border border-white/10 bg-black/30 px-3 py-2.5 text-sm text-white" placeholder="Факты из источников / разговора" /></label>
+              <label className="text-xs text-zinc-400 sm:col-span-2">Заметки<textarea value={accountNotes} onChange={(e) => setAccountNotes(e.target.value)} rows={2} className="mt-1 w-full rounded-xl border border-white/10 bg-black/30 px-3 py-2.5 text-sm text-white" placeholder="Внутренние заметки" /></label>
             </div>
-            <div className="mt-4 flex justify-end"><button disabled={saving} className="inline-flex items-center gap-2 rounded-xl bg-lime-300 px-5 py-2.5 text-sm font-bold text-black disabled:opacity-50">{saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />} Сохранить карточку</button></div>
+            <div className="mt-4 flex justify-end"><button disabled={saving} className="inline-flex items-center gap-2 rounded-xl bg-lime-300 px-5 py-2.5 text-sm font-bold text-black disabled:opacity-50">{saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />} {editingAccountId ? 'Сохранить изменения' : 'Сохранить карточку'}</button></div>
           </form>
         )}
 
@@ -466,6 +531,7 @@ export default function PartnerCrmPage() {
                   {selected.notes && <p className="mt-4 whitespace-pre-wrap text-xs leading-relaxed text-zinc-500">{selected.notes}</p>}
                   <div className="mt-5 flex flex-wrap gap-2">
                     <button onClick={() => setShowActivityForm((value) => !value)} className="inline-flex items-center gap-2 rounded-xl bg-lime-300 px-4 py-2.5 text-sm font-bold text-black"><Plus className="h-4 w-4" /> Записать касание</button>
+                    <button onClick={startEditingAccount} className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm text-zinc-200 hover:bg-white/10"><Clipboard className="h-4 w-4" /> Изменить карточку</button>
                     <button onClick={() => setShowTaskForm((value) => !value)} className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm text-white hover:bg-white/10"><CalendarClock className="h-4 w-4" /> Добавить задачу</button>
                     {selected.website && <a href={selected.website} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm text-zinc-300 hover:bg-white/10">Сайт <ArrowUpRight className="h-3 w-3" /></a>}
                     {typeof selected.metadata?.our_landing === 'string' && <a href={selected.metadata.our_landing} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-xl border border-lime-300/20 bg-lime-300/5 px-4 py-2.5 text-sm text-lime-100 hover:bg-lime-300/10">Наша страница <ArrowUpRight className="h-3 w-3" /></a>}
