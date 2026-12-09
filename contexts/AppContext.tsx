@@ -326,8 +326,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       Boolean((window as Window & { Telegram?: { WebApp?: { initData?: string } } }).Telegram?.WebApp?.initData);
 
     let loadingTimer: NodeJS.Timeout | null = null;
+    const isPublicCrewLanding = /^\\/franchize\\/[^/]+\\/landing\\/?$/.test(pathname ?? "");
+    const isOutsideTelegram = !restTelegramData.isInTelegramContext;
+    const isWebOnlyPage = isPublicCrewLanding && isOutsideTelegram;
     const shouldShowLoading =
-      isTelegramWebApp && (isTelegramLoading || isTelegramAuthenticating) && !dbUser;
+      !isWebOnlyPage && isTelegramWebApp && (isTelegramLoading || isTelegramAuthenticating) && !dbUser;
 
     if (shouldShowLoading) {
       appToast.dismiss("auth-success-toast");
