@@ -58,6 +58,18 @@ function clean(value: unknown, max = 4000): string | null {
   return result || null;
 }
 
+function cleanHttpUrl(value: unknown, max = 500): string | null {
+  const raw = clean(value, max);
+  if (!raw) return null;
+  const candidate = /^https?:\\/\\//i.test(raw) ? raw : 'https://' + raw;
+  try {
+    const parsed = new URL(candidate);
+    return parsed.protocol === 'http:' || parsed.protocol === 'https:' ? parsed.toString() : null;
+  } catch {
+    return null;
+  }
+}
+
 function validDate(value?: string | null): string | null {
   if (!value) return null;
   const timestamp = Date.parse(value);
@@ -87,7 +99,7 @@ export async function getPartnerCrmData(initData?: string) {
     const [accountsResult, activitiesResult, tasksResult, membersResult] = await Promise.all([
       supabaseAdmin.from('partner_crm_accounts').select('*').order('updated_at', { ascending: false }).limit(300),
       supabaseAdmin.from('partner_crm_activities').select('*').order('occurred_at', { ascending: false }).limit(150),
-      supabaseAdmin.from('partner_crm_tasks').select('*').order('due_at', { ascending: true }).limit(150),
+      supabaseAdmin.from('partner_crm_tasks').select('*').order('due_at', { ascending: true, nullsFirst: false }).limit(150),
       supabaseAdmin.from('partner_crm_members').select('user_id, member_role, is_active').eq('is_active', true),
     ]);
 
@@ -117,7 +129,6 @@ export async function savePartnerCrmAccount(input: AccountInput, initData?: stri
     if (!name) return { success: false as const, error: 'Укажите название компании или партнёра.' };
 
     const accountType = ACCOUNT_TYPES.includes(input.account_type as AccountType) ? input.account_type! : 'prospect';
-    const stage = STAGES.includes(input.stage as Stage) ? input.stage! : 'researched';
     const priority = PRIORITIES.includes(input.priority as Priority) ? input.priority! : 'medium';
     const sourceConfidence = ['A', 'B', 'C', 'D', 'user_confirmed'].includes(input.source_confidence || '')
       ? input.source_confidence!
@@ -126,17 +137,16 @@ export async function savePartnerCrmAccount(input: AccountInput, initData?: stri
     const payload = {
       name,
       account_type: accountType,
-      stage,
       priority,
       industry: clean(input.industry, 160),
       city: clean(input.city, 120),
-      website: clean(input.website, 500),
+      website: cleanHttpUrl(input.website, 500),
       contact_name: clean(input.contact_name, 180),
       contact_role: clean(input.contact_role, 160),
       contact_phone: clean(input.contact_phone, 80),
       contact_email: clean(input.contact_email, 180),
       contact_channel: clean(input.contact_channel, 120),
-      source_url: clean(input.source_url, 500),
+      source_url: cleanHttpUrl(input.source_url, 500),
       source_confidence: sourceConfidence,
       source_checked_at: validDate(input.source_checked_at),
       current_state: clean(input.current_state, 3000),
@@ -149,9 +159,24 @@ export async function savePartnerCrmAccount(input: AccountInput, initData?: stri
     };
 
     if (input.id) {
+      const { data: existing, error: existingError } = await supabaseAdmin
+        .from('partner_crm_accounts')
+        .select('stage, account_type')
+        .eq('id', input.id)
+        .maybeSingle();
+      if (existingError) throw existingError;
+      if (!existing) return { success: false as const, error: 'Карточка не найдена.' };
+
+      let nextStage = existing.stage as Stage;
+      if (accountType === 'partner' && existing.account_type !== 'partner') nextStage = 'partner_active';
+      else if (accountType === 'client' && existing.account_type !== 'client') nextStage = 'active_client';
+      else if (accountType === 'prospect' && ['partner_active', 'active_client'].includes(existing.stage)) nextStage = 'researched';
+      else if (existing.stage === 'researched' && validDate(input.source_checked_at)) nextStage = 'ready';
+      else if (existing.stage === 'ready' && !validDate(input.source_checked_at)) nextStage = 'researched';
+
       const { data, error } = await supabaseAdmin
         .from('partner_crm_accounts')
-        .update(payload)
+        .update({ ...payload, stage: nextStage })
         .eq('id', input.id)
         .select('*')
         .single();
@@ -165,10 +190,18 @@ export async function savePartnerCrmAccount(input: AccountInput, initData?: stri
       .replace(/[^a-z0-9]+/g, '-')
       .replace(/^-|-$/g, '')
       .slice(0, 48) || 'account';
+    const initialStage: Stage = accountType === 'partner'
+      ? 'partner_active'
+      : accountType === 'client'
+        ? 'active_client'
+        : accountType === 'prospect' && validDate(input.source_checked_at)
+          ? 'ready'
+          : 'researched';
     const { data, error } = await supabaseAdmin
       .from('partner_crm_accounts')
       .insert({
         ...payload,
+        stage: initialStage,
         slug: slugBase + '-' + crypto.randomUUID().slice(0, 8),
         created_by: access.actor.userId,
       })
@@ -194,6 +227,9 @@ export async function addPartnerCrmActivity(input: ActivityInput, initData?: str
     if (input.stage_after && !STAGES.includes(input.stage_after)) {
       return { success: false as const, error: 'Недопустимый статус.' };
     }
+    if (input.stage_after === 'ready' || input.stage_after === 'researched') {
+      return { success: false as const, error: 'Статусы «Изучен» и «Готов к контакту» меняются через подтверждение источника в карточке.' };
+    }
     if (input.stage_after === 'contacted' && (!['call', 'email', 'message', 'meeting'].includes(input.activity_type) || !['outbound', 'inbound'].includes(input.direction || ''))) {
       return { success: false as const, error: 'Статус «Контакт состоялся» требует реального исходящего или входящего звонка, письма, сообщения или встречи.' };
     }
@@ -209,11 +245,20 @@ export async function addPartnerCrmActivity(input: ActivityInput, initData?: str
     if (input.stage_after === 'proposal' && (!['email', 'message', 'meeting'].includes(input.activity_type) || input.direction !== 'outbound')) {
       return { success: false as const, error: 'Статус «Предложение» требует зафиксированной отправки или презентации предложения.' };
     }
-    if (input.stage_after === 'won' && !clean(input.outcome, 160) && !clean(input.body, 5000)) {
-      return { success: false as const, error: 'Для успешной сделки добавь подтверждённый результат или детали договорённости.' };
+    if (['qualified', 'won', 'lost', 'not_a_fit', 'do_not_contact'].includes(input.stage_after || '') && !clean(input.outcome, 160) && !clean(input.body, 5000)) {
+      return { success: false as const, error: 'Для этого статуса добавь подтверждённый результат или причину.' };
+    }
+    if (input.stage_after === 'active_client' && !['meeting', 'email', 'message'].includes(input.activity_type)) {
+      return { success: false as const, error: 'Подтверждение клиента должно быть связано со встречей или зафиксированным соглашением.' };
+    }
+    if (input.stage_after === 'partner_active' && input.activity_type !== 'meeting') {
+      return { success: false as const, error: 'Подтверждение партнёрства требует события типа «Встреча».' };
     }
 
     const nextFollowUp = validDate(input.next_follow_up_at);
+    if (input.stage_after === 'nurture' && !nextFollowUp) {
+      return { success: false as const, error: 'Для статуса «Вернуться позже» назначь дату следующего контакта.' };
+    }
     const { data, error } = await supabaseAdmin
       .from('partner_crm_activities')
       .insert({
@@ -236,11 +281,14 @@ export async function addPartnerCrmActivity(input: ActivityInput, initData?: str
       updated_at: string;
       stage?: Stage;
       next_follow_up_at?: string;
+      account_type?: AccountType;
     } = {
       updated_by: access.actor.userId,
       updated_at: new Date().toISOString(),
     };
     if (input.stage_after) accountPatch.stage = input.stage_after;
+    if (input.stage_after === 'won' || input.stage_after === 'active_client') accountPatch.account_type = 'client';
+    if (input.stage_after === 'partner_active') accountPatch.account_type = 'partner';
     if (nextFollowUp) accountPatch.next_follow_up_at = nextFollowUp;
     const { error: updateError } = await supabaseAdmin
       .from('partner_crm_accounts')
