@@ -1,7 +1,7 @@
 const LEGACY_PRODUCTION_HOST = "v0-car-test.vercel.app";
 
 function stripLegacyHostPathPrefix(path: string): string {
-  return path.replace(/^\\/?(?:v0-car-test\\.vercel\\.app\\/)+(?=images\\/)/i, "/");
+  return path.replace(/^\/?(?:v0-car-test\.vercel\.app\/)+(?=images\/)/i, "/");
 }
 
 /**
