@@ -32,6 +32,8 @@ type AccountInput = {
   contact_email?: string;
   contact_channel?: string;
   source_url?: string;
+  source_confidence?: 'A' | 'B' | 'C' | 'D' | 'user_confirmed';
+  source_checked_at?: string | null;
   current_state?: string;
   hypothesis?: string;
   notes?: string;
@@ -132,6 +134,8 @@ export async function savePartnerCrmAccount(input: AccountInput, initData?: stri
       contact_email: clean(input.contact_email, 180),
       contact_channel: clean(input.contact_channel, 120),
       source_url: clean(input.source_url, 500),
+      source_confidence: ['A', 'B', 'C', 'D', 'user_confirmed'].includes(input.source_confidence || '') ? input.source_confidence : 'D',
+      source_checked_at: validDate(input.source_checked_at),
       current_state: clean(input.current_state, 3000),
       hypothesis: clean(input.hypothesis, 3000),
       notes: clean(input.notes, 5000),
