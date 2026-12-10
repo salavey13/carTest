@@ -266,6 +266,15 @@ const THEME_CONFIG = {
     isTransparent: false,
     hideStickyChat: true,
   },
+  // Partner CRM is a full-screen operational workspace; suppress platform chrome.
+  partnerCrm: {
+    paths: ["/partner-crm"],
+    Header: null,
+    Footer: null,
+    BottomNav: null,
+    isTransparent: false,
+    hideStickyChat: true,
+  },
   franchize: {
     paths: ["/franchize/"],
     Header: null,           // Franchize pages render their own CrewHeader
@@ -347,6 +356,9 @@ const getThemeForPath = (pathname: string) => {
   }
   if (pathname === "/technoliga" || pathname.startsWith("/technoliga/")) {
     return THEME_CONFIG.technoliga;
+  }
+  if (pathname === "/partner-crm" || pathname.startsWith("/partner-crm/")) {
+    return THEME_CONFIG.partnerCrm;
   }
   if (pathname.startsWith("/franchize/")) {
     return THEME_CONFIG.franchize;

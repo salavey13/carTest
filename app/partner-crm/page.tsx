@@ -431,28 +431,10 @@ export default function PartnerCrmPage() {
     await refresh();
   }
 
-  const copyMorePrompt = async () => {
-    const selectedName = selected?.name || 'не выбрана';
-    const prompt = [
-      'Продолжи итеративную разработку oneSitePlsBot Partner CRM в репозитории salavey13/carTest.',
-      'Текущий рабочий PR — #1403, ветка feat/partner-crm-v1. Сначала изучи актуальный main, этот PR, Supabase-схему и экран /partner-crm; не предполагай, что прошлые статусы остались прежними.',
-      'Миграции 20261209031015_partner_crm_v1 и 20261209174446_partner_crm_atomic_activity_v1 уже применены к production Supabase. Не применяй их повторно и не создавай дубликаты: сначала сверяй migration history и фактическую схему.',
-      'История касаний загружается по выбранной компании страницами по 50 записей; запись события и изменение pipeline выполняются атомарно через partner_crm_record_activity. Сохраняй эти гарантии при доработках.',
-      'Vercel preview сейчас может быть заблокирован лимитом 100 deployments/day. Не объявляй маршрут проверенным/задеплоенным без реального deployment; используй GitHub CI и повтори preview smoke test после сброса квоты.',
-      'Цель: довести партнёрскую CRM до удобного ежедневного инструмента для Павла и Djorudjov.',
-      'Проверь UX на мобильном и desktop, доступы обоих партнёров, Telegram initData/cookie auth, RLS и серверную авторизацию.',
-      'Проверь, что статусы меняются только при явной фиксации события, а подготовленный текст не считается отправленным.',
-      'Сохраняй различие между prospect, partner, client и demo crew; не превращай demo в клиента и не придумывай контакты.',
-      'Добавляй поиск, фильтры, follow-up, задачи, историю касаний и полезную аналитику только с проверяемыми данными.',
-      'Проверь edge cases, типы, lint, Vitest и build; учитывай, что полный Next.js build и Telegram UI smoke test пока не подтверждены. Проверь реальные Supabase запросы; исправь найденное и продолжай до качественного результата.',
-      'Текущий экран: /partner-crm. Выбранная карточка: ' + selectedName + '.',
-      'Сейчас: ' + stats.prospects + ' prospects (' + stats.ready + ' ready, ' + stats.researched + ' researched), ' + stats.partners + ' активных партнёра, ' + stats.followups + ' просроченных follow-up, ' + stats.tasks + ' открытых задач.',
-      'Не делай массовых изменений RLS для существующих таблиц. Любое расширение доступа — только по точной модели полномочий.',
-      'В конце обнови документацию CRM и оставь короткий отчёт: что изменено, что проверено, что ещё не подтверждено.',
-    ].join('\n\n');
+  const copyPromptToClipboard = async (prompt: string, successMessage: string) => {
     try {
       await navigator.clipboard.writeText(prompt);
-      toast.success('Запрос для следующей итерации скопирован ✨');
+      toast.success(successMessage);
     } catch {
       const textarea = document.createElement('textarea');
       textarea.value = prompt;
@@ -462,9 +444,105 @@ export default function PartnerCrmPage() {
       textarea.select();
       const copied = document.execCommand('copy');
       textarea.remove();
-      if (copied) toast.success('Запрос скопирован ✨');
+      if (copied) toast.success(successMessage);
       else toast.error('Не удалось скопировать. Разреши доступ к буферу обмена.');
     }
+  };
+
+  const copyAccountResearchPrompt = async (account: Account) => {
+    if (account.account_type !== 'prospect') return;
+    const field = (value?: string | null) => value?.trim() || 'не указано';
+    const prompt = [
+      'Подготовь актуальное исследование компании для следующего персонального шага в oneSitePlsBot Partner CRM.',
+      '',
+      'КОМПАНИЯ И КОНТЕКСТ ИЗ CRM',
+      `Название: ${account.name}`,
+      `Тип / этап: ${account.account_type} / ${STAGE_LABELS[account.stage] || account.stage}`,
+      `Приоритет: ${account.priority}`,
+      `Город: ${field(account.city)}`,
+      `Отрасль: ${field(account.industry)}`,
+      `Официальный сайт из CRM: ${field(account.website)}`,
+      `Контактное лицо: ${field(account.contact_name)}`,
+      `Роль контакта: ${field(account.contact_role)}`,
+      `Канал контакта: ${field(account.contact_channel)}`,
+      `Телефон: ${field(account.contact_phone)}`,
+      `Email: ${field(account.contact_email)}`,
+      `Источник: ${field(account.source_url)}`,
+      `Уверенность источника: ${account.source_confidence}`,
+      `Последняя проверка источника: ${field(account.source_checked_at)}`,
+      `Что уже известно: ${field(account.current_state)}`,
+      `Наша гипотеза: ${field(account.hypothesis)}`,
+      `Заметки: ${field(account.notes)}`,
+      `Следующее действие в CRM: ${field(account.next_action)}`,
+      '',
+      'ЗАДАЧА ИССЛЕДОВАНИЯ',
+      '1. Проверь, что это именно нужная компания и нужный город. Не смешивай одноимённые организации и филиалы.',
+      '2. Изучи актуальный официальный сайт, публичные страницы услуг/каталога/бронирования, публичные соцсети и надёжные справочники. Для каждого важного факта дай прямую ссылку и дату проверки.',
+      '3. Составь короткий профиль: чем компания реально занимается, для кого работает, география, ключевые продукты/услуги, как клиент сейчас оставляет заявку/бронирует/покупает.',
+      '4. Разбери клиентский путь и видимые операционные процессы: расписание/слоты, парк или ассортимент, заявки из разных каналов, предоплата, договоры, выдача/возврат, сертификаты, повторные обращения — только то, что относится к этой компании и подтверждается источниками.',
+      '5. Найди возможные точки улучшения, но отделяй наблюдаемую проблему от гипотезы. Не утверждай, что у компании хаос, потери, ручной учёт или неудобная CRM, если это не подтверждено.',
+      '6. Сопоставь выявленные потребности с реальными возможностями oneSitePlsBot. Перед обещанием функции проверь текущий main и фактический код платформы; демо-страница не означает действующее внедрение или клиента.',
+      '7. Определи вероятную роль лица, принимающего решение, и лучший публично подтверждённый канал первого обращения. Если имя, телефон или email не опубликованы или не подтверждены — прямо так и напиши, не угадывай и не генерируй контакты.',
+      '8. Дай персональный повод для первого касания: конкретное наблюдение о компании + осторожная гипотеза пользы + один лёгкий вопрос. Подготовь короткий вариант для подходящего канала и альтернативный opening для звонка.',
+      '9. Заверши рекомендуемым следующим действием, что нужно перепроверить перед отправкой, уровнем уверенности и списком источников.',
+      '',
+      'ФОРМАТ ОТВЕТА',
+      '- Краткий executive brief (до 8 строк).',
+      '- Подтверждённые факты / неподтверждённые гипотезы / пробелы.',
+      '- Карта клиентского пути и 2–4 конкретные точки потенциальной пользы.',
+      '- Контакты и канал: только опубликованные/проверенные сведения.',
+      '- Персональный draft первого сообщения и сценарий первого звонка.',
+      '- Рекомендуемый next step и что надо проверить перед ним.',
+      '- Источники с URL, датой проверки и краткой оценкой надёжности.',
+      '',
+      'ОГРАНИЧЕНИЯ CRM И ДОСТОВЕРНОСТИ',
+      '- Не отправляй сообщения и не имитируй отправку. Подготовленный текст — только draft, не касание.',
+      '- Не меняй CRM, pipeline, задачи, follow-up или историю событий. Не создавай activity и не считай research контактом.',
+      '- Не превращай prospect в partner/client и не путай компанию с нашим demo crew.',
+      '- Не выдумывай контакты, оборот, размер команды, стек, проблемы, бюджет, отзывы или договорённости.',
+      '- Если источник недоступен, устарел или противоречит другому — обозначь это явно.',
+      '- Не предлагай массовую рассылку. Нужен один аккуратный, персональный и проверяемый следующий шаг.',
+    ].join('\n');
+    await copyPromptToClipboard(prompt, `Бриф для исследования «${account.name}» скопирован`);
+  };
+
+  const copyMorePrompt = async () => {
+    const selectedName = selected?.name || 'не выбрана';
+    const prompt = [
+      'Продолжи итеративную разработку oneSitePlsBot в репозитории salavey13/carTest. Работай как инженерный партнёр: изучай текущее состояние, реализуй полезные изменения, проверяй их и оставляй воспроизводимый отчёт.',
+      '',
+      'СНАЧАЛА — АКТУАЛЬНОЕ СОСТОЯНИЕ',
+      '- Начинай с актуального main, открытых/недавних PR, статусов GitHub Actions и реальных Vercel deployments. Не предполагай, что ветки, PR или квоты из старых инструкций всё ещё актуальны.',
+      '- PR #1403 (Partner CRM) и #1404 (Technoliga) уже были объединены в main. Не продолжай работу в закрытых ветках этих PR; создай свежую ветку от актуального main.',
+      '- Проверь текущие файлы, tests, docs и production Supabase schema/migration history перед любым изменением БД. Не повторяй уже применённые миграции и не дублируй schema.',
+      '- Не объявляй route smoke/build/deployment проверенным, если нет реального успешного результата. Если Vercel preview quota/деплой недоступен, честно зафиксируй ограничение и используй доступные CI/static checks.',
+      '',
+      'ПРИОРИТЕТЫ ЭТОЙ ИТЕРАЦИИ',
+      '1. /technoliga: развивать содержательную техническую историю о трибологии и ГТМ, объяснять контекст, механизм как гипотезу/описание литературы, область применимости, диагностику и критерии контроля. Разделяй общие научные сведения, гипотезы отдельных публикаций и подтверждённые документы конкретного производителя. Не усиливай рекламные обещания без доказательств.',
+      '2. /partner-crm: довести ежедневный UX для Павла и Djorudjov; развивать персональные account research briefs, follow-up, задачи, фильтры, историю и next steps только на проверяемых данных.',
+      '3. Общий layout: standalone-страницы должны явно отключать ненужные платформенные Header/Footer/BottomNav/StickyChat через ClientLayout, а не маскировать их CSS.',
+      '4. Исправлять найденные regressions и миграционные edge cases, обновлять профильные docs и тесты.',
+      '',
+      'НЕ НАРУШАТЬ ГАРАНТИИ PARTNER CRM',
+      '- Production migrations 20261209031015_partner_crm_v1 и 20261209174446_partner_crm_atomic_activity_v1 уже применены. Сначала сверяй фактическую историю и схему.',
+      '- История касаний грузится для выбранной компании страницами по 50; сохраняй пагинацию и отсутствие глобального обрезания.',
+      '- partner_crm_record_activity атомарно пишет событие и изменяет pipeline/follow-up. Не разделяй эту транзакцию.',
+      '- Сохраняй Telegram initData freshness, signed actor cookie, server-side allowlist обоих участников и точную модель доступа/RLS. Не делай массовых RLS изменений.',
+      '- Статус меняется только при явной фиксации реального события. Draft сообщения не считается отправленным; подготовка research не создаёт activity.',
+      '- prospect, partner, client и demo crew — разные сущности. Не превращай prospect/demo в клиента и не придумывай контакты.',
+      '- Существующие записи и роли должны быть перечитаны из production перед выводами; не полагайся на статические цифры из этого prompt.',
+      '',
+      'ТЕКУЩИЙ UI SNAPSHOT (может устареть — перепроверь)',
+      `Маршрут: /partner-crm. Выбранная карточка: ${selectedName}.`,
+      `Prospects: ${stats.prospects} (ready: ${stats.ready}, researched: ${stats.researched}); активных партнёров: ${stats.partners}; просроченных follow-up: ${stats.followups}; открытых задач: ${stats.tasks}.`,
+      '',
+      'КАЧЕСТВО И ОТЧЁТ',
+      '- Проверяй мобильный и desktop UX, доступы обоих партнёров, auth/cookie/initData, RLS и server actions.',
+      '- Запускай целевые тесты, ESLint, Vitest и build, если среда позволяет. Добавляй regression tests для найденных edge cases.',
+      '- Не изменяй production данные без необходимости и без проверки результата; не выполняй destructive SQL.',
+      '- В конце обнови документацию и перечисли: изменения, тесты с результатами, фактически проверенные deployments, что осталось неподтверждённым и найденные риски.',
+    ].join('\n');
+    await copyPromptToClipboard(prompt, 'Актуальный план следующей итерации скопирован ✨');
   };
 
   if (appLoading || loading) {
@@ -568,17 +646,24 @@ export default function PartnerCrmPage() {
             </div>
             <div className="max-h-[720px] space-y-1 overflow-y-auto p-2">
               {visibleAccounts.map((item) => (
-                <button key={item.id} onClick={() => { setSelectedId(item.id); setShowActivityForm(false); setShowTaskForm(false); }} className={'w-full rounded-xl border p-3 text-left transition ' + (selectedId === item.id ? 'border-lime-300/30 bg-lime-300/[0.08]' : 'border-transparent hover:border-white/10 hover:bg-white/[0.04]')}>
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="min-w-0"><div className="truncate text-sm font-semibold text-white">{item.name}</div><div className="mt-1 truncate text-xs text-zinc-500">{item.city || 'Город не указан'}{item.industry ? ' · ' + item.industry : ''}</div></div>
-                    <span className={'shrink-0 rounded-md border px-2 py-1 text-[10px] ' + (PRIORITY_STYLES[item.priority] || PRIORITY_STYLES.medium)}>{item.priority === 'high' ? 'HIGH' : item.priority === 'low' ? 'LOW' : 'MID'}</span>
-                  </div>
-                  <div className="mt-2 flex flex-wrap items-center gap-2">
-                    <span className={'rounded-md border px-2 py-1 text-[10px] ' + (STAGE_STYLES[item.stage] || 'border-white/10 bg-white/5 text-zinc-300')}>{STAGE_LABELS[item.stage] || item.stage}</span>
-                    <span className="text-[10px] text-zinc-500">{TYPE_LABELS[item.account_type] || item.account_type}</span>
-                    {item.next_follow_up_at && <span className={'ml-auto inline-flex items-center gap-1 text-[10px] ' + (isOverdue(item.next_follow_up_at) ? 'text-red-300' : 'text-zinc-500')}><Clock3 className="h-3 w-3" />{formatDate(item.next_follow_up_at)}</span>}
-                  </div>
-                </button>
+                <div key={item.id} className={'rounded-xl border p-2 transition ' + (selectedId === item.id ? 'border-lime-300/30 bg-lime-300/[0.08]' : 'border-transparent hover:border-white/10 hover:bg-white/[0.04]')}>
+                  <button type="button" onClick={() => { setSelectedId(item.id); setShowActivityForm(false); setShowTaskForm(false); }} aria-pressed={selectedId === item.id} className="w-full rounded-lg p-1 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-lime-300">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0"><div className="truncate text-sm font-semibold text-white">{item.name}</div><div className="mt-1 truncate text-xs text-zinc-500">{item.city || 'Город не указан'}{item.industry ? ' · ' + item.industry : ''}</div></div>
+                      <span className={'shrink-0 rounded-md border px-2 py-1 text-[10px] ' + (PRIORITY_STYLES[item.priority] || PRIORITY_STYLES.medium)}>{item.priority === 'high' ? 'HIGH' : item.priority === 'low' ? 'LOW' : 'MID'}</span>
+                    </div>
+                    <div className="mt-2 flex flex-wrap items-center gap-2">
+                      <span className={'rounded-md border px-2 py-1 text-[10px] ' + (STAGE_STYLES[item.stage] || 'border-white/10 bg-white/5 text-zinc-300')}>{STAGE_LABELS[item.stage] || item.stage}</span>
+                      <span className="text-[10px] text-zinc-500">{TYPE_LABELS[item.account_type] || item.account_type}</span>
+                      {item.next_follow_up_at && <span className={'ml-auto inline-flex items-center gap-1 text-[10px] ' + (isOverdue(item.next_follow_up_at) ? 'text-red-300' : 'text-zinc-500')}><Clock3 className="h-3 w-3" />{formatDate(item.next_follow_up_at)}</span>}
+                    </div>
+                  </button>
+                  {item.account_type === 'prospect' && (
+                    <button type="button" onClick={() => void copyAccountResearchPrompt(item)} className="mt-2 inline-flex min-h-9 w-full items-center justify-center gap-2 rounded-lg border border-cyan-300/20 bg-cyan-300/[0.06] px-3 py-2 text-[11px] font-semibold text-cyan-100 transition hover:bg-cyan-300/[0.12] focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-300">
+                      <Clipboard className="h-3.5 w-3.5" /> Подготовить исследование
+                    </button>
+                  )}
+                </div>
               ))}
               {!visibleAccounts.length && <div className="px-4 py-10 text-center text-sm text-zinc-500">Ничего не найдено. Добавь карточку или измени фильтр.</div>}
             </div>
@@ -697,8 +782,8 @@ export default function PartnerCrmPage() {
 
         <footer className="mt-8 rounded-2xl border border-white/10 bg-gradient-to-r from-[#111820] to-[#0b1118] p-5 sm:p-6">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <div><div className="flex items-center gap-2 text-sm font-semibold text-white"><Sparkles className="h-4 w-4 text-lime-200" /> Следующая итерация</div><p className="mt-1 max-w-2xl text-xs leading-relaxed text-zinc-400">Скопируй контекстный запрос и продолжи работу в новом чате — он попросит сначала сверить актуальное состояние репозитория и CRM, а затем улучшать то, что действительно нужно.</p></div>
-            <button onClick={() => void copyMorePrompt()} className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-lime-300/30 bg-lime-300/10 px-5 py-3 text-sm font-bold text-lime-100 transition hover:bg-lime-300/20"><Clipboard className="h-4 w-4" /> More</button>
+            <div><div className="flex items-center gap-2 text-sm font-semibold text-white"><Sparkles className="h-4 w-4 text-lime-200" /> План следующего хода</div><p className="mt-1 max-w-2xl text-xs leading-relaxed text-zinc-400">Актуальный handoff для следующего AI-агента: сначала проверить main, production-схему и реальные deployment-статусы, затем продолжить продуктовую работу без нарушения CRM-гарантий.</p></div>
+            <button onClick={() => void copyMorePrompt()} className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-lime-300/30 bg-lime-300/10 px-5 py-3 text-sm font-bold text-lime-100 transition hover:bg-lime-300/20"><Clipboard className="h-4 w-4" /> Скопировать план</button>
           </div>
         </footer>
       </div>
