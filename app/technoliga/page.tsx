@@ -6,7 +6,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return buildFranchizeSectionMetadata("technoliga", {
     sectionTitle: () => "Обработка двигателя и трансмиссии ГТМ",
     sectionDescription: () =>
-      "Официальный дилер ГТМ-технологии в Нижнем Новгороде. Обработка узлов трения двигателя и трансмиссии без разборки — после оценки применимости.",
+      "ООО «Технолига» в Нижнем Новгороде: о трибологии, геотрибомодификаторах трения, оценке применимости к двигателю и трансмиссии и контроле результата.",
     pathSuffix: "",
     canonicalPath: "/technoliga",
     image: () => "https://inmctohsodgdohamhzag.supabase.co/storage/v1/object/public/carpix/technoliga/technoliga-hero-bg.webp",
