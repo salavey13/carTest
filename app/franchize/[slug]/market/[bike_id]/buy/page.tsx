@@ -156,6 +156,13 @@ export default async function BuyBikePage({
         item={item}
         vsItem={vsItem}
         otherSaleBikes={otherSaleBikes}
+        campaignStockLabel={
+          resolvedSlug === "vip-bike" && bike_id === "sequence-zero"
+            ? "2 красных экземпляра · зимнее предложение"
+            : resolvedSlug === "vip-bike" && bike_id === "y-volt-surge-v"
+              ? "1 белый экземпляр · зимнее предложение"
+              : undefined
+        }
       />
       <FranchizePageShell theme={crew.theme} contentClassName="space-y-6">
         <FranchizeHero
