@@ -1,0 +1,50 @@
+import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { dirname, join } from "node:path";
+
+const here = dirname(fileURLToPath(import.meta.url));
+const root = join(here, "..");
+const read = (path: string) => readFileSync(join(root, path), "utf8");
+
+describe("Partner CRM research and standalone shell", () => {
+  const page = read("app/partner-crm/page.tsx");
+  const layout = read("components/layout/ClientLayout.tsx");
+
+  it("offers a separate research brief on every prospect card", () => {
+    expect(page).toContain("item.account_type === 'prospect'");
+    expect(page).toContain("copyAccountResearchPrompt(item)");
+    expect(page).toContain("Подготовить исследование");
+    expect(page).toContain("account.website");
+    expect(page).toContain("account.source_url");
+    expect(page).toContain("account.hypothesis");
+  });
+
+  it("keeps research copy-only and protects CRM pipeline semantics", () => {
+    const start = page.indexOf("const copyAccountResearchPrompt");
+    const end = page.indexOf("const copyMorePrompt", start);
+    const prompt = page.slice(start, end);
+    expect(prompt).toContain("Не меняй CRM, pipeline, задачи, follow-up или историю событий");
+    expect(prompt).toContain("Подготовленный текст — только draft, не касание");
+    expect(prompt).toContain("Не превращай prospect в partner/client");
+    expect(prompt).not.toContain("addPartnerCrmActivity(");
+    expect(prompt).not.toContain("savePartnerCrmAccount(");
+  });
+
+  it("does not keep stale PR branch instructions in the copyable handoff", () => {
+    expect(page).not.toContain("feat/partner-crm-v1");
+    expect(page).toContain("PR #1403 (Partner CRM) и #1404 (Technoliga) уже были объединены в main");
+    expect(page).toContain("production Supabase schema/migration history");
+  });
+
+  it("resolves /partner-crm to a standalone layout without global chrome", () => {
+    expect(layout).toContain('partnerCrm: {');
+    expect(layout).toContain('paths: ["/partner-crm"]');
+    expect(layout).toContain('if (pathname === "/partner-crm" || pathname.startsWith("/partner-crm/"))');
+    const theme = layout.slice(layout.indexOf("partnerCrm: {"), layout.indexOf("franchize: {", layout.indexOf("partnerCrm: {")));
+    expect(theme).toContain("Header: null");
+    expect(theme).toContain("Footer: null");
+    expect(theme).toContain("BottomNav: null");
+    expect(theme).toContain("hideStickyChat: true");
+  });
+});
