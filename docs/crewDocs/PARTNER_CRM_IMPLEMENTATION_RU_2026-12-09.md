@@ -102,3 +102,12 @@
 - [ ] Source confidence and source-checked timestamp are editable.
 - [ ] More copies a complete continuation prompt on mobile and desktop.
 - [ ] Production route and server actions are smoke-tested after deployment.
+
+
+## UI follow-up — персональные research briefs (2026-12-10)
+
+- В каждой карточке типа `prospect` доступна отдельная кнопка «Подготовить исследование». Она копирует контекстный prompt с конкретными полями аккаунта, текущим stage/source confidence, гипотезой и заметками.
+- Research brief требует актуальных публичных источников, прямых ссылок, даты проверки, разграничения фактов/гипотез и персонального следующего шага. Контакты не генерируются, одноимённые компании не смешиваются.
+- Подготовка исследования не вызывает server action, не пишет activity, не меняет stage/follow-up и не отправляет сообщение. Это copy-only workflow. Draft outreach остаётся draft до реального касания и явной записи события.
+- Нижний handoff обновлён: больше не фиксирует старую ветку/PR как рабочие. Он просит проверить актуальные main/PR/CI/deployments и production schema перед продолжением.
+- `/partner-crm` получил отдельную тему в `ClientLayout`: global Header/Footer/BottomNav/StickyChat отключены для standalone CRM workspace.
