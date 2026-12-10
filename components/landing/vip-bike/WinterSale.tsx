@@ -4,6 +4,7 @@ import { ArrowUpRight, Bike, Snowflake, Zap } from "lucide-react";
 const TELEGRAM_APP = "https://t.me/oneBikePlsBot/app";
 const SALES_HREF = "/franchize/vip-bike/sales";
 const CARPIX = "https://inmctohsodgdohamhzag.supabase.co/storage/v1/object/public/carpix";
+const WINTER_CAMPAIGN_IMAGE = "https://inmctohsodgdohamhzag.supabase.co/storage/v1/object/public/carpix/campaigns/vip-bike-winter-garage-sale.webp";
 
 type WinterBike = {
   id: string;
@@ -151,6 +152,21 @@ export function WinterSale() {
       <div className="pointer-events-none absolute -left-32 bottom-0 h-80 w-80 rounded-full blur-3xl" style={{ background: "rgba(240,68,68,.08)" }} />
 
       <div className="relative mx-auto max-w-7xl">
+        <div
+          role="img"
+          aria-label="Зимняя витрина VIP BIKE: электрические мотоциклы в наличии"
+          className="relative mb-9 aspect-[16/7] overflow-hidden rounded-[1.75rem] border bg-cover bg-center shadow-2xl md:mb-12 md:aspect-[16/5]"
+          style={{
+            backgroundImage: `linear-gradient(90deg, rgba(5,8,14,.78) 0%, rgba(5,8,14,.22) 58%, rgba(5,8,14,.08) 100%), url(${WINTER_CAMPAIGN_IMAGE})`,
+            borderColor: "var(--vip-border-soft)",
+          }}
+        >
+          <div className="absolute inset-x-0 bottom-0 p-5 sm:p-8 md:p-10">
+            <p className="text-[10px] font-black uppercase tracking-[.24em] text-cyan-300">VIP BIKE · WINTER GARAGE SALE</p>
+            <p className="mt-2 max-w-xl text-2xl font-black leading-tight text-white drop-shadow-lg sm:text-4xl md:text-5xl">Весна ближе, чем кажется.</p>
+            <p className="mt-2 max-w-lg text-sm font-medium text-white/85 sm:text-base">Выбери свой электрический байк заранее — шесть экземпляров ждут новых владельцев.</p>
+          </div>
+        </div>
         <div className="mb-9 flex flex-col gap-6 md:mb-12 md:flex-row md:items-end md:justify-between">
           <div className="max-w-3xl">
             <div className="mb-4 inline-flex items-center gap-2 rounded-full border px-4 py-2 text-[10px] font-black uppercase tracking-[.22em]" style={{ borderColor: "var(--vip-border-soft)", color: "var(--vip-accent-main)" }}>
