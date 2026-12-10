@@ -5,14 +5,11 @@ import { getFranchizeBySlug } from "@/app/franchize/actions";
 import { CrewFooter } from "@/app/franchize/components/CrewFooter";
 import { CrewHeader } from "@/app/franchize/components/CrewHeader";
 import { FranchizeFloatingCart } from "@/app/franchize/components/FranchizeFloatingCart";
-import { FranchizeHero } from "@/app/franchize/components/FranchizeHero";
-import { FranchizePageShell } from "@/app/franchize/components/FranchizePageShell";
-import { getTelegramHandleHref, getTelegramWebAppPageHref } from "@/app/franchize/lib/telegram-links";
+import { getTelegramWebAppPageHref } from "@/app/franchize/lib/telegram-links";
 import { getFranchizeRouteCtaPolicy, shouldShowFloatingCart } from "@/app/franchize/lib/route-cta-policy";
 import { crewPaletteForSurface } from "@/app/franchize/lib/theme";
 import { SaleBikeLanding } from "@/app/franchize/components/SaleBikeLanding";
 import { isSameCatalogPropulsion } from "@/app/franchize/lib/catalog-propulsion";
-import { buildSaleBuySectionId } from "@/app/franchize/lib/sale-anchors";
 import {
   buildFranchizeSectionMetadata,
   findCatalogItemImage,
@@ -78,10 +75,8 @@ export default async function BuyBikePage({
   const contactHref = `/franchize/${resolvedSlug}/contacts`;
   const catalogHref = `/franchize/${resolvedSlug}`;
   const profileHref = getTelegramWebAppPageHref(`franchize/${resolvedSlug}/profile`, crew.contacts.telegramBotUsername) || `/franchize/${resolvedSlug}/profile`;
-  const telegramHref = getTelegramHandleHref(crew.contacts.telegram);
 
   if (!item) notFound();
-  const buySectionId = buildSaleBuySectionId(item.id);
   if (!item.saleAvailable && !isSaleEnabled(item.rawSpecs?.sale)) {
     return (
       <main
@@ -164,107 +159,6 @@ export default async function BuyBikePage({
               : undefined
         }
       />
-      <FranchizePageShell theme={crew.theme} contentClassName="space-y-6">
-        <FranchizeHero
-          eyebrow={`/franchize/${resolvedSlug}/market/${bike_id}/buy · sale`}
-          title={`Покупка · ${item.title}`}
-          subcopy="Операторская витрина продажи: сравнение, конфигурация, тест-драйв и быстрый возврат в маркет без потери бренда экипажа."
-          primaryCta={{ label: "Настроить покупку", href: `#${buySectionId}` }}
-          secondaryCta={{
-            label: "Вернуться в маркет",
-            href: `/franchize/${resolvedSlug}?vehicle=${encodeURIComponent(bike_id)}`,
-          }}
-        />
-      </FranchizePageShell>
-      <FranchizePageShell theme={crew.theme} contentClassName="space-y-6">
-        <section className="rounded-3xl border p-4" style={surface.subtleCard}>
-          <div className="grid gap-4 lg:grid-cols-[1.25fr_0.75fr]">
-            <div>
-              <p
-                className="text-xs font-semibold uppercase tracking-[0.16em]"
-                style={{ color: crew.theme.isAuto ? "var(--franchize-accent-main)" : crew.theme.palette.accentMain }}
-              >
-                Что будет дальше
-              </p>
-              <ol className="mt-3 space-y-2 text-sm">
-                {[
-                  `Сравните комплектацию ${item.title} и выберите конфигурацию покупки.`,
-                  "Передайте заявку в Telegram: оператор закрепит тест-драйв, цену и резерв.",
-                  "Договор, предоплата и передача байка подтверждаются только после ручной проверки документов.",
-                ].map((step, index) => (
-                  <li key={step} className="flex gap-2">
-                    <span
-                      className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold"
-                      style={{
-                        backgroundColor: crew.theme.isAuto
-                          ? "var(--franchize-accent-main)"
-                          : `${crew.theme.palette.accentMain}24`,
-                        color: crew.theme.isAuto ? "var(--franchize-accent-main)" : crew.theme.palette.accentMain,
-                      }}
-                    >
-                      {index + 1}
-                    </span>
-                    <span>{step}</span>
-                  </li>
-                ))}
-              </ol>
-              <p
-                className="mt-3 rounded-2xl border p-3 text-xs"
-                style={{
-                  ...surface.card,
-                  borderColor: crew.theme.isAuto ? "var(--franchize-border-soft)" : crew.theme.palette.borderSoft,
-                }}
-              >
-                Безопасность сделки: маркет не списывает деньги сам по себе,
-                договор и платёж подтверждаются оператором, а спорные правки
-                фиксируются в Telegram-переписке.
-              </p>
-            </div>
-            <div className="space-y-2 text-sm">
-              <a
-                href={telegramHref}
-                target="_blank"
-                rel="noreferrer"
-                className="flex justify-center rounded-xl px-4 py-3 font-semibold"
-                style={{
-                  backgroundColor: crew.theme.isAuto ? "var(--franchize-accent-main)" : crew.theme.palette.accentMain,
-                  color: crew.theme.isAuto
-                    ? (crew.theme.palettes?.light?.accentTextOn || crew.theme.palettes?.dark?.accentTextOn || crew.theme.palette.accentTextOn)
-                    : crew.theme.palette.accentTextOn,
-                }}
-              >
-                Написать оператору в Telegram
-              </a>
-              <Link
-                href={contactHref}
-                className="flex justify-center rounded-xl border px-4 py-3"
-                style={{
-                  borderColor: crew.theme.isAuto ? "var(--franchize-border-soft)" : crew.theme.palette.borderSoft,
-                  color: crew.theme.isAuto ? "var(--franchize-text-primary)" : crew.theme.palette.textPrimary,
-                }}
-              >
-                Поддержка / контакты
-              </Link>
-              <div className="grid grid-cols-2 gap-2">
-                <Link
-                  href={catalogHref}
-                  className="rounded-xl border px-3 py-2 text-center text-xs"
-                  style={{ borderColor: crew.theme.isAuto ? "var(--franchize-border-soft)" : crew.theme.palette.borderSoft }}
-                >
-                  Каталог
-                </Link>
-                <Link
-                  href={profileHref}
-                  className="rounded-xl border px-3 py-2 text-center text-xs"
-                  style={{ borderColor: crew.theme.isAuto ? "var(--franchize-border-soft)" : crew.theme.palette.borderSoft }}
-                >
-                  Профиль
-                </Link>
-              </div>
-            </div>
-          </div>
-        </section>
-      </FranchizePageShell>
       <CrewFooter crew={crew} />
       {showFloatingCart && (
         <FranchizeFloatingCart
