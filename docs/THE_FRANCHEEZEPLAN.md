@@ -675,3 +675,13 @@ This root file stays intentionally compact so operators and agents can load it q
 - `production_smoke`: Both canonical landings, `/reels-orig` and `/reels-league-main` returned HTTP 200; `/reels` and `/reels/ai-factory` emitted 308 redirects to their canonical landing destinations.
 - `next_step`: Complete screenshot-based mobile/desktop and light/dark QA, then fix any visual or interaction issues found.
 - `risks`: A fresh or restored Supabase project still requires explicit application of the Reels seed before relying on permanent canonical redirects. Production route HTML checks do not replace screenshot-based visual QA.
+
+### 2026-12-10 — VIP BIKE Winter Garage Sale + product buy landing polish
+
+- `status`: ready_for_pr
+- `updated_at`: 2026-12-10T13:30:00Z
+- `owner`: codex
+- `pull_request`: [#1406](https://github.com/salavey13/carTest/pull/1406)
+- `notes`: Добавлена зимняя витрина на главную VIP BIKE перед каталогом аренды: 5 моделей / 6 экземпляров, согласованные цены, фото из `carpix`, переходы в Telegram Mini App через `startapp=sale_<bikeId>` и существующую sales vertical. На карточках Sequence Zero и Y-VOLT показан подтверждённый цвет/остаток. Страница покупки конкретного байка получила контекст зимнего предложения, адаптированную галерею, более ясный блок безопасного оформления и удаление фиктивных отзывов/метрик-заглушек. Sequence Zero в `public.cars.specs` приведён к кампанийной цене 800 000 ₽ в `sale_price` и `price_rub`, чтобы карточка, страница покупки и корзина не расходились.
+- `next_step`: Проверить PR build и визуальный smoke главной и карточек Sequence Zero / Y-VOLT / Falcon в мобильной и десктопной ширине, в светлой и тёмной темах; затем merge и проверить production deployment.
+- `risks`: Остатки кампании пока курируемые (после продажи обновить quantity/наличие). Реальный Telegram WebApp переход и checkout требуют smoke с Telegram-пользователем; локальный визуальный прогон в этом цикле не выполнен.
