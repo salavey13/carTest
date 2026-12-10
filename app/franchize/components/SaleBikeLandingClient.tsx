@@ -252,7 +252,7 @@ export function SaleBikeLandingClient({
     },
     {
       q: "Есть ли гарантия и сервис?",
-      a: "Да, даем гарантийные условия, документы и сопровождение по сервису после покупки.",
+      a: "Гарантийные условия, документы и доступность сервисного сопровождения зависят от конкретной модели. Менеджер покажет их до оформления сделки.",
     },
   ];
 
@@ -1426,13 +1426,27 @@ export function SaleBikeLandingClient({
                           ? "Повторить покупку"
                           : "Оформить покупку"}
                   </button>
-                  <Link
-                    href={`tel:${crew.contacts?.phone || "+79999005588"}`}
-                    className="inline-flex items-center justify-center gap-2 rounded-xl border px-4 py-3 text-center font-semibold"
-                  >
-                    <PhoneCall className="h-4 w-4" />
-                    Позвонить
-                  </Link>
+                  {crew.contacts?.phone ? (
+                    <a
+                      href={`tel:${crew.contacts.phone}`}
+                      className="inline-flex items-center justify-center gap-2 rounded-xl border px-4 py-3 text-center font-semibold"
+                      style={surface.subtleCard}
+                    >
+                      <PhoneCall className="h-4 w-4" />
+                      Позвонить
+                    </a>
+                  ) : (
+                    <a
+                      href={telegramHref}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center justify-center gap-2 rounded-xl border px-4 py-3 text-center font-semibold"
+                      style={surface.subtleCard}
+                    >
+                      <PhoneCall className="h-4 w-4" />
+                      Написать менеджеру
+                    </a>
+                  )}
                 </div>
                 {cartMessage ? (
                   <p className="text-xs opacity-75">{cartMessage}</p>
