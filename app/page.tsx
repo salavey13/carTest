@@ -14,6 +14,7 @@ import { ThemeToggleButton } from "@/components/ThemeToggleButton";
 import { useTheme } from "next-themes";
 import FeedbackModal from "@/app/moto-selection/FeedbackModal";
 import PartnerLogoGrid from "@/components/landing/PartnerLogoGrid";
+import { WinterSale } from "@/components/landing/vip-bike";
 import { RestBreak } from "@/components/landings/RestBreak";
 import { GhostWordmark } from "@/components/landings/GhostWordmark";
 
@@ -1036,6 +1037,7 @@ export default function Home() {
   // a full document reload (which reran the whole Telegram auth roundtrip).
   const router = useRouter();
   const navLinks = [
+    { label: "Зимняя продажа", href: "#winter-sale" },
     { label: "Каталог", href: "#catalog" },
     { label: "Парк в кадре", href: "#park" },
     { label: "Тарифы", href: "#pricing" }, { label: "Как это работает", href: "#how" },
@@ -1110,6 +1112,9 @@ export default function Home() {
 
         <main className="flex-1 vip-snap-container">
           <CinematicHero />
+
+          {/* ─── WINTER STOCK SALE — direct product deep-links ─── */}
+          <WinterSale />
 
           {/* ─── BIKE TIERS SHOWCASE (merged — pictures + full info from BikeTierCard) ─── */}
           <section id="catalog" className="py-20 md:py-28 px-4">

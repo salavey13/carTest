@@ -12,3 +12,4 @@ export { MemberStories } from "./MemberStories";
 export { HowItWorks } from "./HowItWorks";
 export { FAQ } from "./FAQ";
 export { Footer } from "./Footer";
+export { WinterSale } from "./WinterSale";

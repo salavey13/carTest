@@ -20,7 +20,6 @@ import {
   Sparkles,
   Share2,
   Swords,
-  Star,
   Tag,
   Timer,
   Weight,
@@ -84,6 +83,7 @@ type SaleBikeLandingClientProps = {
   item: CatalogItemVM;
   vsItem?: CatalogItemVM | null;
   otherSaleBikes?: CatalogItemVM[];
+  campaignStockLabel?: string;
 };
 
 function formatPrice(value: number): string {
@@ -115,6 +115,7 @@ export function SaleBikeLandingClient({
   item,
   vsItem = null,
   otherSaleBikes = [],
+  campaignStockLabel,
 }: SaleBikeLandingClientProps) {
   const router = useRouter();
   const { user, dbUser, tg, isInTelegramContext } = useAppContext();
@@ -209,15 +210,6 @@ export function SaleBikeLandingClient({
   );
   const propulsionLabel = getCatalogPropulsionLabel(propulsionSegment);
 
-  const trustStats = useMemo(
-    () => ({
-      soldCount: Number(specs.sold_count || 120),
-      rating: Number(specs.rating || 4.9),
-      recommendPercent: Number(specs.recommend_percent || 98),
-    }),
-    [specs.rating, specs.recommend_percent, specs.sold_count],
-  );
-
   useEffect(() => {
     if (!configOptions.find((option) => option.id === selectedOptionId)) {
       setSelectedOptionId(configOptions[0]?.id ?? "standard");
@@ -260,7 +252,7 @@ export function SaleBikeLandingClient({
     },
     {
       q: "Есть ли гарантия и сервис?",
-      a: "Да, даем гарантийные условия, документы и сопровождение по сервису после покупки.",
+      a: "Гарантийные условия, документы и доступность сервисного сопровождения зависят от конкретной модели. Менеджер покажет их до оформления сделки.",
     },
   ];
 
@@ -859,12 +851,22 @@ export function SaleBikeLandingClient({
           >
             <ArrowLeft className="h-4 w-4" />В маркет
           </Link>
-          <span
-            className="rounded-full border px-3 py-1 text-xs font-semibold"
-            style={surface.subtleCard}
-          >
-            На продажу
-          </span>
+          <div className="flex flex-wrap items-center justify-end gap-2">
+            {campaignStockLabel ? (
+              <span
+                className="rounded-full border px-3 py-1 text-xs font-semibold"
+                style={{ ...surface.subtleCard, borderColor: cssAccent, color: cssAccent }}
+              >
+                {campaignStockLabel}
+              </span>
+            ) : null}
+            <span
+              className="rounded-full border px-3 py-1 text-xs font-semibold"
+              style={surface.subtleCard}
+            >
+              На продажу
+            </span>
+          </div>
         </div>
 
         {/* Gallery Section - moved to top */}
@@ -874,7 +876,7 @@ export function SaleBikeLandingClient({
           className="overflow-hidden rounded-3xl border p-2 sm:p-3"
           style={surface.card}
         >
-          <div className="relative aspect-[9/16] sm:aspect-video w-full overflow-hidden rounded-2xl bg-black/30">
+          <div className="relative aspect-[4/3] sm:aspect-video w-full overflow-hidden rounded-2xl bg-black/30">
             {videoUrl && selectedImage === 0 ? (
                 <video
                   src={localVideoSrc(videoUrl)}
@@ -894,7 +896,7 @@ export function SaleBikeLandingClient({
                     src={localImageSrc(safeGallery[selectedImage] ?? heroImage)}
                     alt={item.title}
                     loading="eager"
-                    className="absolute inset-0 h-full w-full object-cover sm:hidden"
+                    className="absolute inset-0 h-full w-full object-contain sm:hidden"
                     onError={() => {
                       const broken = safeGallery[selectedImage];
                       if (!broken) return;
@@ -1029,7 +1031,7 @@ export function SaleBikeLandingClient({
                   style={surface.subtleCard}
                 >
                   <Sparkles className="h-3.5 w-3.5" />
-                  Premium eMoto
+                  Покупка · {crew.header.brandName || crew.name || "VIP BIKE"}
                 </div>
                 {otherSaleBikes.length > 0 && !vsItem ? (
                   <div className="group relative">
@@ -1424,13 +1426,27 @@ export function SaleBikeLandingClient({
                           ? "Повторить покупку"
                           : "Оформить покупку"}
                   </button>
-                  <Link
-                    href={`tel:${crew.contacts?.phone || "+79999005588"}`}
-                    className="inline-flex items-center justify-center gap-2 rounded-xl border px-4 py-3 text-center font-semibold"
-                  >
-                    <PhoneCall className="h-4 w-4" />
-                    Позвонить
-                  </Link>
+                  {crew.contacts?.phone ? (
+                    <a
+                      href={`tel:${crew.contacts.phone}`}
+                      className="inline-flex items-center justify-center gap-2 rounded-xl border px-4 py-3 text-center font-semibold"
+                      style={surface.subtleCard}
+                    >
+                      <PhoneCall className="h-4 w-4" />
+                      Позвонить
+                    </a>
+                  ) : (
+                    <a
+                      href={telegramHref}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center justify-center gap-2 rounded-xl border px-4 py-3 text-center font-semibold"
+                      style={surface.subtleCard}
+                    >
+                      <PhoneCall className="h-4 w-4" />
+                      Написать менеджеру
+                    </a>
+                  )}
                 </div>
                 {cartMessage ? (
                   <p className="text-xs opacity-75">{cartMessage}</p>
@@ -1552,40 +1568,31 @@ export function SaleBikeLandingClient({
           </div>
 
           <div className="rounded-3xl border p-4 sm:p-5" style={surface.card}>
-            <h2 className="text-xl font-semibold">Нам доверяют</h2>
-            <div className="mt-3 grid grid-cols-3 gap-2 text-center">
-              <div className="rounded-xl border p-3" style={surface.subtleCard}>
-                <p className="text-2xl font-bold">{trustStats.soldCount}+</p>
-                <p className="text-xs opacity-70">Продано</p>
-              </div>
-              <div className="rounded-xl border p-3" style={surface.subtleCard}>
-                <p className="text-2xl font-bold">
-                  {trustStats.rating.toFixed(1)}
-                </p>
-                <p className="text-xs opacity-70">Рейтинг</p>
-              </div>
-              <div className="rounded-xl border p-3" style={surface.subtleCard}>
-                <p className="text-2xl font-bold">
-                  {trustStats.recommendPercent}%
-                </p>
-                <p className="text-xs opacity-70">Рекомендуют</p>
-              </div>
-            </div>
-            <div
-              className="mt-3 rounded-2xl border p-3"
-              style={surface.subtleCard}
-            >
-              <p className="font-medium">Алексей, Москва</p>
-              <p className="mt-1 inline-flex items-center gap-1 text-yellow-300">
-                {Array.from({ length: 5 }).map((_, i) => (
-                  <Star key={i} className="h-3.5 w-3.5 fill-current" />
-                ))}
-              </p>
-              <p className="mt-1 text-sm opacity-80">
-                "Отличный байк и сервис, быстро оформили и объяснили всё по
-                обслуживанию."
-              </p>
-            </div>
+            <h2 className="text-xl font-semibold">Покупка без сюрпризов</h2>
+            <p className="mt-2 text-sm leading-6 opacity-75">
+              Сначала согласуем конкретный экземпляр, комплектацию и документы. После этого менеджер подготовит договор и подтвердит способ оплаты и выдачи.
+            </p>
+            <ul className="mt-4 space-y-3 text-sm">
+              {[
+                "Проверяем фактическое наличие и состояние выбранного байка.",
+                "Фиксируем цену и комплектацию до оформления.",
+                "Показываем документы и условия гарантии до оплаты.",
+                "Согласуем тест-драйв и удобное время выдачи.",
+              ].map((line, index) => (
+                <li key={line} className="flex items-start gap-3">
+                  <span
+                    className="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold"
+                    style={surface.accentPill}
+                  >
+                    {index + 1}
+                  </span>
+                  <span>{line}</span>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-4 rounded-xl border p-3 text-xs leading-5 opacity-75" style={surface.subtleCard}>
+              Характеристики, категория допуска и юридические условия эксплуатации проверяются по документам конкретного экземпляра.
+            </p>
           </div>
         </div>
 

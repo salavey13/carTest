@@ -7,11 +7,13 @@ export function SaleBikeLanding({
   item,
   vsItem = null,
   otherSaleBikes = [],
+  campaignStockLabel,
 }: {
   crew: FranchizeCrewVM;
   item: CatalogItemVM;
   vsItem?: CatalogItemVM | null;
   otherSaleBikes?: CatalogItemVM[];
+  campaignStockLabel?: string;
 }) {
   return (
     <section
@@ -23,6 +25,7 @@ export function SaleBikeLanding({
         item={item}
         vsItem={vsItem}
         otherSaleBikes={otherSaleBikes}
+        campaignStockLabel={campaignStockLabel}
       />
     </section>
   );
