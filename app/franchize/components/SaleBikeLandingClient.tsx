@@ -770,7 +770,7 @@ export function SaleBikeLandingClient({
         recipient: String(
           dbUser?.full_name || user?.first_name || "Гость Telegram",
         ),
-        phone: crew.contacts?.phone || "+79999005588",
+        phone: currentContact || crew.contacts?.phone || "",
         time: "Тест-драйв: ближайший свободный слот",
         comment: `Бронь тест-драйва для покупки ${item.title}`,
         payment: "telegram_xtr",
@@ -845,7 +845,7 @@ export function SaleBikeLandingClient({
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-4 px-3 sm:px-6">
         <div className="flex items-center justify-between gap-2">
           <Link
-            href={`/franchize/${resolvedSlug}?vehicle=${item.id}&flow=buy`}
+            href={`/franchize/${resolvedSlug}?mode=sale#catalog-sections`}
             className="inline-flex items-center gap-2 rounded-xl border px-3 py-2 text-sm"
             style={surface.subtleCard}
           >
@@ -981,7 +981,7 @@ export function SaleBikeLandingClient({
               Тест-драйв
             </p>
             <p className="mt-2 text-sm">
-              Офлайн-показ и тест-драйв по предварительной записи.
+              Можно уточнить возможность осмотра и тест-драйва у менеджера.
             </p>
           </div>
           <div className="rounded-2xl border p-4" style={surface.subtleCard}>
@@ -1013,7 +1013,7 @@ export function SaleBikeLandingClient({
               После покупки
             </p>
             <p className="mt-2 text-sm">
-              Сервисное сопровождение и рекомендации по обслуживанию.
+              Менеджер расскажет об условиях гарантии и доступном сервисе для этой модели.
             </p>
           </div>
         </div>
@@ -1384,9 +1384,7 @@ export function SaleBikeLandingClient({
 
               <div className="grid gap-2">
                 <p className="text-xs opacity-70">
-                  Оплата {reservationAmountXtr.toLocaleString("ru-RU")} ₽ через
-                  Telegram — гарантия вашей брони на тест-драйв. Остаток суммы
-                  при покупке на базе.
+                  Бронь тест-драйва оплачивается в Telegram Stars: {reservationAmountXtr.toLocaleString("ru-RU")} ⭐. Условия и доступный слот подтвердит оператор.
                 </p>
                 <button
                   type="button"
@@ -1408,7 +1406,7 @@ export function SaleBikeLandingClient({
                         ? "Счёт отправлен"
                         : reservationState === "error"
                           ? "Повторить бронь"
-                          : `Забронировать тест-драйв (${reservationAmountXtr.toLocaleString("ru-RU")} ₽)`}
+                          : `Забронировать тест-драйв · ${reservationAmountXtr.toLocaleString("ru-RU")} ⭐`}
                 </button>
                 <div className="grid gap-2 sm:grid-cols-2">
                   <button
@@ -1631,17 +1629,17 @@ export function SaleBikeLandingClient({
           </div>
           <button
             type="button"
-            onClick={handleReserveTestDrive}
-            disabled={!isHydrated || reservationState === "loading" || reservationState === "success"}
+            onClick={handleAddToCart}
+            disabled={!isHydrated || purchaseState === "loading"}
             className="rounded-xl px-4 py-3 text-sm font-semibold"
             style={{ background: cssAccent, color: accentContrastText }}
           >
-            {reservationState === "success" ? (
+            {purchaseState === "success" ? (
               <Check className="h-4 w-4" />
-            ) : reservationState === "loading" ? (
-              "..."
+            ) : purchaseState === "loading" ? (
+              "Добавляем..."
             ) : (
-              `Тест-драйв ${reservationAmountXtr.toLocaleString("ru-RU")} ₽`
+              "Купить"
             )}
           </button>
         </div>

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ArrowUpRight, Bike, Snowflake, Zap } from "lucide-react";
 
 const TELEGRAM_APP = "https://t.me/oneBikePlsBot/app";
-const SALES_HREF = "/franchize/vip-bike/sales";
+const SALES_HREF = "/franchize/vip-bike?mode=sale#catalog-sections";
 const CARPIX = "https://inmctohsodgdohamhzag.supabase.co/storage/v1/object/public/carpix";
 const WINTER_CAMPAIGN_IMAGE = "https://inmctohsodgdohamhzag.supabase.co/storage/v1/object/public/carpix/campaigns/vip-bike-winter-garage-sale.webp";
 
