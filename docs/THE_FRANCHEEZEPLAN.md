@@ -685,3 +685,14 @@ This root file stays intentionally compact so operators and agents can load it q
 - `notes`: Добавлена зимняя витрина на главную VIP BIKE перед каталогом аренды: 5 моделей / 6 экземпляров, согласованные цены, фото из `carpix`, переходы в Telegram Mini App через `startapp=sale_<bikeId>` и существующую sales vertical. На карточках Sequence Zero и Y-VOLT показан подтверждённый цвет/остаток. Страница покупки конкретного байка получила контекст зимнего предложения, адаптированную галерею, более ясный блок безопасного оформления и удаление фиктивных отзывов/метрик-заглушек. Sequence Zero в `public.cars.specs` приведён к кампанийной цене 800 000 ₽ в `sale_price` и `price_rub`, чтобы карточка, страница покупки и корзина не расходились.
 - `next_step`: Проверить PR build и визуальный smoke главной и карточек Sequence Zero / Y-VOLT / Falcon в мобильной и десктопной ширине, в светлой и тёмной темах; затем merge и проверить production deployment.
 - `risks`: Остатки кампании пока курируемые (после продажи обновить quantity/наличие). Реальный Telegram WebApp переход и checkout требуют smoke с Telegram-пользователем; локальный визуальный прогон в этом цикле не выполнен.
+
+
+## 2026-12-10 — VIP BIKE winter sale navigation and purchase-page polish
+
+- Replaced the winter-sale general CTA destination from the legacy `/franchize/vip-bike/sales` vertical with the primary catalog sale tab: `/franchize/vip-bike?mode=sale#catalog-sections`. This matches the CrewHeader rail's canonical `mode=sale` navigation.
+- Confirmed `startapp=sale_<bike-id>` is handled by `useStartParamRouter`, resolves the vehicle through `/api/startapp/vehicle`, and routes to `/franchize/<crew>/market/<bike-id>/buy`.
+- Simplified the individual buy page by removing a second generic hero and repeated post-landing checklist that duplicated the dedicated `SaleBikeLanding` experience.
+- Made the mobile sticky primary CTA «Купить» and route it to the existing cart flow; test-drive remains a secondary, separately-priced Telegram Stars action.
+- Corrected test-drive payment copy to show Stars (XTR), not rubles; removed the old hardcoded placeholder phone from invoice creation and use the available user/crew contact or an empty value.
+- Added source-contract tests for the canonical catalog route, deep-link destination, removal of duplicate page sections, and purchase-first mobile CTA.
+- QA still required against the Vercel preview: sale tab selected on load, all five winter product deep links, mobile/desktop layout, light/dark theme, purchase cart handoff, and test-drive Stars invoice. 
