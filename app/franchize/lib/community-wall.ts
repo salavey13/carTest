@@ -422,6 +422,10 @@ export const WALLPHOTO_BUCKET = "wallpix";
  * itself is public), so no signed-URL round trips are needed.
  */
 export function wallPhotoPublicUrl(storagePath: string): string {
+  // Campaign artwork may already live in another public Supabase bucket
+  // (e.g. car pix). Preserve trusted absolute HTTP(S) URLs as-is; ordinary
+  // wall uploads remain paths inside the public wallpix bucket.
+  if (/^https?:\/\//i.test(storagePath)) return storagePath;
   const base = (process.env.NEXT_PUBLIC_SUPABASE_URL || "").replace(/\/+$/, "");
   // encodeURIComponent per segment: paths contain "/" separators that must stay.
   const encoded = storagePath.split("/").map(encodeURIComponent).join("/");
