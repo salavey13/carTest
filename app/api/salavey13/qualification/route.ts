@@ -105,7 +105,7 @@ export async function POST(request: NextRequest) {
     // Best-effort reader notification. The on-page confirmation is authoritative;
     // Telegram may reject a bot DM if the reader has never started this bot.
     await telegramDeliver("sendMessage", userId, {
-      text: "✅ Ты прошёл фильтр SLY13. Данные переданы на первичную проверку. Если Дjorudjov подтвердит fit, Павел получит контекст и тебе сообщат о следующем шаге.",
+      text: "🎟 Поздравляем — ты получил шанс. Ты прошёл все этапы отбора SLY13, и твоя заявка уже у Дjorudjov на проверке. Если он подтвердит, что задача нам подходит, Павел получит контекст и свяжется с тобой. Пока ничего делать не нужно.",
       disable_web_page_preview: true,
     });
 
