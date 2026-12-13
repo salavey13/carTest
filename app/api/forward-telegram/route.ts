@@ -155,10 +155,11 @@ async function forwardToTelegram(method: string, chatId: string | number, payloa
     return response.json();
   } else {
     // Simple JSON request
-    const body = {
-      chat_id: chatId,
-      ...payload,
-    };
+    // answerCallbackQuery is keyed by callback_query_id; Telegram does not
+    // accept (or need) a chat_id for this Bot API method.
+    const body = method === "answerCallbackQuery"
+      ? payload
+      : { chat_id: chatId, ...payload };
 
     const response = await fetch(url, {
       method: "POST",
