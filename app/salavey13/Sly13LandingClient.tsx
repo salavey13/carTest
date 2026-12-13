@@ -87,7 +87,7 @@ import Link from "next/link";
 import { MotionConfig, AnimatePresence, motion, useScroll, useTransform, useInView, animate } from "framer-motion";
 import { ChevronDown, ChevronRight } from "lucide-react";
 import { FaTelegramPlane } from "react-icons/fa";
-import FeedbackModal from "@/app/moto-selection/FeedbackModal";
+import Salavey13QualificationGate from "./Salavey13QualificationGate";
 import PartnerLogoGrid from "@/components/landing/PartnerLogoGrid";
 import { GhostWordmark } from "@/components/landings/GhostWordmark";
 import { TOUR_FEATURES } from "@/components/roman-gift/tourFeatures";
@@ -2877,15 +2877,8 @@ export default function Sly13LandingClient({ palette: p }: { palette: Palette })
           </div>
         </footer>
 
-        {/* Модальная форма заявки → /api/franchize/callback-lead (slug sly13):
-            сегодня уведомление уходит на ADMIN_CHAT_ID (salavey13), завтра —
-            владельцу экипажа из ростера, без изменений кода. */}
-        <FeedbackModal
-          slug="sly13"
-          accent={{ brand: p.accentMain, brandSoft: p.accentMainHover }}
-          formSource="sly13-feedback-modal"
-          landingPath="/salavey13"
-        />
+        {/* task240: the old phone-first callback form is replaced by a Telegram-native qualification gate. */}
+        <Salavey13QualificationGate palette={p} />
 
         {/* task177 2026-11-12: пасхалка — скрин Cyberpunk TCG (новый трейлер):
             «BUILD YOUR CREW» — создание экипажей официально в мейнстриме.
