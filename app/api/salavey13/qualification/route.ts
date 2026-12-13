@@ -47,7 +47,7 @@ export async function POST(request: NextRequest) {
     const problemIds = Array.isArray(body.problems)
       ? [...new Set(body.problems.map((value: unknown) => String(value).slice(0, 40)))]
       : [];
-    if (!problemIds.length || problemIds.length > 10 || problemIds.some((id) => !(id in QUALIFICATION_PROBLEMS))) {
+    if (!problemIds.length || problemIds.length > 10 || problemIds.some((id) => !Object.prototype.hasOwnProperty.call(QUALIFICATION_PROBLEMS, id))) {
       return NextResponse.json({ success: false, error: "Выберите от одной до десяти доступных задач." }, { status: 400 });
     }
     const problems = problemIds.map((id) => ({
@@ -87,7 +87,7 @@ export async function POST(request: NextRequest) {
     }
 
     const problemLines = problems.map((item: any, index: number) => `${index + 1}. <b>${esc(item.title)}</b>\n   ${esc(item.detail)}`).join("\n");
-    const usernameLine = username ? `@ ${esc(username)}` : "username не указан";
+    const usernameLine = username ? `@${esc(username)}` : "username не указан";
     const message = [
       "🔥 <b>НОВЫЙ КВАЛИФИЦИРОВАННЫЙ ЛИД · SLY13</b>",
       `<b>${esc(fullName)}</b> · ${usernameLine}`,
