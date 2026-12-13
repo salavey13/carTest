@@ -72,7 +72,8 @@ export async function handleCommand(update: any) {
             const callback = update.callback_query;
             const [, decision, leadId] = text.split(":");
             const reviewerId = String(callback.from?.id || "");
-            if (reviewerId !== "7813830016") {
+            const reviewerChatId = String(callback.message?.chat?.id || "");
+            if (reviewerId !== "7813830016" || reviewerChatId !== "7813830016") {
                 await telegramDeliver("answerCallbackQuery", "0", { callback_query_id: callback.id, text: "Эта кнопка предназначена для назначенного ревьюера.", show_alert: true });
                 return;
             }
