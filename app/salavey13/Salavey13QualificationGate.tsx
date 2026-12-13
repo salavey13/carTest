@@ -158,7 +158,7 @@ export default function Salavey13QualificationGate({ palette: p }: Props) {
                   <button onClick={() => setStage(1)} className="inline-flex items-center gap-2 text-sm" style={{ color: p.textSecondary }}><ArrowLeft size={16} /> Назад</button>
                   <button disabled={sending || !role || readiness !== "ready" || !["budget", "discuss"].includes(budget)} onClick={submit} className="inline-flex items-center gap-2 rounded-full px-7 py-3 text-sm font-black disabled:cursor-not-allowed disabled:opacity-35" style={buttonStyle}>{sending ? "Отправляем…" : "Отправить на проверку"} <ArrowRight size={17} /></button>
                 </div>
-                {(!role || readiness !== "ready" || !["budget", "discuss"].includes(budget)) && <p className="mt-3 text-xs" style={{ color: p.textSecondary }}>Пока нет готовности или бюджета — лучше вернуться, когда появится конкретный проект. Это экономит время обеих сторон.</p>}
+                {(!role || readiness !== "ready" || !["budget", "discuss"].includes(budget)) && <p className="mt-3 text-xs" style={{ color: p.textSecondary }}>Для отправки выбери свою роль, подтверди готовность обсуждать запуск и наличие бюджета или готовность его обсудить.</p>}
               </>}
             </motion.section>
           </AnimatePresence>
