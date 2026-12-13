@@ -84,5 +84,8 @@ describe("salavey13 · developer portfolio case study", () => {
     expect(api).toContain('["budget", "discuss"].includes(budget)');
     expect(api).toContain("computeTelegramWebAppHash(initData, botToken)");
     expect(api).toContain("telegram_user_id: userId");
+    const gate = read("app/salavey13/Salavey13QualificationGate.tsx");
+    expect(gate).toContain('useState("");'); // role, readiness, and budget require explicit answers
+    expect(gate).toContain('!role || readiness !== "ready"');
   });
 });
