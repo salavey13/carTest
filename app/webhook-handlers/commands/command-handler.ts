@@ -80,7 +80,7 @@ export async function handleCommand(update: any) {
                 await telegramDeliver("answerCallbackQuery", "0", { callback_query_id: callback.id, text: "Некорректная кнопка." });
                 return;
             }
-            const { data: lead, error: leadError } = await supabaseAdmin.from("salavey13_qualification_leads").select("*").eq("id", leadId).maybeSingle();
+            const { data: lead, error: leadError } = await (supabaseAdmin as any).from("salavey13_qualification_leads").select("*").eq("id", leadId).maybeSingle();
             if (leadError || !lead) {
                 await telegramDeliver("answerCallbackQuery", "0", { callback_query_id: callback.id, text: "Заявка не найдена.", show_alert: true });
                 return;
@@ -91,7 +91,7 @@ export async function handleCommand(update: any) {
             }
             const approved = decision === "continue";
             const now = new Date().toISOString();
-            const { data: updatedLead, error: updateError } = await supabaseAdmin.from("salavey13_qualification_leads").update({ status: approved ? "approved_for_pavel" : "rejected", reviewed_by: reviewerId, reviewed_at: now, updated_at: now }).eq("id", leadId).eq("status", "pending_review").select("id").maybeSingle();
+            const { data: updatedLead, error: updateError } = await (supabaseAdmin as any).from("salavey13_qualification_leads").update({ status: approved ? "approved_for_pavel" : "rejected", reviewed_by: reviewerId, reviewed_at: now, updated_at: now }).eq("id", leadId).eq("status", "pending_review").select("id").maybeSingle();
             if (updateError || !updatedLead) {
                 logger.error("[s13-review] failed to update lead", { code: updateError.code });
                 await telegramDeliver("answerCallbackQuery", "0", { callback_query_id: callback.id, text: "Не удалось сохранить решение.", show_alert: true });
