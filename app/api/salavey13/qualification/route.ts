@@ -46,7 +46,7 @@ export async function POST(request: NextRequest) {
     const lastName = typeof user.last_name === "string" ? user.last_name : "";
     const fullName = [firstName, lastName].filter(Boolean).join(" ") || username || userId;
 
-    const { error: insertError } = await supabaseAdmin.from("salavey13_qualification_leads").insert({
+    const { error: insertError } = await (supabaseAdmin as any).from("salavey13_qualification_leads").insert({
       id: leadId,
       telegram_user_id: userId,
       telegram_username: username,
@@ -95,12 +95,12 @@ export async function POST(request: NextRequest) {
       },
     });
     if (!sent.ok) {
-      await supabaseAdmin.from("salavey13_qualification_leads").update({ status: "notification_failed", review_note: sent.error || "Telegram delivery failed" }).eq("id", leadId);
+      await (supabaseAdmin as any).from("salavey13_qualification_leads").update({ status: "notification_failed", review_note: sent.error || "Telegram delivery failed" }).eq("id", leadId);
       logger.error("[salavey13-qualification] admin notification failed", { error: sent.error });
       return NextResponse.json({ success: false, error: "Заявка сохранена, но уведомление не доставлено. Попробуйте позже или напишите @SALAVEY13." }, { status: 502 });
     }
 
-    await supabaseAdmin.from("salavey13_qualification_leads").update({ admin_message_id: sent.messageId ?? null }).eq("id", leadId);
+    await (supabaseAdmin as any).from("salavey13_qualification_leads").update({ admin_message_id: sent.messageId ?? null }).eq("id", leadId);
 
     // Best-effort reader notification. The on-page confirmation is authoritative;
     // Telegram may reject a bot DM if the reader has never started this bot.
