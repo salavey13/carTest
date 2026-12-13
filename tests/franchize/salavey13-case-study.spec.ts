@@ -74,7 +74,7 @@ describe("salavey13 · developer portfolio case study", () => {
     expect(page).toContain('import Salavey13QualificationGate from "./Salavey13QualificationGate"');
     expect(page).toContain("<Salavey13QualificationGate palette={p} />");
     expect(read("app/salavey13/Salavey13QualificationGate.tsx")).toContain("Поздравляем. У тебя есть шанс.");
-    expect(page).not.toMatch(/(?:import\\s+.*FeedbackModal|<FeedbackModal\\b)/);
+    expect(page).not.toContain("import FeedbackModal");\n    expect(page).not.toContain("<FeedbackModal");
   });
 
   it("enforces qualification on the server and derives problem labels from an allowlist", () => {
