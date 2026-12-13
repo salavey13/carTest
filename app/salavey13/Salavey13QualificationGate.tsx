@@ -110,9 +110,9 @@ export default function Salavey13QualificationGate({ palette: p }: Props) {
                   <button onClick={() => setStage(1)} className="flex min-h-16 items-center justify-center gap-3 rounded-2xl px-6 py-4 text-sm font-black uppercase tracking-wide transition hover:brightness-110" style={buttonStyle}>
                     Бумажная возня заебала <ArrowRight size={18} />
                   </button>
-                  <a href="https://t.me/SALAVEY13" className="flex min-h-16 items-center justify-center rounded-2xl border px-6 py-4 text-center text-sm font-bold transition hover:brightness-125" style={secondaryStyle}>
-                    Всё устраивает — я пошёл
-                  </a>
+                  <button type="button" onClick={() => window.history.back()} className="flex min-h-16 items-center justify-center rounded-2xl border px-6 py-4 text-center text-sm font-bold transition hover:brightness-125" style={secondaryStyle}>
+                    Всё устраивает — выйти
+                  </button>
                 </div>
                 <p className="mt-8 flex items-center gap-2 text-xs" style={{ color: p.textSecondary }}><LockKeyhole size={13} /> Дальше — только конкретные задачи и готовые решения.</p>
               </>}
