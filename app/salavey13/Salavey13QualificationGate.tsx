@@ -32,9 +32,9 @@ export default function Salavey13QualificationGate({ palette: p }: Props) {
   const [budget, setBudget] = useState("budget");
   const [details, setDetails] = useState("");
   const [sending, setSending] = useState(false);
-  const [sent, setSent] = useState(false);\n  const [dismissed, setDismissed] = useState(false);
+  const [sent, setSent] = useState(false);
   const [error, setError] = useState("");
-  if (dismissed) return null;\n\n  const selectedProblems = useMemo(() => PROBLEMS.filter((item) => selected.includes(item.id)), [selected]);
+  const selectedProblems = PROBLEMS.filter((item) => selected.includes(item.id));
 
   const toggle = (id: string) => setSelected((current) =>
     current.includes(id) ? current.filter((item) => item !== id) : [...current, id]
@@ -90,12 +90,12 @@ export default function Salavey13QualificationGate({ palette: p }: Props) {
           <motion.div initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }}
             className="rounded-3xl border p-7 sm:p-10" style={{ borderColor: p.accentMain, background: p.bgCard }}>
             <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-full" style={{ background: p.accentMain, color: p.bgBase }}><Check /></div>
-            <p className="font-mono text-xs uppercase tracking-[.2em]" style={{ color: p.accentMain }}>Qualification received</p>
-            <h1 className="mt-4 text-3xl font-black sm:text-5xl">Ты прошёл фильтр.</h1>
+            <p className="font-mono text-xs uppercase tracking-[.2em]" style={{ color: p.accentMain }}>YOU MADE IT TO THE REVIEW</p>
+            <h1 className="mt-4 text-3xl font-black sm:text-5xl">Поздравляем. У тебя есть шанс.</h1>
             <p className="mt-5 max-w-xl text-base leading-relaxed" style={{ color: p.textSecondary }}>
-              Данные уже отправлены Дjorudjov на первичную проверку. Если он нажмёт «Продолжить», Павел получит весь контекст, а ты — уведомление о следующем шаге. Никаких звонков вслепую.
+              Ты прошёл все этапы отбора. Твоя заявка уже у Дjorudjov — теперь решение за ним. Если он подтвердит, что задача подходит, Павел получит весь контекст и свяжется с тобой. Пока ничего делать не нужно.
             </p>
-            <div className="mt-8 flex flex-wrap items-center gap-3"><button onClick={() => setDismissed(true)} className="rounded-full px-6 py-3 text-sm font-black" style={{ background: p.accentMain, color: p.bgBase }}>Посмотреть платформу <ArrowRight size={16} className="ml-2 inline" /></button><span className="text-xs" style={{ color: p.textSecondary }}>Ответ придёт в Telegram, если бот уже открыт.</span></div>
+            <div className="mt-8 rounded-2xl border px-5 py-4 text-sm" style={{ borderColor: p.borderSoft, background: p.bgBase, color: p.textSecondary }}>Заявка отправлена автоматически. От тебя больше ничего не требуется — следующее действие за проверяющим.</div>
           </motion.div>
         ) : (
           <AnimatePresence mode="wait">
