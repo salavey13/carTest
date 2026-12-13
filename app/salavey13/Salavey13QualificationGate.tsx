@@ -27,8 +27,9 @@ type Props = { palette: Palette };
 export default function Salavey13QualificationGate({ palette: p }: Props) {
   const [stage, setStage] = useState(0);
   const visitEventSent = useRef(false);
+  const notifiedGateEvents = useRef(new Set<string>());
 
-  const notifyActivity = useCallback(async (event: "visit" | "gate_1_passed" | "gate_2_passed") => {
+  const notifyActivity = useCallback(async (event: "visit" | "gate_1_passed" | "gate_2_passed" | "gate_3_role_passed" | "gate_4_readiness_passed" | "gate_5_budget_passed") => {
     try {
       const initData = (window as any).Telegram?.WebApp?.initData || "";
       if (!initData) return;
@@ -42,6 +43,12 @@ export default function Salavey13QualificationGate({ palette: p }: Props) {
       // Activity pings are best-effort and must never block the visitor's journey.
     }
   }, []);
+
+  function notifyGateOnce(event: "gate_1_passed" | "gate_2_passed" | "gate_3_role_passed" | "gate_4_readiness_passed" | "gate_5_budget_passed") {
+    if (notifiedGateEvents.current.has(event)) return;
+    notifiedGateEvents.current.add(event);
+    void notifyActivity(event);
+  }
 
   useEffect(() => {
     if (visitEventSent.current) return;
@@ -129,7 +136,7 @@ export default function Salavey13QualificationGate({ palette: p }: Props) {
                   Если всё работает и менять ничего не хочется — правда, не трать время. Здесь не будут объяснять, почему автоматизация полезна.
                 </p>
                 <div className="mt-10 grid gap-3 sm:grid-cols-2">
-                  <button onClick={() => { void notifyActivity("gate_1_passed"); setStage(1); }} className="flex min-h-16 items-center justify-center gap-3 rounded-2xl px-6 py-4 text-sm font-black uppercase tracking-wide transition hover:brightness-110" style={buttonStyle}>
+                  <button onClick={() => { notifyGateOnce("gate_1_passed"); setStage(1); }} className="flex min-h-16 items-center justify-center gap-3 rounded-2xl px-6 py-4 text-sm font-black uppercase tracking-wide transition hover:brightness-110" style={buttonStyle}>
                     Бумажная возня заебала <ArrowRight size={18} />
                   </button>
                   <button type="button" onClick={() => window.history.back()} className="flex min-h-16 items-center justify-center rounded-2xl border px-6 py-4 text-center text-sm font-bold transition hover:brightness-125" style={secondaryStyle}>
@@ -156,7 +163,7 @@ export default function Salavey13QualificationGate({ palette: p }: Props) {
                 </div>
                 <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
                   <button onClick={() => setStage(0)} className="inline-flex items-center gap-2 text-sm" style={{ color: p.textSecondary }}><ArrowLeft size={16} /> Назад</button>
-                  <button disabled={!selected.length} onClick={() => { void notifyActivity("gate_2_passed"); setStage(2); }} className="inline-flex items-center gap-2 rounded-full px-7 py-3 text-sm font-black disabled:cursor-not-allowed disabled:opacity-35" style={buttonStyle}>Да, это моя проблема <ArrowRight size={17} /></button>
+                  <button disabled={!selected.length} onClick={() => { notifyGateOnce("gate_2_passed"); setStage(2); }} className="inline-flex items-center gap-2 rounded-full px-7 py-3 text-sm font-black disabled:cursor-not-allowed disabled:opacity-35" style={buttonStyle}>Да, это моя проблема <ArrowRight size={17} /></button>
                 </div>
               </>}
 
@@ -165,13 +172,13 @@ export default function Salavey13QualificationGate({ palette: p }: Props) {
                 <h2 className="mt-4 text-3xl font-black sm:text-5xl">Последняя проверка. Без обид.</h2>
                 <div className="mt-7 space-y-6 rounded-3xl border p-5 sm:p-7" style={{ borderColor: p.borderSoft, background: p.bgCard }}>
                   <fieldset><legend className="mb-3 text-sm font-bold">Твоя роль в решении?</legend><div className="grid gap-2 sm:grid-cols-3">
-                    {[["owner","Владелец"],["decision","Принимаю решение"],["influence","Инициатор / влияю"]].map(([v,l]) => <button key={v} onClick={() => setRole(v)} className="rounded-xl border px-3 py-3 text-sm" style={{ borderColor: role === v ? p.accentMain : p.borderSoft, background: role === v ? `${p.accentMain}18` : "transparent" }}>{l}</button>)}
+                    {[["owner","Владелец"],["decision","Принимаю решение"],["influence","Инициатор / влияю"]].map(([v,l]) => <button key={v} onClick={() => { setRole(v); notifyGateOnce("gate_3_role_passed"); }} className="rounded-xl border px-3 py-3 text-sm" style={{ borderColor: role === v ? p.accentMain : p.borderSoft, background: role === v ? `${p.accentMain}18` : "transparent" }}>{l}</button>)}
                   </div></fieldset>
                   <fieldset><legend className="mb-3 text-sm font-bold">Готовы что-то менять?</legend><div className="grid gap-2 sm:grid-cols-2">
-                    {[["ready","Да, хочу запустить решение"],["research","Изучаю варианты, без дедлайна"]].map(([v,l]) => <button key={v} onClick={() => setReadiness(v)} className="rounded-xl border px-3 py-3 text-sm" style={{ borderColor: readiness === v ? p.accentMain : p.borderSoft, background: readiness === v ? `${p.accentMain}18` : "transparent" }}>{l}</button>)}
+                    {[["ready","Да, хочу запустить решение"],["research","Изучаю варианты, без дедлайна"]].map(([v,l]) => <button key={v} onClick={() => { setReadiness(v); if (v === "ready") notifyGateOnce("gate_4_readiness_passed"); }} className="rounded-xl border px-3 py-3 text-sm" style={{ borderColor: readiness === v ? p.accentMain : p.borderSoft, background: readiness === v ? `${p.accentMain}18` : "transparent" }}>{l}</button>)}
                   </div></fieldset>
                   <fieldset><legend className="mb-3 text-sm font-bold">Финансирование проекта?</legend><div className="grid gap-2 sm:grid-cols-3">
-                    {[["budget","Бюджет предусмотрен"],["discuss","Готов обсуждать бюджет"],["none","Пока ищу бесплатно"]].map(([v,l]) => <button key={v} onClick={() => setBudget(v)} className="rounded-xl border px-3 py-3 text-sm" style={{ borderColor: budget === v ? p.accentMain : p.borderSoft, background: budget === v ? `${p.accentMain}18` : "transparent" }}>{l}</button>)}
+                    {[["budget","Бюджет предусмотрен"],["discuss","Готов обсуждать бюджет"],["none","Пока ищу бесплатно"]].map(([v,l]) => <button key={v} onClick={() => { setBudget(v); if (v === "budget" || v === "discuss") notifyGateOnce("gate_5_budget_passed"); }} className="rounded-xl border px-3 py-3 text-sm" style={{ borderColor: budget === v ? p.accentMain : p.borderSoft, background: budget === v ? `${p.accentMain}18` : "transparent" }}>{l}</button>)}
                   </div></fieldset>
                   <label className="block text-sm font-bold">Одна фраза о ситуации (необязательно)<textarea value={details} onChange={(e) => setDetails(e.target.value)} rows={3} maxLength={600} placeholder="Например: 4 менеджера ведут заявки в личных WhatsApp, теряем повторные продажи…" className="mt-2 w-full rounded-xl border bg-black/20 p-3 text-sm outline-none" style={{ borderColor: p.borderSoft, color: p.textPrimary }} /></label>
                 </div>
