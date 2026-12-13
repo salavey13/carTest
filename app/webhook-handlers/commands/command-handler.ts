@@ -91,7 +91,7 @@ export async function handleCommand(update: any) {
             }
             const approved = decision === "continue";
             const now = new Date().toISOString();
-            const { error: updateError } = await supabaseAdmin.from("salavey13_qualification_leads").update({ status: approved ? "approved_for_pavel" : "rejected", reviewed_by: reviewerId, reviewed_at: now, updated_at: now }).eq("id", leadId).eq("status", "pending_review");
+            const { data: updatedLead, error: updateError } = await supabaseAdmin.from("salavey13_qualification_leads").update({ status: approved ? "approved_for_pavel" : "rejected", reviewed_by: reviewerId, reviewed_at: now, updated_at: now }).eq("id", leadId).eq("status", "pending_review").select("id").maybeSingle();
             if (updateError) {
                 logger.error("[s13-review] failed to update lead", { code: updateError.code });
                 await telegramDeliver("answerCallbackQuery", "0", { callback_query_id: callback.id, text: "Не удалось сохранить решение.", show_alert: true });
@@ -102,7 +102,7 @@ export async function handleCommand(update: any) {
                 const problems = Array.isArray(lead.problems) ? lead.problems.map((item: any, index: number) => String(index + 1) + ". " + (item.title || item.id)).join("\n") : "Не указаны";
                 const summary = ["🔥 SLY13 · ЛИД ПРОШЁЛ ПЕРВИЧНЫЙ ФИЛЬТР", "Имя: " + lead.display_name, "Telegram: " + (lead.telegram_username ? "@" + lead.telegram_username : "ID " + lead.telegram_user_id), "Проблемы:\n" + problems, "Роль: " + lead.role + " · готовность: " + lead.readiness + " · бюджет: " + lead.budget, lead.details ? "Контекст: " + lead.details : "", "Lead ID: " + lead.id].filter(Boolean).join("\n");
                 await telegramDeliver("sendMessage", "413553377", { text: summary, disable_web_page_preview: true });
-                await telegramDeliver("sendMessage", String(lead.telegram_user_id), { text: "✅ Дjorudjov подтвердил, что есть смысл продолжать. Павел получил твои ответы и контекст. С тобой свяжутся в Telegram.", disable_web_page_preview: true });
+                await telegramDeliver("sendMessage", String(lead.telegram_user_id), { text: "✅ Джоруджов подтвердил, что есть смысл продолжать. Павел получил твои ответы и контекст. С тобой свяжутся в Telegram.", disable_web_page_preview: true });
                 await telegramDeliver("sendMessage", String(callback.message?.chat?.id || "7813830016"), { text: "✅ Лид " + leadId + " передан Павлу. Контекст и выбранные проблемы доставлены." });
             } else {
                 await telegramDeliver("sendMessage", String(lead.telegram_user_id), { text: "Спасибо за ответы. Сейчас мы не сможем предложить подходящий формат работы. Если ситуация изменится, можно пройти фильтр ещё раз." });
