@@ -34,6 +34,7 @@ import { sampleCommand } from "./sample";
 import { getUserCrews, getAllCrews, buildCrewSelectionKeyboard } from "../lib/crew-access";
 
 import { escapeTelegramMarkdown } from "@/lib/utils"; // Helper для Markdown escape
+import { telegramDeliver } from "@/lib/telegram-transport";
 
 // Expiry for transient user_states rows (pending_* + crew_selected_*).
 // These are intermediate states used by the crew-selection keyboard flow —
@@ -66,6 +67,50 @@ export async function handleCommand(update: any) {
         const args = parts.slice(1);
 
         logger.info(`[Command Handler] Received: '${text}' from User: ${userIdStr}`);
+        // SLY13 qualification review: only the configured reviewer can decide.
+        if (update.callback_query && text.startsWith("s13:")) {
+            const callback = update.callback_query;
+            const [, decision, leadId] = text.split(":");
+            const reviewerId = String(callback.from?.id || "");
+            if (reviewerId !== "7813830016") {
+                await telegramDeliver("answerCallbackQuery", "", { callback_query_id: callback.id, text: "Эта кнопка предназначена для назначенного ревьюера.", show_alert: true });
+                return;
+            }
+            if (!["continue", "reject"].includes(decision) || !/^[a-f0-9]{12}$/.test(leadId || "")) {
+                await telegramDeliver("answerCallbackQuery", "", { callback_query_id: callback.id, text: "Некорректная кнопка." });
+                return;
+            }
+            const { data: lead, error: leadError } = await supabaseAdmin.from("salavey13_qualification_leads").select("*").eq("id", leadId).maybeSingle();
+            if (leadError || !lead) {
+                await telegramDeliver("answerCallbackQuery", "", { callback_query_id: callback.id, text: "Заявка не найдена.", show_alert: true });
+                return;
+            }
+            if (lead.status !== "pending_review") {
+                await telegramDeliver("answerCallbackQuery", "", { callback_query_id: callback.id, text: "Заявка уже обработана.", show_alert: true });
+                return;
+            }
+            const approved = decision === "continue";
+            const now = new Date().toISOString();
+            const { error: updateError } = await supabaseAdmin.from("salavey13_qualification_leads").update({ status: approved ? "approved_for_pavel" : "rejected", reviewed_by: reviewerId, reviewed_at: now, updated_at: now }).eq("id", leadId).eq("status", "pending_review");
+            if (updateError) {
+                logger.error("[s13-review] failed to update lead", { code: updateError.code });
+                await telegramDeliver("answerCallbackQuery", "", { callback_query_id: callback.id, text: "Не удалось сохранить решение.", show_alert: true });
+                return;
+            }
+            await telegramDeliver("answerCallbackQuery", "", { callback_query_id: callback.id, text: approved ? "Передано Павлу." : "Лид отклонён." });
+            if (approved) {
+                const problems = Array.isArray(lead.problems) ? lead.problems.map((item: any, index: number) => String(index + 1) + ". " + (item.title || item.id)).join("\n") : "Не указаны";
+                const summary = ["🔥 SLY13 · ЛИД ПРОШЁЛ ПЕРВИЧНЫЙ ФИЛЬТР", "Имя: " + lead.display_name, "Telegram: " + (lead.telegram_username ? "@" + lead.telegram_username : "ID " + lead.telegram_user_id), "Проблемы:\n" + problems, "Роль: " + lead.role + " · готовность: " + lead.readiness + " · бюджет: " + lead.budget, lead.details ? "Контекст: " + lead.details : "", "Lead ID: " + lead.id].filter(Boolean).join("\n");
+                await telegramDeliver("sendMessage", "413553377", { text: summary, disable_web_page_preview: true });
+                await telegramDeliver("sendMessage", String(lead.telegram_user_id), { text: "✅ Дjorudjov подтвердил, что есть смысл продолжать. Павел получил твои ответы и контекст. С тобой свяжутся в Telegram.", disable_web_page_preview: true });
+                await telegramDeliver("sendMessage", String(callback.message?.chat?.id || "7813830016"), { text: "✅ Лид " + leadId + " передан Павлу. Контекст и выбранные проблемы доставлены." });
+            } else {
+                await telegramDeliver("sendMessage", String(lead.telegram_user_id), { text: "Спасибо за ответы. Сейчас мы не сможем предложить подходящий формат работы. Если ситуация изменится, можно пройти фильтр ещё раз." });
+                await telegramDeliver("sendMessage", String(callback.message?.chat?.id || "7813830016"), { text: "⛔ Лид " + leadId + " отклонён. Повторная обработка этой заявки заблокирована." });
+            }
+            return;
+        }
+
 
         // ── State-aware callback routing ──────────────────────────────────────
         // Check user's active flow state FIRST to resolve routing conflicts
