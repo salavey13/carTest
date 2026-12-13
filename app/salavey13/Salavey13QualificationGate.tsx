@@ -27,9 +27,9 @@ type Props = { palette: Palette };
 export default function Salavey13QualificationGate({ palette: p }: Props) {
   const [stage, setStage] = useState(0);
   const [selected, setSelected] = useState<string[]>([]);
-  const [role, setRole] = useState("owner");
-  const [readiness, setReadiness] = useState("ready");
-  const [budget, setBudget] = useState("budget");
+  const [role, setRole] = useState("");
+  const [readiness, setReadiness] = useState("");
+  const [budget, setBudget] = useState("");
   const [details, setDetails] = useState("");
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
@@ -156,9 +156,9 @@ export default function Salavey13QualificationGate({ palette: p }: Props) {
                 {error && <p role="alert" className="mt-4 text-sm text-red-400">{error}</p>}
                 <div className="mt-7 flex flex-wrap items-center justify-between gap-3">
                   <button onClick={() => setStage(1)} className="inline-flex items-center gap-2 text-sm" style={{ color: p.textSecondary }}><ArrowLeft size={16} /> Назад</button>
-                  <button disabled={sending || readiness !== "ready" || budget === "none"} onClick={submit} className="inline-flex items-center gap-2 rounded-full px-7 py-3 text-sm font-black disabled:cursor-not-allowed disabled:opacity-35" style={buttonStyle}>{sending ? "Отправляем…" : "Отправить на проверку"} <ArrowRight size={17} /></button>
+                  <button disabled={sending || !role || readiness !== "ready" || !["budget", "discuss"].includes(budget)} onClick={submit} className="inline-flex items-center gap-2 rounded-full px-7 py-3 text-sm font-black disabled:cursor-not-allowed disabled:opacity-35" style={buttonStyle}>{sending ? "Отправляем…" : "Отправить на проверку"} <ArrowRight size={17} /></button>
                 </div>
-                {(readiness !== "ready" || budget === "none") && <p className="mt-3 text-xs" style={{ color: p.textSecondary }}>Пока нет готовности или бюджета — лучше вернуться, когда появится конкретный проект. Это экономит время обеих сторон.</p>}
+                {(!role || readiness !== "ready" || !["budget", "discuss"].includes(budget)) && <p className="mt-3 text-xs" style={{ color: p.textSecondary }}>Пока нет готовности или бюджета — лучше вернуться, когда появится конкретный проект. Это экономит время обеих сторон.</p>}
               </>}
             </motion.section>
           </AnimatePresence>
