@@ -113,11 +113,14 @@ export async function handleCommand(update: any) {
                 const summary = ["🔥 SLY13 · ЛИД ПРОШЁЛ ПЕРВИЧНЫЙ ФИЛЬТР", "Имя: " + lead.display_name, "Telegram: " + (lead.telegram_username ? "@" + lead.telegram_username : "ID " + lead.telegram_user_id), "Проблемы:\n" + problems, "Роль: " + lead.role + " · готовность: " + lead.readiness + " · бюджет: " + lead.budget, lead.details ? "Контекст: " + lead.details : "", "Lead ID: " + lead.id].filter(Boolean).join("\n");
                 const forwarded = await telegramDeliver("sendMessage", "413553377", { text: summary, disable_web_page_preview: true });
                 if (!forwarded.ok) {
-                    await (supabaseAdmin as any).from("salavey13_qualification_leads")
+                    const { error: recoveryError } = await (supabaseAdmin as any).from("salavey13_qualification_leads")
                         .update({ status: "approved_delivery_failed", review_note: String(forwarded.error || "Pavel notification failed").slice(0, 500), updated_at: new Date().toISOString() })
                         .eq("id", leadId).eq("status", "approved_for_pavel");
+                    const recoveryHint = recoveryError
+                        ? " Не удалось вернуть заявку в состояние повтора; не нажимай кнопку повторно. Нужна ручная проверка Lead ID."
+                        : " После проверки нажми CONTINUE ещё раз — отправка будет повторена.";
                     await telegramDeliver("sendMessage", String(callback.message?.chat?.id || "7813830016"), {
-                        text: "⚠️ Решение сохранено, но Павлу не удалось доставить лид " + leadId + ". Ошибка: " + String(forwarded.error || "неизвестная ошибка").slice(0, 300) + "\\nНажми CONTINUE ещё раз после проверки — отправка будет повторена.",
+                        text: "⚠️ Решение сохранено, но Павлу не удалось доставить лид " + leadId + ". Ошибка: " + String(forwarded.error || "неизвестная ошибка").slice(0, 300) + recoveryHint,
                     });
                     return;
                 }
