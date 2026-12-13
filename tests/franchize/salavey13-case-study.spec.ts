@@ -94,10 +94,16 @@ describe("salavey13 · developer portfolio case study", () => {
     const activity = read("app/api/salavey13/activity/route.ts");
     expect(gate).toContain('notifyActivity("visit")');
     expect(gate).toContain('notifyActivity("gate_1_passed")');
-    expect(gate).toContain('notifyActivity("gate_2_passed")');
+    expect(gate).toContain('notifyGateOnce("gate_2_passed")');
+    expect(gate).toContain('notifyGateOnce("gate_3_role_passed")');
+    expect(gate).toContain('notifyGateOnce("gate_4_readiness_passed")');
+    expect(gate).toContain('notifyGateOnce("gate_5_budget_passed")');
     expect(activity).toContain('visit: {');
     expect(activity).toContain('gate_1_passed: {');
     expect(activity).toContain('gate_2_passed: {');
+    expect(activity).toContain('gate_3_role_passed: {');
+    expect(activity).toContain('gate_4_readiness_passed: {');
+    expect(activity).toContain('gate_5_budget_passed: {');
     expect(activity).toContain('computeTelegramWebAppHash(initData, botToken)');
     expect(activity).toContain('from("salavey13_activity_events")');
     expect(activity).not.toContain("inline_keyboard");
