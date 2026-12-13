@@ -9,6 +9,21 @@ export const runtime = "nodejs";
 
 const DJORUDJOV_CHAT_ID = "7813830016";
 
+// Never trust display labels or qualification flags supplied by the browser.
+// The API accepts only known problem IDs and derives their descriptions here.
+const QUALIFICATION_PROBLEMS = {
+  leads: { title: "Заявки теряются в чатах", detail: "Единая CRM, история клиента, статусы, источники и ответственные." },
+  catalog: { title: "Каталог, сайт и продажи живут отдельно", detail: "Витрина, карточки, корзина, оформление заказа и Telegram Mini App." },
+  booking: { title: "Брони и расписание держатся на памяти", detail: "Запись, аренда, доступность, залоги, договоры и статусы." },
+  documents: { title: "Документы приходится собирать вручную", detail: "Договоры, акты, шаблоны, QR и документы из операционной карточки." },
+  money: { title: "Деньги и выплаты не сходятся", detail: "Касса, платежи, двойная книга, расчёты команды и сверка." },
+  team: { title: "Непонятно, кто что сделал и кому платить", detail: "Роли, смены, задачи, атрибуция операций и зарплатная аналитика." },
+  stock: { title: "Остатки и склад ведутся вручную", detail: "Ячейки хранения, перемещения, комплектация, инвентаризация." },
+  analytics: { title: "Нет честной картины бизнеса", detail: "Воронки, выручка, загрузка, аналитика операций и команды." },
+  network: { title: "Несколько точек — несколько хаосов", detail: "Филиалы, экипажи, общие правила и отдельные рабочие пространства." },
+  automation: { title: "Одни и те же действия повторяются каждый день", detail: "Автоматизация рутины, Telegram-сценарии и AI-подготовка рабочих модулей." },
+} as const;
+
 function esc(value: unknown): string {
   return String(value ?? "").replace(/[&<>"]/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[char] || char);
 }
@@ -29,16 +44,23 @@ export async function POST(request: NextRequest) {
     const userId = String(user.id || "");
     if (!/^\d{4,20}$/.test(userId)) return NextResponse.json({ success: false, error: "Не удалось определить Telegram-пользователя." }, { status: 400 });
 
-    const problems = Array.isArray(body.problems) ? body.problems.slice(0, 10).map((item: any) => ({
-      id: String(item?.id || "").slice(0, 40),
-      title: String(item?.title || "").slice(0, 100),
-      detail: String(item?.detail || "").slice(0, 120),
-    })) : [];
-    if (!problems.length) return NextResponse.json({ success: false, error: "Выберите хотя бы одну конкретную задачу." }, { status: 400 });
+    const problemIds = Array.isArray(body.problems)
+      ? [...new Set(body.problems.map((value: unknown) => String(value).slice(0, 40)))]
+      : [];
+    if (!problemIds.length || problemIds.length > 10 || problemIds.some((id) => !(id in QUALIFICATION_PROBLEMS))) {
+      return NextResponse.json({ success: false, error: "Выберите от одной до десяти доступных задач." }, { status: 400 });
+    }
+    const problems = problemIds.map((id) => ({
+      id,
+      ...QUALIFICATION_PROBLEMS[id as keyof typeof QUALIFICATION_PROBLEMS],
+    }));
 
-    const role = ["owner", "decision", "influence"].includes(body.role) ? body.role : "influence";
-    const readiness = body.readiness === "ready" ? "ready" : "research";
-    const budget = ["budget", "discuss", "none"].includes(body.budget) ? body.budget : "none";
+    const role = ["owner", "decision", "influence"].includes(body.role) ? body.role : null;
+    const readiness = body.readiness;
+    const budget = body.budget;
+    if (!role) return NextResponse.json({ success: false, error: "Укажите свою роль в принятии решения." }, { status: 400 });
+    if (readiness !== "ready") return NextResponse.json({ success: false, error: "Заявка доступна, когда вы готовы обсуждать запуск решения." }, { status: 403 });
+    if (!["budget", "discuss"].includes(budget)) return NextResponse.json({ success: false, error: "Для заявки нужен предусмотренный бюджет или готовность его обсудить." }, { status: 403 });
     const details = String(body.details || "").slice(0, 600);
     const leadId = randomBytes(6).toString("hex");
     const username = typeof user.username === "string" ? user.username : null;
