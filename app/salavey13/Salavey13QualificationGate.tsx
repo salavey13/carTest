@@ -51,7 +51,7 @@ export default function Salavey13QualificationGate({ palette: p }: Props) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           initData,
-          problems: selectedProblems,
+          problems: selectedProblems.map((item) => item.id),
           role,
           readiness,
           budget,
