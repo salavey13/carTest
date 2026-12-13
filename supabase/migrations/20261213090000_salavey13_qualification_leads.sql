@@ -26,4 +26,6 @@ create index if not exists salavey13_qualification_leads_telegram_user_idx
   on public.salavey13_qualification_leads (telegram_user_id, created_at desc);
 
 alter table public.salavey13_qualification_leads enable row level security;
+revoke all on table public.salavey13_qualification_leads from anon, authenticated;
+grant select, insert, update on table public.salavey13_qualification_leads to service_role;
 -- No client policies: access is server-only through the service-role client.
