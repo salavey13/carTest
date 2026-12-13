@@ -43,7 +43,7 @@ const FORWARD_TIMEOUT_MS = Number(process.env.FORWARD_TELEGRAM_TIMEOUT_MS || 200
 // the budget matches the forward path by default.
 const DIRECT_TIMEOUT_MS = Number(process.env.TELEGRAM_DIRECT_TIMEOUT_MS || 20000);
 
-export type TelegramDeliveryMethod = "sendMessage" | "sendPhoto" | "sendDocument" | "sendMediaGroup";
+export type TelegramDeliveryMethod = "sendMessage" | "sendPhoto" | "sendDocument" | "sendMediaGroup" | "answerCallbackQuery";
 
 export interface TelegramTransportResult {
   ok: boolean;
