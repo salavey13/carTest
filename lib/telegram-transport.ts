@@ -187,7 +187,7 @@ async function callDirect(
       response = await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/${method}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ chat_id: chatId, ...payload }),
+        body: JSON.stringify(method === "answerCallbackQuery" ? payload : { chat_id: chatId, ...payload }),
         signal: AbortSignal.timeout(DIRECT_TIMEOUT_MS),
       });
     }
