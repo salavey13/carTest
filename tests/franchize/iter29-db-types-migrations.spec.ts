@@ -89,7 +89,7 @@ describe("iter29: migrations apply path is cloner-safe", () => {
     expect(init).not.toMatch(/^Paul:/m);
   });
 
-  it("apply path holds exactly the 191 clean SQL files — no junk, no crons", () => {
+  it("apply path holds exactly the 192 clean SQL files — no junk, no crons", () => {
     // 159 → 160: 20260901120000_owner_cash_entries.sql (deposit-entries feature)
     // 160 → 161: 20260907000000_leads_perf_indexes.sql (leads page perf indexes)
     // 161 → 162: 20260908000000_lead_events.sql (Lead Game: lead history journal)
@@ -120,7 +120,8 @@ describe("iter29: migrations apply path is cloner-safe", () => {
     // 186 → 187: 20261209174446_partner_crm_atomic_activity_v1.sql (transactional activity + pipeline update)
     // 187 → 189: Technoliga crew logo metadata repair + header logo URL correction.
     // 189 → 191: Technoliga raster asset metadata + transmission image URL correction.
-    expect(files.length).toBe(191);
+    // 191 → 192: SLY13 qualification lead intake (server-only, RLS enabled).
+    expect(files.length).toBe(192);
     expect(files.every((f) => f.endsWith(".sql"))).toBe(true);
     expect(files.some((f) => /cron/i.test(f))).toBe(false);
     expect(files.some((f) => /NOTAPPLIED/i.test(f))).toBe(false);
