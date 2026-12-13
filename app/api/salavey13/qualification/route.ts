@@ -31,15 +31,15 @@ export async function POST(request: NextRequest) {
 
     const problems = Array.isArray(body.problems) ? body.problems.slice(0, 10).map((item: any) => ({
       id: String(item?.id || "").slice(0, 40),
-      title: String(item?.title || "").slice(0, 160),
-      detail: String(item?.detail || "").slice(0, 240),
+      title: String(item?.title || "").slice(0, 100),
+      detail: String(item?.detail || "").slice(0, 120),
     })) : [];
     if (!problems.length) return NextResponse.json({ success: false, error: "Выберите хотя бы одну конкретную задачу." }, { status: 400 });
 
     const role = ["owner", "decision", "influence"].includes(body.role) ? body.role : "influence";
     const readiness = body.readiness === "ready" ? "ready" : "research";
     const budget = ["budget", "discuss", "none"].includes(body.budget) ? body.budget : "none";
-    const details = String(body.details || "").slice(0, 1200);
+    const details = String(body.details || "").slice(0, 600);
     const leadId = randomBytes(6).toString("hex");
     const username = typeof user.username === "string" ? user.username : null;
     const firstName = typeof user.first_name === "string" ? user.first_name : "";
