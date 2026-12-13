@@ -73,20 +73,20 @@ export async function handleCommand(update: any) {
             const [, decision, leadId] = text.split(":");
             const reviewerId = String(callback.from?.id || "");
             if (reviewerId !== "7813830016") {
-                await telegramDeliver("answerCallbackQuery", "", { callback_query_id: callback.id, text: "Эта кнопка предназначена для назначенного ревьюера.", show_alert: true });
+                await telegramDeliver("answerCallbackQuery", "0", { callback_query_id: callback.id, text: "Эта кнопка предназначена для назначенного ревьюера.", show_alert: true });
                 return;
             }
             if (!["continue", "reject"].includes(decision) || !/^[a-f0-9]{12}$/.test(leadId || "")) {
-                await telegramDeliver("answerCallbackQuery", "", { callback_query_id: callback.id, text: "Некорректная кнопка." });
+                await telegramDeliver("answerCallbackQuery", "0", { callback_query_id: callback.id, text: "Некорректная кнопка." });
                 return;
             }
             const { data: lead, error: leadError } = await supabaseAdmin.from("salavey13_qualification_leads").select("*").eq("id", leadId).maybeSingle();
             if (leadError || !lead) {
-                await telegramDeliver("answerCallbackQuery", "", { callback_query_id: callback.id, text: "Заявка не найдена.", show_alert: true });
+                await telegramDeliver("answerCallbackQuery", "0", { callback_query_id: callback.id, text: "Заявка не найдена.", show_alert: true });
                 return;
             }
             if (lead.status !== "pending_review") {
-                await telegramDeliver("answerCallbackQuery", "", { callback_query_id: callback.id, text: "Заявка уже обработана.", show_alert: true });
+                await telegramDeliver("answerCallbackQuery", "0", { callback_query_id: callback.id, text: "Заявка уже обработана.", show_alert: true });
                 return;
             }
             const approved = decision === "continue";
@@ -94,10 +94,10 @@ export async function handleCommand(update: any) {
             const { error: updateError } = await supabaseAdmin.from("salavey13_qualification_leads").update({ status: approved ? "approved_for_pavel" : "rejected", reviewed_by: reviewerId, reviewed_at: now, updated_at: now }).eq("id", leadId).eq("status", "pending_review");
             if (updateError) {
                 logger.error("[s13-review] failed to update lead", { code: updateError.code });
-                await telegramDeliver("answerCallbackQuery", "", { callback_query_id: callback.id, text: "Не удалось сохранить решение.", show_alert: true });
+                await telegramDeliver("answerCallbackQuery", "0", { callback_query_id: callback.id, text: "Не удалось сохранить решение.", show_alert: true });
                 return;
             }
-            await telegramDeliver("answerCallbackQuery", "", { callback_query_id: callback.id, text: approved ? "Передано Павлу." : "Лид отклонён." });
+            await telegramDeliver("answerCallbackQuery", "0", { callback_query_id: callback.id, text: approved ? "Передано Павлу." : "Лид отклонён." });
             if (approved) {
                 const problems = Array.isArray(lead.problems) ? lead.problems.map((item: any, index: number) => String(index + 1) + ". " + (item.title || item.id)).join("\n") : "Не указаны";
                 const summary = ["🔥 SLY13 · ЛИД ПРОШЁЛ ПЕРВИЧНЫЙ ФИЛЬТР", "Имя: " + lead.display_name, "Telegram: " + (lead.telegram_username ? "@" + lead.telegram_username : "ID " + lead.telegram_user_id), "Проблемы:\n" + problems, "Роль: " + lead.role + " · готовность: " + lead.readiness + " · бюджет: " + lead.budget, lead.details ? "Контекст: " + lead.details : "", "Lead ID: " + lead.id].filter(Boolean).join("\n");
