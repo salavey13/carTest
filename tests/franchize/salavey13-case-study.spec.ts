@@ -76,4 +76,13 @@ describe("salavey13 · developer portfolio case study", () => {
     expect(read("app/salavey13/Salavey13QualificationGate.tsx")).toContain("Поздравляем. У тебя есть шанс.");
     expect(page).not.toContain("FeedbackModal");
   });
+
+  it("enforces qualification on the server and derives problem labels from an allowlist", () => {
+    const api = read("app/api/salavey13/qualification/route.ts");
+    expect(api).toContain("Object.prototype.hasOwnProperty.call(QUALIFICATION_PROBLEMS, id)");
+    expect(api).toContain('readiness !== "ready"');
+    expect(api).toContain('["budget", "discuss"].includes(budget)');
+    expect(api).toContain("computeTelegramWebAppHash(initData, botToken)");
+    expect(api).toContain("telegram_user_id: userId");
+  });
 });
