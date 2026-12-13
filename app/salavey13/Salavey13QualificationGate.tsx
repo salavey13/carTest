@@ -32,9 +32,9 @@ export default function Salavey13QualificationGate({ palette: p }: Props) {
   const [budget, setBudget] = useState("budget");
   const [details, setDetails] = useState("");
   const [sending, setSending] = useState(false);
-  const [sent, setSent] = useState(false);
+  const [sent, setSent] = useState(false);\n  const [dismissed, setDismissed] = useState(false);
   const [error, setError] = useState("");
-  const selectedProblems = useMemo(() => PROBLEMS.filter((item) => selected.includes(item.id)), [selected]);
+  if (dismissed) return null;\n\n  const selectedProblems = useMemo(() => PROBLEMS.filter((item) => selected.includes(item.id)), [selected]);
 
   const toggle = (id: string) => setSelected((current) =>
     current.includes(id) ? current.filter((item) => item !== id) : [...current, id]
@@ -95,7 +95,7 @@ export default function Salavey13QualificationGate({ palette: p }: Props) {
             <p className="mt-5 max-w-xl text-base leading-relaxed" style={{ color: p.textSecondary }}>
               Данные уже отправлены Дjorudjov на первичную проверку. Если он нажмёт «Продолжить», Павел получит весь контекст, а ты — уведомление о следующем шаге. Никаких звонков вслепую.
             </p>
-            <p className="mt-8 font-mono text-xs" style={{ color: p.textSecondary }}>Можно закрыть эту страницу. Ответ придёт в Telegram, если бот уже открыт.</p>
+            <div className="mt-8 flex flex-wrap items-center gap-3"><button onClick={() => setDismissed(true)} className="rounded-full px-6 py-3 text-sm font-black" style={{ background: p.accentMain, color: p.bgBase }}>Посмотреть платформу <ArrowRight size={16} className="ml-2 inline" /></button><span className="text-xs" style={{ color: p.textSecondary }}>Ответ придёт в Telegram, если бот уже открыт.</span></div>
           </motion.div>
         ) : (
           <AnimatePresence mode="wait">
