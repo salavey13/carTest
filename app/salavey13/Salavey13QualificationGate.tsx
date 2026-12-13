@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowLeft, ArrowRight, Check, LockKeyhole, X } from "lucide-react";
 
@@ -28,7 +28,7 @@ export default function Salavey13QualificationGate({ palette: p }: Props) {
   const [stage, setStage] = useState(0);
   const visitEventSent = useRef(false);
 
-  async function notifyActivity(event: "visit" | "gate_1_passed" | "gate_2_passed") {
+  const notifyActivity = useCallback(async (event: "visit" | "gate_1_passed" | "gate_2_passed") => {
     try {
       const initData = (window as any).Telegram?.WebApp?.initData || "";
       if (!initData) return;
@@ -41,13 +41,13 @@ export default function Salavey13QualificationGate({ palette: p }: Props) {
     } catch {
       // Activity pings are best-effort and must never block the visitor's journey.
     }
-  }
+  }, []);
 
   useEffect(() => {
     if (visitEventSent.current) return;
     visitEventSent.current = true;
     void notifyActivity("visit");
-  }, []);
+  }, [notifyActivity]);
   const [selected, setSelected] = useState<string[]>([]);
   const [role, setRole] = useState("");
   const [readiness, setReadiness] = useState("");
