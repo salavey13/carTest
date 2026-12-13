@@ -70,8 +70,10 @@ describe("salavey13 · developer portfolio case study", () => {
     expect(page).toContain('href="https://t.me/oneBikePlsBot/sly13"');
   });
 
-  it("preserves the existing feedback lead form", () => {
-    expect(page).toContain('formSource="sly13-feedback-modal"');
-    expect(page).toContain('landingPath="/salavey13"');
+  it("replaces the old phone-first form with the Telegram-native qualification gate", () => {
+    expect(page).toContain('import Salavey13QualificationGate from "./Salavey13QualificationGate"');
+    expect(page).toContain("<Salavey13QualificationGate palette={p} />");
+    expect(read("app/salavey13/Salavey13QualificationGate.tsx")).toContain("Поздравляем. У тебя есть шанс.");
+    expect(page).not.toContain("FeedbackModal");
   });
 });
