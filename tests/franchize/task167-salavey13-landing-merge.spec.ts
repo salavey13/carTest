@@ -67,7 +67,8 @@ describe("task167 · canonical route /salavey13 (boss: «real actual landing: /s
     expect(sly).toContain('import Salavey13QualificationGate from "./Salavey13QualificationGate"');
     expect(sly).toContain("<Salavey13QualificationGate palette={p} />");
     expect(read("app/salavey13/Salavey13QualificationGate.tsx")).toContain("YOU MADE IT TO THE REVIEW");
-    expect(sly).not.toContain("import FeedbackModal");\n    expect(sly).not.toContain("<FeedbackModal");
+    expect(sly).not.toContain("import FeedbackModal");
+    expect(sly).not.toContain("<FeedbackModal");
     expect(sly).not.toContain("navigator.clipboard.writeText");
   });
 });
