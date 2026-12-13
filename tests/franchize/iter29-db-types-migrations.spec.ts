@@ -122,7 +122,8 @@ describe("iter29: migrations apply path is cloner-safe", () => {
     // 189 → 191: Technoliga raster asset metadata + transmission image URL correction.
     // 191 → 192: SLY13 qualification lead intake (server-only, RLS enabled).
     // 192 → 193: SLY13 activity event audit (server-only, RLS enabled).
-    expect(files.length).toBe(193);
+    // 193 → 194: SLY13 per-gate notification event types.
+    expect(files.length).toBe(194);
     expect(files.every((f) => f.endsWith(".sql"))).toBe(true);
     expect(files.some((f) => /cron/i.test(f))).toBe(false);
     expect(files.some((f) => /NOTAPPLIED/i.test(f))).toBe(false);
