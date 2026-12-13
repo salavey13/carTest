@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowLeft, ArrowRight, Check, LockKeyhole, X } from "lucide-react";
 
@@ -26,6 +26,28 @@ type Props = { palette: Palette };
 
 export default function Salavey13QualificationGate({ palette: p }: Props) {
   const [stage, setStage] = useState(0);
+  const visitEventSent = useRef(false);
+
+  async function notifyActivity(event: "visit" | "gate_1_passed" | "gate_2_passed") {
+    try {
+      const initData = (window as any).Telegram?.WebApp?.initData || "";
+      if (!initData) return;
+      await fetch("/api/salavey13/activity", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ initData, event, eventId: crypto.randomUUID() }),
+        keepalive: true,
+      });
+    } catch {
+      // Activity pings are best-effort and must never block the visitor's journey.
+    }
+  }
+
+  useEffect(() => {
+    if (visitEventSent.current) return;
+    visitEventSent.current = true;
+    void notifyActivity("visit");
+  }, []);
   const [selected, setSelected] = useState<string[]>([]);
   const [role, setRole] = useState("");
   const [readiness, setReadiness] = useState("");
@@ -107,7 +129,7 @@ export default function Salavey13QualificationGate({ palette: p }: Props) {
                   Если всё работает и менять ничего не хочется — правда, не трать время. Здесь не будут объяснять, почему автоматизация полезна.
                 </p>
                 <div className="mt-10 grid gap-3 sm:grid-cols-2">
-                  <button onClick={() => setStage(1)} className="flex min-h-16 items-center justify-center gap-3 rounded-2xl px-6 py-4 text-sm font-black uppercase tracking-wide transition hover:brightness-110" style={buttonStyle}>
+                  <button onClick={() => { void notifyActivity("gate_1_passed"); setStage(1); }} className="flex min-h-16 items-center justify-center gap-3 rounded-2xl px-6 py-4 text-sm font-black uppercase tracking-wide transition hover:brightness-110" style={buttonStyle}>
                     Бумажная возня заебала <ArrowRight size={18} />
                   </button>
                   <button type="button" onClick={() => window.history.back()} className="flex min-h-16 items-center justify-center rounded-2xl border px-6 py-4 text-center text-sm font-bold transition hover:brightness-125" style={secondaryStyle}>
@@ -134,7 +156,7 @@ export default function Salavey13QualificationGate({ palette: p }: Props) {
                 </div>
                 <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
                   <button onClick={() => setStage(0)} className="inline-flex items-center gap-2 text-sm" style={{ color: p.textSecondary }}><ArrowLeft size={16} /> Назад</button>
-                  <button disabled={!selected.length} onClick={() => setStage(2)} className="inline-flex items-center gap-2 rounded-full px-7 py-3 text-sm font-black disabled:cursor-not-allowed disabled:opacity-35" style={buttonStyle}>Да, это моя проблема <ArrowRight size={17} /></button>
+                  <button disabled={!selected.length} onClick={() => { void notifyActivity("gate_2_passed"); setStage(2); }} className="inline-flex items-center gap-2 rounded-full px-7 py-3 text-sm font-black disabled:cursor-not-allowed disabled:opacity-35" style={buttonStyle}>Да, это моя проблема <ArrowRight size={17} /></button>
                 </div>
               </>}
 
