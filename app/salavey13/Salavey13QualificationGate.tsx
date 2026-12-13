@@ -173,7 +173,7 @@ export default function Salavey13QualificationGate({ palette: p }: Props) {
                   <fieldset><legend className="mb-3 text-sm font-bold">Финансирование проекта?</legend><div className="grid gap-2 sm:grid-cols-3">
                     {[["budget","Бюджет предусмотрен"],["discuss","Готов обсуждать бюджет"],["none","Пока ищу бесплатно"]].map(([v,l]) => <button key={v} onClick={() => setBudget(v)} className="rounded-xl border px-3 py-3 text-sm" style={{ borderColor: budget === v ? p.accentMain : p.borderSoft, background: budget === v ? `${p.accentMain}18` : "transparent" }}>{l}</button>)}
                   </div></fieldset>
-                  <label className="block text-sm font-bold">Одна фраза о ситуации (необязательно)<textarea value={details} onChange={(e) => setDetails(e.target.value)} rows={3} maxLength={1200} placeholder="Например: 4 менеджера ведут заявки в личных WhatsApp, теряем повторные продажи…" className="mt-2 w-full rounded-xl border bg-black/20 p-3 text-sm outline-none" style={{ borderColor: p.borderSoft, color: p.textPrimary }} /></label>
+                  <label className="block text-sm font-bold">Одна фраза о ситуации (необязательно)<textarea value={details} onChange={(e) => setDetails(e.target.value)} rows={3} maxLength={600} placeholder="Например: 4 менеджера ведут заявки в личных WhatsApp, теряем повторные продажи…" className="mt-2 w-full rounded-xl border bg-black/20 p-3 text-sm outline-none" style={{ borderColor: p.borderSoft, color: p.textPrimary }} /></label>
                 </div>
                 {error && <p role="alert" className="mt-4 text-sm text-red-400">{error}</p>}
                 <div className="mt-7 flex flex-wrap items-center justify-between gap-3">
