@@ -93,7 +93,7 @@ describe("salavey13 · developer portfolio case study", () => {
     const gate = read("app/salavey13/Salavey13QualificationGate.tsx");
     const activity = read("app/api/salavey13/activity/route.ts");
     expect(gate).toContain('notifyActivity("visit")');
-    expect(gate).toContain('notifyActivity("gate_1_passed")');
+    expect(gate).toContain('notifyGateOnce("gate_1_passed")');
     expect(gate).toContain('notifyGateOnce("gate_2_passed")');
     expect(gate).toContain('notifyGateOnce("gate_3_role_passed")');
     expect(gate).toContain('notifyGateOnce("gate_4_readiness_passed")');
@@ -108,5 +108,4 @@ describe("salavey13 · developer portfolio case study", () => {
     expect(activity).toContain('from("salavey13_activity_events")');
     expect(activity).not.toContain("inline_keyboard");
   });
-
 });
