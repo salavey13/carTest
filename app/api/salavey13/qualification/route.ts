@@ -10,6 +10,12 @@ export const runtime = "nodejs";
 const DJORUDJOV_CHAT_ID = "7813830016";
 const PAVEL_CHAT_ID = "413553377";
 
+const QUALIFICATION_LABELS = {
+  role: { owner: "Владелец бизнеса", decision: "Принимаю решение", influence: "Влияю на решение" },
+  readiness: { ready: "Готов обсуждать запуск" },
+  budget: { budget: "Бюджет предусмотрен", discuss: "Готов обсуждать финансирование" },
+} as const;
+
 // Never trust display labels or qualification flags supplied by the browser.
 // The API accepts only known problem IDs and derives their descriptions here.
 const QUALIFICATION_PROBLEMS = {
@@ -97,9 +103,9 @@ export async function POST(request: NextRequest) {
       "<b>Проблемы:</b>",
       problemLines,
       "",
-      `Роль: <b>${esc(role)}</b>`,
-      `Готовность: <b>${esc(readiness)}</b>`,
-      `Бюджет: <b>${esc(budget)}</b>`,
+      `Роль: <b>${esc(QUALIFICATION_LABELS.role[role as keyof typeof QUALIFICATION_LABELS.role])}</b>`,
+      `Готовность: <b>${esc(QUALIFICATION_LABELS.readiness[readiness as keyof typeof QUALIFICATION_LABELS.readiness])}</b>`,
+      `Бюджет: <b>${esc(QUALIFICATION_LABELS.budget[budget as keyof typeof QUALIFICATION_LABELS.budget])}</b>`,
       details ? `\n<b>Контекст:</b>\n${esc(details)}` : "",
       "",
       `Lead ID: <code>${leadId}</code>`,
