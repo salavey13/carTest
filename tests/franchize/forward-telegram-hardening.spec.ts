@@ -41,9 +41,9 @@ const CREW_NOTIFY = "app/franchize/lib/wall-notify.ts";
 const DELIVER = "app/franchize/lib/wall-notify-deliver.ts";
 
 describe("forward API hardening: method allowlist + deadlines (source pins)", () => {
-  it("route allows ONLY the four delivery methods", () => {
+  it("route allows only documented delivery methods, including callback acknowledgements", () => {
     const src = read(ROUTE);
-    expect(src).toContain('ALLOWED_METHODS = new Set<string>(["sendMessage", "sendPhoto", "sendDocument", "sendMediaGroup"])');
+    expect(src).toContain('ALLOWED_METHODS = new Set<string>(["sendMessage", "sendPhoto", "sendDocument", "sendMediaGroup", "answerCallbackQuery"])');
     expect(src).toContain("!ALLOWED_METHODS.has(body.method)");
     expect(src).toContain('"Method not allowed"');
     // the allowlist check happens BEFORE anything touches the bot token path
@@ -53,6 +53,7 @@ describe("forward API hardening: method allowlist + deadlines (source pins)", ()
   it("route payload must be a plain object (no arrays/null spread into Bot API body)", () => {
     const src = read(ROUTE);
     expect(src).toContain("payload must be an object");
+    expect(src).toContain('method === "answerCallbackQuery"');
   });
 
   it("both Telegram fetches in the route carry an AbortSignal deadline", () => {

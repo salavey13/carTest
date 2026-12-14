@@ -34,6 +34,7 @@ import { sampleCommand } from "./sample";
 import { getUserCrews, getAllCrews, buildCrewSelectionKeyboard } from "../lib/crew-access";
 
 import { escapeTelegramMarkdown } from "@/lib/utils"; // Helper для Markdown escape
+import { telegramDeliver } from "@/lib/telegram-transport";
 
 // Expiry for transient user_states rows (pending_* + crew_selected_*).
 // These are intermediate states used by the crew-selection keyboard flow —
@@ -66,6 +67,84 @@ export async function handleCommand(update: any) {
         const args = parts.slice(1);
 
         logger.info(`[Command Handler] Received: '${text}' from User: ${userIdStr}`);
+        // SLY13 qualification review: only the configured reviewer can decide.
+        if (update.callback_query && text.startsWith("s13:")) {
+            const callback = update.callback_query;
+            const [, decision, leadId] = text.split(":");
+            const reviewerId = String(callback.from?.id || "");
+            const reviewerChatId = String(callback.message?.chat?.id || "");
+            if (reviewerId !== "7813830016" || reviewerChatId !== "7813830016") {
+                await telegramDeliver("answerCallbackQuery", "0", { callback_query_id: callback.id, text: "Эта кнопка предназначена для назначенного ревьюера.", show_alert: true });
+                return;
+            }
+            if (!["continue", "reject"].includes(decision) || !/^[a-f0-9]{12}$/.test(leadId || "")) {
+                await telegramDeliver("answerCallbackQuery", "0", { callback_query_id: callback.id, text: "Некорректная кнопка." });
+                return;
+            }
+            const { data: lead, error: leadError } = await (supabaseAdmin as any).from("salavey13_qualification_leads").select("*").eq("id", leadId).maybeSingle();
+            if (leadError || !lead) {
+                await telegramDeliver("answerCallbackQuery", "0", { callback_query_id: callback.id, text: "Заявка не найдена.", show_alert: true });
+                return;
+            }
+            const approved = decision === "continue";
+            const retryingApprovedDelivery = approved && lead.status === "approved_delivery_failed";
+            if (lead.status !== "pending_review" && !retryingApprovedDelivery) {
+                await telegramDeliver("answerCallbackQuery", "0", { callback_query_id: callback.id, text: "Заявка уже обработана.", show_alert: true });
+                return;
+            }
+            const now = new Date().toISOString();
+            const expectedStatus = retryingApprovedDelivery ? "approved_delivery_failed" : "pending_review";
+            const nextStatus = approved ? "approved_for_pavel" : "rejected";
+            const { data: updatedLead, error: updateError } = await (supabaseAdmin as any).from("salavey13_qualification_leads").update({
+                status: nextStatus,
+                reviewed_by: reviewerId,
+                reviewed_at: now,
+                updated_at: now,
+                review_note: null,
+            }).eq("id", leadId).eq("status", expectedStatus).select("id").maybeSingle();
+            if (updateError || !updatedLead) {
+                logger.error("[s13-review] failed to claim lead decision", { code: updateError?.code, leadId });
+                await telegramDeliver("answerCallbackQuery", "0", { callback_query_id: callback.id, text: "Заявка уже обрабатывается или решение не сохранено.", show_alert: true });
+                return;
+            }
+            await telegramDeliver("answerCallbackQuery", "0", { callback_query_id: callback.id, text: approved ? "Решение принято. Передаю контекст…" : "Лид отклонён." });
+            if (approved) {
+                const problems = Array.isArray(lead.problems) ? lead.problems.map((item: any, index: number) => String(index + 1) + ". " + (item.title || item.id)).join("\n") : "Не указаны";
+                const summary = ["🔥 SLY13 · ЛИД ПРОШЁЛ ПЕРВИЧНЫЙ ФИЛЬТР", "Решение Джоруджова: CONTINUE", "Имя: " + lead.display_name, "Telegram: " + (lead.telegram_username ? "@" + lead.telegram_username : "ID " + lead.telegram_user_id), "Проблемы:\n" + problems, "Роль: " + lead.role + " · готовность: " + lead.readiness + " · бюджет: " + lead.budget, lead.details ? "Контекст: " + lead.details : "", "Lead ID: " + lead.id].filter(Boolean).join("\n");
+                const forwarded = await telegramDeliver("sendMessage", "413553377", { text: summary, disable_web_page_preview: true });
+                if (!forwarded.ok) {
+                    const { error: recoveryError } = await (supabaseAdmin as any).from("salavey13_qualification_leads")
+                        .update({ status: "approved_delivery_failed", review_note: String(forwarded.error || "Pavel notification failed").slice(0, 500), updated_at: new Date().toISOString() })
+                        .eq("id", leadId).eq("status", "approved_for_pavel");
+                    const recoveryHint = recoveryError
+                        ? " Не удалось вернуть заявку в состояние повтора; не нажимай кнопку повторно. Нужна ручная проверка Lead ID."
+                        : " После проверки нажми CONTINUE ещё раз — отправка будет повторена.";
+                    const deliveryWarning = "⚠️ Решение сохранено, но Павлу не удалось доставить лид " + leadId + ". Ошибка: " + String(forwarded.error || "неизвестная ошибка").slice(0, 300) + recoveryHint;
+                    await Promise.all([
+                        telegramDeliver("sendMessage", String(callback.message?.chat?.id || "7813830016"), { text: deliveryWarning }),
+                        telegramDeliver("sendMessage", "413553377", { text: "📎 КОПИЯ УВЕДОМЛЕНИЯ ДЖОРУДЖОВА\n\n" + deliveryWarning }),
+                    ]);
+                    return;
+                }
+                const prospectNotice = await telegramDeliver("sendMessage", String(lead.telegram_user_id), { text: "✅ Джоруджов подтвердил, что есть смысл продолжать. Павел получил твои ответы и контекст. С тобой свяжутся в Telegram.", disable_web_page_preview: true });
+                const reviewerUpdate = prospectNotice.ok
+                    ? "✅ Джоруджов нажал CONTINUE: лид " + leadId + " передан Павлу. Контекст доставлен и проспект уведомлён."
+                    : "✅ Джоруджов нажал CONTINUE: лид " + leadId + " передан Павлу. ⚠️ Не удалось отправить подтверждение проспекту: " + String(prospectNotice.error || "неизвестная ошибка").slice(0, 250);
+                await Promise.all([
+                    telegramDeliver("sendMessage", String(callback.message?.chat?.id || "7813830016"), { text: reviewerUpdate }),
+                    telegramDeliver("sendMessage", "413553377", { text: "📎 КОПИЯ УВЕДОМЛЕНИЯ ДЖОРУДЖОВА\n\n" + reviewerUpdate }),
+                ]);
+            } else {
+                await telegramDeliver("sendMessage", String(lead.telegram_user_id), { text: "Спасибо за ответы. Сейчас мы не сможем предложить подходящий формат работы. Если ситуация изменится, можно пройти фильтр ещё раз." });
+                const reviewerUpdate = "⛔ Джоруджов отклонил лид " + leadId + ". Повторная обработка этой заявки заблокирована.";
+                await Promise.all([
+                    telegramDeliver("sendMessage", String(callback.message?.chat?.id || "7813830016"), { text: reviewerUpdate }),
+                    telegramDeliver("sendMessage", "413553377", { text: "📎 КОПИЯ УВЕДОМЛЕНИЯ ДЖОРУДЖОВА\n\n" + reviewerUpdate }),
+                ]);
+            }
+            return;
+        }
+
 
         // ── State-aware callback routing ──────────────────────────────────────
         // Check user's active flow state FIRST to resolve routing conflicts

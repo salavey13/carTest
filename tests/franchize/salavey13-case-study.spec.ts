@@ -70,8 +70,42 @@ describe("salavey13 · developer portfolio case study", () => {
     expect(page).toContain('href="https://t.me/oneBikePlsBot/sly13"');
   });
 
-  it("preserves the existing feedback lead form", () => {
-    expect(page).toContain('formSource="sly13-feedback-modal"');
-    expect(page).toContain('landingPath="/salavey13"');
+  it("replaces the old phone-first form with the Telegram-native qualification gate", () => {
+    expect(page).toContain('import Salavey13QualificationGate from "./Salavey13QualificationGate"');
+    expect(page).toContain("<Salavey13QualificationGate palette={p} />");
+    expect(read("app/salavey13/Salavey13QualificationGate.tsx")).toContain("Поздравляем. У тебя есть шанс.");
+    expect(page).not.toContain("import FeedbackModal");
+    expect(page).not.toContain("<FeedbackModal");
+  });
+
+  it("enforces qualification on the server and derives problem labels from an allowlist", () => {
+    const api = read("app/api/salavey13/qualification/route.ts");
+    expect(api).toContain("Object.prototype.hasOwnProperty.call(QUALIFICATION_PROBLEMS, id)");
+    expect(api).toContain('readiness !== "ready"');
+    expect(api).toContain('["budget", "discuss"].includes(budget)');
+    expect(api).toContain("computeTelegramWebAppHash(initData, botToken)");
+    expect(api).toContain("telegram_user_id: userId");
+    const gate = read("app/salavey13/Salavey13QualificationGate.tsx");
+    expect(gate).toContain('useState("");'); // role, readiness, and budget require explicit answers
+    expect(gate).toContain('!role || readiness !== "ready"');
+  });
+  it("sends progressive Telegram activity pings without early review buttons", () => {
+    const gate = read("app/salavey13/Salavey13QualificationGate.tsx");
+    const activity = read("app/api/salavey13/activity/route.ts");
+    expect(gate).toContain('notifyActivity("visit")');
+    expect(gate).toContain('notifyGateOnce("gate_1_passed")');
+    expect(gate).toContain('notifyGateOnce("gate_2_passed")');
+    expect(gate).toContain('notifyGateOnce("gate_3_role_passed")');
+    expect(gate).toContain('notifyGateOnce("gate_4_readiness_passed")');
+    expect(gate).toContain('notifyGateOnce("gate_5_budget_passed")');
+    expect(activity).toContain('visit: {');
+    expect(activity).toContain('gate_1_passed: {');
+    expect(activity).toContain('gate_2_passed: {');
+    expect(activity).toContain('gate_3_role_passed: {');
+    expect(activity).toContain('gate_4_readiness_passed: {');
+    expect(activity).toContain('gate_5_budget_passed: {');
+    expect(activity).toContain('computeTelegramWebAppHash(initData, botToken)');
+    expect(activity).toContain('from("salavey13_activity_events")');
+    expect(activity).not.toContain("inline_keyboard");
   });
 });

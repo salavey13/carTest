@@ -62,13 +62,14 @@ describe("task167 · canonical route /salavey13 (boss: «real actual landing: /s
     expect(existsSync(join(ROOT, "public/salavey13.html"))).toBe(false);
   });
 
-  it("feedback modal stays wired (boss: «feedback cta form is already wired … keep it») — attribution now /salavey13", () => {
+  it("Telegram qualification gate replaces the legacy phone-first feedback modal", () => {
     const sly = read(SLY);
-    expect(sly).toContain("landingPath=\"/salavey13\"");
-    expect(sly).toContain("formSource=\"sly13-feedback-modal\"");
-    // the static clipboard-to-telegram form was NOT ported
+    expect(sly).toContain('import Salavey13QualificationGate from "./Salavey13QualificationGate"');
+    expect(sly).toContain("<Salavey13QualificationGate palette={p} />");
+    expect(read("app/salavey13/Salavey13QualificationGate.tsx")).toContain("YOU MADE IT TO THE REVIEW");
+    expect(sly).not.toContain("import FeedbackModal");
+    expect(sly).not.toContain("<FeedbackModal");
     expect(sly).not.toContain("navigator.clipboard.writeText");
-    expect(sly).not.toContain("data-form");
   });
 });
 

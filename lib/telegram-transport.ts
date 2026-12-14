@@ -43,7 +43,7 @@ const FORWARD_TIMEOUT_MS = Number(process.env.FORWARD_TELEGRAM_TIMEOUT_MS || 200
 // the budget matches the forward path by default.
 const DIRECT_TIMEOUT_MS = Number(process.env.TELEGRAM_DIRECT_TIMEOUT_MS || 20000);
 
-export type TelegramDeliveryMethod = "sendMessage" | "sendPhoto" | "sendDocument" | "sendMediaGroup";
+export type TelegramDeliveryMethod = "sendMessage" | "sendPhoto" | "sendDocument" | "sendMediaGroup" | "answerCallbackQuery";
 
 export interface TelegramTransportResult {
   ok: boolean;
@@ -187,7 +187,7 @@ async function callDirect(
       response = await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/${method}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ chat_id: chatId, ...payload }),
+        body: JSON.stringify(method === "answerCallbackQuery" ? payload : { chat_id: chatId, ...payload }),
         signal: AbortSignal.timeout(DIRECT_TIMEOUT_MS),
       });
     }

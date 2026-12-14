@@ -79,7 +79,7 @@ const ALLOWED_ORIGINS = process.env.ALLOWED_FORWARD_ORIGINS?.split(",") || [
 
 interface ForwardRequest {
   chat_id: string | number;
-  method: "sendMessage" | "sendPhoto" | "sendDocument" | "sendMediaGroup";
+  method: "sendMessage" | "sendPhoto" | "sendDocument" | "sendMediaGroup" | "answerCallbackQuery";
   payload: Record<string, any>;
   files?: Record<string, { data: string; filename: string; contentType?: string } | string>;
 }
@@ -90,7 +90,7 @@ interface ForwardRequest {
 // bot token for ARBITRARY Bot API methods: getUpdates (data exfiltration),
 // setWebhook / logOut / close (bot hijack), deleteMessage, etc. Only the four
 // documented delivery methods are legitimate here.
-const ALLOWED_METHODS = new Set<string>(["sendMessage", "sendPhoto", "sendDocument", "sendMediaGroup"]);
+const ALLOWED_METHODS = new Set<string>(["sendMessage", "sendPhoto", "sendDocument", "sendMediaGroup", "answerCallbackQuery"]);
 /** Server-side deadline for the Telegram call itself (sendPhoto by URL may
  *  need a long Telegram-side download — 30s is generous but bounded). */
 const TELEGRAM_CALL_TIMEOUT_MS = Number(process.env.FORWARD_TELEGRAM_CALL_TIMEOUT_MS || 30_000);
@@ -155,10 +155,11 @@ async function forwardToTelegram(method: string, chatId: string | number, payloa
     return response.json();
   } else {
     // Simple JSON request
-    const body = {
-      chat_id: chatId,
-      ...payload,
-    };
+    // answerCallbackQuery is keyed by callback_query_id; Telegram does not
+    // accept (or need) a chat_id for this Bot API method.
+    const body = method === "answerCallbackQuery"
+      ? payload
+      : { chat_id: chatId, ...payload };
 
     const response = await fetch(url, {
       method: "POST",
