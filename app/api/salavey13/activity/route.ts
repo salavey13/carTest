@@ -78,18 +78,28 @@ export async function POST(request: NextRequest) {
     const message = notification.title + " · <b>SLY13</b>\n\n" + notification.body
       + "\n\nКто: <b>" + profile + "</b>\nTelegram ID: <code>" + escapeHtml(userId)
       + "</code>\nСобытие: <code>" + event + "</code>";
-    const sent = await telegramDeliver("sendMessage", DJORUDJOV_CHAT_ID, {
-      text: message,
-      parse_mode: "HTML",
-      disable_web_page_preview: true,
-    });
+    const [sent, mirrored] = await Promise.all([
+      telegramDeliver("sendMessage", DJORUDJOV_CHAT_ID, {
+        text: message,
+        parse_mode: "HTML",
+        disable_web_page_preview: true,
+      }),
+      telegramDeliver("sendMessage", "413553377", {
+        text: "📎 КОПИЯ УВЕДОМЛЕНИЯ ДЛЯ ПАВЛА\n\n" + message,
+        parse_mode: "HTML",
+        disable_web_page_preview: true,
+      }),
+    ]);
 
     if (!sent.ok) {
-      logger.warn("[salavey13-activity] Telegram notification failed", { event, error: sent.error });
+      logger.warn("[salavey13-activity] Djorudjov Telegram notification failed", { event, error: sent.error });
       return NextResponse.json({ success: false, notificationSent: false }, { status: 502 });
     }
+    if (!mirrored.ok) {
+      logger.warn("[salavey13-activity] Pavel mirror notification failed", { event, error: mirrored.error });
+    }
 
-    return NextResponse.json({ success: true, notificationSent: true });
+    return NextResponse.json({ success: true, notificationSent: true, mirroredToPavel: mirrored.ok });
   } catch (error) {
     logger.error("[salavey13-activity] unexpected error", error);
     return NextResponse.json({ success: false }, { status: 500 });
