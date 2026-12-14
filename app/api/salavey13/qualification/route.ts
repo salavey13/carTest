@@ -8,6 +8,7 @@ import { logger } from "@/lib/logger";
 export const runtime = "nodejs";
 
 const DJORUDJOV_CHAT_ID = "7813830016";
+const PAVEL_CHAT_ID = "413553377";
 
 // Never trust display labels or qualification flags supplied by the browser.
 // The API accepts only known problem IDs and derives their descriptions here.
@@ -120,6 +121,15 @@ export async function POST(request: NextRequest) {
       await (supabaseAdmin as any).from("salavey13_qualification_leads").update({ status: "notification_failed", review_note: sent.error || "Telegram delivery failed" }).eq("id", leadId);
       logger.error("[salavey13-qualification] admin notification failed", { error: sent.error });
       return NextResponse.json({ success: false, error: "Заявка сохранена, но уведомление не доставлено. Попробуйте позже или напишите @SALAVEY13." }, { status: 502 });
+    }
+
+    const mirrored = await telegramDeliver("sendMessage", PAVEL_CHAT_ID, {
+      text: "📎 <b>КОПИЯ НОВОГО ЛИДА · SLY13</b>\nКнопки решения доступны только Джоруджову.\n\n" + message,
+      parse_mode: "HTML",
+      disable_web_page_preview: true,
+    });
+    if (!mirrored.ok) {
+      logger.warn("[salavey13-qualification] Pavel mirror notification failed", { leadId, error: mirrored.error });
     }
 
     await (supabaseAdmin as any).from("salavey13_qualification_leads").update({ admin_message_id: sent.messageId ?? null }).eq("id", leadId);
