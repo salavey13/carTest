@@ -125,7 +125,11 @@ export async function handleCommand(update: any) {
             await telegramDeliver("answerCallbackQuery", "0", { callback_query_id: callback.id, text: approved ? "Решение принято. Передаю контекст…" : "Лид отклонён." });
             if (approved) {
                 const problems = Array.isArray(lead.problems) ? lead.problems.map((item: any, index: number) => String(index + 1) + ". " + (item.title || item.id)).join("\n") : "Не указаны";
-                const summary = ["🔥 SLY13 · ЛИД ПРОШЁЛ ПЕРВИЧНЫЙ ФИЛЬТР", "Решение Джоруджова: CONTINUE", "Имя: " + lead.display_name, "Telegram: " + (lead.telegram_username ? "@" + lead.telegram_username : "ID " + lead.telegram_user_id), "Проблемы:\n" + problems, "Роль: " + sly13QualificationLabel("role", lead.role) + " · готовность: " + sly13QualificationLabel("readiness", lead.readiness) + " · бюджет: " + sly13QualificationLabel("budget", lead.budget), lead.details ? "Контекст: " + lead.details : "", "Lead ID: " + lead.id].filter(Boolean).join("\n");
+                const budgetTierLabels: Record<string, string> = { under_100k: "До 100 000 ₽", "100_300k": "100 000–300 000 ₽", "300k_plus": "От 300 000 ₽", custom: "Точная сумма" };
+                const budgetSummary = lead.budget_amount_rub != null
+                    ? new Intl.NumberFormat("ru-RU").format(Number(lead.budget_amount_rub)) + " ₽ (точная сумма)"
+                    : lead.budget_tier ? (budgetTierLabels[lead.budget_tier] || lead.budget_tier) : sly13QualificationLabel("budget", lead.budget);
+                const summary = ["🔥 SLY13 · ЛИД ПРОШЁЛ ПЕРВИЧНЫЙ ФИЛЬТР", "Решение Джоруджова: CONTINUE", "Имя: " + lead.display_name, "Telegram: " + (lead.telegram_username ? "@" + lead.telegram_username : "ID " + lead.telegram_user_id), "Проблемы:\n" + problems, "Роль: " + sly13QualificationLabel("role", lead.role) + " · готовность: " + sly13QualificationLabel("readiness", lead.readiness) + " · бюджет: " + budgetSummary, lead.details ? "Контекст: " + lead.details : "", "Lead ID: " + lead.id].filter(Boolean).join("\n");
                 const forwarded = await telegramDeliver("sendMessage", "413553377", { text: summary, disable_web_page_preview: true });
                 if (!forwarded.ok) {
                     const { error: recoveryError } = await (supabaseAdmin as any).from("salavey13_qualification_leads")
