@@ -49,6 +49,21 @@ import { telegramDeliver } from "@/lib/telegram-transport";
 // NOTE: this matches the DOC/TESTDRIVE/EKIP command-level expiry of 30 min,
 // but is shorter because pending_* states are SO transient. If the user
 // takes >5 min to pick a crew, they should re-type the command.
+const SLY13_QUALIFICATION_LABELS = {
+  role: { owner: "Владелец бизнеса", decision: "Принимаю решение", influence: "Влияю на решение" },
+  readiness: { ready: "Готов обсуждать запуск" },
+  budget: { budget: "Бюджет предусмотрен", discuss: "Готов обсуждать финансирование" },
+} as const;
+
+function sly13QualificationLabel(
+  group: keyof typeof SLY13_QUALIFICATION_LABELS,
+  value: string | null | undefined,
+): string {
+  if (!value) return "Не указано";
+  const labels = SLY13_QUALIFICATION_LABELS[group] as Record<string, string>;
+  return labels[value] || value;
+}
+
 const PENDING_STATE_EXPIRY_MS = 5 * 60 * 1000;
 
 function pendingExpiryIso(): string {
@@ -110,7 +125,7 @@ export async function handleCommand(update: any) {
             await telegramDeliver("answerCallbackQuery", "0", { callback_query_id: callback.id, text: approved ? "Решение принято. Передаю контекст…" : "Лид отклонён." });
             if (approved) {
                 const problems = Array.isArray(lead.problems) ? lead.problems.map((item: any, index: number) => String(index + 1) + ". " + (item.title || item.id)).join("\n") : "Не указаны";
-                const summary = ["🔥 SLY13 · ЛИД ПРОШЁЛ ПЕРВИЧНЫЙ ФИЛЬТР", "Решение Джоруджова: CONTINUE", "Имя: " + lead.display_name, "Telegram: " + (lead.telegram_username ? "@" + lead.telegram_username : "ID " + lead.telegram_user_id), "Проблемы:\n" + problems, "Роль: " + lead.role + " · готовность: " + lead.readiness + " · бюджет: " + lead.budget, lead.details ? "Контекст: " + lead.details : "", "Lead ID: " + lead.id].filter(Boolean).join("\n");
+                const summary = ["🔥 SLY13 · ЛИД ПРОШЁЛ ПЕРВИЧНЫЙ ФИЛЬТР", "Решение Джоруджова: CONTINUE", "Имя: " + lead.display_name, "Telegram: " + (lead.telegram_username ? "@" + lead.telegram_username : "ID " + lead.telegram_user_id), "Проблемы:\n" + problems, "Роль: " + sly13QualificationLabel("role", lead.role) + " · готовность: " + sly13QualificationLabel("readiness", lead.readiness) + " · бюджет: " + sly13QualificationLabel("budget", lead.budget), lead.details ? "Контекст: " + lead.details : "", "Lead ID: " + lead.id].filter(Boolean).join("\n");
                 const forwarded = await telegramDeliver("sendMessage", "413553377", { text: summary, disable_web_page_preview: true });
                 if (!forwarded.ok) {
                     const { error: recoveryError } = await (supabaseAdmin as any).from("salavey13_qualification_leads")
