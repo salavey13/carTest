@@ -59,6 +59,10 @@ export default function Salavey13QualificationGate({ palette: p }: Props) {
   const [role, setRole] = useState("");
   const [readiness, setReadiness] = useState("");
   const [budget, setBudget] = useState("");
+  const [budgetTier, setBudgetTier] = useState("");
+  const [customBudget, setCustomBudget] = useState("");
+  const parsedCustomBudget = customBudget.trim() ? Number(customBudget) : null;
+  const hasBudgetAmount = parsedCustomBudget !== null && Number.isSafeInteger(parsedCustomBudget) && parsedCustomBudget >= 1000 && parsedCustomBudget <= 100000000;
   const [details, setDetails] = useState("");
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
@@ -84,6 +88,8 @@ export default function Salavey13QualificationGate({ palette: p }: Props) {
           role,
           readiness,
           budget,
+          budgetTier: customBudget.trim() ? "custom" : budgetTier,
+          budgetAmountRub: hasBudgetAmount ? parsedCustomBudget : null,
           details: details.trim(),
           landingPath: "/salavey13",
         }),
@@ -177,17 +183,36 @@ export default function Salavey13QualificationGate({ palette: p }: Props) {
                   <fieldset><legend className="mb-3 text-sm font-bold">Готовы что-то менять?</legend><div className="grid gap-2 sm:grid-cols-2">
                     {[["ready","Да, хочу запустить решение"],["research","Изучаю варианты, без дедлайна"]].map(([v,l]) => <button key={v} onClick={() => { setReadiness(v); if (v === "ready") notifyGateOnce("gate_4_readiness_passed"); }} className="rounded-xl border px-3 py-3 text-sm" style={{ borderColor: readiness === v ? p.accentMain : p.borderSoft, background: readiness === v ? `${p.accentMain}18` : "transparent" }}>{l}</button>)}
                   </div></fieldset>
-                  <fieldset><legend className="mb-3 text-sm font-bold">Финансирование проекта?</legend><div className="grid gap-2 sm:grid-cols-3">
-                    {[["budget","Бюджет предусмотрен"],["discuss","Готов обсуждать бюджет"],["none","Пока ищу бесплатно"]].map(([v,l]) => <button key={v} onClick={() => { setBudget(v); if (v === "budget" || v === "discuss") notifyGateOnce("gate_5_budget_passed"); }} className="rounded-xl border px-3 py-3 text-sm" style={{ borderColor: budget === v ? p.accentMain : p.borderSoft, background: budget === v ? `${p.accentMain}18` : "transparent" }}>{l}</button>)}
-                  </div></fieldset>
+                  <fieldset>
+                    <legend className="mb-3 text-sm font-bold">Финансирование проекта?</legend>
+                    <div className="grid gap-2 sm:grid-cols-3">
+                      {[["budget","Бюджет предусмотрен"],["discuss","Обсудим после оценки"],["none","Пока ищу бесплатно"]].map(([v,l]) => <button key={v} type="button" onClick={() => { setBudget(v); if (v !== "budget") { setBudgetTier(""); setCustomBudget(""); } if (v === "budget" || v === "discuss") notifyGateOnce("gate_5_budget_passed"); }} className="rounded-xl border px-3 py-3 text-sm font-semibold transition-all duration-200 hover:-translate-y-0.5" style={{ borderColor: budget === v ? p.accentMain : p.borderSoft, background: budget === v ? `${p.accentMain}18` : "transparent", boxShadow: budget === v ? `0 0 24px ${p.accentMain}18` : "none" }}>{l}</button>)}
+                    </div>
+                    <AnimatePresence initial={false}>
+                      {budget === "budget" && <motion.div initial={{ opacity: 0, height: 0, y: -8 }} animate={{ opacity: 1, height: "auto", y: 0 }} exit={{ opacity: 0, height: 0, y: -8 }} transition={{ duration: .24, ease: "easeOut" }} className="overflow-hidden">
+                        <div className="mt-4 rounded-2xl border p-4 sm:p-5" style={{ borderColor: `${p.accentMain}66`, background: `${p.accentMain}08` }}>
+                          <p className="text-sm font-bold">На какой бюджет ориентируемся?</p>
+                          <p className="mt-1 text-xs" style={{ color: p.textSecondary }}>Выбери диапазон или укажи свою сумму — это поможет сразу говорить предметно.</p>
+                          <div className="mt-4 grid gap-2 sm:grid-cols-3">
+                            {[{ value: "under_100k", label: "До 100 000 ₽" }, { value: "100_300k", label: "100–300 тыс. ₽" }, { value: "300k_plus", label: "От 300 000 ₽" }].map((tier) => <button key={tier.value} type="button" onClick={() => { setBudgetTier(tier.value); setCustomBudget(""); }} className="rounded-xl border px-3 py-3 text-sm font-bold transition-all duration-200 hover:-translate-y-0.5" style={{ borderColor: budgetTier === tier.value && !customBudget ? p.accentMain : p.borderSoft, background: budgetTier === tier.value && !customBudget ? `${p.accentMain}20` : p.bgBase, color: p.textPrimary }}>{tier.label}{budgetTier === tier.value && !customBudget && <Check size={15} className="ml-2 inline" style={{ color: p.accentMain }} />}</button>)}
+                          </div>
+                          <label className="mt-4 block text-xs font-semibold" style={{ color: p.textSecondary }}>Или точная сумма, ₽
+                            <input inputMode="numeric" type="text" value={customBudget} onChange={(e) => { const value = e.target.value.replace(/[^\d]/g, "").slice(0, 9); setCustomBudget(value); if (value) setBudgetTier("custom"); else if (budgetTier === "custom") setBudgetTier(""); }} placeholder="Например, 250000" className="mt-2 w-full rounded-xl border px-4 py-3 text-base font-bold outline-none transition focus:ring-2" style={{ borderColor: customBudget ? p.accentMain : p.borderSoft, background: p.bgBase, color: p.textPrimary }} />
+                          </label>
+                          {customBudget.trim() && !hasBudgetAmount && <p className="mt-2 text-xs text-red-400">Укажи сумму от 1 000 до 100 000 000 ₽.</p>}
+                          {hasBudgetAmount && <p className="mt-2 text-xs font-semibold" style={{ color: p.accentMain }}>Точная сумма: {new Intl.NumberFormat("ru-RU").format(parsedCustomBudget!)} ₽</p>}
+                        </div>
+                      </motion.div>}
+                    </AnimatePresence>
+                  </fieldset>
                   <label className="block text-sm font-bold">Одна фраза о ситуации (необязательно)<textarea value={details} onChange={(e) => setDetails(e.target.value)} rows={3} maxLength={600} placeholder="Например: 4 менеджера ведут заявки в личных WhatsApp, теряем повторные продажи…" className="mt-2 w-full rounded-xl border bg-black/20 p-3 text-sm outline-none" style={{ borderColor: p.borderSoft, color: p.textPrimary }} /></label>
                 </div>
                 {error && <p role="alert" className="mt-4 text-sm text-red-400">{error}</p>}
                 <div className="mt-7 flex flex-wrap items-center justify-between gap-3">
                   <button onClick={() => setStage(1)} className="inline-flex items-center gap-2 text-sm" style={{ color: p.textSecondary }}><ArrowLeft size={16} /> Назад</button>
-                  <button disabled={sending || !role || readiness !== "ready" || !["budget", "discuss"].includes(budget)} onClick={submit} className="inline-flex items-center gap-2 rounded-full px-7 py-3 text-sm font-black disabled:cursor-not-allowed disabled:opacity-35" style={buttonStyle}>{sending ? "Отправляем…" : "Отправить на проверку"} <ArrowRight size={17} /></button>
+                  <button disabled={sending || !role || readiness !== "ready" || !(budget === "discuss" || (budget === "budget" && (Boolean(budgetTier) || hasBudgetAmount) && (!customBudget.trim() || hasBudgetAmount)))} onClick={submit} className="inline-flex items-center gap-2 rounded-full px-7 py-3 text-sm font-black disabled:cursor-not-allowed disabled:opacity-35" style={buttonStyle}>{sending ? "Отправляем…" : "Отправить на проверку"} <ArrowRight size={17} /></button>
                 </div>
-                {(!role || readiness !== "ready" || !["budget", "discuss"].includes(budget)) && <p className="mt-3 text-xs" style={{ color: p.textSecondary }}>Для отправки выбери свою роль, подтверди готовность обсуждать запуск и наличие бюджета или готовность его обсудить.</p>}
+                {(!role || readiness !== "ready" || !(budget === "discuss" || (budget === "budget" && (Boolean(budgetTier) || hasBudgetAmount) && (!customBudget.trim() || hasBudgetAmount)))) && <p className="mt-3 text-xs" style={{ color: p.textSecondary }}>Для отправки выбери роль, подтверди готовность к запуску и укажи бюджет или готовность обсудить его после оценки.</p>}
               </>}
             </motion.section>
           </AnimatePresence>
