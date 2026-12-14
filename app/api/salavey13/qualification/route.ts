@@ -65,9 +65,17 @@ export async function POST(request: NextRequest) {
     const role = ["owner", "decision", "influence"].includes(body.role) ? body.role : null;
     const readiness = body.readiness;
     const budget = body.budget;
+    const requestedBudgetTier = typeof body.budgetTier === "string" ? body.budgetTier : null;
+    const rawBudgetAmount = body.budgetAmountRub;
+    const budgetAmountRub = rawBudgetAmount === null || rawBudgetAmount === undefined || rawBudgetAmount === "" ? null : Number(rawBudgetAmount);
+    const allowedBudgetTiers = ["under_100k", "100_300k", "300k_plus", "custom"];
+    const budgetTier = budgetAmountRub !== null ? "custom" : requestedBudgetTier;
     if (!role) return NextResponse.json({ success: false, error: "Укажите свою роль в принятии решения." }, { status: 400 });
     if (readiness !== "ready") return NextResponse.json({ success: false, error: "Заявка доступна, когда вы готовы обсуждать запуск решения." }, { status: 403 });
     if (!["budget", "discuss"].includes(budget)) return NextResponse.json({ success: false, error: "Для заявки нужен предусмотренный бюджет или готовность его обсудить." }, { status: 403 });
+    if (budgetAmountRub !== null && (!Number.isSafeInteger(budgetAmountRub) || budgetAmountRub < 1000 || budgetAmountRub > 100000000)) return NextResponse.json({ success: false, error: "Укажите бюджет от 1 000 до 100 000 000 ₽." }, { status: 400 });
+    if (budget === "budget" && (!budgetTier || !allowedBudgetTiers.includes(budgetTier) || (budgetTier === "custom" && budgetAmountRub === null))) return NextResponse.json({ success: false, error: "Выберите диапазон бюджета или укажите точную сумму." }, { status: 400 });
+    if (budget === "discuss" && (budgetTier || budgetAmountRub !== null)) return NextResponse.json({ success: false, error: "Для варианта обсуждения не передавайте сумму." }, { status: 400 });
     const details = String(body.details || "").slice(0, 600);
     const leadId = randomBytes(6).toString("hex");
     const username = typeof user.username === "string" ? user.username : null;
@@ -84,6 +92,8 @@ export async function POST(request: NextRequest) {
       role,
       readiness,
       budget,
+      budget_tier: budgetTier,
+      budget_amount_rub: budgetAmountRub,
       details,
       status: "pending_review",
       landing_path: "/salavey13",
@@ -95,6 +105,8 @@ export async function POST(request: NextRequest) {
 
     const problemLines = problems.map((item: any, index: number) => `${index + 1}. <b>${esc(item.title)}</b>\n   ${esc(item.detail)}`).join("\n");
     const usernameLine = username ? `@${esc(username)}` : "username не указан";
+    const budgetTierLabels: Record<string, string> = { under_100k: "До 100 000 ₽", "100_300k": "100 000–300 000 ₽", "300k_plus": "От 300 000 ₽", custom: "Точная сумма" };
+    const budgetDescription = budget === "discuss" ? "Готов обсудить бюджет после оценки" : budgetAmountRub !== null ? `${new Intl.NumberFormat("ru-RU").format(budgetAmountRub)} ₽ (точная сумма)` : (budgetTier ? budgetTierLabels[budgetTier] : "Не указан");
     const message = [
       "🔥 <b>НОВЫЙ КВАЛИФИЦИРОВАННЫЙ ЛИД · SLY13</b>",
       `<b>${esc(fullName)}</b> · ${usernameLine}`,
@@ -105,7 +117,7 @@ export async function POST(request: NextRequest) {
       "",
       `Роль: <b>${esc(QUALIFICATION_LABELS.role[role as keyof typeof QUALIFICATION_LABELS.role])}</b>`,
       `Готовность: <b>${esc(QUALIFICATION_LABELS.readiness[readiness as keyof typeof QUALIFICATION_LABELS.readiness])}</b>`,
-      `Бюджет: <b>${esc(QUALIFICATION_LABELS.budget[budget as keyof typeof QUALIFICATION_LABELS.budget])}</b>`,
+      `Бюджет: <b>${esc(budgetDescription)}</b>`,
       details ? `\n<b>Контекст:</b>\n${esc(details)}` : "",
       "",
       `Lead ID: <code>${leadId}</code>`,
