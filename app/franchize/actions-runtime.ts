@@ -1428,7 +1428,10 @@ export async function markCrewBikesAvailable(slug: string) {
     .from("cars")
     .select("id, availability_rules")
     .eq("crew_id", crew.id)
-    .in("type", ["bike", "ebike"]);
+    // task246 (2026-12-16): + "snowmobile", "quadro" — the IRBIS winter
+    // machines in vip-bike are sale rows of those types and must flip to
+    // available together with the rest of the ridden fleet.
+    .in("type", ["bike", "ebike", "snowmobile", "quadro"]);
 
   if (carsError) {
     return { success: false, error: carsError.message };

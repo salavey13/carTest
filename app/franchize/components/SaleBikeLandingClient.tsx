@@ -222,22 +222,46 @@ export function SaleBikeLandingClient({
     }
   }, [colorOptions, selectedColorId]);
 
+  // task246 (2026-12-16): the spec cards were electro-only (power_kw /
+  // battery / range / charge) — ICE machines (bmw-f800r, IRBIS snowmobiles,
+  // ATVs, motos) rendered four «—» dashes. Split by propulsion: electric
+  // keeps kW / battery / range / charging, gas reads the gold-standard sale
+  // schema (power_hp л.с. + engine_cc см³) instead.
+  const isElectricPropulsion = propulsionSegment === "electric";
   const cards = [
     { label: "Тип", value: item.category, icon: Tag },
-    {
-      label: "Мощность",
-      value: String(specs.power_kw || specs.motor_peak_kw || "—"),
-      icon: Zap,
-    },
-    { label: "Батарея", value: String(specs.battery || "—"), icon: Battery },
-    { label: "Запас хода", value: `${specs.range_km || "—"} км`, icon: Gauge },
+    isElectricPropulsion
+      ? {
+          label: "Мощность",
+          value: `${specs.power_kw || specs.motor_peak_kw || "—"} кВт`,
+          icon: Zap,
+        }
+      : {
+          label: "Мощность",
+          value: `${specs.power_hp || specs.horsepower || "—"} л.с.`,
+          icon: Zap,
+        },
+    ...(isElectricPropulsion
+      ? [
+          { label: "Батарея", value: String(specs.battery || "—"), icon: Battery },
+          { label: "Запас хода", value: `${specs.range_km || "—"} км`, icon: Gauge },
+        ]
+      : [
+          {
+            label: "Объём",
+            value: `${specs.engine_cc || specs.bike_engine_cc || specs.displacement_cc || "—"} см³`,
+            icon: Zap,
+          },
+        ]),
     {
       label: "Макс. скорость",
       value: `${specs.top_speed_kmh || "—"} км/ч`,
       icon: Gauge,
     },
     { label: "Вес", value: `${specs.weight_kg || "—"} кг`, icon: Weight },
-    { label: "Зарядка", value: `${specs.charge_time_h || "—"} ч`, icon: Timer },
+    ...(isElectricPropulsion
+      ? [{ label: "Зарядка", value: `${specs.charge_time_h || "—"} ч`, icon: Timer }]
+      : []),
     { label: "Привод", value: String(specs.drive || "—"), icon: ShoppingBag },
   ];
 
