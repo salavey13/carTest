@@ -14,8 +14,9 @@
 //   reaction received          ×1   — the crew appreciated it
 //
 // PRIVACY / MONEY RULE (mirrors rider-profile & bike-wall):
-//   · rides counted ONLY for real bikes (cars.type === 'bike') with an
-//     earning status (RIDE_EARNING_STATUSES — cancelled/expired never score);
+//   · rides counted ONLY for ridden fleet types (cars.type in RIDDEN_FLEET_TYPES
+//     — bike/snowmobile/quadro, task242) with an earning status
+//     (RIDE_EARNING_STATUSES — cancelled/expired never score);
 //   · NO ₽ anywhere: total_cost is never selected by the callers, and this
 //     lib never reads it;
 //   · inputs are PRE-SCOPED by the caller (crew + rolling week) — the lib
@@ -25,10 +26,13 @@
 //   score desc → rides desc → reactionsReceived desc → userId asc.
 // ─────────────────────────────────────────────────────────────────────────────
 
+// task242: shared ridden-fleet rule (bike/snowmobile/quadro) from community-wall.
+import { RIDDEN_FLEET_TYPES } from "@/app/franchize/lib/community-wall";
+
 export interface CrewStandingsRideRow {
   user_id: string | null;
   status: string | null;
-  /** cars.type via the vehicle embed — only 'bike' scores. */
+  /** cars.type via the vehicle embed — ridden fleet types score (bike/snowmobile/quadro, task242). */
   vehicleType?: string | null;
 }
 
@@ -110,10 +114,11 @@ export function computeCrewStandings(
 
   for (const r of rides) {
     // Parity with computeRiderStats: cancelled/expired never score, and only
-    // real bikes count (equipment/service items would inflate the score).
+    // ridden fleet types count (equipment/service items would inflate the
+    // score). task242: snowmobiles + quads ride, so they score.
     if (!r.user_id) continue;
     if (!RIDE_SCORING_STATUSES.has(r.status ?? "")) continue;
-    if (r.vehicleType !== "bike") continue;
+    if (!RIDDEN_FLEET_TYPES.has(r.vehicleType ?? "")) continue;
     touch(r.user_id).rides += 1;
   }
 

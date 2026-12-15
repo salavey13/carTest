@@ -17,9 +17,16 @@ import { normalizeBotUsername } from "@/app/franchize/lib/crew-bot";
 export interface StatsBikeInfo {
   id: string;
   title: string;
-  /** cars.type — only 'bike' counts toward ride stats (equipment/service don't). */
+  /** cars.type — ridden fleet types score (bike/snowmobile/quadro); equipment/service don't. */
   type: string;
 }
+
+/**
+ * task242 (2026-12-15): IRBIS winter machines count as rides too — a day on a
+ * snowmobile or a quad is a ride exactly like one on a bike. Equipment /
+ * service / gear rows still never score (they aren't ridden).
+ */
+export const RIDDEN_FLEET_TYPES: ReadonlySet<string> = new Set(["bike", "snowmobile", "quadro"]);
 
 /** Minimal rental row needed for stats (from rentals). */
 export interface StatsRentalRow {
@@ -35,8 +42,8 @@ export interface StatsRentalRow {
 /**
  * Immutable snapshot stored in crew_posts.stats for kind='stats' posts.
  * Money rule mirrors lib/bike-wall.ts: cancelled rentals are excluded and
- * count ₽0. Only cars.type='bike' counts — helmet/gear/service rows would
- * inflate the ride counters.
+ * count ₽0. Only ridden fleet types count (RIDDEN_FLEET_TYPES) — helmet/gear/
+ * service rows would inflate the ride counters.
  */
 export interface RentalStatsSnapshot {
   ridesCount: number;
@@ -91,9 +98,9 @@ export function computeRiderStats(
     if (!row.vehicle_id) continue;
     // Money rule (bike-wall parity): cancelled/expired-limbo → ₽0, not a ride.
     if (!RIDE_EARNING_STATUSES.has(row.status ?? "")) continue;
-    // Only real bikes count: the-meta-helmet / service items / parts would lie.
+    // Only ridden fleet types count: the-meta-helmet / service items / parts would lie.
     const bike = bikesById.get(row.vehicle_id);
-    if (!bike || bike.type !== "bike") continue;
+    if (!bike || !RIDDEN_FLEET_TYPES.has(bike.type)) continue;
 
     ridesCount += 1;
     totalSpent += toNum(row.total_cost);

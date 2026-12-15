@@ -65,6 +65,11 @@ const SIGN_CHUNK = 50;
 /** Wall feed cap: a bike with a longer history keeps the newest 80 events. */
 const WALL_EVENTS_CAP = 80;
 
+// task242 (2026-12-15): IRBIS winter machines joined the fleet — snowmobiles
+// (type='snowmobile') and quads (type='quadro') ride the same walls as bikes.
+// Equipment / service / wb_item price-list rows still never appear here.
+const FLEET_WALL_TYPES = ["bike", "snowmobile", "quadro"];
+
 // ── shared access gate ───────────────────────────────────────────────────────
 
 interface GateResult {
@@ -369,13 +374,13 @@ export async function getBikesWallAction(params: {
     const { crewId, subrenterVehicleIds } = gate;
     const monthKey = normalizeMonthParam(params.month) ?? undefined;
 
-    // BIKE rows only — equipment / service price-list / wb_item entries are
-    // not part of the fleet wall.
+    // FLEET rows only — equipment / service price-list / wb_item entries are
+    // not part of the fleet wall. task242: + snowmobile, quadro.
     let bikeQuery = supabaseAdmin
       .from("cars")
       .select("id, make, model, image_url, daily_price, specs")
       .eq("crew_id", crewId)
-      .eq("type", "bike")
+      .in("type", FLEET_WALL_TYPES)
       .neq("is_test_result", true)
       .order("daily_price", { ascending: false });
     if (subrenterVehicleIds.length > 0) {
@@ -507,7 +512,7 @@ export async function getBikeStoryAction(params: {
       .select("id, make, model, image_url, daily_price, specs")
       .eq("id", params.bikeId.trim())
       .eq("crew_id", crewId)
-      .eq("type", "bike")
+      .in("type", FLEET_WALL_TYPES)
       .maybeSingle();
     if (!car) return { success: false, error: "Мото не найдено в этом экипаже." };
     if (subrenterVehicleIds.length > 0 && !subrenterVehicleIds.includes(String(car.id))) {
@@ -892,7 +897,7 @@ export async function getBikeRentalsReportAction(params: {
       .select("id, make, model, specs")
       .eq("id", bikeId)
       .eq("crew_id", crewId)
-      .eq("type", "bike")
+      .in("type", FLEET_WALL_TYPES)
       .maybeSingle();
     if (!car) return { success: false, error: "Мото не найдено в этом экипаже." };
     if (subrenterVehicleIds.length > 0 && !subrenterVehicleIds.includes(String(car.id))) {

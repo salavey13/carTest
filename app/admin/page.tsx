@@ -51,12 +51,20 @@ const buildSyntheticVin = (vehicle: Vehicle) => {
 // === QUICK STATS COMPONENT ===
 function AdminQuickStats({ vehicles, isAdmin }: { vehicles: Vehicle[]; isAdmin: boolean }) {
   const stats = useMemo(() => {
+    // task242 (2026-12-15): IRBIS-техника в каталоге — снегоходы и квадроциклы
+    // считаются техникой наравне с байками (отдельные плитки + общий парк).
     const bikes = vehicles.filter(v => v.type === 'bike').length;
+    const snowmobiles = vehicles.filter(v => v.type === 'snowmobile').length;
+    const quadros = vehicles.filter(v => v.type === 'quadro').length;
+    const fleet = bikes + snowmobiles + quadros;
     const cars = vehicles.filter(v => v.type === 'car').length;
     const withVin = vehicles.filter(v => v.specs?.vin).length;
-    
+
     return [
       { label: "Байки", value: bikes, icon: "::FaMotorcycle::", color: "text-brand-pink", bg: "bg-brand-pink/10" },
+      { label: "Снегоходы", value: snowmobiles, icon: "::FaSnowplow::", color: "text-sky-300", bg: "bg-sky-300/10" },
+      { label: "Квадро", value: quadros, icon: "::FaTruckMonster::", color: "text-amber-300", bg: "bg-amber-300/10" },
+      { label: "Техника всего", value: fleet, icon: "::FaMotorcycle::", color: "text-brand-lime", bg: "bg-brand-lime/10" },
       { label: "Авто", value: cars, icon: "::FaCar::", color: "text-brand-cyan", bg: "bg-brand-cyan/10" },
       { label: "С VIN", value: withVin, icon: "::FaFileSignature::", color: "text-brand-lime", bg: "bg-brand-lime/10" },
       { label: "Доступ", value: isAdmin ? "ADMIN" : "USER", icon: isAdmin ? "::FaShieldHalved::" : "::FaUser::", color: isAdmin ? "text-amber-400" : "text-zinc-400", bg: isAdmin ? "bg-amber-400/10" : "bg-zinc-400/10" },
@@ -104,7 +112,7 @@ function VehicleCard({ vehicle, onSelect, isSelected }: { vehicle: Vehicle; onSe
     >
       <div className="flex items-start justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0 flex-1">
-          <span className="text-lg shrink-0">{vehicle.type === 'bike' ? '🏍️' : '🚗'}</span>
+          <span className="text-lg shrink-0">{vehicle.type === 'bike' ? '🏍️' : vehicle.type === 'snowmobile' ? '🛷' : vehicle.type === 'quadro' ? '🚙' : '🚗'}</span>
           <div className="min-w-0">
             <div className="font-medium text-white truncate">{vehicle.make} {vehicle.model}</div>
             <div className="text-xs text-zinc-400 truncate">{vehicle.year || '—'} • {vehicle.color || '—'}</div>
@@ -263,7 +271,8 @@ function AdminPageContent() {
         throw new Error(error || "Не удалось получить список техники.");
       }
       
-      setUserVehicles((data || []).filter(v => v.type === 'bike' || v.type === 'car'));
+      // task242: + снегоходы и квадроциклы — вся техника экипажа редактируется здесь
+      setUserVehicles((data || []).filter(v => ['bike', 'snowmobile', 'quadro', 'car'].includes(v.type)));
       
       if(editId) {
         const vehicleToEdit = data?.find(v => v.id === editId);
