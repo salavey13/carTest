@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { ReadProgress } from "@/components/vpr/ReadProgress";
+import { VprPriorityBanner } from "@/components/vpr/VprPriorityBanner";
 import { VprCtaTest } from "@/components/vpr/VprCtaTest";
 import Link from "next/link";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -79,6 +80,7 @@ export default function Geometry8Cheatsheet() {
   return (
     <div className="min-h-screen bg-[#030303] text-zinc-300 font-sans p-4 md:p-8 selection:bg-brand-cyan/30 relative overflow-hidden">
       <ReadProgress />
+      <VprPriorityBanner slug="geometry" />
       {/* Background Decor */}
       <div
         className="absolute inset-0 pointer-events-none opacity-5"

@@ -12,6 +12,8 @@ import {
 import {
   VPR_ROADMAP_ORDER,
   VPR_PASS_RATIO,
+  VPR_UNLOCK_ALL_SEASON,
+  VPR_TRACK_PRIORITY_ORDER,
   type VprRoadmapProgress,
 } from "@/lib/vprRoadmap";
 import { useAppContext } from "@/contexts/AppContext";
@@ -124,7 +126,11 @@ export function useVprRoadmap() {
   );
 
   const isUnlocked = useCallback(
-    (slug: string) => progress.unlocked.includes(slug),
+    (slug: string) => {
+      // task245 «открытый сезон»: замки отключены — всё открыто сразу.
+      if (VPR_UNLOCK_ALL_SEASON) return true;
+      return progress.unlocked.includes(slug);
+    },
     [progress.unlocked]
   );
 
@@ -141,6 +147,9 @@ export function useVprRoadmap() {
  */
 export function useRoadmapDisplayOrder(): string[] {
   const { progress } = useVprRoadmap();
+  // task245 «открытый сезон»: порядок дорожки = приоритет по прогнозу отметок
+  // (почти двойки — первыми). Личный порядок супертеста подменяется до конца сезона.
+  if (VPR_UNLOCK_ALL_SEASON) return [...VPR_TRACK_PRIORITY_ORDER];
   if (progress.personalOrder && progress.personalOrder.length > 0) {
     // порядок мог устареть (появились новые слаги) — достраиваем хвостом
     const missing = VPR_ROADMAP_ORDER.filter((s) => !progress.personalOrder!.includes(s));

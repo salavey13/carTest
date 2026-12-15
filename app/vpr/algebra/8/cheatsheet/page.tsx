@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { ReadProgress } from "@/components/vpr/ReadProgress";
+import { VprPriorityBanner } from "@/components/vpr/VprPriorityBanner";
 import { AiHelpCopyButton } from "@/components/vpr/AiHelpCopyButton";
 import { VprCtaTest } from "@/components/vpr/VprCtaTest";
 import Link from "next/link";
@@ -89,6 +90,7 @@ export default function Algebra8FriendlyCheatsheet() {
   return (
     <div className="min-h-screen bg-[#030303] text-zinc-300 font-sans p-4 md:p-8 selection:bg-brand-cyan/30 relative overflow-hidden">
       <ReadProgress />
+      <VprPriorityBanner slug="algebra" />
       {/* Background Decor */}
       <div className="absolute inset-0 pointer-events-none opacity-5" 
            style={{ backgroundImage: 'radial-gradient(#ffffff 1px, transparent 1px)', backgroundSize: '30px 30px' }}>

@@ -18,7 +18,7 @@ import {
 import { VibeContentRenderer } from "@/components/VibeContentRenderer";
 import { useVprRoadmap, useRoadmapDisplayOrder } from "@/hooks/useVprRoadmap";
 import { SUPER_MODES } from "@/lib/vprSuperTest";
-import { VPR_ACHIEVEMENTS } from "@/lib/vprRoadmap";
+import { VPR_ACHIEVEMENTS, VPR_UNLOCK_ALL_SEASON, VPR_PROJECTED_MARKS, VPR_PRIORITY_TIERS, VPR_PRIORITY_ORDER, vprPriorityTierKey, vprFormatMark } from "@/lib/vprRoadmap";
 import { getVprSubjectSlug, getVprCheatsheetHref } from "@/lib/vprCheatsheet";
 import type { Database } from "@/types/database.types";
 
@@ -953,9 +953,12 @@ const ROADMAP_ORDER = ["algebra", "geometry", "probability", "russian", "worldhi
 function UnlockStrip({ roadmapTestIds }: { roadmapTestIds: Record<string, number> }) {
   const { progress } = useVprRoadmap();
   const displayOrder = useRoadmapDisplayOrder();
-  const unlockedSet = new Set(displayOrder.filter((s) => progress.unlocked.includes(s)));
+  // task245: в открытый сезон всё открыто — полоса показывает приоритет, не стадию замков.
+  const unlockedSet = new Set(
+    VPR_UNLOCK_ALL_SEASON ? displayOrder : displayOrder.filter((s) => progress.unlocked.includes(s)),
+  );
   const completedSet = new Set(displayOrder.filter((s) => progress.completed?.[s]));
-  const isPersonal = Boolean(progress.personalOrder?.length);
+  const isPersonal = !VPR_UNLOCK_ALL_SEASON && Boolean(progress.personalOrder?.length);
   const nextSlug = displayOrder.find((s) => unlockedSet.has(s) && !completedSet.has(s));
   const nextMeta = nextSlug ? ROADMAP_META[nextSlug] : null;
   const earned = progress.achievements || [];
@@ -1033,7 +1036,7 @@ function UnlockStrip({ roadmapTestIds }: { roadmapTestIds: Record<string, number
               ? "Проглоти шпаргалку → сразись с тестом (≥70%) → Геометрия разблокируется. Дальше — по цепочке до Истории России."
               : completedSet.size === displayOrder.length
                 ? "Все семь уровней сданы. Открылись шпаргалки и тесты сайд-сектора: химия, физика, биология, география, обществознание."
-                : `Открыто ${unlockedSet.size} из ${displayOrder.length} уровней · сдано ${completedSet.size}. Сдаёшь текущий — щёлкает следующий замок.`}
+                : `Открыто ${unlockedSet.size} из ${displayOrder.length} уровней · сдано ${completedSet.size}.${VPR_UNLOCK_ALL_SEASON ? " Открытый сезон: замков нет — начинай с «горящих» предметов выше по дорожке." : " Сдаёшь текущий — щёлкает следующий замок."}`}
           </p>
         </div>
 
@@ -1087,9 +1090,10 @@ function RoadmapDeck({ roadmapTestIds }: { roadmapTestIds: Record<string, number
   const { progress, isUnlocked, isCompleted } = useVprRoadmap();
   // task224: дорожка сдана целиком — ключ к сайд-сектору
   const fullyDone = ROADMAP_ORDER.every((s) => progress.completed?.[s]);
-  // task221: личный порядок от супертеста (слабейшие первыми), дефолт — канон
+  // task221: личный порядок от супертеста (слабейшие первыми), дефолт — канон.
+  // task245: в открытый сезон порядок — приоритет по прогнозу отметок.
   const displayOrder = useRoadmapDisplayOrder();
-  const isPersonal = Boolean(progress.personalOrder && progress.personalOrder.length > 0);
+  const isPersonal = !VPR_UNLOCK_ALL_SEASON && Boolean(progress.personalOrder && progress.personalOrder.length > 0);
   const unlockedCount = displayOrder.filter((s) => isUnlocked(s)).length;
   const completedCount = displayOrder.filter((s) => isCompleted(s)).length;
   const nextSlug = displayOrder.find((s) => !isCompleted(s));
@@ -1114,7 +1118,7 @@ function RoadmapDeck({ roadmapTestIds }: { roadmapTestIds: Record<string, number
       <SectionHeader
         icon={<Flame className="w-6 h-6" />}
         title="Дорожка 8 класса"
-        subtitle={`Открыто ${unlockedCount} из ${displayOrder.length} · сдано ${completedCount}${isPersonal ? " · порядок под тебя" : ""}`}
+        subtitle={`Открыто ${unlockedCount} из ${displayOrder.length} · сдано ${completedCount}${VPR_UNLOCK_ALL_SEASON ? " · открытый сезон — порядок по приоритету" : isPersonal ? " · порядок под тебя" : ""}`}
         accent
       />
 
@@ -1139,8 +1143,8 @@ function RoadmapDeck({ roadmapTestIds }: { roadmapTestIds: Record<string, number
                 </div>
                 <h3 className="text-xl sm:text-2xl font-black text-white">СУПЕРТЕСТ: все предметы разом</h3>
                 <p className="text-[12px] text-zinc-400 leading-relaxed mt-2 max-w-md">
-                  Случайные вопросы из всех 9 предметов за один прогон — вся дорожка плюс Информатика и Английский. На выходе — карта дыр
-                  и <span className="text-white font-semibold">личный порядок разблокировки</span>: слабейшие предметы станут первыми уровнями.
+                  Случайные вопросы из всех 9 предметов за один прогон — вся дорожка плюс Информатика и Английский. Система найдёт твои дыры и покажет
+                  <span className="text-white font-semibold"> карту пробелов по предметам</span>: слабейшие попадут в красную зону приоритета.
                 </p>
               </div>
               {isPersonal && (
@@ -1234,6 +1238,10 @@ function RoadmapDeck({ roadmapTestIds }: { roadmapTestIds: Record<string, number
           const completed = isCompleted(slug);
           const rec = progress.completed?.[slug];
           const isNext = nextSlug === slug && unlocked;
+          // task245: тир приоритета из прогноза отметок — «горящие» карточки светятся красным.
+          const mark = VPR_PROJECTED_MARKS[slug] ?? null;
+          const tierDef = VPR_PRIORITY_TIERS[vprPriorityTierKey(mark)];
+          const criticalOpen = VPR_UNLOCK_ALL_SEASON && !completed && tierDef.key === "critical";
           return (
             <motion.div
               key={slug}
@@ -1251,7 +1259,9 @@ function RoadmapDeck({ roadmapTestIds }: { roadmapTestIds: Record<string, number
                       ? "border-green-500/40 bg-green-950/10"
                       : isNext
                         ? "border-yellow-500/50 bg-zinc-950/80 shadow-[0_0_30px_rgba(234,179,8,0.1)]"
-                        : "border-zinc-800/60 bg-zinc-950/80 hover:border-zinc-700/80"
+                        : criticalOpen
+                          ? "border-rose-500/60 bg-zinc-950/80 shadow-[0_0_30px_rgba(244,63,94,0.15)] hover:border-rose-500/80"
+                          : "border-zinc-800/60 bg-zinc-950/80 hover:border-zinc-700/80"
                   )}
                 >
                   {/* Номер уровня */}
@@ -1268,12 +1278,21 @@ function RoadmapDeck({ roadmapTestIds }: { roadmapTestIds: Record<string, number
                       <Zap className="w-3 h-3" /> Твой уровень
                     </div>
                   )}
+                  {/* task245: чип приоритета по прогнозу отметки */}
+                  {!completed && !isNext && mark !== null && VPR_UNLOCK_ALL_SEASON && (
+                    <div
+                      className="absolute top-3 right-3 flex items-center gap-1 text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full border"
+                      style={{ color: tierDef.color, borderColor: `${tierDef.color}50`, backgroundColor: `${tierDef.color}12` }}
+                    >
+                      {tierDef.emoji} {vprFormatMark(mark)} · {tierDef.label}
+                    </div>
+                  )}
 
                   <div className="p-5 sm:p-6 pt-10">
                     <div className="flex items-start gap-4">
                       <div
                         className="w-12 h-12 rounded-xl flex items-center justify-center border shrink-0"
-                        style={{ backgroundColor: `${meta.color}10`, borderColor: `${meta.color}25` }}
+                        style={{ backgroundColor: `${meta.color}10`, borderColor: criticalOpen ? `${tierDef.color}45` : `${meta.color}25` }}
                       >
                         <CheatIconSVG type={meta.icon} color={meta.color} size={36} />
                       </div>
@@ -1284,7 +1303,11 @@ function RoadmapDeck({ roadmapTestIds }: { roadmapTestIds: Record<string, number
                         <p className="text-[11px] text-zinc-500 leading-relaxed mt-1">
                           {completed
                             ? `Лучший результат: ${rec?.score ?? 0}/${rec?.total ?? 0}. Можно перездать для рекорда.`
-                            : "Сдай тест с ≤30% ошибок — откроется следующий уровень."}
+                            : VPR_UNLOCK_ALL_SEASON
+                              ? mark !== null
+                                ? `Прогноз: ${vprFormatMark(mark)}. Тест и шпаргалка открыты — прогони и закрывай пробелы.`
+                                : "Тест и шпаргалка открыты — прогони и закрывай пробелы."
+                              : "Сдай тест с ≤30% ошибок — откроется следующий уровень."}
                         </p>
                       </div>
                     </div>
@@ -1351,9 +1374,19 @@ function RoadmapDeck({ roadmapTestIds }: { roadmapTestIds: Record<string, number
       <div className="mt-6 p-4 rounded-xl border border-zinc-800/60 bg-zinc-950/50 text-[11px] text-zinc-500 leading-relaxed flex items-start gap-3">
         <Shield className="w-4 h-4 text-cyan-500/60 shrink-0 mt-0.5" />
         <p>
-          <b className="text-zinc-300">Как это работает:</b> первый уровень (Алгебра) открыт сразу.
-          Проглоти шпаргалку → сразись с тестом → не больше 30% ошибок → следующий предмет разблокирован.
-          Провалил — шпаргалка никуда не денется: feed, fight, fail, repeat, upgrade. Прогресс хранится в твоём профиле.
+          {VPR_UNLOCK_ALL_SEASON ? (
+            <>
+              <b className="text-zinc-300">Открытый сезон:</b> замковая прогрессия временно выключена — все шпаргалки
+              и тесты открыты сразу. Карточки подсвечены по прогнозу отметок: 🔥 ГОРИТ — почти двойка, начинай с них;
+              ⚠ ВАЖНО — следом; 👀 СЛЕДИМ — не запусти. Сдачи всё равно записываются в профиль и в ачивки.
+            </>
+          ) : (
+            <>
+              <b className="text-zinc-300">Как это работает:</b> первый уровень (Алгебра) открыт сразу.
+              Проглоти шпаргалку → сразись с тестом → не больше 30% ошибок → следующий предмет разблокирован.
+              Провалил — шпаргалка никуда не денется: feed, fight, fail, repeat, upgrade. Прогресс хранится в твоём профиле.
+            </>
+          )}
         </p>
       </div>
 
@@ -1366,6 +1399,9 @@ function RoadmapDeck({ roadmapTestIds }: { roadmapTestIds: Record<string, number
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {(["informatics", "english"] as const).map((slug) => {
             const meta = ROADMAP_META[slug];
+            // task245: чип приоритета по прогнозу (Информатика 2.5 — ВАЖНО, Английский 2.75 — СЛЕДИМ)
+            const mark = VPR_PROJECTED_MARKS[slug] ?? null;
+            const tierDef = VPR_PRIORITY_TIERS[vprPriorityTierKey(mark)];
             return (
               <motion.div
                 key={slug}
@@ -1379,8 +1415,10 @@ function RoadmapDeck({ roadmapTestIds }: { roadmapTestIds: Record<string, number
                   BONUS
                 </div>
                 <div className="absolute top-3 right-3 flex items-center gap-1 text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full border"
-                     style={{ color: meta.color, borderColor: `${meta.color}40`, backgroundColor: `${meta.color}10` }}>
-                  <Sparkles className="w-3 h-3" /> всегда открыт
+                     style={VPR_UNLOCK_ALL_SEASON && mark !== null
+                       ? { color: tierDef.color, borderColor: `${tierDef.color}50`, backgroundColor: `${tierDef.color}12` }
+                       : { color: meta.color, borderColor: `${meta.color}40`, backgroundColor: `${meta.color}10` }}>
+                  <Sparkles className="w-3 h-3" /> {VPR_UNLOCK_ALL_SEASON && mark !== null ? `${tierDef.emoji} ${vprFormatMark(mark)} · ${tierDef.label}` : "всегда открыт"}
                 </div>
                 <div className="p-5 sm:p-6 pt-10">
                   <div className="flex items-start gap-4">
@@ -1427,13 +1465,22 @@ function RoadmapDeck({ roadmapTestIds }: { roadmapTestIds: Record<string, number
       <div className="mt-8">
         <div className="flex items-center gap-2 mb-3 px-1">
           <Layers className="w-4 h-4 text-zinc-500" />
-          <span className="text-[10px] font-mono uppercase tracking-[0.3em] text-zinc-500">side_sector // вне программы</span>
+          <span className="text-[10px] font-mono uppercase tracking-[0.3em] text-zinc-500">
+            {VPR_UNLOCK_ALL_SEASON ? "side_sector // открытый сезон — Химия горит" : "side_sector // вне программы"}
+          </span>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {SIDE_ORDER.map((slug, i) => {
+          {/* task245: в открытый сезон сайд-сектор сортируется по приоритету прогноза */}
+          {(VPR_UNLOCK_ALL_SEASON
+            ? VPR_PRIORITY_ORDER.filter((s) => s in SIDE_META)
+            : [...SIDE_ORDER]
+          ).map((slug, i) => {
             const meta = SIDE_META[slug];
-            const cheatsOpen = fullyDone;
+            const cheatsOpen = VPR_UNLOCK_ALL_SEASON || fullyDone;
             const testOpen = cheatsOpen && Boolean(roadmapTestIds[slug]);
+            const mark = VPR_PROJECTED_MARKS[slug] ?? null;
+            const tierDef = VPR_PRIORITY_TIERS[vprPriorityTierKey(mark)];
+            const criticalOpen = VPR_UNLOCK_ALL_SEASON && cheatsOpen && tierDef.key === "critical";
             return (
               <motion.div
                 key={slug}
@@ -1443,22 +1490,37 @@ function RoadmapDeck({ roadmapTestIds }: { roadmapTestIds: Record<string, number
                 transition={{ delay: i * 0.05 }}
                 className={cn(
                   "relative h-full rounded-2xl border overflow-hidden transition-all duration-500",
-                  cheatsOpen ? "border-zinc-800/60 bg-zinc-950/80 hover:border-zinc-700/80" : "border-zinc-800/40 bg-zinc-950/40"
+                  cheatsOpen ? "border-zinc-800/60 bg-zinc-950/80 hover:border-zinc-700/80" : "border-zinc-800/40 bg-zinc-950/40",
+                  criticalOpen && "border-rose-500/60 shadow-[0_0_30px_rgba(244,63,94,0.15)] hover:border-rose-500/80"
                 )}
               >
                 <div className="p-5">
                   <div className="flex items-start gap-4">
                     <div className="w-12 h-12 rounded-xl flex items-center justify-center border shrink-0"
-                         style={{ backgroundColor: `${meta.color}10`, borderColor: cheatsOpen ? `${meta.color}25` : "border-zinc-800" }}>
+                         style={{ backgroundColor: `${meta.color}10`, borderColor: criticalOpen ? `${tierDef.color}45` : cheatsOpen ? `${meta.color}25` : "#27272a" }}>
                       <CheatIconSVG type={meta.icon} color={cheatsOpen ? meta.color : "#52525b"} size={36} />
                     </div>
                     <div className="min-w-0 flex-1">
-                      <h3 className={cn("text-base font-black tracking-tight", cheatsOpen ? "" : "text-zinc-500")} style={cheatsOpen ? { color: meta.color } : undefined}>
-                        {meta.label}
-                      </h3>
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <h3 className={cn("text-base font-black tracking-tight", cheatsOpen ? "" : "text-zinc-500")} style={cheatsOpen ? { color: meta.color } : undefined}>
+                          {meta.label}
+                        </h3>
+                        {cheatsOpen && mark !== null && VPR_UNLOCK_ALL_SEASON && (
+                          <span
+                            className="inline-flex items-center gap-1 text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full border"
+                            style={{ color: tierDef.color, borderColor: `${tierDef.color}50`, backgroundColor: `${tierDef.color}12` }}
+                          >
+                            {tierDef.emoji} {vprFormatMark(mark)} · {tierDef.label}
+                          </span>
+                        )}
+                      </div>
                       <p className="text-[11px] text-zinc-500 leading-relaxed mt-1">
                         {cheatsOpen
-                          ? "Дорожка сдана — сектор разблокирован. Шпаргалка и тест открыты."
+                          ? VPR_UNLOCK_ALL_SEASON
+                            ? mark !== null
+                              ? `Прогноз: ${vprFormatMark(mark)}. Шпаргалка и тест открыты сразу — закрывай пробелы до контрольной.`
+                              : "Открытый сезон: шпаргалка и тест открыты сразу."
+                            : "Дорожка сдана — сектор разблокирован. Шпаргалка и тест открыты."
                           : "Вне дорожки 8 класса. Откроется после сдачи всех семи уровней — как босс-файт после основной игры."}
                       </p>
                     </div>

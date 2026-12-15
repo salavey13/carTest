@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import { ReadProgress } from "@/components/vpr/ReadProgress";
+import { VprPriorityBanner } from "@/components/vpr/VprPriorityBanner";
 import { VprCtaTest } from "@/components/vpr/VprCtaTest";
 import Link from "next/link";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -335,6 +336,7 @@ export default function WorldHistoryCheatsheet() {
   return (
     <div className="min-h-screen bg-[#030712] text-zinc-200 relative">
       <ReadProgress />
+      <VprPriorityBanner slug="worldhistory" />
       {/* фоновая сетка */}
       <div className="absolute inset-0 opacity-[0.04] pointer-events-none"
         style={{ backgroundImage: "linear-gradient(#fff 1px, transparent 1px), linear-gradient(90deg, #fff 1px, transparent 1px)", backgroundSize: "48px 48px" }} />

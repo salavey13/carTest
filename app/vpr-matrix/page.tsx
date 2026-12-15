@@ -10,7 +10,14 @@ import {
 } from "lucide-react";
 import { SuperTestFlow } from "@/components/vpr/SuperTestFlow";
 import { SUPER_SUBJECT_META } from "@/lib/vprSuperTest";
-import { VPR_ACHIEVEMENTS } from "@/lib/vprRoadmap";
+import {
+  VPR_ACHIEVEMENTS,
+  VPR_UNLOCK_ALL_SEASON,
+  VPR_PROJECTED_MARKS,
+  VPR_PRIORITY_TIERS,
+  vprPriorityTierKey,
+  vprFormatMark,
+} from "@/lib/vprRoadmap";
 import { useVprRoadmap, useRoadmapDisplayOrder } from "@/hooks/useVprRoadmap";
 import { cn } from "@/lib/utils";
 
@@ -81,8 +88,8 @@ const LOOP_STEPS = [
     icon: RotateCcw,
     color: "#eab308",
     title: "FAIL // Провались с достоинством",
-    text: "Меньше 70%? Уровень не откроется. И это нормально: в Матрице не бывает неудач — бывают итерации. Красный экран показывает, какие именно вопросы тебя убили. Запомни их.",
-    hint: "Порог разблокировки — не больше 30% ошибок",
+    text: "Меньше 70%? Ничего страшного: в открытом сезоне всё и так открыто — провал просто показывает, какие именно вопросы тебя убили. Красный экран — не наказание, а карта следующих целей. Запомни их.",
+    hint: "Цель — не больше 30% ошибок: сдачи идут в профиль и в ачивки",
   },
   {
     key: "repeat",
@@ -99,27 +106,28 @@ const LOOP_STEPS = [
     icon: TrendingUp,
     color: "#4ade80",
     title: "UPGRADE // Открой следующий уровень",
-    text: "Сдал на ≥70% — щёлкнул замок: следующий предмет дорожки разблокирован. Алгебра → Геометрия → Вероятность → Русский → Всеобщая история → Литература → История России. Семь уровней — и середина 8 класса в кармане. А Информатика и Английский прокачиваются бонусом — по шпаргалкам и супертесту.",
+    text: "Сдал на ≥70% — уровень закрыт: галочка на дорожке и ачивка в профиле. Порядок предметов задаёт приоритет прогноза отметок: сначала то, что горит, потом важное и «следим». Семь уровней — и середина 8 класса в кармане. А Информатика и Английский прокачиваются бонусом — по шпаргалкам и супертесту.",
     hint: "Прогресс хранится в твоём профиле и на устройстве",
   },
 ];
 
 // --- Дорожка уровней (визуальная мини-версия для лендинга) ---
-// task224: slug связывает визуал с живым прогрессом юзера (useVprRoadmap):
-// newcomers видят полный список 9 предметов с замками, вернувшиеся —
-// свои галочки и подсветку текущего уровня.
+// task224: slug связывает визуал с живым прогрессом юзера (useVprRoadmap).
+// task245 (2026-12-15, boss): порядок уровней = ПРИОРИТЕТ ПРОГНОЗА ОТМЕТОК —
+// почти двойки идут первыми (геометрия/вероятность/литература «2» → алгебра
+// 2.25 → истории 2.5 → русский 2.75). Замки временно выключены
+// (VPR_UNLOCK_ALL_SEASON): подсветка по тиру приоритета вместо замков.
 const LEVELS = [
-  { n: 1, slug: "algebra", label: "Алгебра", color: "#22d3ee" },
-  { n: 2, slug: "geometry", label: "Геометрия", color: "#0bf2f6" },
-  { n: 3, slug: "probability", label: "Вероятность", color: "#4ade80" },
-  { n: 4, slug: "russian", label: "Русский", color: "#a855f7" },
-  // task219: две истории — Всеобщая (1-е полугодие) раньше, России — финал
+  { n: 1, slug: "geometry", label: "Геометрия", color: "#0bf2f6" },
+  { n: 2, slug: "probability", label: "Вероятность", color: "#4ade80" },
+  { n: 3, slug: "literature", label: "Литература", color: "#f43f5e" },
+  { n: 4, slug: "algebra", label: "Алгебра", color: "#22d3ee" },
+  // task219: обе истории несут прогноз «2.5» из списка босса
   { n: 5, slug: "worldhistory", label: "Всеобщая история", color: "#f59e0b" },
-  { n: 6, slug: "literature", label: "Литература", color: "#f43f5e" },
-  { n: 7, slug: "history", label: "История России", color: "#eab308" },
-  // task223 (запрос босса: «focus more on informatics and english»):
-  // два бонус-предмета вне замковой дорожки — открыты сразу, диагностика
-  // супертестом, шпаргалки есть (/vpr/informatics/8, /vpr/english/8).
+  { n: 6, slug: "history", label: "История России", color: "#eab308" },
+  { n: 7, slug: "russian", label: "Русский", color: "#a855f7" },
+  // task223: бонус-предметы вне дорожки — открыты всегда (информатика 2.5 —
+  // «ВАЖНО», английский 2.75 — «СЛЕДИМ» по прогнозу).
   { n: 8, slug: "informatics", label: "Информатика", color: "#60a5fa", bonus: true },
   { n: 9, slug: "english", label: "Английский язык", color: "#2dd4bf", bonus: true },
 ];
@@ -215,7 +223,7 @@ export default function VprMatrixLanding() {
             {isReturning ? (
               <>
                 Дорожка уже ждёт: {nextLevel ? <>текущий уровень — <b style={{ color: nextLevel.color }}>{nextLevel.label}</b>.</> : "все уровни взяты."}
-                {" "}Сдай его на ≥70% — щёлкнет следующий замок. Контрольные за полугодие дешифруются уровнь за уровнем.
+                {" "}В открытом сезоне замков нет — порядок задаёт приоритет прогноза отметок: сначала то, что почти двойка.
               </>
             ) : (
               <>
@@ -254,8 +262,8 @@ export default function VprMatrixLanding() {
 
           <div className="mt-10 text-[10px] font-mono uppercase tracking-[0.3em] text-zinc-600">
             {isReturning
-              ? "Free // Прогресс сохранён // Замки помнят твои ключи"
-              : "Free // Без регистрации // Первый уровень уже открыт"}
+              ? "Free // Прогресс сохранён // открытый сезон — приоритет включён"
+              : "Free // Без регистрации // Все уровни уже открыты"}
           </div>
           <div className="mt-3 text-[11px] text-zinc-500 font-mono">
             Лучше в Telegram: прогресс сохраняется, а бот присылает уведомления об открытых уровнях —{" "}
@@ -345,8 +353,8 @@ export default function VprMatrixLanding() {
           <span className="block text-lg md:text-xl text-zinc-400 font-bold mt-2">плюс два бонус-предмета: <span style={{ color: "#60a5fa" }}>Информатика</span> и <span style={{ color: "#2dd4bf" }}>Английский</span></span>
         </h2>
         <p className="text-zinc-500 text-center max-w-xl mx-auto mb-14 text-sm md:text-base">
-          {isReturning
-            ? "Зелёная галочка — сдано (≥70%). Подсвеченный уровень — твой текущий бой. Замки ждут своих ключей."
+          {VPR_UNLOCK_ALL_SEASON
+            ? "Открытый сезон: замковая прогрессия временно выключена — все предметы открыты сразу, а порядок задаёт приоритет прогноза отметок. 🔥 ГОРИТ — почти двойка, начинай с них; ⚠ ВАЖНО — следом; 👀 СЛЕДИМ — не запусти."
             : "Дорожечные предметы открываются по цепочке: ключ от замка — сданный тест предыдущего (минимум 70%). Бонус-предметы открыты сразу — их прокачивает супертест и шпаргалки."}
         </p>
 
@@ -356,12 +364,15 @@ export default function VprMatrixLanding() {
 
           <div className="space-y-8">
             {LEVELS.map((lvl, i) => {
-              // task224: живой статус из прогресса юзера (для новичка всё,
-              // кроме первого, закрыто — как и раньше)
-              const unlocked = lvl.bonus ? true : isUnlocked(lvl.slug);
-              const completed = lvl.bonus ? isCompleted(lvl.slug) : isCompleted(lvl.slug);
+              // task224: живой статус из прогресса юзера.
+              // task245: в открытый сезон всё открыто — вместо замков тир приоритета.
+              const unlocked = lvl.bonus || isUnlocked(lvl.slug);
+              const completed = isCompleted(lvl.slug);
               const locked = !unlocked;
               const isCurrent = !lvl.bonus && nextSlug === lvl.slug;
+              const mark = VPR_PROJECTED_MARKS[lvl.slug] ?? null;
+              const tierDef = VPR_PRIORITY_TIERS[vprPriorityTierKey(mark)];
+              const criticalOpen = VPR_UNLOCK_ALL_SEASON && !locked && !completed && tierDef.key === "critical";
               return (
                 <motion.div
                   key={lvl.n}
@@ -379,7 +390,7 @@ export default function VprMatrixLanding() {
                     "hidden md:block absolute left-1/2 -translate-x-1/2 w-4 h-4 rounded-full border-2 z-10",
                     isCurrent && "animate-pulse"
                   )}
-                       style={{ borderColor: lvl.color, backgroundColor: locked ? "#030712" : lvl.color, boxShadow: isCurrent ? `0 0 12px ${lvl.color}` : undefined }} />
+                       style={{ borderColor: criticalOpen ? tierDef.color : lvl.color, backgroundColor: locked ? "#030712" : criticalOpen ? tierDef.color : lvl.color, boxShadow: isCurrent ? `0 0 12px ${criticalOpen ? tierDef.color : lvl.color}` : undefined }} />
 
                   <div className="w-1/2 hidden md:block" />
 
@@ -393,7 +404,7 @@ export default function VprMatrixLanding() {
                           ? "border-dashed"
                           : "border-green-500/30",
                     isCurrent && "shadow-[0_0_25px_rgba(74,222,128,0.15)]"
-                  )} style={!locked && lvl.bonus && !completed ? { borderColor: `${lvl.color}50` } : undefined}>
+                  )} style={criticalOpen ? { borderColor: `${tierDef.color}88`, boxShadow: `0 0 25px ${tierDef.color}26` } : (!locked && lvl.bonus && !completed ? { borderColor: `${lvl.color}50` } : undefined)}>
                     <div className={cn("flex items-center gap-3", i % 2 ? "md:flex-row-reverse" : "")}>
                       {locked ? (
                         <div className="w-11 h-11 rounded-xl bg-zinc-900 border border-zinc-800 flex items-center justify-center shrink-0">
@@ -411,19 +422,28 @@ export default function VprMatrixLanding() {
                         </div>
                       ) : (
                         <div className="w-11 h-11 rounded-xl flex items-center justify-center shrink-0 border"
-                             style={{ backgroundColor: `${lvl.color}12`, borderColor: `${lvl.color}30` }}>
+                             style={{ backgroundColor: `${lvl.color}12`, borderColor: criticalOpen ? `${tierDef.color}60` : `${lvl.color}30` }}>
                           <Unlock className="w-5 h-5" style={{ color: lvl.color }} />
                         </div>
                       )}
                       <div>
                         <div className="text-[9px] font-mono uppercase tracking-[0.25em] text-zinc-600">
                           {lvl.bonus ? "Bonus" : `Level ${lvl.n}`}{" "}
-                          {locked ? "// locked" : completed ? "// сдан ✓" : isCurrent ? "// твой бой" : lvl.bonus ? "// вне дорожки" : "// открыт"}
+                          {locked ? "// locked" : completed ? "// сдан ✓" : isCurrent ? "// твой бой" : lvl.bonus ? "// вне дорожки" : VPR_UNLOCK_ALL_SEASON ? "// открытый сезон" : "// открыт"}
                         </div>
                         <div className="text-lg font-black" style={{ color: locked ? "#71717a" : completed ? "#4ade80" : "#fff" }}>
                           {lvl.label}
                         </div>
                       </div>
+                      {/* task245: чип приоритета по прогнозу отметки */}
+                      {VPR_UNLOCK_ALL_SEASON && !locked && mark !== null && !completed && (
+                        <span
+                          className="ml-auto inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider border shrink-0"
+                          style={{ color: tierDef.color, borderColor: `${tierDef.color}50`, backgroundColor: `${tierDef.color}12` }}
+                        >
+                          {tierDef.emoji} {vprFormatMark(mark)} · {tierDef.label}
+                        </span>
+                      )}
                     </div>
                   </div>
                 </motion.div>

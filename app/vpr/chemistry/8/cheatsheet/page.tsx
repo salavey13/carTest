@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { AlertTriangle, Atom, BookOpen, CheckCircle, FlaskConical, Layers, Lightbulb, Scale, Sparkles, XCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ReadProgress } from "@/components/vpr/ReadProgress";
+import { VprPriorityBanner } from "@/components/vpr/VprPriorityBanner";
 import { VprCtaTest } from "@/components/vpr/VprCtaTest";
 
 /* task217: шпаргалка Химия 8 класс — темы 1-го полугодия (Габриелян):
@@ -111,6 +112,7 @@ export default function Chemistry8FriendlyCheatsheet() {
   return (
     <div className="min-h-screen bg-[#030303] text-zinc-300 font-sans p-4 md:p-8 selection:bg-emerald-500/30 relative overflow-hidden">
       <ReadProgress />
+      <VprPriorityBanner slug="chemistry" />
       <div className="max-w-4xl mx-auto">
         {/* HERO */}
         <div className="pt-10 pb-8 mb-10 border-b border-zinc-800">
