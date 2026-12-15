@@ -87,7 +87,7 @@ import Link from "next/link";
 import { MotionConfig, AnimatePresence, motion, useScroll, useTransform, useInView, animate } from "framer-motion";
 import { ChevronDown, ChevronRight } from "lucide-react";
 import { FaTelegramPlane } from "react-icons/fa";
-import Salavey13QualificationGate from "./Salavey13QualificationGate";
+import { GatePainBand, GateChecklistBand, GateQualificationBand, type GateLevel } from "./Salavey13QualificationGate";
 import PartnerLogoGrid from "@/components/landing/PartnerLogoGrid";
 import { GhostWordmark } from "@/components/landings/GhostWordmark";
 import { TOUR_FEATURES } from "@/components/roman-gift/tourFeatures";
@@ -765,6 +765,20 @@ export default function Sly13LandingClient({ palette: p }: { palette: Palette })
   // (boss прислал с комментом «creating crews is going mainstream» — фиксируем
   // официальное признание мейнстрима в академической сноске).
   const [eggOpen, setEggOpen] = useState(false);
+  // task241 2026-12-15 (boss: «gates unlock respective part of the landing,
+  // not a total blocker»): инлайн-гейты вместо fixed-оверлея. gateLevel:
+  // 0 → закрыта зона A · 1 → открыты передышка/02–04 · 2 → открыты 05–08 ·
+  // 3 → заявка ушла, открыт финальный CTA. gateProblems — выбор из Gate 02,
+  // тот же список уходит в payload заявки (контракт task240 сохранён).
+  const [gateLevel, setGateLevel] = useState<GateLevel>(0);
+  const [gateProblems, setGateProblems] = useState<string[]>([]);
+  const toggleGateProblem = (id: string) =>
+    setGateProblems((current) => (current.includes(id) ? current.filter((item) => item !== id) : [...current, id]));
+  const visibleNavLinks = NAV_LINKS.filter((l) => {
+    if (["#money", "#any", "#ai"].includes(l.href)) return gateLevel >= 1;
+    if (["#services", "#method", "#partners", "#franchize"].includes(l.href)) return gateLevel >= 2;
+    return true;
+  });
   const lastPointerWasTouch = useRef(false);
   const svcGate = (key: string) => ({
     "data-reveal-active": revealedSvcs[key] ? "true" : undefined,
@@ -879,7 +893,7 @@ export default function Sly13LandingClient({ palette: p }: { palette: Palette })
               </span>
             </Link>
             <nav aria-label="Основная навигация" className="hidden items-center gap-6 md:flex">
-              {NAV_LINKS.map((l) => (
+              {visibleNavLinks.map((l) => (
                 <a
                   key={l.href}
                   href={l.href}
@@ -903,7 +917,7 @@ export default function Sly13LandingClient({ palette: p }: { palette: Palette })
               className="absolute inset-x-0 top-full flex items-center gap-5 overflow-x-auto px-4 pb-2.5 pt-1.5 [scrollbar-width:none] md:hidden [&::-webkit-scrollbar]:hidden"
               style={{ borderTop: `1px solid ${p.borderSoft}`, background: `${p.bgBase}E6` }}
             >
-              {NAV_LINKS.map((l) => (
+              {visibleNavLinks.map((l) => (
                 <a
                   key={l.href}
                   href={l.href}
@@ -1226,6 +1240,13 @@ export default function Sly13LandingClient({ palette: p }: { palette: Palette })
             </Reveal>
           </section>
 
+          {/* task241: GATE 01 — боль. Инлайн после «что такое платформа»;
+              прохождение открывает зону A (передышка золото, 02 деньги,
+              03 сценарии, cyan, 04 ai-воркер). Пока не пройден — зона A
+              не рендерится вовсе, вместо неё компактный тизер в гейте. */}
+          <GatePainBand palette={p} level={gateLevel} onPass={() => setGateLevel((l) => (l < 1 ? 1 : l))} />
+
+          {gateLevel >= 1 && (<>
           {/* ── ПЕРЕДЫШКА · ЗОЛОТО ── full-screen picture break (boss 2026-10-27:
               лендинг «wall of text» — между текстовыми секциями нужны
               полноэкранные картинки-передышки). Ноль карточек, одна mono-строка;
@@ -1652,7 +1673,20 @@ export default function Sly13LandingClient({ palette: p }: { palette: Palette })
 
           {/* лента №2 — встречное направление (ДНК «opposite» оригинала) */}
           <SlyBrandTicker p={p} reverse />
+          </>)}
 
+          {/* task241: GATE 02 — чеклист болей. Пройден → открыта зона B
+              (05 услуги, 06 метод, 07 портфолио, 08 франшиза). Выбор проблем
+              поднят в лендинг и уходит в payload заявки из Gate 03. */}
+          <GateChecklistBand
+            palette={p}
+            selected={gateProblems}
+            onToggle={toggleGateProblem}
+            passed={gateLevel >= 2}
+            onPass={() => setGateLevel((l) => (l < 2 ? 2 : l))}
+          />
+
+          {gateLevel >= 2 && (<>
           {/* ── 05 · УСЛУГИ (обложки из каталога экипажа) ─────────────── */}
           <section id="services" className="relative isolate scroll-mt-20 overflow-hidden">
             <SlyGhostWord word="услуги" />
@@ -2228,6 +2262,7 @@ export default function Sly13LandingClient({ palette: p }: { palette: Palette })
               </div>
             </Reveal>
           </section>
+          </>)}
 
           {/* ── 09 · АВТОР. Карточка человека + что он отдаёт студии.
               Две карточки ниже — кто строит и где это уже в бою (VIP BIKE).
@@ -2665,6 +2700,16 @@ export default function Sly13LandingClient({ palette: p }: { palette: Palette })
             </Reveal>
           </section>
 
+          {/* task241: GATE 03 — квалификация (эволюция task240, теперь инлайн,
+              а не оверлей). Успешная заявка → gateLevel 3 → открыт финальный CTA
+              и контакты. Автор/кейс/FAQ выше открыты всем — не тотальный блокер. */}
+          <GateQualificationBand
+            palette={p}
+            problems={gateProblems}
+            onPass={() => setGateLevel((l) => (l < 3 ? 3 : l))}
+          />
+
+          {gateLevel >= 3 && (<>
           {/* ── ФИНАЛЬНЫЙ CTA (picture background) ────────────────────────── */}
           <section
             ref={ctaRef}
@@ -2727,6 +2772,7 @@ export default function Sly13LandingClient({ palette: p }: { palette: Palette })
               </Reveal>
             </div>
           </section>
+          </>)}
         </main>
 
         {/* ── ГИГАНТСКИЙ ВОРДМАРК (task 145) — ДНК /moto-selection: гост-текст
@@ -2808,7 +2854,7 @@ export default function Sly13LandingClient({ palette: p }: { palette: Palette })
                 навигация
               </p>
               <ul className="mt-3 space-y-2 text-sm">
-                {NAV_LINKS.map((l) => (
+                {visibleNavLinks.map((l) => (
                   <li key={l.href}>
                     <a href={l.href} className="transition hover:opacity-100" style={{ color: p.textSecondary }}>
                       {l.label}
@@ -2877,8 +2923,10 @@ export default function Sly13LandingClient({ palette: p }: { palette: Palette })
           </div>
         </footer>
 
-        {/* task240: the old phone-first callback form is replaced by a Telegram-native qualification gate. */}
-        <Salavey13QualificationGate palette={p} />
+        {/* task241: the qualification gate is no longer a fixed full-page overlay.
+            It is woven into the flow as GatePainBand (after «01 платформа»),
+            GateChecklistBand (before «05 услуги») and GateQualificationBand
+            (before the final CTA) — each unlocks its own zone of the landing. */}
 
         {/* task177 2026-11-12: пасхалка — скрин Cyberpunk TCG (новый трейлер):
             «BUILD YOUR CREW» — создание экипажей официально в мейнстриме.

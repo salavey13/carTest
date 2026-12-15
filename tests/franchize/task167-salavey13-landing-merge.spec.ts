@@ -62,11 +62,22 @@ describe("task167 · canonical route /salavey13 (boss: «real actual landing: /s
     expect(existsSync(join(ROOT, "public/salavey13.html"))).toBe(false);
   });
 
-  it("Telegram qualification gate replaces the legacy phone-first feedback modal", () => {
+  it("task241: qualification gate unlocks its landing zones instead of blocking the page", () => {
     const sly = read(SLY);
-    expect(sly).toContain('import Salavey13QualificationGate from "./Salavey13QualificationGate"');
-    expect(sly).toContain("<Salavey13QualificationGate palette={p} />");
-    expect(read("app/salavey13/Salavey13QualificationGate.tsx")).toContain("YOU MADE IT TO THE REVIEW");
+    expect(sly).toContain('from "./Salavey13QualificationGate"');
+    // the three inline gate bands are woven into the flow…
+    expect(sly).toContain("<GatePainBand");
+    expect(sly).toContain("<GateChecklistBand");
+    expect(sly).toContain("<GateQualificationBand");
+    // …and the old full-page blocker overlay is gone
+    expect(sly).not.toContain("<Salavey13QualificationGate palette={p} />");
+    expect(sly).not.toContain("fixed inset-0 z-[200]");
+    // the gate module keeps the review handoff copy and never renders a blocker
+    const gate = read("app/salavey13/Salavey13QualificationGate.tsx");
+    expect(gate).toContain("YOU MADE IT TO THE REVIEW");
+    expect(gate).not.toContain("fixed inset-0");
+    // lead payload still carries the problems checked at Gate 02
+    expect(sly).toContain("problems={gateProblems}");
     expect(sly).not.toContain("import FeedbackModal");
     expect(sly).not.toContain("<FeedbackModal");
     expect(sly).not.toContain("navigator.clipboard.writeText");

@@ -70,9 +70,11 @@ describe("salavey13 · developer portfolio case study", () => {
     expect(page).toContain('href="https://t.me/oneBikePlsBot/sly13"');
   });
 
-  it("replaces the old phone-first form with the Telegram-native qualification gate", () => {
-    expect(page).toContain('import Salavey13QualificationGate from "./Salavey13QualificationGate"');
-    expect(page).toContain("<Salavey13QualificationGate palette={p} />");
+  it("replaces the old phone-first form with the Telegram-native qualification gate (task241: inline, not a page blocker)", () => {
+    expect(page).toContain('from "./Salavey13QualificationGate"');
+    expect(page).toContain("<GatePainBand");
+    expect(page).toContain("<GateQualificationBand");
+    expect(page).not.toContain("<Salavey13QualificationGate palette={p} />");
     expect(read("app/salavey13/Salavey13QualificationGate.tsx")).toContain("Поздравляем. У тебя есть шанс.");
     expect(page).not.toContain("import FeedbackModal");
     expect(page).not.toContain("<FeedbackModal");
@@ -87,7 +89,7 @@ describe("salavey13 · developer portfolio case study", () => {
     expect(api).toContain("telegram_user_id: userId");
     const gate = read("app/salavey13/Salavey13QualificationGate.tsx");
     expect(gate).toContain('useState("");'); // role, readiness, and budget require explicit answers
-    expect(gate).toContain('!role || readiness !== "ready"');
+    expect(gate).toContain('const canSubmit = Boolean(role) && readiness === "ready"');
   });
   it("sends progressive Telegram activity pings without early review buttons", () => {
     const gate = read("app/salavey13/Salavey13QualificationGate.tsx");
