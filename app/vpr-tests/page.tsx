@@ -2036,9 +2036,19 @@ export default function VprTestsListPage() {
               transition={{ delay: 0.9 }}
               className="text-zinc-400 text-sm sm:text-base max-w-lg mx-auto leading-relaxed"
             >
-              Сначала шпаргалка, потом бой.
-              <br />
-              Сдал на 70% — открывается следующий предмет.
+              {VPR_UNLOCK_ALL_SEASON ? (
+                <>
+                  Открытый сезон: всё открыто — порядок задаёт приоритет.
+                  <br />
+                  🔥 Начинай с предметов с прогнозом «почти двойка».
+                </>
+              ) : (
+                <>
+                  Сначала шпаргалка, потом бой.
+                  <br />
+                  Сдал на 70% — открывается следующий предмет.
+                </>
+              )}
             </motion.p>
 
             {/* Tags */}
