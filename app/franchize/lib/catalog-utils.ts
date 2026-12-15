@@ -82,7 +82,9 @@ export const isVehicleItem = (item: CatalogItemVM): boolean => {
   const rs = item.rawSpecs as Record<string, unknown> | undefined;
   const vc = typeof rs?.vehicle_class === "string" ? rs.vehicle_class.toLowerCase().trim() : "";
   if (!vc) return true; // unmarked rows are bikes (historical default)
-  return vc === "bike" || vc === "car" || vc === "moto" || vc === "scooter" || vc === "snowmobile";
+  // task242 (2026-12-15): + "quadro" — IRBIS ATV rows carry vehicle_class
+  // "quadro"; quads are ridden vehicles and keep the full moto modal.
+  return vc === "bike" || vc === "car" || vc === "moto" || vc === "scooter" || vc === "snowmobile" || vc === "quadro";
 };
 
 /**

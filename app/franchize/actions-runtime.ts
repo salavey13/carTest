@@ -804,7 +804,9 @@ export async function getFranchizeBySlug(slug: string): Promise<FranchizeBySlugR
       return { crew: emptyCrew(safeSlug), items: [] };
     }
 
-    const catalogTypes = ["bike", "accessories", "gear", "wbitem", "metal_stuff", "service", "equipment"];
+    // 2026-12-15 (task242): + "snowmobile", "quadro" — vip-bike catalog now
+    // carries IRBIS winter machines (snegohody) and ATVs alongside bikes.
+    const catalogTypes = ["bike", "snowmobile", "quadro", "accessories", "gear", "wbitem", "metal_stuff", "service", "equipment"];
     const { data: cars, error: carsError } = await supabaseAdmin
       .from("cars")
       .select("id, make, model, description, image_url, daily_price, type, specs, availability_rules")
