@@ -82,6 +82,19 @@ describe("task167 · canonical route /salavey13 (boss: «real actual landing: /s
     expect(sly).not.toContain("<FeedbackModal");
     expect(sly).not.toContain("navigator.clipboard.writeText");
   });
+
+  it("task247: gate 03 passes on the open web instead of dead-ending without initData", () => {
+    const gate = read("app/salavey13/Salavey13QualificationGate.tsx");
+    // the old throw locked the final CTA forever for every web visitor
+    expect(gate).not.toContain('throw new Error("Откройте страницу внутри Telegram Mini App');
+    // no initData → honest web handoff: unlock the final zone + @SALAVEY13 contact
+    expect(gate).toContain("setWebHandoff(true)");
+    expect(gate).toContain("HANDOFF · WEB");
+    expect(gate).toContain("https://t.me/SALAVEY13");
+    // Telegram submissions still go through the signed initData API contract
+    expect(gate).toContain('fetch("/api/salavey13/qualification"');
+    expect(gate).toContain("initData,");
+  });
 });
 
 describe("task167 · merged «09 · обо мне» section (bio from the static HTML)", () => {

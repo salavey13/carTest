@@ -12,6 +12,13 @@
 // /api/salavey13/* по-прежнему валидируют initData и жёстко требуют
 // role/readiness/budget — «never trust display labels or qualification
 // flags supplied by the browser» остаётся серверной истиной.
+// task247 2026-12-16 (boss: «gates are not blocking content as expected» —
+// live click-through caught Gate 03 dead-ending OUTSIDE Telegram: submit
+// threw on missing initData, so the final CTA stayed locked forever for
+// every web visitor). Fix: web (без initData) больше не throws — гейт
+// открывает финальную зону и честно передаёт контакт на @SALAVEY13;
+// заявка в базу по-прежнему уходит только из Telegram Mini App, где личность
+// подписана initData (проверка на сервере не ослаблена).
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
@@ -241,13 +248,21 @@ export function GateQualificationBand({ palette: p, problems, onPass }: { palett
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
   const [error, setError] = useState("");
+  // task247: web-режим — нет initData → гейт открывается напрямую с хендоффом
+  // в Telegram (заявка в базу не пишется: личность неподписана).
+  const [webHandoff, setWebHandoff] = useState(false);
 
   async function submit() {
-    setSending(true);
     setError("");
+    const initData = (window as any).Telegram?.WebApp?.initData || "";
+    if (!initData) {
+      // task247: было `throw` — гейт нельзя было пройти вне Telegram вообще.
+      setWebHandoff(true);
+      onPass();
+      return;
+    }
+    setSending(true);
     try {
-      const initData = (window as any).Telegram?.WebApp?.initData || "";
-      if (!initData) throw new Error("Откройте страницу внутри Telegram Mini App, чтобы отправить заявку.");
       const response = await fetch("/api/salavey13/qualification", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -279,8 +294,8 @@ export function GateQualificationBand({ palette: p, problems, onPass }: { palett
   const canSubmit = Boolean(role) && readiness === "ready" && (budget === "discuss" || (budget === "budget" && (Boolean(budgetTier) || hasBudgetAmount) && (!customBudget.trim() || hasBudgetAmount)));
 
   return (
-    <div className="mx-auto w-full max-w-3xl rounded-3xl border p-6 sm:p-10" style={{ borderColor: sent ? p.accentMain : p.borderSoft, background: p.bgCard }}>
-      <BandHeader palette={p} label="SLY13 / CLIENT FILTER" counter={sent ? "HANDOFF" : "GATE 03 / 03"} />
+    <div className="mx-auto w-full max-w-3xl rounded-3xl border p-6 sm:p-10" style={{ borderColor: sent || webHandoff ? p.accentMain : p.borderSoft, background: p.bgCard }}>
+      <BandHeader palette={p} label="SLY13 / CLIENT FILTER" counter={sent ? "HANDOFF" : webHandoff ? "HANDOFF · WEB" : "GATE 03 / 03"} />
 
       {sent ? (
         <motion.div initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }}>
@@ -291,6 +306,17 @@ export function GateQualificationBand({ palette: p, problems, onPass }: { palett
             Ты прошёл все этапы отбора. Твоя заявка уже у Дjorudjov — теперь решение за ним. Если он подтвердит, что задача подходит, Павел получит весь контекст и свяжется с тобой. Пока ничего делать не нужно.
           </p>
           <div className="mt-8 rounded-2xl border px-5 py-4 text-sm" style={{ borderColor: p.borderSoft, background: p.bgBase, color: p.textSecondary }}>Заявка отправлена автоматически. От тебя больше ничего не требуется — следующее действие за проверяющим.</div>
+        </motion.div>
+      ) : webHandoff ? (
+        /* task247: веб-хендофф — гейт пройден без Telegram-заявки, контакт вручную */
+        <motion.div initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }}>
+          <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-full" style={{ background: p.accentMain, color: p.bgBase }}><Check /></div>
+          <p className="font-mono text-xs uppercase tracking-[.2em]" style={{ color: p.accentMain }}>ПРОВЕРКА ПРОЙДЕНА</p>
+          <h2 className="mt-4 text-3xl font-black sm:text-4xl">Дверь открыта — дальше лично.</h2>
+          <p className="mt-5 max-w-xl text-base leading-relaxed" style={{ color: p.textSecondary }}>
+            Ты прошёл все три гейта. Анкеты с подписанной личностью собираются в Telegram Mini App — с сайта заявка без подписи не уходит, поэтому дальше прямой контакт: напиши @SALAVEY13, первые сообщения заменят всю анкету.
+          </p>
+          <a href="https://t.me/SALAVEY13" target="_blank" rel="noopener noreferrer" className="mt-8 inline-flex items-center gap-2 rounded-full px-7 py-3 text-sm font-black transition hover:brightness-110" style={buttonStyle}>Написать @SALAVEY13 <ArrowRight size={17} /></a>
         </motion.div>
       ) : (
         <>
