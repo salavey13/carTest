@@ -1738,7 +1738,11 @@ export function CatalogClient({ crew, slug, items, mode = "rental", ctaPolicy }:
                           <CatalogHoverWash />
                           {specChips.length > 0 && (
                             <div className="absolute bottom-2 left-2 flex flex-wrap gap-1">
-                              {specChips.slice(0, 2).map((spec, si) => (
+                              {/* task247: sale cards show the 3rd chip too — the
+                                  chip order is power → displacement → top speed,
+                                  and the buy cards' speed was otherwise stored
+                                  but never surfaced (2-chip cap). Row wraps. */}
+                              {specChips.slice(0, displayMode === "sale" ? 3 : 2).map((spec, si) => (
                               /* task 149: balloon classes moved to globals.css — the old TW3
                               arbitrary bg with a /65 opacity modifier never compiled (opacity
                               on a var() color is dropped → transparent «balloon»), and on a

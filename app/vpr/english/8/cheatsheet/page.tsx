@@ -353,7 +353,7 @@ export default function EnglishCheatsheet8() {
             ВПР проверяет именно выбор формы — эта шпаргалка даёт формулу + маркер.
           </p>
           <div className="flex flex-wrap gap-2 mt-6">
-            {["3 Perfect-времени", "Passive ×4", "Conditionals ×3", "Reported Speech", "Gerund ∞ Infinitive", "квиз 12"].map((t) => (
+            {["3 Perfect-времени", "Passive ×4", "Conditionals ×3", "Reported Speech", "Gerund ∞ Infinitive", "квиз 13"].map((t) => (
               <span key={t} className="px-3 py-1 rounded-full border border-cyan-500/20 bg-cyan-500/5 text-[10px] font-mono text-cyan-300/80 uppercase tracking-wider">
                 {t}
               </span>
