@@ -269,6 +269,33 @@ function buildChipsFromDefs(rawSpecs: Record<string, unknown>, defs: SpecChipDef
   return chips;
 }
 
+// task247: sale-mode stock state. IRBIS sale rows carry specs.availability
+// («В наличии» / «Под заказ» / «Распродан»). The rental availability signal
+// («Свободен сегодня» / «занят») is meaningless on a buy card, so the pill,
+// the year chip and the sold-out overlay key off these helpers instead.
+type SaleStock = { label: string; tone: "in" | "order" | "out" };
+
+function getSaleStock(item: CatalogItemVM): SaleStock | null {
+  if (!hasSalePrice(item)) return null;
+  const rs = item.rawSpecs as Record<string, unknown> | undefined;
+  const raw = String(rs?.availability ?? "").trim().toLowerCase();
+  if (!raw) return null;
+  if (raw.includes("распродан") || raw.includes("продано") || raw.includes("нет в наличии")) {
+    return { label: "Распродан", tone: "out" };
+  }
+  if (raw.includes("под заказ") || raw.includes("предзаказ") || raw.includes("производ")) {
+    return { label: "Под заказ", tone: "order" };
+  }
+  if (raw.includes("в наличии")) return { label: "В наличии", tone: "in" };
+  return { label: String(rs?.availability).trim(), tone: "order" };
+}
+
+function getSaleYear(item: CatalogItemVM): string | null {
+  const rs = item.rawSpecs as Record<string, unknown> | undefined;
+  const year = Number(rs?.year);
+  return Number.isFinite(year) && year > 2000 ? String(year) : null;
+}
+
 function getVisibleSpecChips(item: CatalogItemVM): Array<{ icon: string; text: string }> {
   type ItemWithSpecs = CatalogItemVM & {
     specs?: Array<{ key?: string; label?: string; value?: string; icon?: string }>;
@@ -947,6 +974,29 @@ export function CatalogClient({ crew, slug, items, mode = "rental", ctaPolicy }:
       if (displayMode === "equipment") return hasEquipmentPrice(item);
       return true;
     });
+
+    // task247: buy view — split the gasoline iron into vehicle-class sections.
+    // With snowmobiles + quads + pitbikes all for sale, a single «Бензин» dump
+    // read as a mess; «Снегоходы / Квадроциклы / Мотоциклы» scans at a glance.
+    if (displayMode === "sale") {
+      const electric = filtered.filter(i =>
+        (i.rawSpecs as Record<string, unknown> | undefined)?.type === "Electric"
+      );
+      const ice = filtered.filter(i =>
+        (i.rawSpecs as Record<string, unknown> | undefined)?.type !== "Electric"
+      );
+      const vcOf = (i: CatalogItemVM) =>
+        String((i.rawSpecs as Record<string, unknown> | undefined)?.vehicle_class ?? "");
+      const snow = ice.filter(i => vcOf(i) === "snowmobile");
+      const quadro = ice.filter(i => vcOf(i) === "quadro");
+      const moto = ice.filter(i => vcOf(i) !== "snowmobile" && vcOf(i) !== "quadro");
+      return [
+        { category: "electric", title: "Электро", items: sortVipBikeItems(electric) },
+        { category: "snowmobile", title: "Снегоходы", items: sortVipBikeItems(snow) },
+        { category: "quadro", title: "Квадроциклы", items: sortVipBikeItems(quadro) },
+        { category: "ice", title: "Мотоциклы", items: sortVipBikeItems(moto) },
+      ].filter(g => g.items.length > 0);
+    }
 
     const electric = filtered.filter(i =>
       (i.rawSpecs as Record<string, unknown> | undefined)?.type === "Electric"
@@ -1702,12 +1752,29 @@ export function CatalogClient({ crew, slug, items, mode = "rental", ctaPolicy }:
                             </div>
                           )}
                           {/* Availability dot on image top-right */}
-                          {!hasServicePrice(item) && (
-                          <span className="absolute right-2 top-2 inline-flex items-center gap-1 rounded-full catalog-avail-pill px-2 py-0.5 text-[9px] font-semibold backdrop-blur-sm" style={{ color: rentalStrip.isAvailable ? "#4ade80" : "#f87171" }}>
-                            <span className="inline-block h-1.5 w-1.5 rounded-full" style={{ backgroundColor: rentalStrip.isAvailable ? "#4ade80" : "#f87171" }} />
-                            {rentalStrip.availabilityLabel}
-                          </span>
-                          )}
+                          {/* task247: on buy cards the pill shows stock state
+                              (specs.availability) — «В наличии» / «Под заказ» /
+                              «Распродан» — the rental «Свободен сегодня» label
+                              makes no sense for a sale listing. */}
+                          {!hasServicePrice(item) && (() => {
+                            const stock = displayMode === "sale" ? getSaleStock(item) : null;
+                            const dotColor = stock
+                              ? (stock.tone === "in" ? "#4ade80" : stock.tone === "order" ? "#fbbf24" : "#f87171")
+                              : (rentalStrip.isAvailable ? "#4ade80" : "#f87171");
+                            return (
+                            <span className="absolute right-2 top-2 inline-flex items-center gap-1 rounded-full catalog-avail-pill px-2 py-0.5 text-[9px] font-semibold backdrop-blur-sm" style={{ color: dotColor }}>
+                              <span className="inline-block h-1.5 w-1.5 rounded-full" style={{ backgroundColor: dotColor }} />
+                              {stock ? stock.label : rentalStrip.availabilityLabel}
+                            </span>
+                            );
+                          })()}
+                          {/* task247: sold-out wash — a «Распродан» card must not
+                              read as buyable at a glance */}
+                          {(() => { const stock = displayMode === "sale" ? getSaleStock(item) : null; return stock?.tone === "out" ? (
+                            <div className="absolute inset-0 z-10 flex items-center justify-center bg-black/55">
+                              <span className="rounded-xl border-2 border-[#f87171] bg-black/60 px-3 py-1.5 text-xs font-bold uppercase tracking-[0.08em] text-[#f87171]">Распродан</span>
+                            </div>
+                          ) : null; })()}
                         </div>
 
                         {/* ── Info + CTA area ── */}
@@ -1735,6 +1802,9 @@ export function CatalogClient({ crew, slug, items, mode = "rental", ctaPolicy }:
                               </span>
                             )}
                             {displayMode === "sale" && hasSalePrice(item) && <span className="inline-flex rounded-full border-2 border-[var(--catalog-accent,#d99a00)] bg-[var(--catalog-bg,#0b0c10)] px-1.5 py-0.5 text-[8px] font-semibold tracking-[0.02em] text-[var(--catalog-accent,#d99a00)] group-hover:bg-[var(--catalog-accent,#d99a00)] group-hover:text-[var(--catalog-accent-contrast,#16130a)]">Продажа</span>}
+                            {/* task247: model-year chip — SF300 PRO 2026 (распродан) vs
+                                2027 (под заказ) must not read as duplicate cards */}
+                            {(() => { const y = displayMode === "sale" ? getSaleYear(item) : null; return y ? <span className="inline-flex items-center rounded-full border border-[var(--catalog-border,#24262e)] px-1.5 py-0.5 text-[8px] font-semibold tracking-[0.02em] text-[var(--catalog-text,#f2f2f3)] opacity-70 transition-colors duration-300 group-hover:text-[var(--catalog-accent-contrast,#16130a)]">{y}</span> : null; })()}
                             {(() => { const tv = tierVisuals(getItemAccessTier(item)); return tv.label ? <span className="inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 text-[8px] font-semibold tracking-[0.02em] group-hover:bg-[var(--catalog-accent,#d99a00)] group-hover:text-[var(--catalog-accent-contrast,#16130a)]" style={{ backgroundColor: `${tv.color}30`, color: tv.color, border: `1px solid ${tv.color}60` }}><span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: tv.color }} aria-hidden />{tv.label}</span> : null; })()}
                           </div>
 
@@ -1766,7 +1836,7 @@ export function CatalogClient({ crew, slug, items, mode = "rental", ctaPolicy }:
                               every card in a row parks it on the same baseline. */}
                           <div className="mt-auto pt-3">
                             <span className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border-2 border-[var(--catalog-accent,#d99a00)] px-2 py-2.5 text-xs font-bold uppercase tracking-[0.04em] text-[var(--catalog-accent,#d99a00)] transition-colors duration-300 group-hover:bg-[var(--catalog-accent,#d99a00)] group-hover:text-[var(--catalog-accent-contrast,#16130a)] active:scale-95">
-                              {displayMode === "service" ? "Выбрать" : displayMode === "rent" || displayMode === "equipment" ? "Забронировать" : "Купить"}
+                              {displayMode === "service" ? "Выбрать" : displayMode === "rent" || displayMode === "equipment" ? "Забронировать" : (displayMode === "sale" && getSaleStock(item)?.tone === "out") ? "Уточнить" : "Купить"}
                             </span>
                           </div>
                         </div>
@@ -1872,12 +1942,29 @@ export function CatalogClient({ crew, slug, items, mode = "rental", ctaPolicy }:
                             </div>
                           )}
                           {/* Availability dot on image top-right */}
-                          {!hasServicePrice(item) && (
-                          <span className="absolute right-2 top-2 inline-flex items-center gap-1 rounded-full catalog-avail-pill px-2 py-0.5 text-[9px] font-semibold backdrop-blur-sm" style={{ color: rentalStrip.isAvailable ? "#4ade80" : "#f87171" }}>
-                            <span className="inline-block h-1.5 w-1.5 rounded-full" style={{ backgroundColor: rentalStrip.isAvailable ? "#4ade80" : "#f87171" }} />
-                            {rentalStrip.availabilityLabel}
-                          </span>
-                          )}
+                          {/* task247: on buy cards the pill shows stock state
+                              (specs.availability) — «В наличии» / «Под заказ» /
+                              «Распродан» — the rental «Свободен сегодня» label
+                              makes no sense for a sale listing. */}
+                          {!hasServicePrice(item) && (() => {
+                            const stock = displayMode === "sale" ? getSaleStock(item) : null;
+                            const dotColor = stock
+                              ? (stock.tone === "in" ? "#4ade80" : stock.tone === "order" ? "#fbbf24" : "#f87171")
+                              : (rentalStrip.isAvailable ? "#4ade80" : "#f87171");
+                            return (
+                            <span className="absolute right-2 top-2 inline-flex items-center gap-1 rounded-full catalog-avail-pill px-2 py-0.5 text-[9px] font-semibold backdrop-blur-sm" style={{ color: dotColor }}>
+                              <span className="inline-block h-1.5 w-1.5 rounded-full" style={{ backgroundColor: dotColor }} />
+                              {stock ? stock.label : rentalStrip.availabilityLabel}
+                            </span>
+                            );
+                          })()}
+                          {/* task247: sold-out wash — a «Распродан» card must not
+                              read as buyable at a glance */}
+                          {(() => { const stock = displayMode === "sale" ? getSaleStock(item) : null; return stock?.tone === "out" ? (
+                            <div className="absolute inset-0 z-10 flex items-center justify-center bg-black/55">
+                              <span className="rounded-xl border-2 border-[#f87171] bg-black/60 px-3 py-1.5 text-xs font-bold uppercase tracking-[0.08em] text-[#f87171]">Распродан</span>
+                            </div>
+                          ) : null; })()}
                         </div>
 
                         {/* ── Info + CTA area ── */}
@@ -1908,6 +1995,9 @@ export function CatalogClient({ crew, slug, items, mode = "rental", ctaPolicy }:
                               </span>
                             )}
                             {displayMode === "sale" && hasSalePrice(item) && <span className="inline-flex rounded-full border-2 border-[var(--catalog-accent,#d99a00)] bg-[var(--catalog-bg,#0b0c10)] px-1.5 py-0.5 text-[8px] font-semibold tracking-[0.02em] text-[var(--catalog-accent,#d99a00)] group-hover:bg-[var(--catalog-accent,#d99a00)] group-hover:text-[var(--catalog-accent-contrast,#16130a)]">Продажа</span>}
+                            {/* task247: model-year chip — SF300 PRO 2026 (распродан) vs
+                                2027 (под заказ) must not read as duplicate cards */}
+                            {(() => { const y = displayMode === "sale" ? getSaleYear(item) : null; return y ? <span className="inline-flex items-center rounded-full border border-[var(--catalog-border,#24262e)] px-1.5 py-0.5 text-[8px] font-semibold tracking-[0.02em] text-[var(--catalog-text,#f2f2f3)] opacity-70 transition-colors duration-300 group-hover:text-[var(--catalog-accent-contrast,#16130a)]">{y}</span> : null; })()}
                             {(() => { const tv = tierVisuals(getItemAccessTier(item)); return tv.label ? <span className="inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 text-[8px] font-semibold tracking-[0.02em] group-hover:bg-[var(--catalog-accent,#d99a00)] group-hover:text-[var(--catalog-accent-contrast,#16130a)]" style={{ backgroundColor: `${tv.color}30`, color: tv.color, border: `1px solid ${tv.color}60` }}><span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: tv.color }} aria-hidden />{tv.label}</span> : null; })()}
                           </div>
 
@@ -1939,7 +2029,7 @@ export function CatalogClient({ crew, slug, items, mode = "rental", ctaPolicy }:
                               every card in a row parks it on the same baseline. */}
                           <div className="mt-auto pt-3">
                             <span className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border-2 border-[var(--catalog-accent,#d99a00)] px-2 py-2 text-xs font-bold uppercase tracking-[0.04em] text-[var(--catalog-accent,#d99a00)] transition-colors duration-300 group-hover:bg-[var(--catalog-accent,#d99a00)] group-hover:text-[var(--catalog-accent-contrast,#16130a)] active:scale-95">
-                              {displayMode === "service" ? "Выбрать" : displayMode === "rent" || displayMode === "equipment" ? "Забронировать" : "Купить"}
+                              {displayMode === "service" ? "Выбрать" : displayMode === "rent" || displayMode === "equipment" ? "Забронировать" : (displayMode === "sale" && getSaleStock(item)?.tone === "out") ? "Уточнить" : "Купить"}
                             </span>
                           </div>
                         </div>
