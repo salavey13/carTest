@@ -18,6 +18,9 @@ import { cn } from "@/lib/utils";
  * Грамматическое ядро 8 класса (Spotlight/Rainbow): Present Perfect vs
  * Past Simple, Present Perfect Continuous, Passive Voice (все времена),
  * Conditionals 0/1/2, Reported Speech, модальные глаголы долженствования.
+ * task247: + блок «Герундий vs Инфинитив» (по рукописной шпаргалке:
+ * списки глаголов, bare infinitive, forget/remember/stop — смена смысла,
+ * сложное дополнение: ing = процесс, bare inf = завершённый факт).
  */
 
 // ============ ВРЕМЕНА: Perfect-семейство ============
@@ -81,6 +84,71 @@ const MODALS = [
   { m: "may / might", use: "разрешение / вероятность", neg: "may not", ex: "It might rain." },
 ];
 
+// ============ ГЕРУНДИЙ vs ИНФИНИТИВ (task247 — по рукописной шпаргалке) ============
+const GERUND_VERBS = [
+  { w: "admit", ru: "признавать" }, { w: "appreciate", ru: "ценить" },
+  { w: "avoid", ru: "избегать" }, { w: "consider", ru: "обдумывать" },
+  { w: "continue", ru: "продолжать" }, { w: "deny", ru: "отрицать" },
+  { w: "enjoy", ru: "наслаждаться" }, { w: "fancy", ru: "нравиться/увлекаться" },
+  { w: "imagine", ru: "воображать" }, { w: "mind", ru: "возражать" },
+  { w: "miss", ru: "упустить" }, { w: "practise", ru: "практиковать" },
+  { w: "prevent", ru: "предотвращать" }, { w: "quit", ru: "бросать" },
+  { w: "suggest", ru: "предлагать" },
+];
+const GERUND_LOVE = [
+  { w: "love", ru: "любить" }, { w: "like", ru: "нравиться" },
+  { w: "enjoy", ru: "наслаждаться" }, { w: "prefer", ru: "предпочитать" },
+  { w: "dislike", ru: "не любить" }, { w: "hate", ru: "ненавидеть" },
+];
+const GERUND_PHRASES = [
+  { w: "spend time", ru: "проводить время" }, { w: "waste time", ru: "зря тратить время" },
+  { w: "be busy", ru: "быть занятым" }, { w: "can't help", ru: "не могу не…" },
+  { w: "have fun", ru: "веселиться" },
+];
+const GERUND_PREP = ["interested in", "afraid of", "good at", "instead of", "before / after"];
+const GO_ACTIVITY = ["go swimming", "go shopping", "go running", "go fishing"];
+
+const INFINITIVE_VERBS = [
+  { w: "agree", ru: "соглашаться" }, { w: "appear", ru: "казаться" },
+  { w: "decide", ru: "решить" }, { w: "expect", ru: "ожидать" },
+  { w: "hope", ru: "надеяться" }, { w: "plan", ru: "планировать" },
+  { w: "promise", ru: "обещать" }, { w: "refuse", ru: "отказываться" },
+  { w: "want", ru: "хотеть" },
+];
+const INFINITIVE_WOULD = [
+  { w: "would like", ru: "хотелось бы" }, { w: "would love", ru: "бы с удовольствием" },
+  { w: "would prefer", ru: "предпочёл бы" },
+];
+const INFINITIVE_ADJ = [
+  { w: "happy", ru: "рад" }, { w: "lucky", ru: "повезло" }, { w: "fortunate", ru: "посчастливилось" },
+];
+const INFINITIVE_SET = ["to tell the truth", "to be honest", "to sum up", "to begin with"];
+
+// Смена смысла: забыл/помню/перестал — ing = прошлое/процесс, to V = будущее/цель
+const MEANING_SHIFT = [
+  {
+    v: "forget",
+    ing: "забыть о событии В ПРОШЛОМ",
+    inf: "забыть о ПРЕДСТОЯЩЕМ (не сделал)",
+    exIng: "I'll never forget meeting her.",
+    exInf: "I forgot to call mom.",
+  },
+  {
+    v: "remember",
+    ing: "помнить о событии В ПРОШЛОМ",
+    inf: "помнить / НЕ ЗАБЫТЬ сделать",
+    exIng: "I remember locking the door.",
+    exInf: "Remember to lock the door!",
+  },
+  {
+    v: "stop",
+    ing: "ПРЕКРАТИТЬ делать",
+    inf: "остановиться, ЧТОБЫ сделать",
+    exIng: "Stop talking!",
+    exInf: "He stopped to rest.",
+  },
+];
+
 // ============ КВИЗ ============
 const QUIZ = [
   {
@@ -130,6 +198,36 @@ const QUIZ = [
     options: ["don't have to", "mustn't", "shouldn't", "needn't"],
     correct: 1,
     hint: "Запрет → mustn't. Don't have to = «не обязательно», это не запрет.",
+  },
+  {
+    q: "Stop _____! The teacher is explaining.",
+    options: ["talk", "to talk", "talking", "talked"],
+    correct: 2,
+    hint: "stop + ing = прекратить действие. Stop to talk = остановиться, ЧТОБЫ поговорить — противоположные смыслы.",
+  },
+  {
+    q: "Don't forget _____ the door when you leave.",
+    options: ["locking", "to lock", "lock", "locked"],
+    correct: 1,
+    hint: "forget + to V = забыть сделать ПРЕДСТОЯЩЕЕ. forget + ing = забыть то, что уже было в прошлом.",
+  },
+  {
+    q: "My parents don't let me _____ computer games at night.",
+    options: ["to play", "play", "playing", "played"],
+    correct: 1,
+    hint: "let + объект + глагол БЕЗ to (bare infinitive). Тоже: make, see, hear, feel.",
+  },
+  {
+    q: "Would you like _____ a movie tonight?",
+    options: ["watch", "watching", "to watch", "watched"],
+    correct: 2,
+    hint: "would like + to V (=«хотелось бы»). like + ing = нравится вообще, как хобби.",
+  },
+  {
+    q: "I'm interested in _____ old motorcycles.",
+    options: ["collect", "to collect", "collecting", "collected"],
+    correct: 2,
+    hint: "После ПРЕДЛОГА (in, of, at, about…) всегда герундий: interested in collecting.",
   },
 ];
 
@@ -250,11 +348,12 @@ export default function EnglishCheatsheet8() {
           </div>
           <p className="text-zinc-400 text-sm sm:text-base leading-relaxed max-w-2xl">
             Грамматика 8 класса — уровень «взрослого» английского: Perfect-семейство,
-            пассивный залог во всех временах, условные предложения и косвенная речь.
+            пассивный залог во всех временах, условные предложения, косвенная речь
+            и выбор между герундием и инфинитивом.
             ВПР проверяет именно выбор формы — эта шпаргалка даёт формулу + маркер.
           </p>
           <div className="flex flex-wrap gap-2 mt-6">
-            {["3 Perfect-времени", "Passive ×4", "Conditionals ×3", "Reported Speech", "квиз 8"].map((t) => (
+            {["3 Perfect-времени", "Passive ×4", "Conditionals ×3", "Reported Speech", "Gerund ∞ Infinitive", "квиз 12"].map((t) => (
               <span key={t} className="px-3 py-1 rounded-full border border-cyan-500/20 bg-cyan-500/5 text-[10px] font-mono text-cyan-300/80 uppercase tracking-wider">
                 {t}
               </span>
@@ -400,10 +499,153 @@ export default function EnglishCheatsheet8() {
           </Card>
         </section>
 
-        {/* ============ TOPIC 5: КВИЗ ============ */}
+        {/* ============ TOPIC 5: ГЕРУНДИЙ vs ИНФИНИТИВ (task247) ============ */}
         <section className="mb-12">
           <h2 className="text-2xl font-bold text-white mb-6 flex items-center gap-3">
-            <Brain className="text-cyan-400" /> 5. Quiz: формат ВПР
+            <BookOpen className="text-violet-400" /> 5. Герундий vs Инфинитив
+          </h2>
+          <p className="text-xs text-zinc-500 mb-4 font-mono">// одно действие — две формы: V+ing или to V. ВПР проверяет именно выбор формы</p>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            {/* ГЕРУНДИЙ */}
+            <Card className="bg-zinc-900 border-violet-500/20">
+              <CardHeader>
+                <CardTitle className="text-violet-400 font-mono text-sm">Герундий: V + ing</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                <div>
+                  <div className="text-[11px] text-zinc-500 mb-1.5">после глаголов (выучить списком):</div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {GERUND_VERBS.map((g) => (
+                      <span key={g.w} className="px-2 py-1 rounded-lg bg-black/30 border border-violet-500/20 text-[11px] font-mono text-violet-200">
+                        {g.w} <span className="text-zinc-500">· {g.ru}</span>
+                      </span>
+                    ))}
+                  </div>
+                </div>
+                <div>
+                  <div className="text-[11px] text-zinc-500 mb-1.5">нравится / не нравится:</div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {GERUND_LOVE.map((g) => (
+                      <span key={g.w} className="px-2 py-1 rounded-lg bg-black/30 border border-violet-500/20 text-[11px] font-mono text-violet-200">
+                        {g.w} <span className="text-zinc-500">· {g.ru}</span>
+                      </span>
+                    ))}
+                  </div>
+                </div>
+                <div>
+                  <div className="text-[11px] text-zinc-500 mb-1.5">в выражениях с be / can / have:</div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {GERUND_PHRASES.map((g) => (
+                      <span key={g.w} className="px-2 py-1 rounded-lg bg-black/30 border border-violet-500/20 text-[11px] font-mono text-violet-200">
+                        {g.w} <span className="text-zinc-500">· {g.ru}</span>
+                      </span>
+                    ))}
+                  </div>
+                </div>
+                <div>
+                  <div className="text-[11px] text-zinc-500 mb-1.5">после ПРЕДЛОГА — всегда ing:</div>
+                  <div className="p-2 bg-black/30 rounded border border-violet-500/20 font-mono text-[11px] text-violet-200">
+                    {GERUND_PREP.join(" · ")} + V-ing
+                  </div>
+                </div>
+                <div>
+                  <div className="text-[11px] text-zinc-500 mb-1.5">активность с go:</div>
+                  <div className="font-mono text-[11px] text-violet-200">{GO_ACTIVITY.join(", ")}</div>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* ИНФИНИТИВ */}
+            <Card className="bg-zinc-900 border-sky-500/20">
+              <CardHeader>
+                <CardTitle className="text-sky-400 font-mono text-sm">Инфинитив: to V (или голый V)</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                <div>
+                  <div className="text-[11px] text-zinc-500 mb-1.5">после глаголов:</div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {INFINITIVE_VERBS.map((g) => (
+                      <span key={g.w} className="px-2 py-1 rounded-lg bg-black/30 border border-sky-500/20 text-[11px] font-mono text-sky-200">
+                        {g.w} <span className="text-zinc-500">· {g.ru}</span>
+                      </span>
+                    ))}
+                  </div>
+                </div>
+                <div>
+                  <div className="text-[11px] text-zinc-500 mb-1.5">после would (вежливое желание):</div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {INFINITIVE_WOULD.map((g) => (
+                      <span key={g.w} className="px-2 py-1 rounded-lg bg-black/30 border border-sky-500/20 text-[11px] font-mono text-sky-200">
+                        {g.w} <span className="text-zinc-500">· {g.ru}</span>
+                      </span>
+                    ))}
+                  </div>
+                </div>
+                <div>
+                  <div className="text-[11px] text-zinc-500 mb-1.5">после прилагательных (чувство / удача):</div>
+                  <div className="flex flex-wrap gap-1.5 items-center">
+                    {INFINITIVE_ADJ.map((g) => (
+                      <span key={g.w} className="px-2 py-1 rounded-lg bg-black/30 border border-sky-500/20 text-[11px] font-mono text-sky-200">
+                        {g.w} <span className="text-zinc-500">· {g.ru}</span>
+                      </span>
+                    ))}
+                    <span className="text-[11px] text-zinc-600 font-mono">I&apos;m happy to see you.</span>
+                  </div>
+                </div>
+                <div>
+                  <div className="text-[11px] text-zinc-500 mb-1.5">устойчивые выражения-вступления:</div>
+                  <div className="font-mono text-[11px] text-sky-200">{INFINITIVE_SET.join(" · ")}</div>
+                </div>
+                <div>
+                  <div className="text-[11px] text-zinc-500 mb-1.5">глагол БЕЗ to (bare infinitive):</div>
+                  <div className="p-2 bg-black/30 rounded border border-sky-500/20 font-mono text-[11px] text-sky-200">
+                    can, must, may · let, make · had better, would rather
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Смена смысла */}
+          <h3 className="text-sm font-bold text-white mt-6 mb-3">Один глагол — два смысла</h3>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+            {MEANING_SHIFT.map((s) => (
+              <motion.div
+                key={s.v}
+                initial={{ opacity: 0, y: 15 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                className="p-4 bg-zinc-900 border border-zinc-800 rounded-xl"
+              >
+                <div className="font-mono font-bold text-white text-sm mb-3 text-center">{s.v}</div>
+                <div className="p-2 bg-violet-500/10 rounded border border-violet-500/20 mb-2">
+                  <div className="text-[10px] text-violet-300 font-mono mb-1">+ V-ing → {s.ing}</div>
+                  <div className="text-[11px] text-zinc-400 font-mono">{s.exIng}</div>
+                </div>
+                <div className="p-2 bg-sky-500/10 rounded border border-sky-500/20">
+                  <div className="text-[10px] text-sky-300 font-mono mb-1">+ to V → {s.inf}</div>
+                  <div className="text-[11px] text-zinc-400 font-mono">{s.exInf}</div>
+                </div>
+              </motion.div>
+            ))}
+          </div>
+
+          <Card className="bg-violet-950/10 border-violet-500/20 mt-4">
+            <CardContent className="p-4 flex items-start gap-3">
+              <Lightbulb className="text-violet-400 w-10 h-10 flex-shrink-0" />
+              <div className="text-sm">
+                <p className="font-bold text-white mb-1">Хак: ing = процесс, голый V = факт</p>
+                <p>Сложное дополнение: I saw her CROSSING the street (видел в процессе, посреди дороги) vs I saw her CROSS the street (видела от начала до конца). После let / make — только голый V: Let me GO, Make him STUDY. После can / must / may — тоже без to!</p>
+              </div>
+            </CardContent>
+          </Card>
+        </section>
+
+        {/* ============ TOPIC 6: КВИЗ ============ */}
+        <section className="mb-12">
+          <h2 className="text-2xl font-bold text-white mb-6 flex items-center gap-3">
+            <Brain className="text-cyan-400" /> 6. Quiz: формат ВПР
           </h2>
           <VprQuizInline quiz={QUIZ} />
         </section>
