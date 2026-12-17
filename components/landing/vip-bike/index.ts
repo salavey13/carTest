@@ -14,3 +14,4 @@ export { FAQ } from "./FAQ";
 export { Footer } from "./Footer";
 export { WinterSale } from "./WinterSale";
 export { IrbisDrop } from "./IrbisDrop";
+export { FogBand } from "./FogBand";

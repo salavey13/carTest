@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowUpRight, Bike, Snowflake, Zap } from "lucide-react";
+import { FogBand } from "./FogBand";
 
 const TELEGRAM_APP = "https://t.me/oneBikePlsBot/app";
 const SALES_HREF = "/franchize/vip-bike?mode=sale#catalog-sections";
@@ -150,6 +151,8 @@ export function WinterSale() {
     >
       <div className="pointer-events-none absolute -right-32 top-12 h-80 w-80 rounded-full blur-3xl" style={{ background: "rgba(34,211,238,.08)" }} />
       <div className="pointer-events-none absolute -left-32 bottom-0 h-80 w-80 rounded-full blur-3xl" style={{ background: "rgba(240,68,68,.08)" }} />
+      {/* Дымка у земли — зимний туман для витрины продаж */}
+      <FogBand opacity={0.4} />
 
       <div className="relative mx-auto max-w-7xl">
         <div

@@ -4,6 +4,7 @@
  */
 
 import Link from "next/link";
+import { FogBand } from "./FogBand";
 
 const HERO_IMAGE = "https://inmctohsodgdohamhzag.supabase.co/storage/v1/object/public/carpix/b2-razgon.jpeg";
 const CATALOG_HREF = "/franchize/vip-bike";
@@ -36,6 +37,9 @@ export function Hero() {
           mixBlendMode: "multiply",
         }}
       />
+
+      {/* Фирменная дымка у земли — тот же дым moto-selection, что в #partners */}
+      <FogBand opacity={0.35} />
 
       {/* Content */}
       <div className="relative z-10 container mx-auto px-4 py-12">

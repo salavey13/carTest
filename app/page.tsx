@@ -14,7 +14,7 @@ import { ThemeToggleButton } from "@/components/ThemeToggleButton";
 import { useTheme } from "next-themes";
 import FeedbackModal from "@/app/moto-selection/FeedbackModal";
 import PartnerLogoGrid from "@/components/landing/PartnerLogoGrid";
-import { WinterSale, IrbisDrop } from "@/components/landing/vip-bike";
+import { WinterSale, IrbisDrop, FogBand } from "@/components/landing/vip-bike";
 import { RestBreak } from "@/components/landings/RestBreak";
 import { GhostWordmark } from "@/components/landings/GhostWordmark";
 
@@ -1388,12 +1388,14 @@ export default function Home() {
           />
 
           <section id="partners" className="relative overflow-hidden py-20 md:py-28 px-4" style={{ backgroundColor: "var(--vip-partners-bg)", marginTop: "-1px" }}>
-            {/* task 144: фирменный дым moto-selection.ru (прозрачный PNG) на
-                тёмной витрине партнёров — «use everywhere applicable». */}
-            <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-64 opacity-70">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="https://static.tildacdn.com/tild6131-6233-4862-b732-323433396136/1-20220209_004453.png" alt="" loading="lazy" className="h-full w-full object-cover object-bottom" />
-            </div>
+            {/* task 144 + фикс кропа: дым moto-selection.ru (прозрачный PNG
+                1680×625) раньше тянули через object-cover в полосу h-64 —
+                банк дыма резался посередине и верх среза был виден рамкой.
+                FogBand держит натуральную пропорцию (w-full h-auto), края
+                гаснут альфой самого PNG — кропа и швов нет. Фон витрины
+                золотистый → blend "screen" (дым светит, не грязнит) и
+                maxH, чтобы дым не поднимался до логотипов. */}
+            <FogBand opacity={0.75} blend="screen" maxH={300} />
             <div className="relative z-10 max-w-6xl mx-auto">
               <SectionHeader badge="Партнёры" title="Друзья и" highlight="партнёры" subtitle="Магазины, академия и сообщество — вместе мы делаем мото-сцену Нижнего сильнее." />
               <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">

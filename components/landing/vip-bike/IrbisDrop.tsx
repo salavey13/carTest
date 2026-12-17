@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowUpRight, Snowflake, Zap } from "lucide-react";
+import { FogBand } from "./FogBand";
 
 /* ══ IRBIS DROP (task: root landing «новинки каталога») ══
    Поступление зимы 2026: снегоходы, квадроциклы и кроссовые мотоциклы
@@ -245,6 +246,8 @@ export function IrbisDrop() {
       {/* Ледяное + грунтовое свечение по углам — рифма к WinterSale */}
       <div className="pointer-events-none absolute -left-32 top-12 h-80 w-80 rounded-full blur-3xl" style={{ background: "rgba(34,211,238,.08)" }} />
       <div className="pointer-events-none absolute -right-32 bottom-0 h-80 w-80 rounded-full blur-3xl" style={{ background: "rgba(245,158,11,.07)" }} />
+      {/* Дымка у земли — зимний туман, тот же слой что в WinterSale/#partners */}
+      <FogBand opacity={0.45} />
 
       <div className="relative mx-auto max-w-7xl">
         {/* Шапка: бейдж-новинка + заголовок + честная сноска */}
