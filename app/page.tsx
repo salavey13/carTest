@@ -183,18 +183,21 @@ const SHOWSTOPPER_BIKE_NAMES = [
 /* ══ ПАРК В КАДРЕ (task 145-б, boss: «upgrade the dad of all landings… more
    pictures!») — мозаика 4×4: 6 ЖИВЫХ кадров из about-бакета vip-bike
    (гараж на Комсомольской, покатушки, ночная смена — не сток) + 6 студийных
-   портретов парка из каталога carpix. Подписи честные: что видно, то пишем. */
+   портретов парка из каталога carpix. Подписи честные: что видно, то пишем.
+   ВАЖНО для адаптива: плитка с wide (col-span-2) обязана идти после ЧЁТНОГО
+   числа обычных плиток — иначе на мобильной сетке в 2 колонки перед ней
+   остаётся дырка (было: Falcon один в ряду, справа пустая ячейка). */
 const ABOUT_BUCKET = "https://inmctohsodgdohamhzag.supabase.co/storage/v1/object/public/about";
 const about = (file: string) => `${ABOUT_BUCKET}/${file}`;
 
-const PARK_SHOTS: { src: string; title: string; tag: string; big?: boolean; wide?: boolean }[] = [
+const PARK_SHOTS: { src: string; title: string; tag: string; big?: boolean; wide?: boolean; pos?: string }[] = [
   { src: img("ducati-panigale-s-electro-gold"), title: "Ducati Panigale S Electro", tag: "студия", big: true },
   { src: about("1000033871-7cefecdb-97f0-4385-b062-8e7a565bc1d9.jpg"), title: "Ducati Diavel", tag: "покатушка" },
   { src: about("SF2_F0AnoG8-eb48600f-4d24-4cf9-a8c3-fe53574b1c56.jpg"), title: "Экипировка по погоде", tag: "гараж" },
   { src: about("IMG_20250722_211002-50aeb5aa-778b-4e77-8334-b87e0b7727e9.jpg"), title: "Спортбайк на районе", tag: "покатушка" },
   { src: about("IMG_20250727_213657-b32c7743-f696-4be5-b264-63d5d8f01a36.jpg"), title: "Неон и хром", tag: "вечер" },
+  { src: about("mFdiL90Oxis-15d938c2-5b98-47b1-bfc9-fdf97adf9866.jpg"), title: "Ночная смена", tag: "Нижний", wide: true, pos: "72% center" },
   { src: img("falcon-gt-2026"), title: "Falcon GT 2026", tag: "студия" },
-  { src: about("mFdiL90Oxis-15d938c2-5b98-47b1-bfc9-fdf97adf9866.jpg"), title: "Ночная смена", tag: "Нижний", wide: true },
   { src: img("yamaha-r7"), title: "Yamaha R7", tag: "студия" },
   { src: img("ducati-panigale-s-electro-black-aero"), title: "Panigale · Aero", tag: "студия" },
   { src: img("kawasaki-ex650k"), title: "Kawasaki Ninja 650", tag: "студия" },
@@ -784,12 +787,13 @@ function ParkShotTile({ shot, index }: { shot: (typeof PARK_SHOTS)[number]; inde
       delay={(index % 4) * 0.07}
       className={`${shot.big ? "col-span-2 row-span-2" : shot.wide ? "col-span-2" : ""} relative`}
     >
-      <figure className="group relative h-full min-h-[150px] overflow-hidden rounded-2xl border" style={{ borderColor: "var(--vip-border-soft)" }}>
+      <figure className="group relative h-full min-h-[190px] md:min-h-[150px] overflow-hidden rounded-2xl border" style={{ borderColor: "var(--vip-border-soft)" }}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={shot.src}
           alt={shot.title}
           loading="lazy"
+          style={shot.pos ? { objectPosition: shot.pos } : undefined}
           className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.06]"
         />
         <div className="absolute inset-0 pointer-events-none" style={{ background: "linear-gradient(to top, rgba(0,0,0,0.74) 0%, rgba(0,0,0,0.14) 40%, transparent 62%)" }} />
