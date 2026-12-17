@@ -4,7 +4,7 @@ import Image from "next/image";
 import { Search, Package, Send, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import type { FranchizeTheme } from "@/lib/franchize-config";
-import { catalogCardVariantStyles, crewPaletteForSurface, getContrastingGlowStyle, interactionRingStyle, readableTextOnColor, withAlpha } from "../lib/theme";
+import { catalogCardVariantStyles, crewPaletteForSurface, interactionRingStyle, readableTextOnColor, withAlpha } from "../lib/theme";
 import { useFranchizeTheme } from "../hooks/useFranchizeTheme";
 import { useResolvedPalette } from "../lib/useResolvedPalette";
 
@@ -47,8 +47,8 @@ export function PartsCatalogClient({ initialParts, theme, telegramBotUsername }:
 
   const palette = useResolvedPalette(theme);
   const surface = crewPaletteForSurface(theme);
-  const accentColor = palette.accentMain;
-  const priceGlowStyle = getContrastingGlowStyle(accentColor);
+  // (owner request 2026-12-16): no text glow on card price — plain accent text
+  // reads cleaner; the detail-drawer price keeps its own styling.
   // Зачистка хардкода 2026-09-22: без бота экипажа CTA «Заказать в Telegram»
   // не рендерится (t.me/<чужой-бот>?start=part_… — битая ссылка).
   const botUsername = (telegramBotUsername || "").trim().replace(/^@/, "");
@@ -393,7 +393,7 @@ export function PartsCatalogClient({ initialParts, theme, telegramBotUsername }:
 
                             {/* Price */}
                             <div className="mt-1.5">
-                              <p className="text-base font-semibold text-[var(--parts-accent)] transition-colors duration-300 group-hover:text-[var(--parts-accent-contrast)]" style={priceGlowStyle}>
+                              <p className="text-base font-semibold text-[var(--parts-accent)] transition-colors duration-300 group-hover:text-[var(--parts-accent-contrast)]">
                                 {formatPrice(part.price)}
                               </p>
                             </div>

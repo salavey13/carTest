@@ -9,7 +9,7 @@ import { useAppContext } from "@/contexts/AppContext";
 import { toCategoryId } from "../lib/navigation";
 import type { FranchizeRouteCtaPolicy } from "../lib/route-cta-policy";
 import { shouldShowFloatingCart } from "../lib/route-cta-policy";
-import { catalogCardVariantStyles, crewPaletteForSurface, getContrastingGlowStyle, interactionCardFocusStyle, interactionRingStyle, readableTextOnColor, withAlpha } from "../lib/theme";
+import { catalogCardVariantStyles, crewPaletteForSurface, interactionCardFocusStyle, interactionRingStyle, readableTextOnColor, withAlpha } from "../lib/theme";
 import type { CatalogItemVM, FranchizeCrewVM } from "../actions";
 import { upsertFranchizeIntent } from "../actions";
 import { hasRentPrice, hasSalePrice, hasServicePrice, hasEquipmentPrice } from "../lib/catalog-utils";
@@ -631,9 +631,9 @@ export function CatalogClient({ crew, slug, items, mode = "rental", ctaPolicy }:
 
   const palette = useResolvedPalette(crew.theme);
   const surface = crewPaletteForSurface(crew.theme);
-  // Get accent color for price glow computation
   const accentColor = palette.accentMain;
-  const priceGlowStyle = getContrastingGlowStyle(accentColor);
+  // (owner request 2026-12-16): no text glow on card price/title — plain accent text
+  // reads cleaner; getContrastingGlowStyle stays in theme.ts for other callers.
   const [selectedItem, setSelectedItem] = useState<CatalogItemVM | null>(null);
   // ── Fullscreen «added to cart» flash (2026-10-04, owner): every add from
   // the bike card pops a full-screen confirmation — no silent adds.
@@ -1820,15 +1820,15 @@ export function CatalogClient({ crew, slug, items, mode = "rental", ctaPolicy }:
                           {/* Price — conditional on displayMode */}
                           <div className="mt-1.5">
                             {displayMode === "service" ? (
-                              <p className="text-base font-semibold text-[var(--catalog-accent,#d99a00)] transition-colors duration-300 group-hover:text-[var(--catalog-accent-contrast,#16130a)]" style={priceGlowStyle}>
+                              <p className="text-base font-semibold text-[var(--catalog-accent,#d99a00)] transition-colors duration-300 group-hover:text-[var(--catalog-accent-contrast,#16130a)]">
                                 {item.rentPriceLabel}
                               </p>
                             ) : displayMode === "rent" || displayMode === "equipment" ? (
-                              <p className="text-base font-semibold text-[var(--catalog-accent,#d99a00)] transition-colors duration-300 group-hover:text-[var(--catalog-accent-contrast,#16130a)]" style={priceGlowStyle}>
+                              <p className="text-base font-semibold text-[var(--catalog-accent,#d99a00)] transition-colors duration-300 group-hover:text-[var(--catalog-accent-contrast,#16130a)]">
                                 {item.rentPriceLabel}
                               </p>
                             ) : (
-                              <p className="text-base font-semibold text-[var(--catalog-accent,#d99a00)] transition-colors duration-300 group-hover:text-[var(--catalog-accent-contrast,#16130a)]" style={priceGlowStyle}>
+                              <p className="text-base font-semibold text-[var(--catalog-accent,#d99a00)] transition-colors duration-300 group-hover:text-[var(--catalog-accent-contrast,#16130a)]">
                                 {item.salePrice?.toLocaleString("ru-RU")} ₽
                               </p>
                             )}
@@ -2013,15 +2013,15 @@ export function CatalogClient({ crew, slug, items, mode = "rental", ctaPolicy }:
                           {/* Price — conditional on displayMode */}
                           <div className="mt-1.5">
                             {displayMode === "service" ? (
-                              <p className="text-base font-semibold text-[var(--catalog-accent,#d99a00)] transition-colors duration-300 group-hover:text-[var(--catalog-accent-contrast,#16130a)]" style={priceGlowStyle}>
+                              <p className="text-base font-semibold text-[var(--catalog-accent,#d99a00)] transition-colors duration-300 group-hover:text-[var(--catalog-accent-contrast,#16130a)]">
                                 {item.rentPriceLabel}
                               </p>
                             ) : displayMode === "rent" || displayMode === "equipment" ? (
-                              <p className="text-base font-semibold text-[var(--catalog-accent,#d99a00)] transition-colors duration-300 group-hover:text-[var(--catalog-accent-contrast,#16130a)]" style={priceGlowStyle}>
+                              <p className="text-base font-semibold text-[var(--catalog-accent,#d99a00)] transition-colors duration-300 group-hover:text-[var(--catalog-accent-contrast,#16130a)]">
                                 {item.rentPriceLabel}
                               </p>
                             ) : (
-                              <p className="text-base font-semibold text-[var(--catalog-accent,#d99a00)] transition-colors duration-300 group-hover:text-[var(--catalog-accent-contrast,#16130a)]" style={priceGlowStyle}>
+                              <p className="text-base font-semibold text-[var(--catalog-accent,#d99a00)] transition-colors duration-300 group-hover:text-[var(--catalog-accent-contrast,#16130a)]">
                                 {item.salePrice?.toLocaleString("ru-RU")} ₽
                               </p>
                             )}

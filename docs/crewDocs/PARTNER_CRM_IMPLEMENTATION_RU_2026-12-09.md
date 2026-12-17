@@ -111,3 +111,10 @@
 - Подготовка исследования не вызывает server action, не пишет activity, не меняет stage/follow-up и не отправляет сообщение. Это copy-only workflow. Draft outreach остаётся draft до реального касания и явной записи события.
 - Нижний handoff обновлён: больше не фиксирует старую ветку/PR как рабочие. Он просит проверить актуальные main/PR/CI/deployments и production schema перед продолжением.
 - `/partner-crm` получил отдельную тему в `ClientLayout`: global Header/Footer/BottomNav/StickyChat отключены для standalone CRM workspace.
+
+
+## Пополнение — ООО «Технолига» (2026-12-16)
+
+- В CRM добавлена 13-я запись: `technoliga` / ООО «Технолига» — `prospect`, stage `researched`, priority `high`, source confidence `C`. Применено к production REST-ом (account `025c03f0-bc43-4d80-9953-d347f17640ba`) и зеркалировано миграцией `supabase/migrations/20261216120000_partner_crm_technoliga_account.sql`.
+- Статус по dossier 2026-12-09: bespoke-лендинг `/technoliga` и каталог `/franchize/technoliga` в production, но контакт — значения проекта (hydration SQL), оператор ООО не подтверждён. По правилам pipeline demo-лендинг не продвигает этап: `ready` требует подтверждённого канала.
+- `metadata` хранит `our_landing` / `our_catalog`, статус контактов и чек-лист P0 (юрлицо/ИНН, дилерские полномочия, оператор, актуальный телефон, маршрутизация заявок). Записана системная activity «Импорт контекста Technoliga» с тем же guard-паттерном, что и в seed.
