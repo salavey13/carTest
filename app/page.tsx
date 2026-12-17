@@ -189,7 +189,7 @@ const about = (file: string) => `${ABOUT_BUCKET}/${file}`;
 
 const PARK_SHOTS: { src: string; title: string; tag: string; big?: boolean; wide?: boolean }[] = [
   { src: img("ducati-panigale-s-electro-gold"), title: "Ducati Panigale S Electro", tag: "студия", big: true },
-  { src: about("1000033151-e9dcdbf2-03c3-45a2-87b0-4b22f1a9a084.jpg"), title: "Утро перед выездом", tag: "гараж" },
+  { src: about("1000033871-7cefecdb-97f0-4385-b062-8e7a565bc1d9.jpg"), title: "Ducati Diavel", tag: "покатушка" },
   { src: about("SF2_F0AnoG8-eb48600f-4d24-4cf9-a8c3-fe53574b1c56.jpg"), title: "Экипировка по погоде", tag: "гараж" },
   { src: about("IMG_20250722_211002-50aeb5aa-778b-4e77-8334-b87e0b7727e9.jpg"), title: "Спортбайк на районе", tag: "покатушка" },
   { src: about("IMG_20250727_213657-b32c7743-f696-4be5-b264-63d5d8f01a36.jpg"), title: "Неон и хром", tag: "вечер" },
@@ -202,10 +202,12 @@ const PARK_SHOTS: { src: string; title: string; tag: string; big?: boolean; wide
   { src: img("sequence-zero"), title: "Sequence Zero", tag: "студия" },
 ];
 
-/* Штаб VIP Bike изнутри — тот же кадр, что на обложке зимнего хранения:
-   лаунж с диваном, стеллаж шлемов и стойка экипировки (about-бакет). */
+/* Штаб VIP Bike в кадре: открытые ворота гаража и байк перед выездом
+   (about-бакет, горизонт 1051×717 — ложится в широкую плитку #about почти
+   без кропа; прежний кадр лаунжа 640×480 приходилось резать по бокам,
+   и терялся правый край «картинки»). */
 const HQ_PHOTO = about(
-  "81Dts9uMBXZXTKC7PjIbBRRRHYGQx_2TPEKFWvaUwDzzgSQPjxUf4GjAiRaDWIcWgwmeaZQTKppFn5VBS6yZeK7R-38bfc7fb-0d5a-4b62-b7e6-ca83950cb265.jpg",
+  "1000033151-e9dcdbf2-03c3-45a2-87b0-4b22f1a9a084.jpg",
 );
 
 const SOCIAL_LINKS: SocialLink[] = [
@@ -1277,18 +1279,19 @@ export default function Home() {
           <section id="about" className="py-20 md:py-28 px-4" style={{ backgroundColor: "var(--vip-card-a40)" }}>
             <div className="max-w-7xl mx-auto">
               <SectionHeader badge="О нас" title="VIP Bike —" highlight="аренда мотоциклов в Нижнем" subtitle="Электро и бензин с раздельным выбором и подтверждением условий." />
-              {/* task 145-б: штаб в кадре — слева живой интерьер лаунжа (тот же
-                  кадр, что на обложке зимнего хранения), справа факты 2×2 */}
+              {/* task 145-б: штаб в кадре — слева живой кадр гаража штаба
+                  (открытые ворота + байк перед выездом, горизонт 1051×717),
+                  справа факты 2×2 */}
               <div className="grid lg:grid-cols-5 gap-6 items-stretch">
                 <AnimatedSection delay={0} className="lg:col-span-2">
                   <div className="relative h-full min-h-[300px] overflow-hidden rounded-3xl border" style={{ borderColor: "var(--vip-border-soft)" }}>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={HQ_PHOTO} alt="Штаб VIP Bike — пл. Комсомольская 2" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
-                    <div className="absolute inset-0 pointer-events-none" style={{ background: "linear-gradient(to top, rgba(0,0,0,0.78) 0%, rgba(0,0,0,0.18) 45%, transparent 70%)" }} />
+                    <div className="absolute inset-0 pointer-events-none" style={{ background: "linear-gradient(to top, rgba(0,0,0,0.88) 0%, rgba(0,0,0,0.32) 48%, transparent 76%)" }} />
                     <div className="absolute inset-x-0 bottom-0 p-6">
                       <div className="text-[10px] font-bold uppercase tracking-[0.22em]" style={{ color: "var(--vip-accent-main)" }}>наш штаб</div>
                       <div className="mt-0.5 text-xl font-black" style={{ color: "#FFFAF0", textShadow: "0 1px 10px rgba(0,0,0,0.6)" }}>пл. Комсомольская 2</div>
-                      <p className="mt-1 text-sm leading-relaxed" style={{ color: "rgba(255,250,240,0.88)" }}>Гараж и лаунж: примерка экипировки, чай и кофе, фотоотчёт перед каждым выездом. Ежедневно 10:00–20:00.</p>
+                      <p className="mt-1 text-sm leading-relaxed" style={{ color: "rgba(255,250,240,0.88)" }}>Гараж и лаунж: примерка экипировки, чай и кофе, фотоотчёт перед каждым выездом. Заходи ежедневно с 10:00 до 20:00.</p>
                     </div>
                   </div>
                 </AnimatedSection>
