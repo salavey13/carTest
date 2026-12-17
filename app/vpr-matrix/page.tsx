@@ -71,7 +71,7 @@ const LOOP_STEPS = [
     color: "#22d3ee",
     title: "FEED // Проглоти знание",
     text: "Открываешь шпаргалку уровня: теорема Пифагора в пошаговом разборе, Николай I в таймлайне, эпитеты в игре-определителе. Это не учебник — это загрузка программы в Нео. 15 минут — и в голове структура, которой не было.",
-    hint: "13 интерактивных шпаргалок: мини-игры, квизы, пошаговые разборы — включая Информатику и Английский",
+    hint: "14 интерактивных шпаргалок — вся Матрица от Алгебры до Обществознания: мини-игры, квизы, пошаговые разборы",
   },
   {
     key: "fight",
@@ -131,6 +131,54 @@ const LEVELS = [
   { n: 8, slug: "informatics", label: "Информатика", color: "#60a5fa", bonus: true },
   { n: 9, slug: "english", label: "Английский язык", color: "#2dd4bf", bonus: true },
 ];
+
+// ── task248 (polish 2026-12-17): реальные ссылки дорожки ────────────────────
+// Шпаргалки 8 класса живут на /vpr/<slug>/8/cheatsheet — вся Матрица (14
+// предметов). Тесты дорожки — /vpr-test/<id>; id повторяют ROADMAP_META из
+// хаба /vpr-tests (канонический источник). null → id резолвится из БД на
+// хабе, поэтому ведём на хаб, а не на битую ссылку.
+const cheatsheetHref = (slug: string) => `/vpr/${slug}/8/cheatsheet`;
+
+const TEST_IDS: Record<string, number | null> = {
+  algebra: 71,
+  geometry: 75,
+  probability: 79,
+  russian: 76,
+  literature: 78,
+  history: 77,
+  worldhistory: null,
+  informatics: null,
+  english: null,
+  chemistry: null,
+  physics: null,
+  biology: null,
+  geography: null,
+  socialstudies: null,
+};
+
+// Сайд-сектор 8 класса — те же данные, что SIDE_META хаба /vpr-tests:
+// вне дорожки, но со своими шпаргалками и тестами (прогноз босса: химия —
+// «ГОРИТ», биология/география — «ПОРЯДОК», физика/общество — без прогноза).
+const SIDE_SECTOR = [
+  { slug: "chemistry", label: "Химия", color: "#34d399" },
+  { slug: "physics", label: "Физика", color: "#f97316" },
+  { slug: "biology", label: "Биология", color: "#10b981" },
+  { slug: "geography", label: "География", color: "#14b8a6" },
+  { slug: "socialstudies", label: "Обществознание", color: "#3b82f6" },
+] as const;
+
+// Легенда тиров приоритета — расшифровка чипов прямо под дорожкой.
+const TIER_LEGEND: { key: keyof typeof VPR_PRIORITY_TIERS; hint: string }[] = [
+  { key: "critical", hint: "почти двойка — начинай здесь" },
+  { key: "high", hint: "следом" },
+  { key: "watch", hint: "не запусти" },
+  { key: "stable", hint: "держится" },
+];
+
+function testHref(slug: string): string {
+  const id = TEST_IDS[slug];
+  return id ? `/vpr-test/${id}` : "/vpr-tests";
+}
 
 export default function VprMatrixLanding() {
   const { scrollY } = useScroll();
@@ -228,7 +276,8 @@ export default function VprMatrixLanding() {
             ) : (
               <>
                 Контрольные за полугодия не сдаются зубрёжкой — они <b className="text-white">дешифруются</b>.
-                Семь уровней-предметов и два бонусных — Информатика и Английский, шпаргалки как загрузка знаний, тесты как бои.
+                Семь уровней, два бонуса и сайд-сектор — все 14 предметов 8 класса:
+                шпаргалки как загрузка знаний, тесты как бои.
                 Провалился — повторил — прокачался. Это не школа, это 21 век.
               </>
             )}
@@ -352,11 +401,32 @@ export default function VprMatrixLanding() {
           )}
           <span className="block text-lg md:text-xl text-zinc-400 font-bold mt-2">плюс два бонус-предмета: <span style={{ color: "#60a5fa" }}>Информатика</span> и <span style={{ color: "#2dd4bf" }}>Английский</span></span>
         </h2>
-        <p className="text-zinc-500 text-center max-w-xl mx-auto mb-14 text-sm md:text-base">
+        <p className="text-zinc-500 text-center max-w-xl mx-auto mb-6 text-sm md:text-base">
           {VPR_UNLOCK_ALL_SEASON
-            ? "Открытый сезон: замковая прогрессия временно выключена — все предметы открыты сразу, а порядок задаёт приоритет прогноза отметок. 🔥 ГОРИТ — почти двойка, начинай с них; ⚠ ВАЖНО — следом; 👀 СЛЕДИМ — не запусти."
+            ? "Открытый сезон: замковая прогрессия временно выключена — все предметы открыты сразу, а порядок задаёт приоритет прогноза отметок."
             : "Дорожечные предметы открываются по цепочке: ключ от замка — сданный тест предыдущего (минимум 70%). Бонус-предметы открыты сразу — их прокачивает супертест и шпаргалки."}
         </p>
+        {/* task248: легенда тиров — чипы на карточках читаются без догадок */}
+        {VPR_UNLOCK_ALL_SEASON && (
+          <div className="flex flex-wrap justify-center gap-2 mb-12">
+            {TIER_LEGEND.map(({ key, hint }) => {
+              const t = VPR_PRIORITY_TIERS[key];
+              return (
+                <span
+                  key={key}
+                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider border"
+                  style={{ color: t.color, borderColor: `${t.color}40`, backgroundColor: `${t.color}0d` }}
+                >
+                  {t.emoji} {t.label}
+                  <span className="text-zinc-500 normal-case font-medium">— {hint}</span>
+                </span>
+              );
+            })}
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider border border-zinc-700 bg-zinc-900/60 text-zinc-500">
+              · без прогноза
+            </span>
+          </div>
+        )}
 
         <div className="relative">
           {/* Соединительная линия */}
@@ -445,11 +515,95 @@ export default function VprMatrixLanding() {
                         </span>
                       )}
                     </div>
+                    {/* task248: действия уровня — шпаргалка (FEED) и тест (FIGHT)
+                        прямо на карточке; раньше дорожка была декоративной. */}
+                    {!locked && (
+                      <div className={cn("mt-4 flex flex-wrap items-center gap-2", i % 2 ? "md:justify-end" : "")}>
+                        <Link
+                          href={cheatsheetHref(lvl.slug)}
+                          className="group inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-bold transition hover:-translate-y-0.5"
+                          style={{
+                            color: criticalOpen ? tierDef.color : lvl.color,
+                            borderColor: criticalOpen ? `${tierDef.color}55` : `${lvl.color}40`,
+                            backgroundColor: criticalOpen ? `${tierDef.color}10` : `${lvl.color}0d`,
+                          }}
+                        >
+                          📖 Шпаргалка
+                          <ArrowRight className="w-3 h-3 transition-transform group-hover:translate-x-0.5" />
+                        </Link>
+                        <Link
+                          href={testHref(lvl.slug)}
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-700/70 bg-zinc-900/60 px-3 py-1.5 text-xs font-bold text-zinc-300 transition hover:-translate-y-0.5 hover:border-zinc-500 hover:text-white"
+                        >
+                          ⚔ Тест
+                        </Link>
+                      </div>
+                    )}
                   </div>
                 </motion.div>
               );
             })}
           </div>
+        </div>
+        {/* task248: сайд-сектор — раньше он упоминался только в финальном CTA,
+            и 5 предметов 8 класса были физически невидимы на лендинге. Те же
+            действия, что на карточках дорожки (шпаргалка/тест) + чип прогноза. */}
+        <div className="mt-14">
+          <div className="flex items-center justify-center gap-3 mb-6">
+            <span className="h-px w-10 bg-zinc-800" aria-hidden />
+            <h3 className="text-sm font-black uppercase tracking-[0.3em] text-zinc-400">
+              Сайд-сектор · <span className="text-zinc-600">вне дорожки</span>
+            </h3>
+            <span className="h-px w-10 bg-zinc-800" aria-hidden />
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+            {SIDE_SECTOR.map((s) => {
+              const mark = VPR_PROJECTED_MARKS[s.slug] ?? null;
+              const tierDef = VPR_PRIORITY_TIERS[vprPriorityTierKey(mark)];
+              const isCritical = VPR_UNLOCK_ALL_SEASON && tierDef.key === "critical";
+              return (
+                <motion.div
+                  key={s.slug}
+                  initial={{ opacity: 0, y: 16 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.4 }}
+                  className="p-4 rounded-2xl border bg-zinc-950/70 backdrop-blur-sm flex flex-col gap-3"
+                  style={{ borderColor: isCritical ? `${tierDef.color}66` : "#27272a80", boxShadow: isCritical ? `0 0 22px ${tierDef.color}1f` : undefined }}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="flex items-center gap-2 text-sm font-black text-white">
+                      <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: s.color, boxShadow: `0 0 8px ${s.color}` }} aria-hidden />
+                      {s.label}
+                    </span>
+                    {VPR_UNLOCK_ALL_SEASON && (
+                      <span className="text-[9px] font-bold uppercase shrink-0" style={{ color: tierDef.color }} title={tierDef.label}>
+                        {tierDef.emoji}
+                      </span>
+                    )}
+                  </div>
+                  <div className="mt-auto flex flex-col gap-1.5">
+                    <Link
+                      href={cheatsheetHref(s.slug)}
+                      className="inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-[11px] font-bold transition hover:-translate-y-0.5"
+                      style={{ color: s.color, borderColor: `${s.color}40`, backgroundColor: `${s.color}0d` }}
+                    >
+                      📖 Шпаргалка
+                    </Link>
+                    <Link
+                      href={testHref(s.slug)}
+                      className="inline-flex items-center gap-1 rounded-lg border border-zinc-700/70 bg-zinc-900/60 px-2.5 py-1.5 text-[11px] font-bold text-zinc-300 transition hover:-translate-y-0.5 hover:text-white"
+                    >
+                      ⚔ Тест
+                    </Link>
+                  </div>
+                </motion.div>
+              );
+            })}
+          </div>
+          <p className="text-center text-[11px] font-mono text-zinc-600 mt-4">
+            14/14 шпаргалок 8 класса онлайн — читай до боя, пересдавай после
+          </p>
         </div>
       </section>
 
