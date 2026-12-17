@@ -873,6 +873,9 @@ function CinematicHero() {
       <div className="absolute top-1/4 left-1/4 w-[400px] h-[400px] rounded-full blur-[100px] z-[1] pointer-events-none" style={{ backgroundColor: "var(--vip-accent-main)", opacity: 0.06 }} />
       <div className="absolute bottom-1/3 right-1/4 w-[300px] h-[300px] rounded-full blur-[80px] z-[1] pointer-events-none" style={{ backgroundColor: "#26A5E4", opacity: 0.05 }} />
 
+      {/* Дымка у земли — фирменный туман, тот же слой что в #partners/WinterSale/IrbisDrop */}
+      <FogBand opacity={0.3} />
+
       {/* Main content */}
       <motion.div style={{ y: contentY, opacity: contentOpacity }} className="relative z-10 max-w-5xl mx-auto px-4 text-center w-full py-8">
 
