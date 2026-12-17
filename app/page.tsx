@@ -14,7 +14,7 @@ import { ThemeToggleButton } from "@/components/ThemeToggleButton";
 import { useTheme } from "next-themes";
 import FeedbackModal from "@/app/moto-selection/FeedbackModal";
 import PartnerLogoGrid from "@/components/landing/PartnerLogoGrid";
-import { WinterSale } from "@/components/landing/vip-bike";
+import { WinterSale, IrbisDrop } from "@/components/landing/vip-bike";
 import { RestBreak } from "@/components/landings/RestBreak";
 import { GhostWordmark } from "@/components/landings/GhostWordmark";
 
@@ -300,6 +300,7 @@ const FAQ_ITEMS = [
   { q: "Есть ли почасовая аренда?", a: "Почасовой тариф определяет оператор. Напиши менеджеру и укажи модель, дату и нужное время." },
   { q: "Где выдаёте мотоциклы?", a: "Нижний Новгород, пл. Комсомольская, 2. Шоурум работает ежедневно с 10:00 до 20:00." },
   { q: "Как проверить доступность?", a: "Выбери модель и даты в каталоге или оставь номер телефона. Менеджер проверит слот и свяжется с тобой." },
+  { q: "Что за техника IRBIS в продаже?", a: "Новое поступление зимы: снегоходы, квадроциклы и кроссовые мотоциклы IRBIS — 14 моделей от 170 000 ₽. Это продажа, не аренда: цены розничные, по прайсу IRBIS. Наличие и условия подтвердит менеджер." },
   { q: "Куда написать?", a: "По вопросам аренды напиши в Telegram менеджеру: @I_O_S_NN." },
 ];
 
@@ -1038,6 +1039,7 @@ export default function Home() {
   const router = useRouter();
   const navLinks = [
     { label: "Зимняя продажа", href: "#winter-sale" },
+    { label: "IRBIS", href: "#irbis" },
     { label: "Каталог", href: "#catalog" },
     { label: "Парк в кадре", href: "#park" },
     { label: "Тарифы", href: "#pricing" }, { label: "Как это работает", href: "#how" },
@@ -1073,7 +1075,7 @@ export default function Home() {
                 <p className="text-[10px] leading-tight hidden sm:block" style={{ color: "var(--vip-text-secondary)" }}>Аренда мотоциклов в Нижнем</p>
               </div>
             </div>
-            <nav className="hidden md:flex items-center gap-6 text-sm">
+            <nav className="hidden md:flex items-center gap-4 xl:gap-6 text-sm">
               {navLinks.map((link) => (<a key={link.href} href={link.href} className="transition-colors duration-200 hover:opacity-80" style={{ color: "var(--vip-text-secondary)" }}>{link.label}</a>))}
               <ThemeToggleButton size="md" className="h-11 w-11" />
               <MagneticButton href={CATALOG_HREF} primary size="sm">Забронировать</MagneticButton>
@@ -1115,6 +1117,12 @@ export default function Home() {
 
           {/* ─── WINTER STOCK SALE — direct product deep-links ─── */}
           <WinterSale />
+
+          {/* ─── IRBIS DROP — новинки витрины продаж: снегоходы, квадроциклы,
+              кросс (поступление 2026-12, specs.sale=true в public.cars).
+              CTA-механика та же, что у WinterSale: startapp=sale_<id> +
+              ?mode=sale в каталоге. ─── */}
+          <IrbisDrop />
 
           {/* ─── BIKE TIERS SHOWCASE (merged — pictures + full info from BikeTierCard) ─── */}
           <section id="catalog" className="py-20 md:py-28 px-4">
@@ -1586,6 +1594,7 @@ export default function Home() {
                 <ul className="space-y-3">
                   {[
                     { label: "Каталог", href: CATALOG_HREF, external: false },
+                    { label: "Техника IRBIS", href: "#irbis", external: false },
                     { label: "Telegram бот", href: BOT_HREF, external: true },
                     { label: "Тарифы", href: "#pricing", external: false },
                     { label: "FAQ", href: "#faq", external: false },
