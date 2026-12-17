@@ -771,6 +771,11 @@ export default function Sly13LandingClient({ palette: p }: { palette: Palette })
   // 3 → заявка ушла, открыт финальный CTA. gateProblems — выбор из Gate 02,
   // тот же список уходит в payload заявки (контракт task240 сохранён).
   const [gateLevel, setGateLevel] = useState<GateLevel>(0);
+  // (polish 2026-12-17): gate strips must show «ПРОЙДЕН» only for gates the
+  // visitor really completed — gate 03 (web handoff / sent) raises the global
+  // level to 3 and previously retroactively marked skipped gates 01/02 passed.
+  const [gate1Passed, setGate1Passed] = useState(false);
+  const [gate2Passed, setGate2Passed] = useState(false);
   const [gateProblems, setGateProblems] = useState<string[]>([]);
   const toggleGateProblem = (id: string) =>
     setGateProblems((current) => (current.includes(id) ? current.filter((item) => item !== id) : [...current, id]));
@@ -921,7 +926,7 @@ export default function Sly13LandingClient({ palette: p }: { palette: Palette })
                 <a
                   key={l.href}
                   href={l.href}
-                  className="whitespace-nowrap font-jb text-[11px] font-semibold uppercase tracking-[0.12em]"
+                  className="whitespace-nowrap font-jb text-[11px] font-semibold uppercase tracking-[0.12em] py-2 -my-2"
                   style={{ color: p.textSecondary }}
                 >
                   {l.label}
@@ -1244,7 +1249,7 @@ export default function Sly13LandingClient({ palette: p }: { palette: Palette })
               прохождение открывает зону A (передышка золото, 02 деньги,
               03 сценарии, cyan, 04 ai-воркер). Пока не пройден — зона A
               не рендерится вовсе, вместо неё компактный тизер в гейте. */}
-          <GatePainBand palette={p} level={gateLevel} onPass={() => setGateLevel((l) => (l < 1 ? 1 : l))} />
+          <GatePainBand palette={p} passed={gate1Passed} onPass={() => { setGate1Passed(true); setGateLevel((l) => (l < 1 ? 1 : l)); }} />
 
           {gateLevel >= 1 && (<>
           {/* ── ПЕРЕДЫШКА · ЗОЛОТО ── full-screen picture break (boss 2026-10-27:
@@ -1682,8 +1687,8 @@ export default function Sly13LandingClient({ palette: p }: { palette: Palette })
             palette={p}
             selected={gateProblems}
             onToggle={toggleGateProblem}
-            passed={gateLevel >= 2}
-            onPass={() => setGateLevel((l) => (l < 2 ? 2 : l))}
+            passed={gate2Passed}
+            onPass={() => { setGate2Passed(true); setGateLevel((l) => (l < 2 ? 2 : l)); }}
           />
 
           {gateLevel >= 2 && (<>

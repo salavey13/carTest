@@ -125,7 +125,7 @@ function Expandable({ open, children }: { open: boolean; children: React.ReactNo
 
 // ── GATE 01 · боль (открывает зону A: деньги · сценарии · ai-воркер) ───────
 
-export function GatePainBand({ palette: p, level, onPass }: { palette: Palette; level: GateLevel; onPass: () => void }) {
+export function GatePainBand({ palette: p, passed, onPass }: { palette: Palette; passed: boolean; onPass: () => void }) {
   const { notifyActivity, notifyGateOnce } = useGateActivity();
   const [declined, setDeclined] = useState(false);
   const visitEventSent = useRef(false);
@@ -136,7 +136,7 @@ export function GatePainBand({ palette: p, level, onPass }: { palette: Palette; 
     notifyActivity("visit");
   }, [notifyActivity]);
 
-  if (level >= 1) return <PassedStrip palette={p} label="GATE 01 · ПРОЙДЕН" note="контуры платформы открыты" />;
+  if (passed) return <PassedStrip palette={p} label="GATE 01 · ПРОЙДЕН" note="контуры платформы открыты" />;
 
   const buttonStyle = { background: p.accentMain, color: p.bgBase };
   const secondaryStyle = { borderColor: p.borderSoft, color: p.textPrimary, background: p.bgCard };
@@ -303,7 +303,7 @@ export function GateQualificationBand({ palette: p, problems, onPass }: { palett
           <p className="font-mono text-xs uppercase tracking-[.2em]" style={{ color: p.accentMain }}>YOU MADE IT TO THE REVIEW</p>
           <h2 className="mt-4 text-3xl font-black sm:text-4xl">Поздравляем. У тебя есть шанс.</h2>
           <p className="mt-5 max-w-xl text-base leading-relaxed" style={{ color: p.textSecondary }}>
-            Ты прошёл все этапы отбора. Твоя заявка уже у Дjorudjov — теперь решение за ним. Если он подтвердит, что задача подходит, Павел получит весь контекст и свяжется с тобой. Пока ничего делать не нужно.
+            Ты прошёл все этапы отбора. Твоя заявка уже у Djorudjov — теперь решение за ним. Если он подтвердит, что задача подходит, Павел получит весь контекст и свяжется с тобой. Пока ничего делать не нужно.
           </p>
           <div className="mt-8 rounded-2xl border px-5 py-4 text-sm" style={{ borderColor: p.borderSoft, background: p.bgBase, color: p.textSecondary }}>Заявка отправлена автоматически. От тебя больше ничего не требуется — следующее действие за проверяющим.</div>
         </motion.div>
