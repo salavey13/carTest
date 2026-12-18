@@ -491,6 +491,44 @@ export default function Russian8Cheatsheet() {
           </Card>
         </section>
 
+        {/* TOPIC 3.8: СКАЗУЕМОЕ ПГС/СГС/СИС + СЛОВАРЬ ТЕАТРА (проверочная «театр») */}
+        <section className="mb-12">
+          <h2 className="text-2xl font-bold text-white mb-6 flex items-center gap-3">
+            <PenTool className="text-emerald-400" /> 3.8. Сказуемое: ПГС · СГС · СИС
+            <span className="ml-auto text-[10px] font-bold uppercase tracking-widest text-emerald-400/80 bg-emerald-950/40 border border-emerald-500/20 px-2 py-1 rounded-full">2-е полугодие</span>
+          </h2>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-4">
+            {[
+              { t: "ПГС — простое глагольное", r: "Один глагол в ЛЮБОЙ форме: изъявит., повелит., условн. («взял бы», «пусть идёт»)", e: "Зрители аплодировали.", c: "border-l-4 border-green-500" },
+              { t: "СГС — составное глагольное", r: "Вспомогательный (начал / хочу / готов / продолжал / должен) + ИНФИНИТИВ", e: "Режиссёр начал репетировать.", c: "border-l-4 border-blue-500" },
+              { t: "СИС — составное именное", r: "Глагол-связка (быть, стать, казаться, являться) + именная часть (сущ. / прил. / числ.)", e: "Ансамбль казался безупречным.", c: "border-l-4 border-orange-500" },
+            ].map((x) => (
+              <div key={x.t} className={`p-4 bg-zinc-900 ${x.c} rounded-xl`}>
+                <div className="font-bold text-white text-sm mb-2">{x.t}</div>
+                <div className="text-xs text-zinc-400 leading-relaxed">{x.r}</div>
+                <div className="text-xs text-zinc-500 mt-2 italic font-mono">{x.e}</div>
+              </div>
+            ))}
+          </div>
+          <Card className="bg-zinc-900 border-red-500/30 mb-4">
+            <CardContent className="p-4 flex items-start gap-3">
+              <AlertTriangle className="text-red-400 w-8 h-8 shrink-0" />
+              <div className="text-sm">
+                <p className="font-bold text-white mb-1">Две ловушки проверочной</p>
+                <p><b>«Зрители аплодировали стоя»</b> — ПГС! «Стоя» — деепричастие-обстоятельство, в сказуемое не входит. <b>«Брат взял бы и помог»</b> — тоже ПГС: частица БЫ не делает сказуемое составным, «взял бы» и «помог» — однородные простые.</p>
+              </div>
+            </CardContent>
+          </Card>
+          <Card className="bg-emerald-900/10 border-emerald-500/20">
+            <CardContent className="p-4">
+              <p className="font-bold text-white mb-2 text-sm">Словарь «театра» из проверочной (проверено):</p>
+              <p className="text-xs text-zinc-400 leading-relaxed">
+                пр<b>и</b>ёмник · рест<b>а</b>врация · пь<b>е</b>дестал (Ъ) · терр<b>и</b>тория · ст<b>и</b>пендия · пр<b>и</b>вилегия · анс<b>а</b>мбль · реж<b>и</b>ссёр · пр<b>е</b>мьера · подл<b>и</b>нный · искусный (одна Н) · б<b>о</b>льшинство · иллюм<b>и</b>нация · дерев<b>янн</b>ый (исключение -янный)
+              </p>
+            </CardContent>
+          </Card>
+        </section>
+
         {/* CTA: тест-бой предмета + межлинковка (task217, legacy-промо убрано) */}
         <VprCtaTest
           slug="russian-8"
