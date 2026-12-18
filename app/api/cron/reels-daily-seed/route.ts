@@ -43,17 +43,17 @@ interface SeedSummary {
 }
 
 async function handleSeed(request: Request): Promise<NextResponse> {
+  let leaseOwner: string | undefined;
+  let leaseKey: string | undefined;
   // Secret-gated manual / agent fallback. Never expose the service key to
   // clients; callers should use CRON_SECRET or CODEX_BRIDGE_CALLBACK_SECRET.
   const authHeader = request.headers.get("authorization");
   const cronSecretHeader = request.headers.get("x-cron-secret");
   const providedSecret = authHeader?.replace("Bearer ", "") || cronSecretHeader;
-  const accepted = [
-    process.env.CRON_SECRET,
-    process.env.CODEX_BRIDGE_CALLBACK_SECRET,
-  ].filter((s): s is string => typeof s === "string" && s.length > 0);
+  const accepted = [process.env.REELS_BOSS_TRIGGER_SECRET]
+    .filter((s): s is string => typeof s === "string" && s.length >= 32);
   if (accepted.length === 0) {
-    console.error("[reels-daily-seed] no cron secret configured");
+    console.error("[reels-daily-seed] REELS_BOSS_TRIGGER_SECRET is not configured (minimum 32 chars)");
     return NextResponse.json({ error: "Server configuration error" }, { status: 500 });
   }
   if (!providedSecret || !accepted.includes(providedSecret)) {
@@ -86,6 +86,21 @@ async function handleSeed(request: Request): Promise<NextResponse> {
     }
     const dueIso = window.end.toISOString(); // due — конец суток по МСК
     const startIso = window.start.toISOString();
+
+    // One atomic DB lease per Moscow day prevents overlapping seed passes.
+    leaseOwner = randomUUID();
+    leaseKey = `reels-daily-seed:${window.day}`;
+    const { data: leaseClaimed, error: leaseError } = await supabaseAdmin.rpc(
+      "claim_reels_daily_seed_lease",
+      { p_lease_key: leaseKey, p_owner_token: leaseOwner, p_lease_seconds: 900 },
+    );
+    if (leaseError) {
+      console.error("[reels-daily-seed] lease claim failed:", leaseError.message);
+      return NextResponse.json({ error: "seed lock unavailable" }, { status: 503 });
+    }
+    if (!leaseClaimed) {
+      return NextResponse.json({ error: "daily seed already running", retryable: true }, { status: 409 });
+    }
 
     // Дефолты лиги — из metadata.league парента.
     let defaultTitle = REELS_DAILY_DEFAULT_TITLE;
@@ -234,6 +249,16 @@ async function handleSeed(request: Request): Promise<NextResponse> {
   } catch (error) {
     console.error("[reels-daily-seed] crashed:", error);
     return NextResponse.json({ error: "internal error" }, { status: 500 });
+  } finally {
+    // Owner-checked release cannot remove a lease reclaimed by another run.
+    // If the process dies, the bounded lease expires and a retry can recover.
+    if (leaseOwner && leaseKey) {
+      const { error: releaseError } = await supabaseAdmin.rpc(
+        "release_reels_daily_seed_lease",
+        { p_lease_key: leaseKey, p_owner_token: leaseOwner },
+      );
+      if (releaseError) console.error("[reels-daily-seed] lease release failed:", releaseError.message);
+    }
   }
 }
 
