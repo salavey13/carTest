@@ -2181,12 +2181,12 @@ export async function getReelsLeagueDashboardAction(input: { slug: string }): Pr
     }).sort((a, b) => b.score - a.score || b.dailyDone - a.dailyDone || a.userId.localeCompare(b.userId)).slice(0, 10);
 
     const totals = faculties.reduce((acc, faculty) => ({
-      members: acc.members + faculty.activeMembers,
+      members: acc.members,
       posts: acc.posts + faculty.posts,
       reactions: acc.reactions + faculty.reactions,
       dailyDone: acc.dailyDone + faculty.dailyDone,
       weeklyTarget: acc.weeklyTarget + faculty.weeklyTarget,
-    }), { members: 0, posts: 0, reactions: 0, dailyDone: 0, weeklyTarget: 0 });
+    }), { members: new Set((membersRes.data ?? []).map((row) => row.user_id).filter(Boolean)).size, posts: 0, reactions: 0, dailyDone: 0, weeklyTarget: 0 });
 
     return { ok: true, weekStart, faculties, leaderboard, totals };
   } catch (error) {
