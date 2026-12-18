@@ -34,6 +34,7 @@ import {
  */
 export async function autoVerifyReelsDaily(
   input: AutoVerifyInput,
+  claimAttempt = 0,
 ): Promise<AutoVerifyResult> {
   const { crewId, authorId, postId, igCount } = input;
   const at = input.at ?? new Date();
@@ -76,7 +77,12 @@ export async function autoVerifyReelsDaily(
       logger.warn("[reels-daily] close update failed:", updError.message);
       return { closed: null, reason: "updated-failed" };
     }
-    if (!claimed) return { closed: null, reason: "no-open-todo" };
+    if (!claimed) {
+      // Another proof may have claimed the same oldest task after our read.
+      // Re-query so this post can claim the next eligible task instead.
+      if (claimAttempt < 2) return autoVerifyReelsDaily(input, claimAttempt + 1);
+      return { closed: null, reason: "no-open-todo" };
+    }
 
     // completed_at проставит триггер crew_todos_updated_at (борд считает по нему).
     logger.info("[reels-daily] daily auto-verified", { todoId: target.id, postId });
