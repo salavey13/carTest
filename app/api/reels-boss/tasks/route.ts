@@ -33,7 +33,7 @@ function isValidRequestId(value: unknown): value is string {
   return typeof value === "string"
     && value.length >= 8
     && value.length <= 100
-    && /^[A-Za-z0-9._:-]+$/.test(value);
+    && /^[A-Za-z0-9.:-]+$/.test(value);
 }
 
 function parseTasks(value: unknown): TaskInput[] | null {
@@ -87,8 +87,11 @@ export async function POST(request: Request): Promise<NextResponse> {
   if (!Array.isArray(body.crewSlugs) || body.crewSlugs.length < 1 || body.crewSlugs.length > ALLOWED_FACULTIES.size) {
     return jsonError("crewSlugs must contain one or more active faculty slugs", 400);
   }
-  const crewSlugs = [...new Set(body.crewSlugs)];
-  if (crewSlugs.some((slug) => typeof slug !== "string" || !ALLOWED_FACULTIES.has(slug))) {
+  if (body.crewSlugs.some((slug) => typeof slug !== "string")) {
+    return jsonError("crewSlugs must contain strings", 400);
+  }
+  const crewSlugs = [...new Set(body.crewSlugs as string[])];
+  if (crewSlugs.some((slug) => !ALLOWED_FACULTIES.has(slug))) {
     return jsonError("Only configured REELS LEAGUE faculty slugs are allowed", 400);
   }
 
@@ -135,7 +138,7 @@ export async function POST(request: Request): Promise<NextResponse> {
       console.error("[reels-boss-tasks] crew lookup failed:", crewsError.message);
       return jsonError("Could not load requested faculties", 500);
     }
-    const crewBySlug = new Map((crews ?? []).map((crew) => [crew.slug, crew]));
+    const crewBySlug = new Map((crews ?? []).map((crew) => [crew.slug, crew] as const));
     if (crewSlugs.some((slug) => {
       const crew = crewBySlug.get(slug);
       const metadata = crew?.metadata as Record<string, unknown> | null;
