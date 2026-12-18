@@ -28,7 +28,7 @@ export function ReelsLeagueDashboard({ slug }: { slug: string }) {
     setLoading(true);
     setError(null);
     try {
-      const result = await getReelsLeagueDashboardAction({ slug: "reels-league" });
+      const result = await getReelsLeagueDashboardAction({ slug });
       if (!result.ok) {
         setError(result.error);
         return;
@@ -165,6 +165,9 @@ export function ReelsLeagueDashboard({ slug }: { slug: string }) {
                   {data.leaderboard.length === 0 && <p className="rounded-xl border border-dashed border-[var(--community-border)] p-4 text-sm text-[var(--community-muted)]">Активность появится здесь после первых публикаций и принятых ежедневок.</p>}
                 </div>
                 <p className="mt-3 text-[11px] text-[var(--community-muted)]">Зачёт: пост +5 · реакция +1 · подтверждённая ежедневка +3. Учитывается активность внутри своего факультета.</p>
+                <Link href="/franchize/reels-league/profile" className="mt-3 block rounded-xl border border-[var(--community-border)] p-3 text-sm font-semibold transition hover:border-[var(--community-accent)]">
+                  ✨ Заполни соцсети в своём профиле — система рассчитает blogger-уровень и покажет аудиторию.
+                </Link>
               </div>
             </div>
           </div>
