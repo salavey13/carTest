@@ -590,6 +590,38 @@ export default function PartnerCrmPage() {
           </div>
         </header>
 
+        <section className="mb-5 rounded-2xl border border-fuchsia-300/20 bg-gradient-to-r from-[#211027] to-[#10151d] p-4 sm:p-5">
+          <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+            <div>
+              <div className="flex flex-wrap items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-fuchsia-200">
+                <Sparkles className="h-4 w-4" /> REELS LEAGUE · OPERATIONS
+                <span className="inline-flex items-center gap-1 rounded-full border border-orange-300/40 bg-orange-400/15 px-2 py-0.5 text-[10px] font-black tracking-[0.16em] text-orange-200 shadow-[0_0_18px_rgba(251,146,60,0.12)]">🔥 HOT</span>
+              </div>
+              <h2 className="mt-1 text-lg font-bold">Reels Boss · штаб лиги</h2>
+              <p className="mt-1 max-w-2xl text-sm text-zinc-300">Единая инструкция, быстрые ссылки на факультеты и волны, динамическая постановка ежедневных задач.</p>
+            </div>
+            <a href="https://github.com/salavey13/carTest/blob/main/docs/REELS_BOSS_PLAYBOOK_RU.md" target="_blank" rel="noreferrer" className="inline-flex shrink-0 items-center gap-2 rounded-xl border border-fuchsia-200/30 bg-fuchsia-300/10 px-4 py-2.5 text-sm font-semibold text-fuchsia-100 hover:bg-fuchsia-300/20">
+              Плейбук Reels Boss <ArrowUpRight className="h-4 w-4" />
+            </a>
+          </div>
+          <div className="mt-4 grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
+            {[
+              { slug: 'reels-league', name: 'REELS LEAGUE', href: '/franchize/reels-league/landing', wall: '/franchize/reels-league/community' },
+              { slug: 'reels-ugc', name: 'UGC лига', href: '/franchize/reels-ugc/landing', wall: '/franchize/reels-ugc/community' },
+              { slug: 'reels-ai-factory', name: 'НЕЙРО · AI Factory', href: '/franchize/reels-ai-factory/landing', wall: '/franchize/reels-ai-factory/community' },
+              { slug: 'reels-mama', name: 'МАМА лига', href: '/franchize/reels-mama/landing', wall: '/franchize/reels-mama/community' },
+            ].map((crew) => (
+              <div key={crew.slug} className="rounded-xl border border-white/10 bg-black/20 p-3">
+                <div className="text-sm font-semibold text-white">{crew.name}</div>
+                <div className="mt-2 flex flex-wrap gap-3 text-xs">
+                  <a href={crew.href} className="inline-flex items-center gap-1 text-fuchsia-200 hover:text-white">Страница <ArrowUpRight className="h-3 w-3" /></a>
+                  <a href={crew.wall} className="inline-flex items-center gap-1 text-lime-200 hover:text-white">Волна <ArrowUpRight className="h-3 w-3" /></a>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+
         <section className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-5">
           {[
             { label: 'Потенциальные клиенты', value: stats.prospects, icon: <Target className="h-4 w-4" />, hint: 'в базе' },
