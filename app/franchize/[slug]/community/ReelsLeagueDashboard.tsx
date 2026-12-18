@@ -39,7 +39,7 @@ export function ReelsLeagueDashboard({ slug }: { slug: string }) {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [slug]);
 
   useEffect(() => {
     void refresh();
