@@ -115,12 +115,16 @@ describe("source contracts", () => {
 
   it("seed route is secret-gated without accepting the Supabase service-role key", () => {
     const src = readFileSync(ROUTE, "utf8");
-    expect(src).toContain("CRON_SECRET");
-    expect(src).toContain("CODEX_BRIDGE_CALLBACK_SECRET");
+    expect(src).toContain("REELS_BOSS_TRIGGER_SECRET");
+    expect(src).not.toContain("process.env.CRON_SECRET");
+    expect(src).not.toContain("process.env.CODEX_BRIDGE_CALLBACK_SECRET");
     expect(src).not.toContain("process.env.SUPABASE_SERVICE_ROLE_KEY");
     expect(src).toContain("category: REELS_DAILY_CATEGORY");
     expect(src).toContain("metadata->league->>parent");
     expect(src).toContain("membership_status");
+    expect(src).toContain("claim_reels_daily_seed_lease");
+    expect(src).toContain("release_reels_daily_seed_lease");
+    expect(src).toContain("status: 409");
     expect(src).toContain('"reels-league"');
     // Граница окна «уже существует» — (start, end]: сев ставит due РОВНО на
     // конец суток, поэтому gt/lte (gte/lt не видел бы утренний сев →
@@ -136,6 +140,7 @@ describe("source contracts", () => {
     expect(src).toContain('.select("id")');
     expect(src).toContain(".maybeSingle()");
     expect(src).toContain("if (!claimed)");
+    expect(src).toContain("claimAttempt < 2");
   });
 
   it("verify query uses the same (start, end] due-window as pickDailyTodo", () => {
