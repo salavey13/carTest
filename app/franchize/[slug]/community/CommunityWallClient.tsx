@@ -54,6 +54,7 @@ import {
   Share2,
   Trash2,
   Trophy,
+  Users,
   X,
 } from "lucide-react";
 import {
@@ -3105,6 +3106,12 @@ interface PostCardProps {
 function PostCard(props: PostCardProps) {
   const { post, slug, viewer, canModerate, expanded, commentsLoading, draft, sendingComment, likePending, replyTarget, onOpenReactions } = props;
   const isOwnPost = !!viewer?.userId && viewer.userId === post.author.userId;
+  // League feed (reels league, 2026-12-18): пост детского экипажа на волне
+  // парента. Сердечки работают лигою-wide (RPC toggle_post_reaction пускает
+  // любого TG-актора), но комментарии и модерация — только «свои» (сервер
+  // требует canWriteOnWall экипажа ПОСТА), поэтому чужая карточка читается,
+  // а действия ведут на волну факультета.
+  const foreignCrew = post.sourceCrew && post.sourceCrew.slug !== slug ? post.sourceCrew : null;
   const authorName = post.author.fullName || post.author.username || "Райдер";
 
   // desktop spotlight — a soft accent glow that follows the mouse (rAF-throttled,
@@ -3215,13 +3222,23 @@ function PostCard(props: PostCardProps) {
                   <Pin className="h-3 w-3" /> закреплено
                 </span>
               )}
+              {foreignCrew && (
+                <Link
+                  href={`/franchize/${foreignCrew.slug}/community`}
+                  title={`Пост факультета — открыть волну «${foreignCrew.name}»`}
+                  className="flex items-center gap-1 rounded-full bg-[var(--community-accent)]/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-[var(--community-accent)] transition hover:bg-[var(--community-accent)]/20"
+                >
+                  <Users className="h-3 w-3" />
+                  {foreignCrew.name}
+                </Link>
+              )}
             </div>
             <p className="mt-0.5 text-xs text-[var(--community-muted)] opacity-70">
               {formatRelativeTimeRu(post.createdAt)}
             </p>
           </div>
         </div>
-        {(canModerate || isOwnPost) && (
+        {!foreignCrew && (canModerate || isOwnPost) && (
           <div className="flex items-center gap-1">
             {canModerate && (
               <button
@@ -3297,7 +3314,7 @@ function PostCard(props: PostCardProps) {
             </button>
           ) : (
             <Link
-              href={`/franchize/${slug}/map-riders?post=${post.id}`}
+              href={`/franchize/${foreignCrew?.slug ?? slug}/map-riders?post=${post.id}`}
               title="Показать на карте экипажа"
               className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-[var(--community-accent)]/40 bg-[var(--community-accent)]/10 px-3 py-1.5 text-xs font-semibold text-[var(--community-accent)] transition hover:bg-[var(--community-accent)]/20"
             >
@@ -3305,7 +3322,7 @@ function PostCard(props: PostCardProps) {
               <span className="min-w-0 truncate">{post.geo.label ?? formatGeoCoords(post.geo.lat, post.geo.lng)}</span>
             </Link>
           )}
-          {props.onMakeMeetupPoint ? (
+          {!foreignCrew && props.onMakeMeetupPoint ? (
             <button
               type="button"
               onClick={() =>
@@ -3452,20 +3469,22 @@ function PostCard(props: PostCardProps) {
                       />
                     </div>
                     <div className="flex shrink-0 items-start">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          props.onStartReply(c.id, cName);
-                          // The composer exists only in the expanded block —
-                          // replying to a preview comment must reveal it first.
-                          if (!expanded) props.onToggleComments();
-                        }}
-                        title={`Ответить ${cName}`}
-                        aria-label={`Ответить ${cName}`}
-                        className="rounded-full p-1 text-[var(--community-muted)] opacity-0 transition hover:text-[var(--community-accent)] focus:opacity-100 group-hover:opacity-100 max-md:opacity-70"
-                      >
-                        <CornerDownRight className="h-3.5 w-3.5" />
-                      </button>
+                      {!foreignCrew && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            props.onStartReply(c.id, cName);
+                            // The composer exists only in the expanded block —
+                            // replying to a preview comment must reveal it first.
+                            if (!expanded) props.onToggleComments();
+                          }}
+                          title={`Ответить ${cName}`}
+                          aria-label={`Ответить ${cName}`}
+                          className="rounded-full p-1 text-[var(--community-muted)] opacity-0 transition hover:text-[var(--community-accent)] focus:opacity-100 group-hover:opacity-100 max-md:opacity-70"
+                        >
+                          <CornerDownRight className="h-3.5 w-3.5" />
+                        </button>
+                      )}
                       {canModerate && (
                         <button
                           type="button"
@@ -3495,7 +3514,7 @@ function PostCard(props: PostCardProps) {
                 Показать все комментарии ({post.commentCount})
               </button>
             )}
-          {expanded && viewer?.userId && (
+          {expanded && viewer?.userId && !foreignCrew && (
             <div className="mt-3">
               {replyTarget && (
                 <div className="mb-1.5 flex items-center gap-2 text-xs text-[var(--community-muted)]">
@@ -3539,6 +3558,17 @@ function PostCard(props: PostCardProps) {
                 </button>
               </div>
             </div>
+          )}
+          {expanded && viewer?.userId && foreignCrew && (
+            <p className="mt-3 rounded-xl bg-[var(--community-base-soft)] px-3 py-2 text-xs text-[var(--community-muted)]">
+              Комментарии — на волне факультета{" "}
+              <Link
+                href={`/franchize/${foreignCrew.slug}/community`}
+                className="font-semibold text-[var(--community-accent)] hover:underline"
+              >
+                «{foreignCrew.name}»
+              </Link>
+            </p>
           )}
         </div>
       )}

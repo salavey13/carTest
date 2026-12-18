@@ -84,6 +84,7 @@ import {
 } from "@/app/franchize/lib/wall-engage-notify";
 import { buildWallPostPreview } from "@/app/franchize/lib/community-wall";
 import { buildRideSessionDraftText } from "@/app/franchize/lib/community-wall";
+import { leagueChildrenSlugs } from "@/app/franchize/lib/community-wall";
 import {
   buildSuggestedWallPost,
   summarizeRide,
@@ -294,17 +295,47 @@ export async function getCommunityWallAction(input: {
   const crew = await getCrewBySlug(slug);
   if (!crew) return { ok: false, error: "Экипаж не найден." };
 
+  // League feed (reels league, 2026-12-18): парент (metadata.league.children)
+  // показывает посты факультетов в своей волне — стена парента = общий экран
+  // лиги. getCrewBySlug metadata не отдаёт, берём отдельным запросом. children
+  // хранят СЛАГИ (см. reels_league_setup.py). authorId сужает скоуп обратно до
+  // своего экипажа: витрина райдера означает «посты этого райдера на ЭТОЙ
+  // волне», кросс-экипажный поиск автора размыл бы смысл.
+  const { data: metaRow } = await supabaseAdmin
+    .from("crews")
+    .select("metadata")
+    .eq("id", crew.id)
+    .maybeSingle();
+  const childSlugs = authorId
+    ? []
+    : leagueChildrenSlugs((metaRow as { metadata: unknown } | null)?.metadata).filter((s) => s !== slug);
+  let childCrews: { id: string; slug: string; name: string | null }[] = [];
+  if (childSlugs.length > 0) {
+    const { data: childRows, error: childErr } = await supabaseAdmin
+      .from("crews")
+      .select("id, slug, name")
+      .in("slug", childSlugs);
+    if (childErr) {
+      logger.error("[community-wall] league children fetch failed:", childErr.message);
+    } else {
+      childCrews = (childRows ?? []) as { id: string; slug: string; name: string | null }[];
+    }
+  }
+  const childCrewById = new Map(childCrews.map((c) => [c.id, c]));
+  const scopeCrewIds = [crew.id, ...childCrewById.keys()];
+
   const actor = await resolveWallActor(initData);
   const isStaff = actor ? await isCrewStaffUser(actor.userId, crew) : false;
   const viewer: WallViewerInfo = { userId: actor?.userId ?? null, isCrewStaff: isStaff };
 
   // 1. Posts page (pinned first, then newest). Tag filter goes through the
   // !inner embed (PostgREST), search through the generated tsvector — both
-  // compose with the keyset cursor.
+  // compose with the keyset cursor. League parent: .in() unions children into
+  // the SAME keyset — pagination stays correct for free.
   let query = supabaseAdmin
     .from("crew_posts")
     .select(tag ? "*, crew_post_tags!inner(tag)" : "*")
-    .eq("crew_id", crew.id)
+    .in("crew_id", scopeCrewIds)
     .eq("is_hidden", false)
     .order("is_pinned", { ascending: false })
     .order("created_at", { ascending: false })
@@ -528,25 +559,31 @@ export async function getCommunityWallAction(input: {
     buildViewerReactions(),
   ]);
 
-  const posts: WallPostView[] = pageRows.map((p) => ({
-    id: p.id,
-    kind: p.kind === "stats" ? "stats" : "post",
-    body: p.body,
-    stats: p.kind === "stats" ? sanitizeStatsSnapshot(p.stats) : null,
-    authorScope: p.author_scope === "crew" ? "crew" : "rider",
-    isPinned: p.is_pinned,
-    createdAt: p.created_at,
-    likeCount: p.like_count ?? 0,
-    commentCount: p.comment_count ?? 0,
-    reactionCounts: sanitizeReactionCounts(p.reaction_counts),
-    viewerReaction: viewerReactions.get(p.id) ?? null,
-    author: authors.get(p.author_id) ?? { userId: p.author_id, username: null, fullName: null, avatarUrl: null },
-    comments: commentsByPost.get(p.id) ?? [],
-    rental: p.rental_id ? rentalRefs.get(p.rental_id) ?? null : null,
-    photos: photosByPost.get(p.id) ?? [],
-    bikes: bikesByPost.get(p.id) ?? [],
-    geo: sanitizeWallGeo({ lat: p.geo_lat, lng: p.geo_lng, label: p.geo_label }),
-  }));
+  const posts: WallPostView[] = pageRows.map((p) => {
+    // League chip data: child crew posts get sourceCrew (own posts stay null —
+    // the chip would be noise on every faculty wall).
+    const childCrew = p.crew_id !== crew.id ? childCrewById.get(p.crew_id) ?? null : null;
+    return {
+      id: p.id,
+      kind: p.kind === "stats" ? "stats" : "post",
+      body: p.body,
+      stats: p.kind === "stats" ? sanitizeStatsSnapshot(p.stats) : null,
+      authorScope: p.author_scope === "crew" ? "crew" : "rider",
+      isPinned: p.is_pinned,
+      createdAt: p.created_at,
+      likeCount: p.like_count ?? 0,
+      commentCount: p.comment_count ?? 0,
+      reactionCounts: sanitizeReactionCounts(p.reaction_counts),
+      viewerReaction: viewerReactions.get(p.id) ?? null,
+      author: authors.get(p.author_id) ?? { userId: p.author_id, username: null, fullName: null, avatarUrl: null },
+      comments: commentsByPost.get(p.id) ?? [],
+      rental: p.rental_id ? rentalRefs.get(p.rental_id) ?? null : null,
+      photos: photosByPost.get(p.id) ?? [],
+      bikes: bikesByPost.get(p.id) ?? [],
+      geo: sanitizeWallGeo({ lat: p.geo_lat, lng: p.geo_lng, label: p.geo_label }),
+      sourceCrew: childCrew ? { slug: childCrew.slug, name: childCrew.name ?? "Факультет" } : null,
+    };
+  });
 
   return {
     ok: true,
@@ -1050,6 +1087,9 @@ export async function createCommunityPostAction(input: {
     photos: photoViews,
     bikes: bikeRefs,
     geo: composerGeo,
+    // Just-published post = the author's own crew (league chips come only
+    // from the feed query).
+    sourceCrew: null,
   };
 
   // ── Crew notification: awaited ON PURPOSE (fire-and-forget freezes on
@@ -2185,6 +2225,9 @@ async function buildSingleWallPostView(postRow: DbPostRow): Promise<WallPostView
     photos,
     bikes,
     geo: sanitizeWallGeo({ lat: postRow.geo_lat, lng: postRow.geo_lng, label: postRow.geo_label }),
+    // Single-post fetches are always the POST'S OWN crew context (deep-link,
+    // dedupe hit) — league chip data comes only from the feed query.
+    sourceCrew: null,
   };
 }
 

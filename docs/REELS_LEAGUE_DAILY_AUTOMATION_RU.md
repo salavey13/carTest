@@ -1,48 +1,45 @@
-# REELS LEAGUE: ежедневки на автопилоте (автосев + авто-верификация)
+# REELS LEAGUE: ежедневки — агентский путь (автосев по просьбе + авто-верификация)
 
-Дата: 2026-12-18. Статус: реализовано и деплоится через git push (Vercel).
+Дата: 2026-12-18. Статус: в проде. **Крон снят с расписания** (boss:
+«lets not use cron for now») — ритмом дня управляет директор, агент исполняет.
 
 ## Конвейер за 4 строки
 
 ```
-08:07–20:07 МСК  GitHub Actions 2h-слот (vip-bike-cron.yml) вызывает
-                 /api/cron/reels-daily-seed — досеивает недостающие задачи
-                 reels_daily на день каждому активному члену факультета
-                 (idempotent: новые члены днём получают задачу ближайшим слотом)
-днём       член публикует на волне экипажа пост с ссылкой на свой reel
-           (IG-превью встраивается в пост — lib/wall-instagram)
-мгновенно  createCommunityPostAction → autoVerifyReelsDaily: старейшая открытая
-           reels_daily автора уходит в done, в description пишется маркер
-           «доказательство: пост <id>» — споры «а я сделал» исчезают
-вечером    борд (scripts/reels_league_leaderboard.py, +3 за done-ежедневку,
-           +5 за пост, +1 за лайк) считает всё сам по completed_at
+утро      директор просит агента: «засей ежедневки» → skill reels-league-text
+          (league_ops.py seed) досеивает reels_daily каждому активному члену
+          факультета; идемпотентно — повтор не дублирует, новые члены днём
+          получают задачу следующим запуском
+день      член публикует на волне экипажа пост с ссылкой на свой reel
+          (IG-превью встраивается в пост — lib/wall-instagram)
+мгновенно createCommunityPostAction → autoVerifyReelsDaily: старейшая открытая
+          reels_daily автора уходит в done (completed_at ставит триггер БД),
+          в description пишется маркер «доказательство: пост <id>» —
+          споры «а я сделал» исчезают
+вечер     директор: «итоги дня» → league_ops.py finish печатает борд
+          (+5 пост, +1 реакция, +3 ежедневка, по МСК) и незакрытые
 ```
 
-## Как вообще создаются задачи (3 пути)
+## Как создаются задачи (3 пути, крон выключен)
 
-1. **Автоматически (основной путь лиги)** — GitHub Actions 2h-слот
-   (`vip-bike-cron.yml`, 08:07–20:07 МСК каждые 2 часа) вызывает
-   `GET /api/cron/reels-daily-seed` с Bearer = service key (равный
-   credential — тот же паттерн, что у wall-renter-notify drain).
-   Vercel Hobby имеет всего 2 cron-слота (оба заняты), поэтому сев живёт в
-   Actions. Эндпоинт находит факультеты (`crews.metadata.league.parent =
-   'reels-league'`), берёт активных членов `crew_members` и создаёт по `N`
-   задач `category='reels_daily'`, `due_date` — конец суток по МСК,
-   `created_by` — владелец экипажа. Идемпотентно: существующие за дату
-   задачи досчитываются, а не дублируются.
-2. **«Попросить бота» (ручной триггер)** — тот же эндпоинт понимает GET/POST
-   с параметрами: `slug` (один факультет), `date` (YYYY-MM-DD, МСК),
-   `count` (1..10), `title`. Пример:
+1. **Агент (основной путь лиги)** — директору достаточно попросить:
+   «засей ежедневки». Скилл `skills/reels-league-text/` +
+   `league_ops.py seed`: те же правила, что у платформенного роута —
+   факультеты из `metadata.league.parent`, активные члены `crew_members`,
+   по `N` задач `category='reels_daily'` (N = `metadata.league.daily_count`
+   парента, дефолт 1), `due_date` — конец суток МСК, `created_by` —
+   владелец экипажа. Идемпотентно: досчитывает недостающее, не дублирует.
+2. **Роут вручную (не по расписанию)** — `GET/POST /api/cron/reels-daily-seed`
+   с `Authorization: Bearer <CRON_SECRET или service key>`; параметры:
+   `slug`, `date` (YYYY-MM-DD МСК), `count` (1..10), `title`:
    ```bash
    curl -X POST https://v0-car-test.vercel.app/api/cron/reels-daily-seed \
      -H "Authorization: Bearer $CRON_SECRET" -H "Content-Type: application/json" \
      -d '{"slug":"reels-ugc","count":2,"title":"Ежедневка: 2 reels до вечера"}'
    ```
-   Этим же путём агент (Z.ai) или бот экипажа может досеять/пересеять день.
 3. **Дефолты лиги** — парент `reels-league` в `metadata.league`:
-   `daily_count` (сколько в день на человека, по умолчанию 1) и
-   `daily_title` (текст задачи). Меняются одним PATCH по REST — крон
-   подхватит со следующего утра.
+   `daily_count` и `daily_title`. Меняются одним PATCH по REST —
+   следующий сев подхватит.
 
 ## Правила авто-верификации
 
@@ -73,7 +70,8 @@
 | `app/franchize/lib/reels-daily-verify.ts` | серверная половина: найти и закрыть задачу (never-throws) |
 | `app/franchize/server-actions/community-wall.ts` | хук авто-верификации после вставки поста |
 | `app/api/cron/reels-daily-seed/route.ts` | автосев (GET/POST, CRON_SECRET / service key, idempotent) |
-| `.github/workflows/vip-bike-cron.yml` | 2h-слот вызывает сев (Vercel Hobby: 2 cron-слота заняты) |
+| `.github/workflows/vip-bike-cron.yml` | слот сева УДАЛЁН 2026-12-18 (cron off — агентский путь; история в коммите) |
+| `skills/reels-league-text/` + `league_ops.py` | агентский путь: seed / open / finish — то, что директор просит словами |
 | `tests/franchize/reels-daily.spec.ts` | юниты: границы МСК, выбор задачи, контракты |
 
 ## Что НЕ входит (сознательно)
@@ -84,5 +82,7 @@
   вести на публичный аккаунт участника.
 - TG-пинг автору «ежедневка закрыта» — следующий шаг (канал
   `notifyWallPostMentions` уже умеет адресные DM).
-- Команда бота «создай задачу» — сейчас эквивалент достигается п.2 (POST
-  с параметрами); бот-команду добавим, когда лига дорастёт до своего бота.
+- Команда бота «создай задачу» — эквивалент уже живёт в агентском пути
+  (скилл reels-league-text); бот-команду добавим, когда лига дорастёт до
+  своего бота. Следующий кандидат — кнопка «Сеять ежедневки» на волне
+  парента, когда тудушки появятся в UI лиги.

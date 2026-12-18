@@ -168,7 +168,9 @@ describe("wall composer & post card geotag (source asserts)", () => {
 
   it("post card renders a geo chip: button on the map (handler), link on the wall page", () => {
     expect(wall).toContain("onFocusGeotag?: (geo: WallPostGeo, postId: string) => void");
-    expect(wall).toContain("href={`/franchize/${slug}/map-riders?post=${post.id}`}");
+    // League feed (2026-12-18): geo chip of a CHILD crew post leads to the
+    // child crew's map; own posts keep the current crew map.
+    expect(wall).toContain("href={`/franchize/${foreignCrew?.slug ?? slug}/map-riders?post=${post.id}`}");
     expect(wall).toContain('title="Показать на карте экипажа"');
   });
 

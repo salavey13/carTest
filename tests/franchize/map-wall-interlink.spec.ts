@@ -350,8 +350,10 @@ describe("post → meetup point wiring (interlink v2)", () => {
     const wall = read("app/franchize/[slug]/community/CommunityWallClient.tsx");
     expect(wall).toMatch(/onMakeMeetupPoint\?:/);
     expect(wall).toContain("authorName: string }) => void;");
-    // Кнопка рендерится ТОЛЬКО когда проп задан (map-riders sheet).
-    expect(wall).toContain("{props.onMakeMeetupPoint ? (");
+    // Кнопка рендерится ТОЛЬКО когда проп задан (map-riders sheet); на постах
+    // чужих экипажей (лига на волне парента) она скрыта — meetup создаётся в
+    // СВОЕМ экипаже.
+    expect(wall).toContain("{!foreignCrew && props.onMakeMeetupPoint ? (");
     expect(wall).toContain("Точкой на карту");
     // Передаётся в PostCard вместе с onFocusGeotag.
     expect(wall).toContain("onMakeMeetupPoint={onMakeMeetupPoint}");

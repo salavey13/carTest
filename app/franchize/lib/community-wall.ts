@@ -345,6 +345,12 @@ export interface WallPostView {
   bikes: WallBikeRefView[];
   /** Geotag (map marker) or null — a post never REQUIRES one. */
   geo: WallPostGeo | null;
+  /** League feed (2026-12-18): post of a CHILD crew shown on the parent
+   *  wall (metadata.league.children). Non-null ONLY for foreign posts in the
+   *  league feed; own-crew posts and every single-post fetch keep null. The
+   *  chip links to the faculty wall; the card renders read-only for comments
+   *  (server denies cross-crew writes — canWriteOnWall is per post's crew). */
+  sourceCrew: { slug: string; name: string } | null;
 }
 
 export interface WallViewerInfo {
@@ -370,6 +376,37 @@ export const WALL_FEED_PAGE_SIZE = 25;
 /** Body length limits (server validates, client mirrors with a counter). */
 export const WALL_POST_MAX_LEN = 2000;
 export const WALL_COMMENT_MAX_LEN = 500;
+
+// ── League feed (wall × league, 2026-12-18) ─────────────────────────────────
+// Пarent crew (reels-league) показывает посты факультетов прямо в своей
+// волне: metadata.league.children = [slug, …]. Дети и так публичны (та же
+// лента, те же правила видимости), агрегация ничего не раскрывает.
+
+/** Cap: сколько детских экипажей агрегируем в ленту парента. */
+export const WALL_LEAGUE_CHILDREN_CAP = 30;
+
+/** Slug shape как в маршрутах /franchize/<slug>/… (строгая форма, 2–40). */
+const LEAGUE_CHILD_SLUG_RE = /^[a-z0-9](?:[a-z0-9-]{1,38}[a-z0-9])?$/;
+
+/**
+ * Slugs детских экипажей из metadata.league.children парента. Pure — парсим
+ * строго: только строки-слаги, дедуп, кап; мусор и не-массив → [] (экипаж
+ * без лиги просто получает обычную ленту своего экипажа).
+ */
+export function leagueChildrenSlugs(metadata: unknown): string[] {
+  const league = (metadata as { league?: { children?: unknown } } | null)?.league;
+  const raw = league?.children;
+  if (!Array.isArray(raw)) return [];
+  const seen = new Set<string>();
+  for (const item of raw) {
+    if (typeof item !== "string") continue;
+    const slug = item.trim().toLowerCase();
+    if (!LEAGUE_CHILD_SLUG_RE.test(slug) || seen.has(slug)) continue;
+    seen.add(slug);
+    if (seen.size >= WALL_LEAGUE_CHILDREN_CAP) break;
+  }
+  return [...seen];
+}
 
 // ── Geotags (wall × map interlink, migration 20260922000000) ─────────────────
 
