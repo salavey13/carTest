@@ -161,3 +161,29 @@ describe("source contracts", () => {
     expect(docs).toContain("основной путь");
   });
 });
+
+
+describe("REELS LEAGUE parent dashboard contracts", () => {
+  it("uses the agreed league scoring and derives the weekly goal from daily_count", () => {
+    const src = readFileSync("app/franchize/server-actions/community-wall.ts", "utf8");
+    expect(src).toContain('z.literal("reels-league")');
+    expect(src).toContain('eq("metadata->league->>parent", "reels-league")');
+    expect(src).toContain('eq("membership_status", "active")');
+    expect(src).toContain('eq("category", REELS_DAILY_CATEGORY)');
+    expect(src).toContain('eq("status", "done")');
+    expect(src).toContain('gte("completed_at", weekStart)');
+    expect(src).toContain("activeMembers * dailyCount * 7");
+    expect(src).toContain("stats.posts * 5 + stats.reactions + stats.dailyDone * 3");
+    expect(src).not.toContain('select("total_cost');
+  });
+
+  it("mounts the dashboard only on the REELS LEAGUE parent and links to existing blogger profile", () => {
+    const page = readFileSync("app/franchize/[slug]/community/page.tsx", "utf8");
+    const dashboard = readFileSync("app/franchize/[slug]/community/ReelsLeagueDashboard.tsx", "utf8");
+    expect(page).toContain('crewSlug === "reels-league"');
+    expect(page).toContain("<ReelsLeagueDashboard");
+    expect(dashboard).toContain("/franchize/reels-league/profile");
+    expect(dashboard).toContain("blogger-уровень");
+    expect(dashboard).toContain("cross-faculty");
+  });
+});
