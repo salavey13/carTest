@@ -22,7 +22,7 @@ security definer
 set search_path = ''
 as $$
 declare
-  claimed boolean;
+  affected integer;
 begin
   if p_lease_key is null or length(p_lease_key) > 120
      or p_owner_token is null
@@ -41,8 +41,8 @@ begin
     where public.reels_daily_seed_leases.expires_at <= now()
        or public.reels_daily_seed_leases.owner_token = excluded.owner_token;
 
-  get diagnostics claimed = row_count;
-  return claimed;
+  get diagnostics affected = row_count;
+  return affected > 0;
 end;
 $$;
 
@@ -56,12 +56,12 @@ security definer
 set search_path = ''
 as $$
 declare
-  released boolean;
+  affected integer;
 begin
   delete from public.reels_daily_seed_leases
    where lease_key = p_lease_key and owner_token = p_owner_token;
-  get diagnostics released = row_count;
-  return released;
+  get diagnostics affected = row_count;
+  return affected > 0;
 end;
 $$;
 
