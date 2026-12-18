@@ -2,17 +2,23 @@
 // ─────────────────────────────────────────────────────────────────────────────
 // Автосев ежедневок REELS LEAGUE (reels league, 2026-12-18).
 //
-// Утренний автосев (фактическое время — GitHub Actions 2h-слот, см. ниже)
+// Ручной / агентский запуск по запросу директора (крон отключён)
 // создаёт на каждом факультете лиги (crews с metadata.league.parent =
 // 'reels-league') открытые задачи category='reels_daily' каждому активному
 // члену: по N штук на день (metadata.league.daily_count парента, по умолчанию
 // 1), due — конец суток по МСК, created_by — владелец экипажа.
 //
 // Идемпотентность: перед созданием считаем уже существующие 'reels_daily'
-// задачи члена на ЭТУ дату (по окну due_date) и досчитываем только разницу —
-// повторный запуск (крон + ручной + ретрай) не плодит дубликаты.
+// задачи члена на ЭТУ дату (по окну due_date) и досчитываем только разницу.
+// Повторные последовательные запуски не плодят дубликаты; конкурентные
+// вызовы требуют одного агентского запуска за раз (DB lock не добавлен).
 //
-// Запуск: вручную / из бота или агентского скрипта — GET или POST с тем же\n// secret: ?slug=reels-ugc&date=2026-12-18&count=2&title=... (POST-тело\n// понимает те же параметры; title/count/date перекрывают метаданные).\n// Крон намеренно отключён: дневной ритм запускает директор через агента.\n//\n// Ответ: { ok, day, crews: [{ slug, members, created, skipped }], created }.
+// Запуск: вручную / из бота или агентского скрипта — GET или POST с тем же
+// secret: ?slug=reels-ugc&date=2026-12-18&count=2&title=... (POST-тело
+// понимает те же параметры; title/count/date перекрывают метаданные).
+// Крон намеренно отключён: дневной ритм запускает директор через агента.
+//
+// Ответ: { ok, day, crews: [{ slug, members, created, skipped }], created }.
 // ─────────────────────────────────────────────────────────────────────────────
 
 import { NextResponse } from "next/server";
@@ -37,12 +43,8 @@ interface SeedSummary {
 }
 
 async function handleSeed(request: Request): Promise<NextResponse> {
-  // Контракт секретов как у wall-renter-notify: CRON_SECRET — классика,
-  // CODEX_BRIDGE_CALLBACK_SECRET — фолбэк daily-insights, а
-  // SUPABASE_SERVICE_ROLE_KEY принимается РАВНЫМ credential'ом для
-  // GitHub Actions piggyback (Vercel Hobby: оба крон-слота заняты, сейтит
-  // 2h-слот vip-bike-cron.yml; boss 2026-10-26: «retry at 4am? are you
-  // kidding?» — тот же паттерн).
+  // Secret-gated manual / agent fallback. Never expose the service key to
+  // clients; callers should use CRON_SECRET or CODEX_BRIDGE_CALLBACK_SECRET.
   const authHeader = request.headers.get("authorization");
   const cronSecretHeader = request.headers.get("x-cron-secret");
   const providedSecret = authHeader?.replace("Bearer ", "") || cronSecretHeader;
