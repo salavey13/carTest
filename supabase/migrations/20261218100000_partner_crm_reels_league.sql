@@ -18,7 +18,7 @@ values
    'Через команду REELS LEAGUE / Telegram; прямой канал президента не подтверждён',
    'https://v0-car-test.vercel.app/franchize/reels-league/landing',
    'Родительский экипаж reels-league объединяет три факультета: reels-ugc (UGC), reels-ai-factory (AI-контент), reels-mama (быт/дети/лайфхаки). На 18.12.2026 лига запущена, идут первые дни зачёта. Волна парента агрегирует публикации факультетов; ежедневки засеваются по запросу директора через агентский путь, публикация поста с публичной Instagram-ссылкой автоматически закрывает не более одной ежедневки автора за соответствующий день МСК; дневной борд считает посты, реакции на стене и закрытые ежедневки.',
-   'Упаковать платформу как операционную среду лиги: управление факультетами и участниками, общая волна, приёмка доказательств, ежедневный ритм и прозрачный зачёт. Следующие подтверждённые шаги — недельные цели с прогрессом, визуальный борд, blogger-бейдж и межфакультетские челленджи.',
+   'Упаковать платформу как операционную среду лиги: управление факультетами и участниками, общая волна, приёмка доказательств, ежедневный ритм и прозрачный зачёт. Следующие приоритеты — недельные цели с прогрессом, визуальный борд и blogger-онбординг. Межфакультетские челленджи отложены.',
    'Контакт и роль президента отражены по проектному контексту. Коммерческие условия, бюджет, договор, оплата и факт состоявшегося контакта не подтверждены. Не переводить в contacted/qualified/partner_active без реального события и фиксации договорённости. Instagram API не даёт платформе достоверно считать внешние лайки; очки +1 относятся к реакциям на стене.',
    'Согласовать с Дмитрием Беловым короткий разбор первой недели лиги: что уже работает, какие показатели и ритуалы важны, и какие следующие автоматизации приоритетны.',
    jsonb_build_object(
@@ -37,7 +37,7 @@ values
        'auto_verify','max one reels_daily task per post; Moscow-time due window',
        'score', jsonb_build_object('post',5,'wall_reaction',1,'daily_done',3)
      ),
-     'roadmap', jsonb_build_array('weekly goals and progress bar','parent visual leaderboard','blogger badge','cross-faculty challenges'),
+     'roadmap', jsonb_build_array('weekly goals and progress bar','parent visual leaderboard','blogger onboarding and status','cross-faculty challenges — postponed/backlog'),
      'our_landing', 'https://v0-car-test.vercel.app/franchize/reels-league/landing',
      'our_president_demo', 'https://v0-car-test.vercel.app/reels-league-main',
      'commercial_status', 'not yet confirmed',
