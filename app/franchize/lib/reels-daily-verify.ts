@@ -15,6 +15,7 @@
 
 import { logger } from "@/lib/logger";
 import { supabaseAdmin } from "@/lib/supabase-server";
+import { telegramDeliver } from "@/lib/telegram-transport";
 import {
   appendProofMarker,
   mskDayWindowUtc,
@@ -78,6 +79,32 @@ export async function autoVerifyReelsDaily(
 
     // completed_at проставит триггер crew_todos_updated_at (борд считает по нему).
     logger.info("[reels-daily] daily auto-verified", { todoId: target.id, postId });
+    // The compare-and-set winner alone sends the completion DM. Delivery is
+    // awaited (Vercel may freeze fire-and-forget work) and never affects the
+    // already-published wall post or the successful task completion.
+    try {
+      const { data: author } = await supabaseAdmin
+        .from("users")
+        .select("full_name")
+        .eq("user_id", authorId)
+        .maybeSingle();
+      const name = typeof author?.full_name === "string" && author.full_name.trim()
+        ? author.full_name.trim()
+        : "Автор";
+      const delivery = await telegramDeliver("sendMessage", authorId, {
+        text: `✅ <b>Ежедневка выполнена!</b>\n\n${name}, публикация с Instagram-ссылкой принята как доказательство.\n+3 очка в зачёт REELS LEAGUE.\n\nПродолжай — следующий шаг уже рядом 🚀`,
+        parse_mode: "HTML",
+        disable_web_page_preview: true,
+      });
+      if (!delivery.ok) {
+        logger.warn("[reels-daily] completion DM not delivered", {
+          todoId: target.id,
+          error: delivery.error,
+        });
+      }
+    } catch (notifyError) {
+      logger.warn("[reels-daily] completion DM failed (task remains done)", notifyError);
+    }
     return { closed: target.id, reason: "closed" };
   } catch (error) {
     logger.warn("[reels-daily] auto-verify crashed (post unaffected)", error);
