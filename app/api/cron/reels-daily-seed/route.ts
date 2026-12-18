@@ -177,7 +177,7 @@ async function handleSeed(request: Request): Promise<NextResponse> {
         .gt("due_date", startIso)
         .lte("due_date", window.end.toISOString())
         // Максимум 200 активных участников × 10 ежедневок = 2 000.
-      .limit(2500);
+        .limit(2500);
       if (existingError) {
         console.error(`[reels-daily-seed] existing query failed (${crew.slug}):`, existingError.message);
         summary.push({ slug: crew.slug, members: userIds.length, created: 0, skipped: userIds.length });
