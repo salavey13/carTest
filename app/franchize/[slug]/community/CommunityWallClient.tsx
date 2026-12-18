@@ -3112,6 +3112,7 @@ function PostCard(props: PostCardProps) {
   // требует canWriteOnWall экипажа ПОСТА), поэтому чужая карточка читается,
   // а действия ведут на волну факультета.
   const foreignCrew = post.sourceCrew && post.sourceCrew.slug !== slug ? post.sourceCrew : null;
+  const postCrewSlug = foreignCrew?.slug ?? slug;
   const authorName = post.author.fullName || post.author.username || "Райдер";
 
   // desktop spotlight — a soft accent glow that follows the mouse (rAF-throttled,
@@ -3147,11 +3148,11 @@ function PostCard(props: PostCardProps) {
    *  exactly on this post (router FAST path + highlight flash). Without the
    *  bot we fall back to the web URL (#post-<id>), which also works anonymous. */
   const sharePost = useCallback(() => {
-    const webUrl = `${window.location.origin}/franchize/${slug}/community#post-${post.id}`;
+    const webUrl = `${window.location.origin}/franchize/${postCrewSlug}/community#post-${post.id}`;
     let url = webUrl;
     if (props.deeplinkBotUsername) {
       try {
-        url = buildTelegramAppLink(props.deeplinkBotUsername, wallPostStartParam(post.id, slug));
+        url = buildTelegramAppLink(props.deeplinkBotUsername, wallPostStartParam(post.id, postCrewSlug));
       } catch {
         url = webUrl;
       }
@@ -3168,7 +3169,7 @@ function PostCard(props: PostCardProps) {
       // plain web — fall through to window.open
     }
     window.open(shareUrl, "_blank", "noopener,noreferrer");
-  }, [slug, post.id, post.body, authorName, props.deeplinkBotUsername]);
+  }, [postCrewSlug, post.id, post.body, authorName, props.deeplinkBotUsername]);
 
   return (
     <article
@@ -3187,7 +3188,7 @@ function PostCard(props: PostCardProps) {
               not a person. */}
           {post.authorScope === "rider" ? (
             <Link
-              href={`/franchize/${slug}/rider/${post.author.userId}`}
+              href={`/franchize/${postCrewSlug}/rider/${post.author.userId}`}
               className="flex items-center gap-3 rounded-full transition hover:opacity-85"
               aria-label={`Профиль райдера ${authorName}`}
             >
@@ -3200,7 +3201,7 @@ function PostCard(props: PostCardProps) {
             <div className="flex flex-wrap items-center gap-2">
               {post.authorScope === "rider" ? (
                 <Link
-                  href={`/franchize/${slug}/rider/${post.author.userId}`}
+                  href={`/franchize/${postCrewSlug}/rider/${post.author.userId}`}
                   className="text-sm font-semibold text-[var(--community-text)] underline-offset-2 transition hover:text-[var(--community-accent)] hover:underline"
                 >
                   {authorName}
@@ -3447,7 +3448,7 @@ function PostCard(props: PostCardProps) {
                       <div className="flex items-baseline justify-between gap-2">
                         {/* Comment authors link to their rider profile too (profile v1). */}
                         <Link
-                          href={`/franchize/${slug}/rider/${c.author.userId}`}
+                          href={`/franchize/${postCrewSlug}/rider/${c.author.userId}`}
                           className="truncate text-xs font-semibold text-[var(--community-text)] underline-offset-2 transition hover:text-[var(--community-accent)] hover:underline"
                         >
                           {cName}
@@ -3485,7 +3486,7 @@ function PostCard(props: PostCardProps) {
                           <CornerDownRight className="h-3.5 w-3.5" />
                         </button>
                       )}
-                      {canModerate && (
+                      {!foreignCrew && canModerate && (
                         <button
                           type="button"
                           onClick={() => props.onHideComment(c.id)}
