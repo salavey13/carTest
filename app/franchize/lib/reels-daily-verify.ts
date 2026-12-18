@@ -40,6 +40,9 @@ export async function autoVerifyReelsDaily(
     const window = mskDayWindowUtc(at);
     const startIso = window.start.toISOString();
     const endIso = window.end.toISOString();
+    // Окно (start, end] — ТА ЖЕ граница, что в pickDailyTodo: сев ставит
+    // due_date РОВНО на конец суток (= end), gte/lt не увидел бы такую
+    // задачу и пост-доказательство не закрыл бы ничего.
     const { data: rows, error } = await supabaseAdmin
       .from("crew_todos")
       .select("id, description, due_date, created_at")
@@ -47,7 +50,7 @@ export async function autoVerifyReelsDaily(
       .eq("assigned_to", authorId)
       .eq("category", REELS_DAILY_CATEGORY)
       .neq("status", "done")
-      .or(`due_date.is.null,and(due_date.gte.${startIso},due_date.lt.${endIso})`)
+      .or(`due_date.is.null,and(due_date.gt.${startIso},due_date.lte.${endIso})`)
       .order("created_at", { ascending: true, nullsFirst: false })
       .limit(20);
     if (error) {
