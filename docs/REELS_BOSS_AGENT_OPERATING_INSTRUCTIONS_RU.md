@@ -68,8 +68,8 @@ Blogger — не ручная галочка «для красоты»: проф
 
 ## 4. API запуска ежедневок
 
-**Production endpoint:** `https://<production-domain>/api/cron/reels-daily-seed`  
-Вместо `<production-domain>` использовать подтверждённый production-домен проекта Vercel.
+**Production endpoint:** `https://v0-car-test.vercel.app/api/cron/reels-daily-seed`  
+Это production-домен проекта Vercel `v0-car-test`; не использовать preview URL для штатного ежедневного запуска.
 
 Запрос:
 
