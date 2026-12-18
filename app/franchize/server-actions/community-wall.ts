@@ -75,6 +75,7 @@ import {
 import { notifyNewWallPost } from "@/app/franchize/lib/wall-notify";
 import { extractInstagramShortcodes } from "@/app/franchize/lib/wall-instagram";
 import { autoVerifyReelsDaily } from "@/app/franchize/lib/reels-daily-verify";
+import { REELS_DAILY_CATEGORY } from "@/app/franchize/lib/reels-daily";
 import {
   extractMentionUsernames,
   maybeNotifyReactionMilestone,
@@ -2009,6 +2010,189 @@ export async function getWallStandingsAction(input: { slug: string }): Promise<G
   const weekRides = rideRows.filter((r) => RIDE_SCORING_STATUSES.has(r.status ?? "") && r.vehicle?.type === "bike").length;
 
   return { ok: true, standings, weekRides, weekPosts: postRows.length };
+}
+
+// ── REELS LEAGUE PARENT DASHBOARD (weekly goals + faculty overview) ──────────
+
+export interface ReelsLeagueFacultySummary {
+  slug: string;
+  name: string;
+  activeMembers: number;
+  posts: number;
+  reactions: number;
+  dailyDone: number;
+  weeklyTarget: number;
+}
+
+export interface ReelsLeagueLeaderboardEntry {
+  userId: string;
+  name: string;
+  username: string | null;
+  avatarUrl: string | null;
+  facultySlug: string;
+  posts: number;
+  reactions: number;
+  dailyDone: number;
+  score: number;
+}
+
+export type ReelsLeagueDashboardResult =
+  | {
+      ok: true;
+      weekStart: string;
+      faculties: ReelsLeagueFacultySummary[];
+      leaderboard: ReelsLeagueLeaderboardEntry[];
+      totals: { members: number; posts: number; reactions: number; dailyDone: number; weeklyTarget: number };
+    }
+  | { ok: false; error: string };
+
+/**
+ * Public, read-only overview for the REELS LEAGUE parent crew.
+ * Scoring follows the president brief: post +5, wall reaction +1,
+ * verified daily task +3. Weekly target is derived from the configured
+ * daily_count × 7 × active members, not an arbitrary hard-coded KPI.
+ * No rental money, phone numbers, or private profile fields are selected.
+ */
+export async function getReelsLeagueDashboardAction(input: { slug: string }): Promise<ReelsLeagueDashboardResult> {
+  const parsed = z.object({ slug: z.literal("reels-league") }).safeParse(input);
+  if (!parsed.success) return { ok: false, error: "Недоступно для этого экипажа." };
+
+  try {
+    const { data: parent, error: parentError } = await supabaseAdmin
+      .from("crews")
+      .select("id, metadata")
+      .eq("slug", "reels-league")
+      .maybeSingle();
+    if (parentError || !parent) return { ok: false, error: "Не удалось загрузить лигу." };
+
+    const parentMeta = (parent.metadata && typeof parent.metadata === "object" ? parent.metadata : {}) as Record<string, unknown>;
+    const leagueMeta = (parentMeta.league && typeof parentMeta.league === "object" ? parentMeta.league : {}) as Record<string, unknown>;
+    const rawCount = Number(leagueMeta.daily_count ?? 1);
+    const dailyCount = Number.isFinite(rawCount) ? Math.max(1, Math.min(10, Math.floor(rawCount))) : 1;
+    const weekStartDate = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
+    const weekStart = weekStartDate.toISOString();
+
+    const { data: crews, error: crewsError } = await supabaseAdmin
+      .from("crews")
+      .select("id, slug, name")
+      .eq("metadata->league->>parent", "reels-league")
+      .limit(50);
+    if (crewsError) return { ok: false, error: "Не удалось загрузить факультеты." };
+    const facultyRows = (crews ?? []) as { id: string; slug: string; name: string | null }[];
+    if (facultyRows.length === 0) {
+      return { ok: true, weekStart, faculties: [], leaderboard: [], totals: { members: 0, posts: 0, reactions: 0, dailyDone: 0, weeklyTarget: 0 } };
+    }
+
+    const ids = facultyRows.map((faculty) => faculty.id);
+    const [membersRes, postsRes, todosRes] = await Promise.all([
+      supabaseAdmin.from("crew_members").select("crew_id, user_id").in("crew_id", ids).eq("membership_status", "active").not("user_id", "is", null).limit(5000),
+      supabaseAdmin.from("crew_posts").select("crew_id, author_id, like_count").in("crew_id", ids).eq("is_hidden", false).gte("created_at", weekStart).limit(5000),
+      supabaseAdmin.from("crew_todos").select("crew_id, assigned_to").in("crew_id", ids).eq("category", REELS_DAILY_CATEGORY).eq("status", "done").gte("completed_at", weekStart).limit(5000),
+    ]);
+    if (membersRes.error || postsRes.error || todosRes.error) {
+      logger.error("[reels-league] dashboard query failed", { members: membersRes.error?.message, posts: postsRes.error?.message, todos: todosRes.error?.message });
+      return { ok: false, error: "Не удалось собрать показатели лиги." };
+    }
+
+    const membersByCrew = new Map<string, Set<string>>();
+    const postsByCrew = new Map<string, number>();
+    const reactionsByCrew = new Map<string, number>();
+    const dailyByCrew = new Map<string, number>();
+    const userStats = new Map<string, { userId: string; facultySlug: string; posts: number; reactions: number; dailyDone: number }>();
+    const touchedUserIds = new Set<string>();
+    const facultyById = new Map<string, (typeof facultyRows)[number]>();
+    for (const faculty of facultyRows) facultyById.set(faculty.id, faculty);
+    const ensureUser = (userId: string, crewId: string) => {
+      const faculty = facultyById.get(crewId);
+      if (!faculty || !userId) return null;
+      touchedUserIds.add(userId);
+      const key = `${crewId}:${userId}`;
+      let stats = userStats.get(key);
+      if (!stats) {
+        stats = { userId, facultySlug: faculty.slug, posts: 0, reactions: 0, dailyDone: 0 };
+        userStats.set(key, stats);
+      }
+      return stats;
+    };
+
+    for (const row of membersRes.data ?? []) {
+      if (!row.user_id) continue;
+      const set = membersByCrew.get(row.crew_id) ?? new Set<string>();
+      set.add(row.user_id);
+      membersByCrew.set(row.crew_id, set);
+      ensureUser(row.user_id, row.crew_id);
+    }
+    for (const row of postsRes.data ?? []) {
+      postsByCrew.set(row.crew_id, (postsByCrew.get(row.crew_id) ?? 0) + 1);
+      const reactions = Math.max(0, Math.min(10000, Math.floor(Number(row.like_count) || 0)));
+      reactionsByCrew.set(row.crew_id, (reactionsByCrew.get(row.crew_id) ?? 0) + reactions);
+      if (row.author_id) {
+        const stats = ensureUser(row.author_id, row.crew_id);
+        if (stats) { stats.posts += 1; stats.reactions += reactions; }
+      }
+    }
+    for (const row of todosRes.data ?? []) {
+      dailyByCrew.set(row.crew_id, (dailyByCrew.get(row.crew_id) ?? 0) + 1);
+      if (row.assigned_to) {
+        const stats = ensureUser(row.assigned_to, row.crew_id);
+        if (stats) stats.dailyDone += 1;
+      }
+    }
+
+    const userIds = [...touchedUserIds].slice(0, 500);
+    const { data: users, error: usersError } = userIds.length
+      ? await supabaseAdmin.from("users").select("user_id, full_name, username, avatar_url").in("user_id", userIds)
+      : { data: [], error: null };
+    if (usersError) {
+      logger.error("[reels-league] dashboard profile lookup failed", usersError.message);
+      return { ok: false, error: "Не удалось загрузить профили участников." };
+    }
+    const userById = new Map<string, NonNullable<typeof users>[number]>();
+    for (const user of users ?? []) userById.set(user.user_id, user);
+
+    const faculties: ReelsLeagueFacultySummary[] = facultyRows.map((faculty) => {
+      const activeMembers = membersByCrew.get(faculty.id)?.size ?? 0;
+      return {
+        slug: faculty.slug,
+        name: faculty.name || faculty.slug,
+        activeMembers,
+        posts: postsByCrew.get(faculty.id) ?? 0,
+        reactions: reactionsByCrew.get(faculty.id) ?? 0,
+        dailyDone: dailyByCrew.get(faculty.id) ?? 0,
+        weeklyTarget: activeMembers * dailyCount * 7,
+      };
+    }).sort((a, b) => a.slug.localeCompare(b.slug));
+
+    const leaderboard: ReelsLeagueLeaderboardEntry[] = [...userStats.values()].flatMap((stats) => {
+      const userId = stats.userId;
+      const user = userById.get(userId);
+      if (!user) return [];
+      return [{
+        userId,
+        name: user.full_name?.trim() || user.username || "Участник",
+        username: user.username,
+        avatarUrl: user.avatar_url,
+        facultySlug: stats.facultySlug,
+        posts: stats.posts,
+        reactions: stats.reactions,
+        dailyDone: stats.dailyDone,
+        score: stats.posts * 5 + stats.reactions + stats.dailyDone * 3,
+      }];
+    }).sort((a, b) => b.score - a.score || b.dailyDone - a.dailyDone || a.userId.localeCompare(b.userId)).slice(0, 10);
+
+    const totals = faculties.reduce((acc, faculty) => ({
+      members: acc.members,
+      posts: acc.posts + faculty.posts,
+      reactions: acc.reactions + faculty.reactions,
+      dailyDone: acc.dailyDone + faculty.dailyDone,
+      weeklyTarget: acc.weeklyTarget + faculty.weeklyTarget,
+    }), { members: new Set((membersRes.data ?? []).map((row) => row.user_id).filter(Boolean)).size, posts: 0, reactions: 0, dailyDone: 0, weeklyTarget: 0 });
+
+    return { ok: true, weekStart, faculties, leaderboard, totals };
+  } catch (error) {
+    logger.error("[reels-league] dashboard crashed", error);
+    return { ok: false, error: "Не удалось загрузить показатели лиги." };
+  }
 }
 
 // ── NEW-POSTS PROBE (background pill) ───────────────────────────────────────

@@ -2,25 +2,22 @@
 // ─────────────────────────────────────────────────────────────────────────────
 // Автосев ежедневок REELS LEAGUE (reels league, 2026-12-18).
 //
-// Утренний автосев (фактическое время — GitHub Actions 2h-слот, см. ниже)
+// Ручной / агентский запуск по запросу директора (крон отключён)
 // создаёт на каждом факультете лиги (crews с metadata.league.parent =
 // 'reels-league') открытые задачи category='reels_daily' каждому активному
 // члену: по N штук на день (metadata.league.daily_count парента, по умолчанию
 // 1), due — конец суток по МСК, created_by — владелец экипажа.
 //
 // Идемпотентность: перед созданием считаем уже существующие 'reels_daily'
-// задачи члена на ЭТУ дату (по окну due_date) и досчитываем только разницу —
-// повторный запуск (крон + ручной + ретрай) не плодит дубликаты.
+// задачи члена на ЭТУ дату (по окну due_date) и досчитываем только разницу.
+// Повторные последовательные запуски не плодят дубликаты; конкурентные
+// вызовы сериализуются атомарным DB lease на календарный день МСК.
 //
-// Запуск:
-//   · GitHub Actions 2h-слот (vip-bike-cron.yml, «overdue-alert-and-rentals-csv»,
-//     08:07–20:07 МСК) — Vercel Hobby имеет всего 2 cron-слота (заняты), поэтому
-//     севом занимается Actions; Bearer = service key (равный credential);
-//     идемпотентность делает повторы бесплатными — новые члены факультета,
-//     вступившие днём, получают ежедневку ближайшим слотом;
-//   · вручную / из бота или агентского скрипта — GET или POST с тем же
-//     secret: ?slug=reels-ugc&date=2026-12-18&count=2&title=... (POST-тело
-//     понимает те же параметры; title/count/date перекрывают метаданные).
+// Запуск: вручную / из бота или агентского скрипта — GET или POST с заголовком
+// Authorization: Bearer <REELS_BOSS_TRIGGER_SECRET>; параметры:
+// slug/date/count/title в query string или JSON body (POST-тело
+// понимает те же параметры; title/count/date перекрывают метаданные).
+// Крон намеренно отключён: дневной ритм запускает директор через агента.
 //
 // Ответ: { ok, day, crews: [{ slug, members, created, skipped }], created }.
 // ─────────────────────────────────────────────────────────────────────────────
@@ -47,22 +44,16 @@ interface SeedSummary {
 }
 
 async function handleSeed(request: Request): Promise<NextResponse> {
-  // Контракт секретов как у wall-renter-notify: CRON_SECRET — классика,
-  // CODEX_BRIDGE_CALLBACK_SECRET — фолбэк daily-insights, а
-  // SUPABASE_SERVICE_ROLE_KEY принимается РАВНЫМ credential'ом для
-  // GitHub Actions piggyback (Vercel Hobby: оба крон-слота заняты, сейтит
-  // 2h-слот vip-bike-cron.yml; boss 2026-10-26: «retry at 4am? are you
-  // kidding?» — тот же паттерн).
+  let leaseOwner: string | undefined;
+  let leaseKey: string | undefined;
+  // Secret-gated manual / agent fallback. Never expose the service key to
+  // clients; Reels Boss receives only the dedicated REELS_BOSS_TRIGGER_SECRET.
   const authHeader = request.headers.get("authorization");
-  const cronSecretHeader = request.headers.get("x-cron-secret");
-  const providedSecret = authHeader?.replace("Bearer ", "") || cronSecretHeader;
-  const accepted = [
-    process.env.CRON_SECRET,
-    process.env.CODEX_BRIDGE_CALLBACK_SECRET,
-    process.env.SUPABASE_SERVICE_ROLE_KEY,
-  ].filter((s): s is string => typeof s === "string" && s.length > 0);
+  const providedSecret = authHeader?.startsWith("Bearer ") ? authHeader.slice(7) : null;
+  const accepted = [process.env.REELS_BOSS_TRIGGER_SECRET]
+    .filter((s): s is string => typeof s === "string" && s.length >= 32);
   if (accepted.length === 0) {
-    console.error("[reels-daily-seed] no cron secret configured");
+    console.error("[reels-daily-seed] REELS_BOSS_TRIGGER_SECRET is not configured (minimum 32 chars)");
     return NextResponse.json({ error: "Server configuration error" }, { status: 500 });
   }
   if (!providedSecret || !accepted.includes(providedSecret)) {
@@ -95,6 +86,21 @@ async function handleSeed(request: Request): Promise<NextResponse> {
     }
     const dueIso = window.end.toISOString(); // due — конец суток по МСК
     const startIso = window.start.toISOString();
+
+    // One atomic DB lease per Moscow day prevents overlapping seed passes.
+    leaseOwner = randomUUID();
+    leaseKey = `reels-daily-seed:${window.day}`;
+    const { data: leaseClaimed, error: leaseError } = await supabaseAdmin.rpc(
+      "claim_reels_daily_seed_lease",
+      { p_lease_key: leaseKey, p_owner_token: leaseOwner, p_lease_seconds: 900 },
+    );
+    if (leaseError) {
+      console.error("[reels-daily-seed] lease claim failed:", leaseError.message);
+      return NextResponse.json({ error: "seed lock unavailable" }, { status: 503 });
+    }
+    if (!leaseClaimed) {
+      return NextResponse.json({ error: "daily seed already running", retryable: true }, { status: 409 });
+    }
 
     // Дефолты лиги — из metadata.league парента.
     let defaultTitle = REELS_DAILY_DEFAULT_TITLE;
@@ -176,7 +182,8 @@ async function handleSeed(request: Request): Promise<NextResponse> {
         .eq("category", REELS_DAILY_CATEGORY)
         .gt("due_date", startIso)
         .lte("due_date", window.end.toISOString())
-        .limit(1000);
+        // Максимум 200 активных участников × 10 ежедневок = 2 000.
+        .limit(2500);
       if (existingError) {
         console.error(`[reels-daily-seed] existing query failed (${crew.slug}):`, existingError.message);
         summary.push({ slug: crew.slug, members: userIds.length, created: 0, skipped: userIds.length });
@@ -242,6 +249,20 @@ async function handleSeed(request: Request): Promise<NextResponse> {
   } catch (error) {
     console.error("[reels-daily-seed] crashed:", error);
     return NextResponse.json({ error: "internal error" }, { status: 500 });
+  } finally {
+    // Owner-checked release cannot remove a lease reclaimed by another run.
+    // If the process dies, the bounded lease expires and a retry can recover.
+    if (leaseOwner && leaseKey) {
+      try {
+        const { error: releaseError } = await supabaseAdmin.rpc(
+          "release_reels_daily_seed_lease",
+          { p_lease_key: leaseKey, p_owner_token: leaseOwner },
+        );
+        if (releaseError) console.error("[reels-daily-seed] lease release failed:", releaseError.message);
+      } catch (releaseError) {
+        console.error("[reels-daily-seed] lease release threw:", releaseError);
+      }
+    }
   }
 }
 

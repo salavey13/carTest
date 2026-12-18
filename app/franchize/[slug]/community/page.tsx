@@ -4,6 +4,7 @@ import { getFranchizeBySlug } from "@/app/franchize/actions";
 import { CrewFooter } from "@/app/franchize/components/CrewFooter";
 import { CrewHeader } from "@/app/franchize/components/CrewHeader";
 import { CommunityWallClient } from "./CommunityWallClient";
+import { ReelsLeagueDashboard } from "./ReelsLeagueDashboard";
 import { RomanQuestCake } from "@/components/roman-gift/RomanQuestCake";
 import { buildFranchizeIntentLinks } from "@/app/franchize/lib/section-links";
 import { crewPaletteWithCssVars, readablePaletteTextOnColor, withAlpha } from "@/app/franchize/lib/theme";
@@ -112,6 +113,8 @@ export default async function FranchizeCommunityPage(
           </div>
         </section>
       </div>
+
+      {crewSlug === "reels-league" && <ReelsLeagueDashboard slug={crewSlug} />}
 
       {/* OnlyBike community wall — live feed: posts, photos, rental stats, comments.
           FULL PAGE WIDTH on purpose (no max-w wrapper): the wall is the page.

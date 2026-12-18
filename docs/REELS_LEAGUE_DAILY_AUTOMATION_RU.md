@@ -1,7 +1,15 @@
 # REELS LEAGUE: ежедневки — агентский путь (автосев по просьбе + авто-верификация)
 
-Дата: 2026-12-18. Статус: в проде. **Крон снят с расписания** (boss:
+Дата: 2026-12-18. Статус: реализация в PR; защищённый endpoint активируется после применения lease-миграции и настройки Vercel secret. **Крон снят с расписания** (boss:
 «lets not use cron for now») — ритмом дня управляет директор, агент исполняет.
+
+## Секрет и защита от параллельного запуска
+
+- В Vercel добавь `REELS_BOSS_TRIGGER_SECRET` (случайное значение минимум 32 символа; например `openssl rand -hex 32`).
+- Передай только это значение в secret store Reels Boss. **Не передавай `SUPABASE_SERVICE_ROLE_KEY`, `CRON_SECRET` или ключи других сервисов.**
+- Роут принимает только `REELS_BOSS_TRIGGER_SECRET`; запросы с чужими/старыми credentials получают 401.
+- Перед севом БД атомарно захватывает lease `reels-daily-seed:<дата МСК>`. Второй параллельный запрос получает HTTP 409; после завершения lease освобождается. Если процесс упал, lease истекает через 15 минут.
+- Миграцию lease необходимо применить в Supabase до включения endpoint; если RPC недоступен, endpoint fail-closed с HTTP 503.
 
 ## Конвейер за 4 строки
 
@@ -30,11 +38,11 @@
    парента, дефолт 1), `due_date` — конец суток МСК, `created_by` —
    владелец экипажа. Идемпотентно: досчитывает недостающее, не дублирует.
 2. **Роут вручную (не по расписанию)** — `GET/POST /api/cron/reels-daily-seed`
-   с `Authorization: Bearer <CRON_SECRET или service key>`; параметры:
+   с `Authorization: Bearer <REELS_BOSS_TRIGGER_SECRET>`; параметры:
    `slug`, `date` (YYYY-MM-DD МСК), `count` (1..10), `title`:
    ```bash
    curl -X POST https://v0-car-test.vercel.app/api/cron/reels-daily-seed \
-     -H "Authorization: Bearer $CRON_SECRET" -H "Content-Type: application/json" \
+     -H "Authorization: Bearer $REELS_BOSS_TRIGGER_SECRET" -H "Content-Type: application/json" \
      -d '{"slug":"reels-ugc","count":2,"title":"Ежедневка: 2 reels до вечера"}'
    ```
 3. **Дефолты лиги** — парент `reels-league` в `metadata.league`:
@@ -69,9 +77,10 @@
 | `app/franchize/lib/reels-daily.ts` | чистые хелперы: окна суток МСК, выбор задачи, маркер (vitest) |
 | `app/franchize/lib/reels-daily-verify.ts` | серверная половина: найти и закрыть задачу (never-throws) |
 | `app/franchize/server-actions/community-wall.ts` | хук авто-верификации после вставки поста |
-| `app/api/cron/reels-daily-seed/route.ts` | автосев (GET/POST, CRON_SECRET / service key, idempotent) |
+| `app/api/cron/reels-daily-seed/route.ts` | автосев (GET/POST, отдельный `REELS_BOSS_TRIGGER_SECRET`, DB lease) |
 | `.github/workflows/vip-bike-cron.yml` | слот сева УДАЛЁН 2026-12-18 (cron off — агентский путь; история в коммите) |
 | `skills/reels-league-text/` + `league_ops.py` | агентский путь: seed / open / finish — то, что директор просит словами |
+| `supabase/migrations/20261218072132_reels_daily_seed_lease.sql` | атомарная DB-блокировка на день, RPC только для service_role |
 | `tests/franchize/reels-daily.spec.ts` | юниты: границы МСК, выбор задачи, контракты |
 
 ## Что НЕ входит (сознательно)

@@ -3,7 +3,7 @@
 // Ежедневки REELS LEAGUE: чистые хелперы lib/reels-daily (окна суток МСК,
 // выбор закрываемой задачи, маркер-доказательство) + source-контракт:
 // createCommunityPostAction вызывает авто-верификацию после вставки поста,
-// крон-роут сейтся только с CRON_SECRET и ставит category='reels_daily'.
+// ручной seed-роут закрыт секретом; расписание намеренно выключено.
 
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
@@ -113,16 +113,18 @@ describe("source contracts", () => {
     expect(src).toMatch(/await autoVerifyReelsDaily\(/);
   });
 
-  it("seed route is secret-gated (incl. Actions piggyback) and writes league dailies", () => {
+  it("seed route is secret-gated without accepting the Supabase service-role key", () => {
     const src = readFileSync(ROUTE, "utf8");
-    expect(src).toContain("CRON_SECRET");
-    expect(src).toContain("CODEX_BRIDGE_CALLBACK_SECRET");
-    // Равный credential для GitHub Actions piggyback (Vercel Hobby: оба
-    // крон-слота заняты) — тот же паттерн, что у wall-renter-notify.
-    expect(src).toContain("SUPABASE_SERVICE_ROLE_KEY");
+    expect(src).toContain("REELS_BOSS_TRIGGER_SECRET");
+    expect(src).not.toContain("process.env.CRON_SECRET");
+    expect(src).not.toContain("process.env.CODEX_BRIDGE_CALLBACK_SECRET");
+    expect(src).not.toContain("process.env.SUPABASE_SERVICE_ROLE_KEY");
     expect(src).toContain("category: REELS_DAILY_CATEGORY");
     expect(src).toContain("metadata->league->>parent");
     expect(src).toContain("membership_status");
+    expect(src).toContain("claim_reels_daily_seed_lease");
+    expect(src).toContain("release_reels_daily_seed_lease");
+    expect(src).toContain("status: 409");
     expect(src).toContain('"reels-league"');
     // Граница окна «уже существует» — (start, end]: сев ставит due РОВНО на
     // конец суток, поэтому gt/lte (gte/lt не видел бы утренний сев →
@@ -130,6 +132,15 @@ describe("source contracts", () => {
     expect(src).toContain('.gt("due_date", startIso)');
     expect(src).toContain('.lte("due_date", window.end.toISOString())');
     expect(src).not.toContain('.gte("due_date", startIso)');
+  });
+
+  it("verify update is compare-and-set so concurrent proof posts cannot claim the same task", () => {
+    const src = readFileSync("app/franchize/lib/reels-daily-verify.ts", "utf8");
+    expect(src).toContain('.neq("status", "done")');
+    expect(src).toContain('.select("id")');
+    expect(src).toContain(".maybeSingle()");
+    expect(src).toContain("if (!claimed)");
+    expect(src).toContain("claimAttempt < 9");
   });
 
   it("verify query uses the same (start, end] due-window as pickDailyTodo", () => {
@@ -142,12 +153,41 @@ describe("source contracts", () => {
     expect(src).not.toContain("due_date.lt.${endIso}");
   });
 
-  it("Actions 2h slot calls the seed endpoint (scheduler lives in vip-bike-cron.yml)", () => {
+  it("daily seed is manual/agent-triggered and absent from every scheduler", () => {
     const wf = readFileSync(".github/workflows/vip-bike-cron.yml", "utf8");
-    expect(wf).toContain("/api/cron/reels-daily-seed");
+    expect(wf).not.toContain("/api/cron/reels-daily-seed");
+    expect(wf).toContain("снят с расписания");
     // vercel.json НЕ должен получить третий cron (Hobby cap = 2).
     const vercel = JSON.parse(readFileSync("vercel.json", "utf8"));
     expect(vercel.crons.length).toBeLessThanOrEqual(2);
     expect(vercel.crons.some((c: { path: string }) => c.path.includes("reels-daily-seed"))).toBe(false);
+    const docs = readFileSync("docs/REELS_LEAGUE_DAILY_AUTOMATION_RU.md", "utf8");
+    expect(docs).toContain("Крон снят с расписания");
+    expect(docs).toContain("основной путь");
+  });
+});
+
+
+describe("REELS LEAGUE parent dashboard contracts", () => {
+  it("uses the agreed league scoring and derives the weekly goal from daily_count", () => {
+    const src = readFileSync("app/franchize/server-actions/community-wall.ts", "utf8");
+    expect(src).toContain('z.literal("reels-league")');
+    expect(src).toContain('eq("metadata->league->>parent", "reels-league")');
+    expect(src).toContain('eq("membership_status", "active")');
+    expect(src).toContain('eq("category", REELS_DAILY_CATEGORY)');
+    expect(src).toContain('eq("status", "done")');
+    expect(src).toContain('gte("completed_at", weekStart)');
+    expect(src).toContain("activeMembers * dailyCount * 7");
+    expect(src).toContain("stats.posts * 5 + stats.reactions + stats.dailyDone * 3");
+    expect(src).not.toContain('select("total_cost');
+  });
+
+  it("mounts the dashboard only on the REELS LEAGUE parent and links to existing blogger profile", () => {
+    const page = readFileSync("app/franchize/[slug]/community/page.tsx", "utf8");
+    const dashboard = readFileSync("app/franchize/[slug]/community/ReelsLeagueDashboard.tsx", "utf8");
+    expect(page).toContain('crewSlug === "reels-league"');
+    expect(page).toContain("<ReelsLeagueDashboard");
+    expect(dashboard).toContain("/franchize/reels-league/profile");
+    expect(dashboard).toContain("blogger-уровень");
   });
 });
