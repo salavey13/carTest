@@ -189,6 +189,9 @@ const SHOWSTOPPER_BIKE_NAMES = [
    остаётся дырка (было: Falcon один в ряду, справа пустая ячейка). */
 const ABOUT_BUCKET = "https://inmctohsodgdohamhzag.supabase.co/storage/v1/object/public/about";
 const about = (file: string) => `${ABOUT_BUCKET}/${file}`;
+/* Волна экипажей (community wall): публичные фото crew_posts. */
+const WALLPIX_BUCKET = "https://inmctohsodgdohamhzag.supabase.co/storage/v1/object/public/wallpix";
+const wallpix = (path: string) => `${WALLPIX_BUCKET}/${path}`;
 
 const PARK_SHOTS: { src: string; title: string; tag: string; big?: boolean; wide?: boolean; pos?: string }[] = [
   { src: img("ducati-panigale-s-electro-gold"), title: "Ducati Panigale S Electro", tag: "студия", big: true },
@@ -196,7 +199,7 @@ const PARK_SHOTS: { src: string; title: string; tag: string; big?: boolean; wide
   { src: about("SF2_F0AnoG8-eb48600f-4d24-4cf9-a8c3-fe53574b1c56.jpg"), title: "Экипировка по погоде", tag: "гараж" },
   { src: about("IMG_20250722_211002-50aeb5aa-778b-4e77-8334-b87e0b7727e9.jpg"), title: "Спортбайк на районе", tag: "покатушка" },
   { src: about("IMG_20250727_213657-b32c7743-f696-4be5-b264-63d5d8f01a36.jpg"), title: "Неон и хром", tag: "вечер" },
-  { src: about("mFdiL90Oxis-15d938c2-5b98-47b1-bfc9-fdf97adf9866.jpg"), title: "Ночная смена", tag: "Нижний", wide: true, pos: "72% center" },
+  { src: wallpix("posts/f737bdff-255c-40c8-a4cb-fcdd9628021a/2.jpg"), title: "Электро в деталях", tag: "vip bike electro", wide: true },
   { src: img("falcon-gt-2026"), title: "Falcon GT 2026", tag: "студия" },
   { src: img("yamaha-r7"), title: "Yamaha R7", tag: "студия" },
   { src: img("ducati-panigale-s-electro-black-aero"), title: "Panigale · Aero", tag: "студия" },
@@ -205,13 +208,10 @@ const PARK_SHOTS: { src: string; title: string; tag: string; big?: boolean; wide
   { src: img("sequence-zero"), title: "Sequence Zero", tag: "студия" },
 ];
 
-/* Штаб VIP Bike в кадре: открытые ворота гаража и байк перед выездом
-   (about-бакет, горизонт 1051×717 — ложится в широкую плитку #about почти
-   без кропа; прежний кадр лаунжа 640×480 приходилось резать по бокам,
-   и терялся правый край «картинки»). */
-const HQ_PHOTO = about(
-  "1000033151-e9dcdbf2-03c3-45a2-87b0-4b22f1a9a084.jpg",
-);
+/* Штаб VIP Bike в кадре: живой кадр с волны экипажа (wallpix, пост про
+   79bike Lynx Trail) — байк перед выездом на фоне флагов VIP BIKE и
+   вывески Electro, 1280×960 ложится в широкую плитку #about без кропа. */
+const HQ_PHOTO = wallpix("posts/f737bdff-255c-40c8-a4cb-fcdd9628021a/1.jpg");
 
 const SOCIAL_LINKS: SocialLink[] = [
   {
@@ -1396,9 +1396,10 @@ export default function Home() {
                 банк дыма резался посередине и верх среза был виден рамкой.
                 FogBand держит натуральную пропорцию (w-full h-auto), края
                 гаснут альфой самого PNG — кропа и швов нет. Фон витрины
-                золотистый → blend "screen" (дым светит, не грязнит) и
-                maxH, чтобы дым не поднимался до логотипов. */}
-            <FogBand opacity={0.75} blend="screen" maxH={300} />
+                золотистый → blend "screen" (дым светит, не грязнит).
+                БЕЗ maxH: maxH резал банк по высоте (маска гаснет по высоте
+                картинки, а не видимого окна) — снова выглядел как кроп. */}
+            <FogBand opacity={0.55} blend="screen" />
             <div className="relative z-10 max-w-6xl mx-auto">
               <SectionHeader badge="Партнёры" title="Друзья и" highlight="партнёры" subtitle="Магазины, академия и сообщество — вместе мы делаем мото-сцену Нижнего сильнее." />
               <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
