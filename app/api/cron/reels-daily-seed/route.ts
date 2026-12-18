@@ -11,10 +11,11 @@
 // Идемпотентность: перед созданием считаем уже существующие 'reels_daily'
 // задачи члена на ЭТУ дату (по окну due_date) и досчитываем только разницу.
 // Повторные последовательные запуски не плодят дубликаты; конкурентные
-// вызовы требуют одного агентского запуска за раз (DB lock не добавлен).
+// вызовы сериализуются атомарным DB lease на календарный день МСК.
 //
 // Запуск: вручную / из бота или агентского скрипта — GET или POST с тем же
-// secret: ?slug=reels-ugc&date=2026-12-18&count=2&title=... (POST-тело
+// Authorization: Bearer REELS_BOSS_TRIGGER_SECRET; параметры:
+// slug/date/count/title в query string или JSON body (POST-тело
 // понимает те же параметры; title/count/date перекрывают метаданные).
 // Крон намеренно отключён: дневной ритм запускает директор через агента.
 //
@@ -46,7 +47,7 @@ async function handleSeed(request: Request): Promise<NextResponse> {
   let leaseOwner: string | undefined;
   let leaseKey: string | undefined;
   // Secret-gated manual / agent fallback. Never expose the service key to
-  // clients; callers should use CRON_SECRET or CODEX_BRIDGE_CALLBACK_SECRET.
+  // clients; Reels Boss receives only the dedicated REELS_BOSS_TRIGGER_SECRET.
   const authHeader = request.headers.get("authorization");
   const cronSecretHeader = request.headers.get("x-cron-secret");
   const providedSecret = authHeader?.replace("Bearer ", "") || cronSecretHeader;
@@ -253,11 +254,15 @@ async function handleSeed(request: Request): Promise<NextResponse> {
     // Owner-checked release cannot remove a lease reclaimed by another run.
     // If the process dies, the bounded lease expires and a retry can recover.
     if (leaseOwner && leaseKey) {
-      const { error: releaseError } = await supabaseAdmin.rpc(
-        "release_reels_daily_seed_lease",
-        { p_lease_key: leaseKey, p_owner_token: leaseOwner },
-      );
-      if (releaseError) console.error("[reels-daily-seed] lease release failed:", releaseError.message);
+      try {
+        const { error: releaseError } = await supabaseAdmin.rpc(
+          "release_reels_daily_seed_lease",
+          { p_lease_key: leaseKey, p_owner_token: leaseOwner },
+        );
+        if (releaseError) console.error("[reels-daily-seed] lease release failed:", releaseError.message);
+      } catch (releaseError) {
+        console.error("[reels-daily-seed] lease release threw:", releaseError);
+      }
     }
   }
 }
