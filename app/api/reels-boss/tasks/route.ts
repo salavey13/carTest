@@ -13,7 +13,8 @@ export const maxDuration = 30;
 const ALLOWED_FACULTIES = new Set(["reels-ugc", "reels-ai-factory", "reels-mama"]);
 const LEAGUE_PARENT_SLUG = "reels-league";
 const MAX_TASKS = 10;
-const MAX_MEMBERS_PER_CREW = 200;
+const MEMBER_PAGE_SIZE = 200;
+const MAX_MEMBERS_PER_CREW = 500;
 
 type TaskInput = {
   title: string;
@@ -110,6 +111,7 @@ export async function POST(request: Request): Promise<NextResponse> {
     || requestedAssignees.length < 1
     || requestedAssignees.length > MAX_MEMBERS_PER_CREW
     || requestedAssignees.some((id) => typeof id !== "string" || !id.trim())
+    || new Set(requestedAssignees).size !== requestedAssignees.length
   )) {
     return jsonError("assignedUserIds must be a non-empty array of user IDs when supplied", 400);
   }
@@ -158,18 +160,28 @@ export async function POST(request: Request): Promise<NextResponse> {
     const membersByCrew = new Map<string, { activeIds: string[]; assigneeIds: string[] }>();
     for (const slug of crewSlugs) {
       const crew = crewBySlug.get(slug)!;
-      const { data: memberRows, error: membersError } = await supabaseAdmin
-        .from("crew_members")
-        .select("user_id")
-        .eq("crew_id", crew.id)
-        .eq("membership_status", "active")
-        .not("user_id", "is", null)
-        .limit(MAX_MEMBERS_PER_CREW);
-      if (membersError) {
-        console.error(`[reels-boss-tasks] member lookup failed (${slug}):`, membersError.message);
-        return jsonError(`Could not load active members for ${slug}`, 500);
+      const activeIdSet = new Set<string>();
+      for (let offset = 0; ; offset += MEMBER_PAGE_SIZE) {
+        const { data: memberRows, error: membersError } = await supabaseAdmin
+          .from("crew_members")
+          .select("user_id")
+          .eq("crew_id", crew.id)
+          .eq("membership_status", "active")
+          .not("user_id", "is", null)
+          .range(offset, offset + MEMBER_PAGE_SIZE - 1);
+        if (membersError) {
+          console.error(`[reels-boss-tasks] member lookup failed (${slug}):`, membersError.message);
+          return jsonError(`Could not load active members for ${slug}`, 500);
+        }
+        for (const row of memberRows ?? []) {
+          if (row.user_id) activeIdSet.add(row.user_id);
+        }
+        if (activeIdSet.size > MAX_MEMBERS_PER_CREW) {
+          return jsonError(`Faculty ${slug} exceeds the ${MAX_MEMBERS_PER_CREW}-member safety limit`, 400);
+        }
+        if ((memberRows ?? []).length < MEMBER_PAGE_SIZE) break;
       }
-      const activeIds = [...new Set((memberRows ?? []).map((row) => row.user_id).filter(Boolean))] as string[];
+      const activeIds = [...activeIdSet];
       const assigneeIds = requestedAssignees === undefined
         ? activeIds
         : activeIds.filter((id) => (requestedAssignees as string[]).includes(id));
