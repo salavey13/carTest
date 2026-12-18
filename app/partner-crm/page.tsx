@@ -593,8 +593,9 @@ export default function PartnerCrmPage() {
         <section className="mb-5 rounded-2xl border border-fuchsia-300/20 bg-gradient-to-r from-[#211027] to-[#10151d] p-4 sm:p-5">
           <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
             <div>
-              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-fuchsia-200">
+              <div className="flex flex-wrap items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-fuchsia-200">
                 <Sparkles className="h-4 w-4" /> REELS LEAGUE · OPERATIONS
+                <span className="inline-flex items-center gap-1 rounded-full border border-orange-300/40 bg-orange-400/15 px-2 py-0.5 text-[10px] font-black tracking-[0.16em] text-orange-200 shadow-[0_0_18px_rgba(251,146,60,0.12)]">🔥 HOT</span>
               </div>
               <h2 className="mt-1 text-lg font-bold">Reels Boss · штаб лиги</h2>
               <p className="mt-1 max-w-2xl text-sm text-zinc-300">Единая инструкция, быстрые ссылки на факультеты и волны, динамическая постановка ежедневных задач.</p>
