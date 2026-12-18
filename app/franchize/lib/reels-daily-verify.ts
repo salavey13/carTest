@@ -79,8 +79,9 @@ export async function autoVerifyReelsDaily(
     }
     if (!claimed) {
       // Another proof may have claimed the same oldest task after our read.
-      // Re-query so this post can claim the next eligible task instead.
-      if (claimAttempt < 2) return autoVerifyReelsDaily(input, claimAttempt + 1);
+      // Re-query so this post can claim the next eligible task instead. The seed
+      // endpoint caps daily_count at 10, so allow at most 10 total CAS attempts.
+      if (claimAttempt < 9) return autoVerifyReelsDaily(input, claimAttempt + 1);
       return { closed: null, reason: "no-open-todo" };
     }
 
