@@ -49,8 +49,7 @@ async function handleSeed(request: Request): Promise<NextResponse> {
   // Secret-gated manual / agent fallback. Never expose the service key to
   // clients; Reels Boss receives only the dedicated REELS_BOSS_TRIGGER_SECRET.
   const authHeader = request.headers.get("authorization");
-  const cronSecretHeader = request.headers.get("x-cron-secret");
-  const providedSecret = authHeader?.replace("Bearer ", "") || cronSecretHeader;
+  const providedSecret = authHeader?.startsWith("Bearer ") ? authHeader.slice(7) : null;
   const accepted = [process.env.REELS_BOSS_TRIGGER_SECRET]
     .filter((s): s is string => typeof s === "string" && s.length >= 32);
   if (accepted.length === 0) {
