@@ -73,6 +73,8 @@ import {
   type DbCrew,
 } from "@/app/franchize/lib/wall-access";
 import { notifyNewWallPost } from "@/app/franchize/lib/wall-notify";
+import { extractInstagramShortcodes } from "@/app/franchize/lib/wall-instagram";
+import { autoVerifyReelsDaily } from "@/app/franchize/lib/reels-daily-verify";
 import {
   extractMentionUsernames,
   maybeNotifyReactionMilestone,
@@ -879,6 +881,15 @@ export async function createCommunityPostAction(input: {
     ? { geo_lat: composerGeo.lat, geo_lng: composerGeo.lng, geo_label: composerGeo.label }
     : { geo_lat: null, geo_lng: null, geo_label: null };
 
+  // metadata (migration 20260929100000, jsonb): client_nonce — idempotency
+  // key, instagram_post — shortcode-и публичных IG-ссылок из тела (для лиги
+  // reels: фильтр «посты с доказательством», авто-верификация ежедневок).
+  // Server-only bookkeeping — в wall-фиды не уходит.
+  const metadataInsert: Record<string, unknown> = {};
+  if (clientNonce) metadataInsert.client_nonce = clientNonce;
+  const igShortcodes = extractInstagramShortcodes(finalBody);
+  if (igShortcodes.length > 0) metadataInsert.instagram_post = igShortcodes;
+
   const insertRow = {
     crew_id: crew.id,
     author_id: actor.userId,
@@ -888,9 +899,7 @@ export async function createCommunityPostAction(input: {
     stats: statsJson,
     rental_id: verifiedRentalId,
     ...geoColumns,
-    // Idempotency key lives in metadata (migration 20260929100000, jsonb) —
-    // same column the notify_job bookkeeping uses. Old clients post without it.
-    ...(clientNonce ? { metadata: { client_nonce: clientNonce } } : {}),
+    ...(Object.keys(metadataInsert).length > 0 ? { metadata: metadataInsert } : {}),
   };
   const { data: inserted, error } = await supabaseAdmin
     .from("crew_posts")
@@ -924,6 +933,21 @@ export async function createCommunityPostAction(input: {
     if (tagError) {
       logger.error("[community-wall] tag rows insert failed after retry:", tagError);
     }
+  }
+
+  // ── Авто-верификация ежедневок лиги (reels league, 2026-12-18): пост с
+  // публичной IG-ссылкой закрывает старейшую открытую 'reels_daily' задачу
+  // АВТОРА в этом экипаже (со сроком на сегодня МСК или недатированную).
+  // После вставки поста и ДО уведомлений; await обязателен (Vercel замораживает
+  // fire-and-forget после ответа — урок d275c52). Никогда не бросает: сбой
+  // верификации не может уронить уже опубликованный пост.
+  if (igShortcodes.length > 0) {
+    await autoVerifyReelsDaily({
+      crewId: crew.id,
+      authorId: actor.userId,
+      postId,
+      igCount: igShortcodes.length,
+    });
   }
 
   // ── Photos: move staging → posts/<postId>/<n>.jpg, then insert rows ──

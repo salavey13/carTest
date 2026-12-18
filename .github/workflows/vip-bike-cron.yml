@@ -14,7 +14,8 @@
 #   13 18 * * 0                   → weekly-revenue.sh    (Sun 21:13 MSK)
 #   7 6-18 * * *                  → returns-reminder.sh  (hourly 09:07–21:07 MSK)
 #   7 5,7,9,11,13,15,17,19 * * *  → overdue-alert.sh + rentals CSV sync
-#                                    (every 2h 08:07–22:07 MSK)
+#                                    + wall fanout drain + reels league
+#                                    daily seed (every 2h 08:07–22:07 MSK)
 #   7 21 * * *                    → catalog CSV sync     (00:07 MSK daily)
 #
 # Digests/notifications are silent-when-empty for the reminder jobs (same as
@@ -43,6 +44,11 @@
 # now also calls that endpoint (Bearer = service key, accepted by the route
 # as an equal credential), so a stuck notify_job lags ≤2h during the day;
 # the overnight gap is covered by the Vercel 04:00 UTC backstop.
+#
+# REELS LEAGUE DAILY SEED (same 2h slot, same equal-credential auth):
+# /api/cron/reels-daily-seed досеивает недостающие reels_daily задачи
+# факультетам лиги (idempotent: уже созданные за день не дублируются).
+# Vercel Hobby cron-слоты заняты, поэтому сев живёт здесь.
 #
 # CSV sync reuses the repo's own scripts (scripts/export_vip_bike_*.py +
 # scripts/push_*_csv.py, plain git push) — auth via the workflow GITHUB_TOKEN.
@@ -182,6 +188,14 @@ jobs:
               curl -s -m 55 \
                 -H "Authorization: Bearer ${SUPABASE_SERVICE_ROLE_KEY}" \
                 https://v0-car-test.vercel.app/api/cron/wall-renter-notify || true
+              echo "--- reels league daily seed (idempotent, 08:07–20:07 MSK) ---"
+              # Ежедневки REELS LEAGUE: досеять факультетам недостающие
+              # reels_daily задачи на сегодня (idempotent — повтор бесплатен,
+              # new member днём получает задачу ближайшим слотом). Same
+              # equal-credential auth as the drain above. Non-fatal.
+              curl -s -m 55 \
+                -H "Authorization: Bearer ${SUPABASE_SERVICE_ROLE_KEY}" \
+                https://v0-car-test.vercel.app/api/cron/reels-daily-seed || true
               ;;
             catalog-csv)
               python3 scripts/export_vip_bike_csv.py

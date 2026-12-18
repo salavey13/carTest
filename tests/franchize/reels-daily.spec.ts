@@ -1,0 +1,137 @@
+// tests/franchize/reels-daily.spec.ts
+//
+// Ежедневки REELS LEAGUE: чистые хелперы lib/reels-daily (окна суток МСК,
+// выбор закрываемой задачи, маркер-доказательство) + source-контракт:
+// createCommunityPostAction вызывает авто-верификацию после вставки поста,
+// крон-роут сейтся только с CRON_SECRET и ставит category='reels_daily'.
+
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import {
+  appendProofMarker,
+  buildProofMarker,
+  mskDateWindowUtc,
+  mskDayWindowUtc,
+  pickDailyTodo,
+  REELS_DAILY_CATEGORY,
+  type ReelsDailyCandidateRow,
+} from "@/app/franchize/lib/reels-daily";
+
+const ACTION = "app/franchize/server-actions/community-wall.ts";
+const ROUTE = "app/api/cron/reels-daily-seed/route.ts";
+
+describe("mskDayWindowUtc / mskDateWindowUtc", () => {
+  it("winter date: MSK midnight = 21:00 UTC of previous day", () => {
+    const w = mskDateWindowUtc("2026-12-18");
+    expect(w.start.toISOString()).toBe("2026-12-17T21:00:00.000Z");
+    expect(w.end.toISOString()).toBe("2026-12-18T21:00:00.000Z");
+    expect(w.day).toBe("2026-12-18");
+  });
+
+  it("today window derived from an arbitrary moment", () => {
+    // 2026-12-18T10:00:00Z = 13:00 МСК → сутки 18-го по МСК.
+    const w = mskDayWindowUtc(new Date("2026-12-18T10:00:00Z"));
+    expect(w.day).toBe("2026-12-18");
+    expect(w.start.toISOString()).toBe("2026-12-17T21:00:00.000Z");
+    // Тот же момент лежит внутри окна.
+    expect(new Date("2026-12-18T10:00:00Z") >= w.start).toBe(true);
+    expect(new Date("2026-12-18T10:00:00Z") < w.end).toBe(true);
+  });
+
+  it("boundary: 21:00 UTC belongs to the NEXT MSK day", () => {
+    const w = mskDayWindowUtc(new Date("2026-12-18T21:00:00Z"));
+    expect(w.day).toBe("2026-12-19");
+  });
+
+  it("rejects garbage dates and overflow (32.01)", () => {
+    expect(() => mskDateWindowUtc("2026-13-40")).toThrow();
+    expect(() => mskDateWindowUtc("2026-02-30")).toThrow();
+    expect(() => mskDateWindowUtc("not-a-date")).toThrow();
+    expect(() => mskDateWindowUtc("2026-12-18T00:00:00Z")).toThrow();
+  });
+});
+
+describe("pickDailyTodo", () => {
+  const w = mskDateWindowUtc("2026-12-18");
+  const row = (over: Partial<ReelsDailyCandidateRow>): ReelsDailyCandidateRow => ({
+    id: "t",
+    description: null,
+    due_date: null,
+    created_at: "2026-12-18T08:00:00Z",
+    ...over,
+  });
+
+  it("empty candidates → null", () => {
+    expect(pickDailyTodo([], w)).toBeNull();
+  });
+
+  it("prefers the OLDEST dated task due exactly today over undated ones", () => {
+    const rows = [
+      row({ id: "undated-new", created_at: "2026-12-18T09:00:00Z" }),
+      row({ id: "dated-new", due_date: "2026-12-18T21:00:00Z", created_at: "2026-12-18T09:00:00Z" }),
+      row({ id: "dated-old", due_date: "2026-12-18T21:00:00Z", created_at: "2026-12-18T07:00:00Z" }),
+    ];
+    expect(pickDailyTodo(rows, w)?.id).toBe("dated-old");
+  });
+
+  it("falls back to undated (oldest first) when nothing is due today", () => {
+    const rows = [
+      row({ id: "undated-new", created_at: "2026-12-18T10:00:00Z" }),
+      row({ id: "undated-old", created_at: "2026-12-17T10:00:00Z" }),
+      row({ id: "dated-yesterday", due_date: "2026-12-17T21:00:00Z", created_at: "2026-12-17T06:00:00Z" }),
+    ];
+    expect(pickDailyTodo(rows, w)?.id).toBe("undated-old");
+  });
+
+  it("overdue tasks NEVER win: expired daily is not resurrected by today's proof", () => {
+    const rows = [row({ id: "expired", due_date: "2026-12-17T21:00:00Z", created_at: "2026-12-16T06:00:00Z" })];
+    expect(pickDailyTodo(rows, w)).toBeNull();
+  });
+});
+
+describe("proof marker", () => {
+  it("marker carries post id and readable UTC stamp", () => {
+    const m = buildProofMarker("post-uuid-1", new Date("2026-12-18T13:45:00Z"));
+    expect(m).toContain("пост post-uuid-1");
+    expect(m).toContain("2026-12-18 13:45 UTC");
+  });
+
+  it("append is additive and null-safe", () => {
+    expect(appendProofMarker(null, "p1", new Date("2026-12-18T13:45:00Z"))).toContain("Авто-верификация");
+    const twice = appendProofMarker(appendProofMarker("задача", "p1", new Date("2026-12-18T10:00:00Z")), "p2", new Date("2026-12-18T12:00:00Z"));
+    expect(twice).toContain("p1");
+    expect(twice).toContain("p2");
+    expect(twice.startsWith("задача")).toBe(true);
+  });
+});
+
+describe("source contracts", () => {
+  it("wall action calls autoVerifyReelsDaily with IG shortcodes after insert", () => {
+    const src = readFileSync(ACTION, "utf8");
+    expect(src).toContain('from "@/app/franchize/lib/reels-daily-verify"');
+    expect(src).toMatch(/if \(igShortcodes\.length > 0\) \{[\s\S]*?autoVerifyReelsDaily\(/);
+    expect(src).toMatch(/await autoVerifyReelsDaily\(/);
+  });
+
+  it("seed route is secret-gated (incl. Actions piggyback) and writes league dailies", () => {
+    const src = readFileSync(ROUTE, "utf8");
+    expect(src).toContain("CRON_SECRET");
+    expect(src).toContain("CODEX_BRIDGE_CALLBACK_SECRET");
+    // Равный credential для GitHub Actions piggyback (Vercel Hobby: оба
+    // крон-слота заняты) — тот же паттерн, что у wall-renter-notify.
+    expect(src).toContain("SUPABASE_SERVICE_ROLE_KEY");
+    expect(src).toContain("category: REELS_DAILY_CATEGORY");
+    expect(src).toContain("metadata->league->>parent");
+    expect(src).toContain("membership_status");
+    expect(src).toContain('"reels-league"');
+  });
+
+  it("Actions 2h slot calls the seed endpoint (scheduler lives in vip-bike-cron.yml)", () => {
+    const wf = readFileSync(".github/workflows/vip-bike-cron.yml", "utf8");
+    expect(wf).toContain("/api/cron/reels-daily-seed");
+    // vercel.json НЕ должен получить третий cron (Hobby cap = 2).
+    const vercel = JSON.parse(readFileSync("vercel.json", "utf8"));
+    expect(vercel.crons.length).toBeLessThanOrEqual(2);
+    expect(vercel.crons.some((c: { path: string }) => c.path.includes("reels-daily-seed"))).toBe(false);
+  });
+});
