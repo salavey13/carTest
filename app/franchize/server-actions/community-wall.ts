@@ -2098,10 +2098,13 @@ export async function getReelsLeagueDashboardAction(input: { slug: string }): Pr
     const reactionsByCrew = new Map<string, number>();
     const dailyByCrew = new Map<string, number>();
     const userStats = new Map<string, { facultySlug: string; posts: number; reactions: number; dailyDone: number }>();
-    const facultyById = new Map(facultyRows.map((f) => [f.id, f]));
+    const touchedUserIds = new Set<string>();
+    const facultyById = new Map<string, (typeof facultyRows)[number]>();
+    for (const faculty of facultyRows) facultyById.set(faculty.id, faculty);
     const ensureUser = (userId: string, crewId: string) => {
       const faculty = facultyById.get(crewId);
       if (!faculty || !userId) return null;
+      touchedUserIds.add(userId);
       const key = `${crewId}:${userId}`;
       let stats = userStats.get(key);
       if (!stats) {
@@ -2135,12 +2138,13 @@ export async function getReelsLeagueDashboardAction(input: { slug: string }): Pr
       }
     }
 
-    const userIds = [...new Set([...userStats.keys()].map((key) => key.slice(key.indexOf(":") + 1)))].slice(0, 500);
+    const userIds = [...touchedUserIds].slice(0, 500);
     const { data: users, error: usersError } = userIds.length
       ? await supabaseAdmin.from("users").select("user_id, full_name, username, avatar_url").in("user_id", userIds)
       : { data: [], error: null };
     if (usersError) logger.warn("[reels-league] dashboard profile lookup failed", usersError.message);
-    const userById = new Map((users ?? []).map((user) => [user.user_id, user]));
+    const userById = new Map<string, NonNullable<typeof users>[number]>();
+    for (const user of users ?? []) userById.set(user.user_id, user);
 
     const faculties: ReelsLeagueFacultySummary[] = facultyRows.map((faculty) => {
       const activeMembers = membersByCrew.get(faculty.id)?.size ?? 0;
