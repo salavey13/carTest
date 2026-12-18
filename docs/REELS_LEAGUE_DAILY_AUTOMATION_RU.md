@@ -30,7 +30,7 @@
    парента, дефолт 1), `due_date` — конец суток МСК, `created_by` —
    владелец экипажа. Идемпотентно: досчитывает недостающее, не дублирует.
 2. **Роут вручную (не по расписанию)** — `GET/POST /api/cron/reels-daily-seed`
-   с `Authorization: Bearer <CRON_SECRET или service key>`; параметры:
+   с `Authorization: Bearer <CRON_SECRET или CODEX_BRIDGE_CALLBACK_SECRET>`; параметры:
    `slug`, `date` (YYYY-MM-DD МСК), `count` (1..10), `title`:
    ```bash
    curl -X POST https://v0-car-test.vercel.app/api/cron/reels-daily-seed \
