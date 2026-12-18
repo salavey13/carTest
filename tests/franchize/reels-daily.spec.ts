@@ -132,6 +132,14 @@ describe("source contracts", () => {
     expect(src).not.toContain('.gte("due_date", startIso)');
   });
 
+  it("verify update is compare-and-set so concurrent proof posts cannot claim the same task", () => {
+    const src = readFileSync("app/franchize/lib/reels-daily-verify.ts", "utf8");
+    expect(src).toContain('.neq("status", "done")');
+    expect(src).toContain('.select("id")');
+    expect(src).toContain(".maybeSingle()");
+    expect(src).toContain("if (!claimed)");
+  });
+
   it("verify query uses the same (start, end] due-window as pickDailyTodo", () => {
     // Сев ставит due РОВНО на конец суток: gte/lt в кандидат-запросе не
     // увидел бы задачу, и пост-доказательство закрывал бы только недатированные.
