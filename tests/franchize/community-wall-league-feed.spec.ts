@@ -66,6 +66,9 @@ describe("league feed source contracts", () => {
     expect(src).toContain("href={`/franchize/${foreignCrew.slug}/community`}");
     // moderation (pin/hide/delete) suppressed on foreign cards
     expect(src).toContain("{!foreignCrew && (canModerate || isOwnPost) && (");
+    expect(src).toContain("{!foreignCrew && canModerate && (");
+    expect(src).toContain("const postCrewSlug = foreignCrew?.slug ?? slug;");
+    expect(src).toContain("href={`/franchize/${postCrewSlug}/rider/${post.author.userId}`}");
     // composer + reply suppressed, hint points to the faculty wall
     expect(src).toContain("{expanded && viewer?.userId && !foreignCrew && (");
     expect(src).toContain("Комментарии — на волне факультета");
