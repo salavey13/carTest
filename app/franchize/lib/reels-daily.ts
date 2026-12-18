@@ -9,7 +9,7 @@
 //   1. СЕВ ПО ЗАПРОСУ — app/api/cron/reels-daily-seed (ручной fallback) или
 //      league_ops.py seed (основной агентский путь) создаёт на каждый
 //      факультет (crews с metadata.league.parent='reels-league') по N задач
-// //      'reels_daily' каждому активному члену, due — конец дня по МСК.
+//      'reels_daily' каждому активному члену, due — конец дня по МСК.
 //      Идемпотентно: уже созданные за день досчитываются, а не дублируются.
 //
 //   2. АВТО-ВЕРИФИКАЦИЯ — createCommunityPostAction вызывает
