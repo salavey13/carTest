@@ -140,7 +140,7 @@ describe("source contracts", () => {
     expect(src).toContain('.select("id")');
     expect(src).toContain(".maybeSingle()");
     expect(src).toContain("if (!claimed)");
-    expect(src).toContain("claimAttempt < 2");
+    expect(src).toContain("claimAttempt < 9");
   });
 
   it("verify query uses the same (start, end] due-window as pickDailyTodo", () => {
