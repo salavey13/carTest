@@ -16,6 +16,7 @@
 import { logger } from "@/lib/logger";
 import { supabaseAdmin } from "@/lib/supabase-server";
 import { telegramDeliver } from "@/lib/telegram-transport";
+import { escapeTelegramHtml } from "@/app/franchize/lib/community-wall";
 import {
   appendProofMarker,
   mskDayWindowUtc,
@@ -92,7 +93,7 @@ export async function autoVerifyReelsDaily(
         ? author.full_name.trim()
         : "Автор";
       const delivery = await telegramDeliver("sendMessage", authorId, {
-        text: `✅ <b>Ежедневка выполнена!</b>\n\n${name}, публикация с Instagram-ссылкой принята как доказательство.\n+3 очка в зачёт REELS LEAGUE.\n\nПродолжай — следующий шаг уже рядом 🚀`,
+        text: `✅ <b>Ежедневка выполнена!</b>\n\n${escapeTelegramHtml(name)}, публикация с Instagram-ссылкой принята как доказательство.\n+3 очка в зачёт REELS LEAGUE.\n\nПродолжай — следующий шаг уже рядом 🚀`,
         parse_mode: "HTML",
         disable_web_page_preview: true,
       });
