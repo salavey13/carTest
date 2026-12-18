@@ -80,7 +80,7 @@
 | `app/api/cron/reels-daily-seed/route.ts` | автосев (GET/POST, отдельный `REELS_BOSS_TRIGGER_SECRET`, DB lease) |
 | `.github/workflows/vip-bike-cron.yml` | слот сева УДАЛЁН 2026-12-18 (cron off — агентский путь; история в коммите) |
 | `skills/reels-league-text/` + `league_ops.py` | агентский путь: seed / open / finish — то, что директор просит словами |
-| `supabase/migrations/20261218120000_reels_daily_seed_lease.sql` | атомарная DB-блокировка на день, RPC только для service_role |
+| `supabase/migrations/20261218072132_reels_daily_seed_lease.sql` | атомарная DB-блокировка на день, RPC только для service_role |
 | `tests/franchize/reels-daily.spec.ts` | юниты: границы МСК, выбор задачи, контракты |
 
 ## Что НЕ входит (сознательно)
