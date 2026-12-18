@@ -75,6 +75,7 @@ import {
 import { notifyNewWallPost } from "@/app/franchize/lib/wall-notify";
 import { extractInstagramShortcodes } from "@/app/franchize/lib/wall-instagram";
 import { autoVerifyReelsDaily } from "@/app/franchize/lib/reels-daily-verify";
+import { REELS_DAILY_CATEGORY } from "@/app/franchize/lib/reels-daily";
 import {
   extractMentionUsernames,
   maybeNotifyReactionMilestone,
