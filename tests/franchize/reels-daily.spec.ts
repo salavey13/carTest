@@ -124,6 +124,12 @@ describe("source contracts", () => {
     expect(src).toContain("metadata->league->>parent");
     expect(src).toContain("membership_status");
     expect(src).toContain('"reels-league"');
+    // Граница окна «уже существует» — (start, end]: сев ставит due РОВНО на
+    // конец суток, поэтому gt/lte (gte/lt не видел бы утренний сев →
+    // каждый 2h-слот плодил бы дубликат).
+    expect(src).toContain('.gt("due_date", startIso)');
+    expect(src).toContain('.lte("due_date", window.end.toISOString())');
+    expect(src).not.toContain('.gte("due_date", startIso)');
   });
 
   it("Actions 2h slot calls the seed endpoint (scheduler lives in vip-bike-cron.yml)", () => {

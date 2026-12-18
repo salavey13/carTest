@@ -166,13 +166,16 @@ async function handleSeed(request: Request): Promise<NextResponse> {
 
       // Уже существующие ежедневки этой даты (любого статуса — задачу на день
       // либо уже сделали, либо она стоит; досоздаём только недостающий count).
+      // Границы (start, end]: сев ставит due_date РОВНО на конец суток
+      // (= end), поэтому gt/lte — иначе засеянная утром задача не считалась
+      // бы «существующей» и каждый 2h-слот плодил бы дубликат.
       const { data: existing, error: existingError } = await supabaseAdmin
         .from("crew_todos")
         .select("assigned_to")
         .eq("crew_id", crew.id)
         .eq("category", REELS_DAILY_CATEGORY)
-        .gte("due_date", startIso)
-        .lt("due_date", window.end.toISOString())
+        .gt("due_date", startIso)
+        .lte("due_date", window.end.toISOString())
         .limit(1000);
       if (existingError) {
         console.error(`[reels-daily-seed] existing query failed (${crew.slug}):`, existingError.message);
