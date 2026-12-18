@@ -87,31 +87,45 @@ export async function autoVerifyReelsDaily(
 
     // completed_at проставит триггер crew_todos_updated_at (борд считает по нему).
     logger.info("[reels-daily] daily auto-verified", { todoId: target.id, postId });
-    // The compare-and-set winner alone sends the completion DM. Delivery is
-    // awaited (Vercel may freeze fire-and-forget work) and never affects the
-    // already-published wall post or the successful task completion.
+
+    // Notify the author and operational leads. Delivery is best-effort and
+    // awaited (Vercel may freeze fire-and-forget work); completion stays done.
     try {
-      const { data: author } = await supabaseAdmin
-        .from("users")
-        .select("full_name")
-        .eq("user_id", authorId)
-        .maybeSingle();
+      const [{ data: author }, { data: faculty }] = await Promise.all([
+        supabaseAdmin.from("users").select("full_name").eq("user_id", authorId).maybeSingle(),
+        supabaseAdmin.from("crews").select("id, slug, name, owner_id").eq("id", crewId).maybeSingle(),
+      ]);
       const name = typeof author?.full_name === "string" && author.full_name.trim()
         ? author.full_name.trim()
         : "Автор";
-      const delivery = await telegramDeliver("sendMessage", authorId, {
-        text: `✅ <b>Ежедневка выполнена!</b>\n\n${escapeTelegramHtml(name)}, публикация с Instagram-ссылкой принята как доказательство.\n+3 очка в зачёт REELS LEAGUE.\n\nПродолжай — следующий шаг уже рядом 🚀`,
+      const personal = await telegramDeliver("sendMessage", authorId, {
+        text: `✅ <b>Ежедневка выполнена!</b>\\n\\n${escapeTelegramHtml(name)}, публикация с Instagram-ссылкой принята как доказательство.\\n+3 очка в зачёт REELS LEAGUE.\\n\\nПродолжай — следующий шаг уже рядом 🚀`,
         parse_mode: "HTML",
         disable_web_page_preview: true,
       });
-      if (!delivery.ok) {
-        logger.warn("[reels-daily] completion DM not delivered", {
-          todoId: target.id,
-          error: delivery.error,
-        });
+      if (!personal.ok) logger.warn("[reels-daily] author completion DM not delivered", { todoId: target.id, error: personal.error });
+
+      if (faculty?.id && faculty.slug) {
+        const [{ data: parent }, { data: facultyLeads }] = await Promise.all([
+          supabaseAdmin.from("crews").select("owner_id").eq("slug", "reels-league").maybeSingle(),
+          supabaseAdmin.from("crew_members").select("user_id, role").eq("crew_id", faculty.id)
+            .eq("membership_status", "active").in("role", ["owner", "admin", "co_owner"]).not("user_id", "is", null),
+        ]);
+        const recipients = new Set<string>();
+        if (faculty.owner_id) recipients.add(faculty.owner_id);
+        if (parent?.owner_id) recipients.add(parent.owner_id);
+        for (const lead of facultyLeads ?? []) if (lead.user_id) recipients.add(lead.user_id);
+        recipients.delete(authorId);
+        const wallUrl = `https://v0-car-test.vercel.app/franchize/${encodeURIComponent(faculty.slug)}/community?post=${encodeURIComponent(postId)}`;
+        const message = `🎯 <b>Ежедневка закрыта</b>\\n\\nФакультет: <b>${escapeTelegramHtml(faculty.name || faculty.slug)}</b>\\nУчастник: ${escapeTelegramHtml(name)}\\nНачислено: <b>+3 очка</b>\\n\\n<a href="${wallUrl}">Открыть публикацию</a>`;
+        const deliveries = await Promise.all([...recipients].map((chatId) =>
+          telegramDeliver("sendMessage", chatId, { text: message, parse_mode: "HTML", disable_web_page_preview: true }),
+        ));
+        const failed = deliveries.filter((delivery) => !delivery.ok).length;
+        if (failed) logger.warn("[reels-daily] leadership notification failures", { todoId: target.id, failed, recipients: recipients.size });
       }
     } catch (notifyError) {
-      logger.warn("[reels-daily] completion DM failed (task remains done)", notifyError);
+      logger.warn("[reels-daily] completion notification failed (task remains done)", notifyError);
     }
     return { closed: target.id, reason: "closed" };
   } catch (error) {
