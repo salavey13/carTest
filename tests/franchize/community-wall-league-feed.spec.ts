@@ -45,8 +45,8 @@ describe("league feed source contracts", () => {
     const src = readFileSync(ACTION, "utf8");
     expect(src).toContain(".in(\"crew_id\", scopeCrewIds)");
     expect(src).toContain("leagueChildrenSlugs");
-    expect(src).toMatch(/authorId\\s*\\n\\s*\\?\\s*\\[\\]/);
-    expect(src).toContain('.from("crews")\\n      .select("id, slug, name")\\n      .in("slug", childSlugs)');
+    expect(src).toMatch(/authorId\s*\n\s*\?\s*\[\]/);
+    expect(src).toContain('.from("crews")\n      .select("id, slug, name")\n      .in("slug", childSlugs)');
   });
 
   it("all WallPostView builders set sourceCrew (feed fills it, single-post views stay null)", () => {
