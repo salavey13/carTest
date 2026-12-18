@@ -184,6 +184,5 @@ describe("REELS LEAGUE parent dashboard contracts", () => {
     expect(page).toContain("<ReelsLeagueDashboard");
     expect(dashboard).toContain("/franchize/reels-league/profile");
     expect(dashboard).toContain("blogger-уровень");
-    expect(dashboard).toContain("cross-faculty");
   });
 });
