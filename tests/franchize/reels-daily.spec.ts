@@ -145,7 +145,7 @@ describe("source contracts", () => {
   it("daily seed is manual/agent-triggered and absent from every scheduler", () => {
     const wf = readFileSync(".github/workflows/vip-bike-cron.yml", "utf8");
     expect(wf).not.toContain("/api/cron/reels-daily-seed");
-    expect(wf).toContain("крон выключен");
+    expect(wf).toContain("снят с расписания");
     // vercel.json НЕ должен получить третий cron (Hobby cap = 2).
     const vercel = JSON.parse(readFileSync("vercel.json", "utf8"));
     expect(vercel.crons.length).toBeLessThanOrEqual(2);
