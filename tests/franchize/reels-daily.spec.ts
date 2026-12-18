@@ -113,13 +113,11 @@ describe("source contracts", () => {
     expect(src).toMatch(/await autoVerifyReelsDaily\(/);
   });
 
-  it("seed route is secret-gated (incl. Actions piggyback) and writes league dailies", () => {
+  it("seed route is secret-gated without accepting the Supabase service-role key", () => {
     const src = readFileSync(ROUTE, "utf8");
     expect(src).toContain("CRON_SECRET");
     expect(src).toContain("CODEX_BRIDGE_CALLBACK_SECRET");
-    // Равный credential для GitHub Actions piggyback (Vercel Hobby: оба
-    // крон-слота заняты) — тот же паттерн, что у wall-renter-notify.
-    expect(src).toContain("SUPABASE_SERVICE_ROLE_KEY");
+    expect(src).not.toContain("process.env.SUPABASE_SERVICE_ROLE_KEY");
     expect(src).toContain("category: REELS_DAILY_CATEGORY");
     expect(src).toContain("metadata->league->>parent");
     expect(src).toContain("membership_status");
