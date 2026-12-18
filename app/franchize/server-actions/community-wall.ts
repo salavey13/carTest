@@ -2098,7 +2098,7 @@ export async function getReelsLeagueDashboardAction(input: { slug: string }): Pr
     const postsByCrew = new Map<string, number>();
     const reactionsByCrew = new Map<string, number>();
     const dailyByCrew = new Map<string, number>();
-    const userStats = new Map<string, { facultySlug: string; posts: number; reactions: number; dailyDone: number }>();
+    const userStats = new Map<string, { userId: string; facultySlug: string; posts: number; reactions: number; dailyDone: number }>();
     const touchedUserIds = new Set<string>();
     const facultyById = new Map<string, (typeof facultyRows)[number]>();
     for (const faculty of facultyRows) facultyById.set(faculty.id, faculty);
@@ -2109,7 +2109,7 @@ export async function getReelsLeagueDashboardAction(input: { slug: string }): Pr
       const key = `${crewId}:${userId}`;
       let stats = userStats.get(key);
       if (!stats) {
-        stats = { facultySlug: faculty.slug, posts: 0, reactions: 0, dailyDone: 0 };
+        stats = { userId, facultySlug: faculty.slug, posts: 0, reactions: 0, dailyDone: 0 };
         userStats.set(key, stats);
       }
       return stats;
@@ -2143,7 +2143,10 @@ export async function getReelsLeagueDashboardAction(input: { slug: string }): Pr
     const { data: users, error: usersError } = userIds.length
       ? await supabaseAdmin.from("users").select("user_id, full_name, username, avatar_url").in("user_id", userIds)
       : { data: [], error: null };
-    if (usersError) logger.warn("[reels-league] dashboard profile lookup failed", usersError.message);
+    if (usersError) {
+      logger.error("[reels-league] dashboard profile lookup failed", usersError.message);
+      return { ok: false, error: "Не удалось загрузить профили участников." };
+    }
     const userById = new Map<string, NonNullable<typeof users>[number]>();
     for (const user of users ?? []) userById.set(user.user_id, user);
 
@@ -2160,8 +2163,8 @@ export async function getReelsLeagueDashboardAction(input: { slug: string }): Pr
       };
     }).sort((a, b) => a.slug.localeCompare(b.slug));
 
-    const leaderboard: ReelsLeagueLeaderboardEntry[] = [...userStats.entries()].flatMap(([key, stats]) => {
-      const userId = key.slice(key.indexOf(":") + 1);
+    const leaderboard: ReelsLeagueLeaderboardEntry[] = [...userStats.values()].flatMap((stats) => {
+      const userId = stats.userId;
       const user = userById.get(userId);
       if (!user) return [];
       return [{
