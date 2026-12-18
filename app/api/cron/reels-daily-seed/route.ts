@@ -51,7 +51,6 @@ async function handleSeed(request: Request): Promise<NextResponse> {
   const accepted = [
     process.env.CRON_SECRET,
     process.env.CODEX_BRIDGE_CALLBACK_SECRET,
-    process.env.SUPABASE_SERVICE_ROLE_KEY,
   ].filter((s): s is string => typeof s === "string" && s.length > 0);
   if (accepted.length === 0) {
     console.error("[reels-daily-seed] no cron secret configured");
