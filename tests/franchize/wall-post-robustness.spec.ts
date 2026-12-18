@@ -271,8 +271,10 @@ describe("source contracts — createCommunityPostAction idempotency", () => {
     expect(src).toContain("buildSingleWallPostView(dup)");
   });
 
-  it("insert row carries metadata.client_nonce for new posts", () => {
-    expect(src).toContain("metadata: { client_nonce: clientNonce }");
+  it("insert row carries metadata.client_nonce for new posts (merged with ig tags)", () => {
+    // metadataInsert собирается до insertRow: nonce + (опционально) instagram_post
+    expect(src).toContain("metadataInsert.client_nonce = clientNonce");
+    expect(src).toContain("...(Object.keys(metadataInsert).length > 0 ? { metadata: metadataInsert } : {})");
   });
 
   it("garbage nonce shapes degrade to null (old clients keep posting)", () => {

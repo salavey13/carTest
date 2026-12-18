@@ -33,9 +33,11 @@ import {
   ChevronRight,
   ChevronUp,
   CornerDownRight,
+  ExternalLink,
   EyeOff,
   Heart,
   ImagePlus,
+  Instagram,
   Loader2,
   Lock,
   MapPin,
@@ -59,6 +61,12 @@ import {
   youTubeEmbedUrl,
   youTubeThumbUrl,
 } from "@/app/franchize/lib/wall-youtube";
+import {
+  extractInstagramRefs,
+  instagramEmbedUrl,
+  instagramPostUrl,
+  type InstagramRef,
+} from "@/app/franchize/lib/wall-instagram";
 import {
   buildWallPostPreview,
   formatDateTimeRu,
@@ -2892,6 +2900,104 @@ function WallPostVideos({ body }: { body: string }) {
 }
 
 /**
+ * Instagram-посты/reels в теле поста («can we preview instagram public posts
+ * inside crew community wall posts?» — reels league, 2026-12-18): ленивая
+ * карточка — по тапу подменяется на официальный <iframe> embed Instagram
+ * (instagram.com/p/<code>/embed, публичные аккаунты, без ключей и Graph API).
+ * В iframe попадает ТОЛЬКО валидированный shortcode из lib/wall-instagram —
+ * текст поста и параметры (?igsh=…) туда не попадают никогда. Ничего не
+ * грузится с instagram.com до тапа (приватность + TG WebView). Фолбэки:
+ * битый iframe → карточка-ссылка; под живым iframe всегда лежит «Открыть
+ * в Instagram» — приватные/удалённые посты деградируют в неё честно.
+ */
+function WallInstagramCard({ ig }: { ig: InstagramRef }) {
+  const [open, setOpen] = useState(false);
+  const [failed, setFailed] = useState(false);
+
+  if (failed) {
+    return (
+      <a
+        href={instagramPostUrl(ig)}
+        target="_blank"
+        rel="noopener noreferrer nofollow"
+        className="mt-3 flex items-center gap-2 rounded-xl border border-[var(--community-border)] px-3 py-2.5 text-sm text-[var(--community-muted)] transition hover:text-[var(--community-accent)]"
+      >
+        <Instagram className="h-4 w-4 shrink-0" />
+        <span className="min-w-0 flex-1">Публикация недоступна в предпросмотре — открыть в Instagram</span>
+        <ExternalLink className="h-3.5 w-3.5 shrink-0" />
+      </a>
+    );
+  }
+
+  if (!open) {
+    return (
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        className="mt-3 flex w-full items-center gap-2.5 rounded-xl border border-[var(--community-border)] px-3 py-2.5 text-left transition hover:border-[var(--community-accent)]/40 hover:bg-[var(--community-accent)]/5"
+        title="Показать публикацию Instagram"
+      >
+        <span
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[var(--community-accent)]/10"
+          style={{ color: "var(--community-accent, #f97316)" }}
+          aria-hidden="true"
+        >
+          <Instagram className="h-5 w-5" />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-sm font-semibold text-[var(--community-text)]">
+            {ig.kind === "reel" ? "Instagram reel" : "Публикация Instagram"}
+          </span>
+          <span className="block text-xs text-[var(--community-muted)]">
+            Публичный пост — показать прямо на волне
+          </span>
+        </span>
+        <Play className="h-4 w-4 shrink-0 text-[var(--community-muted)]" />
+      </button>
+    );
+  }
+
+  return (
+    <div className="mt-3 overflow-hidden rounded-xl border border-[var(--community-border)] bg-[var(--community-base-soft)]">
+      <div className="relative" style={{ aspectRatio: ig.kind === "reel" ? "9 / 16" : "4 / 5" }}>
+        <iframe
+          src={instagramEmbedUrl(ig)}
+          title={ig.kind === "reel" ? "Reels из Instagram" : "Публикация из Instagram"}
+          className="absolute inset-0 h-full w-full"
+          allowFullScreen
+          loading="lazy"
+          referrerPolicy="strict-origin-when-cross-origin"
+          onError={() => setFailed(true)}
+        />
+      </div>
+      <a
+        href={instagramPostUrl(ig)}
+        target="_blank"
+        rel="noopener noreferrer nofollow"
+        className="flex items-center gap-1.5 border-t border-[var(--community-border)] px-3 py-2 text-xs font-medium text-[var(--community-muted)] transition hover:text-[var(--community-accent)]"
+      >
+        <Instagram className="h-3.5 w-3.5" />
+        Открыть в Instagram
+        <ExternalLink className="ml-auto h-3 w-3 opacity-60" />
+      </a>
+    </div>
+  );
+}
+
+/** Все Instagram-ссылки поста (≤ WALL_INSTAGRAM_MAX) → ленивые карточки-эмбеды. */
+function WallInstagramEmbeds({ body }: { body: string }) {
+  const refs = useMemo(() => extractInstagramRefs(body), [body]);
+  if (refs.length === 0) return null;
+  return (
+    <div>
+      {refs.map((ref) => (
+        <WallInstagramCard key={ref.shortcode} ig={ref} />
+      ))}
+    </div>
+  );
+}
+
+/**
  * Rich wall text: @mentions highlighted, #hashtags clickable (filter via the
  * parent handler), URLs open safely in a new tab. Rendering is token-based
  * (lib parseWallText) — no markdown, no HTML injection.
@@ -3166,6 +3272,9 @@ function PostCard(props: PostCardProps) {
 
       {/* YouTube-видео из тела поста (ленивые карточки-плееры) */}
       <WallPostVideos body={post.body ?? ""} />
+
+      {/* Instagram-посты/reels из тела поста (ленивые карточки-эмбеды) */}
+      <WallInstagramEmbeds body={post.body ?? ""} />
 
       {/* bike mentions */}
       <PostBikeChips bikes={post.bikes} slug={slug} />
