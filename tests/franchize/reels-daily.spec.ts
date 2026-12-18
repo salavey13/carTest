@@ -3,7 +3,7 @@
 // Ежедневки REELS LEAGUE: чистые хелперы lib/reels-daily (окна суток МСК,
 // выбор закрываемой задачи, маркер-доказательство) + source-контракт:
 // createCommunityPostAction вызывает авто-верификацию после вставки поста,
-// крон-роут сейтся только с CRON_SECRET и ставит category='reels_daily'.
+// ручной seed-роут закрыт секретом; расписание намеренно выключено.
 
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
@@ -142,12 +142,16 @@ describe("source contracts", () => {
     expect(src).not.toContain("due_date.lt.${endIso}");
   });
 
-  it("Actions 2h slot calls the seed endpoint (scheduler lives in vip-bike-cron.yml)", () => {
+  it("daily seed is manual/agent-triggered and absent from every scheduler", () => {
     const wf = readFileSync(".github/workflows/vip-bike-cron.yml", "utf8");
-    expect(wf).toContain("/api/cron/reels-daily-seed");
+    expect(wf).not.toContain("/api/cron/reels-daily-seed");
+    expect(wf).toContain("крон выключен");
     // vercel.json НЕ должен получить третий cron (Hobby cap = 2).
     const vercel = JSON.parse(readFileSync("vercel.json", "utf8"));
     expect(vercel.crons.length).toBeLessThanOrEqual(2);
     expect(vercel.crons.some((c: { path: string }) => c.path.includes("reels-daily-seed"))).toBe(false);
+    const docs = readFileSync("docs/REELS_LEAGUE_DAILY_AUTOMATION_RU.md", "utf8");
+    expect(docs).toContain("Крон снят с расписания");
+    expect(docs).toContain("основной путь");
   });
 });
