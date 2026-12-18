@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { ReadProgress } from "@/components/vpr/ReadProgress";
 import { VprCtaTest } from "@/components/vpr/VprCtaTest";
 import Link from "next/link";
@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { motion } from "framer-motion";
 import {
   BookOpen, Lightbulb, Brain, Sparkles, Activity, User, Utensils, ShieldCheck,
+  Bug, CheckCircle2, XCircle,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -18,6 +19,8 @@ import { cn } from "@/lib/utils";
  * нервная система (соматическая/вегетативная, рефлекс-дуга), железы
  * внутренней секреции и гормоны, обмен веществ (пластический/энергетический),
  * анализаторы, состав крови. Формат «запиши термин» — как любит ВПР.
+ * Зооблок (4.5): членистоногие/ракообразные — повторение зоологии 7 класса,
+ * ВПР-8 проверяет отличия классов (усики/пары ног) и линьку.
  */
 
 // ============ НЕРВНАЯ СИСТЕМА ============
@@ -120,13 +123,61 @@ const QUIZ = [
     correct: 2,
     hint: "Гемоглобин — белок эритроцитов с железом: присоединяет O₂ (артериальная кровь алая) и CO₂.",
   },
+  {
+    q: "Запишите термин: «Периодический сброс хитинового наружного скелета, без которого членистоногое не может расти»",
+    options: ["регенерация", "линька", "диапауза", "метаморфоз"],
+    correct: 1,
+    hint: "Линька: старый панцирь сбрасывается целиком — рак растёт только пока новый хитин мягкий.",
+  },
+  {
+    q: "Две пары усиков — отличительный признак класса:",
+    options: ["паукообразные", "насекомые", "ракообразные", "многоножки"],
+    correct: 2,
+    hint: "У ракообразных антеннулы + антенны. У пауков и насекомых усиков нет.",
+  },
+];
+
+// ============ ЧЛЕНИСТОНОГИЕ · КЛАСС РАКООБРАЗНЫЕ (зооблок) ============
+const ARTHRO_FEATURES = [
+  { f: "членистые конечности", d: "ноги из подвижных члеников-рычагов — отсюда название всего типа" },
+  { f: "хитиновый экзоскелет", d: "скелет СНАРУЖИ: панцирь = защита + опора для мышц (у нас позвоночник внутри)" },
+  { f: "тело сегментировано", d: "у речного рака: головогрудь (головные + грудные сегменты слились) + брюшко" },
+  { f: "открытая кровеносная", d: "сердце на спине качает гемолимфу в полость тела — она омывает органы" },
+];
+
+const MOLT_FACTS = [
+  { t: "Линька — цена роста", d: "старый панцирь сбрасывается ЦЕЛИКОМ (даже выстилка желудка!), несколько дней рак «мягкий» и прячется. Растёт только сразу после линьки" },
+  { t: "Как панцирь твердеет", d: "хитин пропитывается солями кальция — молодой рак линяет часто, взрослый — редко" },
+  { t: "Голубая кровь", d: "пигмент ГЕМОЦИАНИН содержит МЕДЬ (у нас гемоглобин — железо): кровь ракообразных на воздухе голубая" },
+  { t: "Паспорт ракообразного", d: "ДВЕ пары усиков (антеннулы + антенны) — только у этого класса. У речного рака 5 пар ходильных ног, первая — клешни" },
+];
+
+const RACHOK_GAME = [
+  { who: "дафния", fact: "Сердце бьётся ~250 раз в минуту, а сама она полностью прозрачна — всё видно в микроскоп без препарирования", hint: "«Живой маятник» аквариума, линяет каждые 1–3 дня" },
+  { who: "циклоп", fact: "ОДИН глаз — и плавает рывками, гребя весловыми усиками", hint: "Имя взял у одноглазого великана из греческих мифов" },
+  { who: "мокрица", fact: "Единственное ракообразное, полностью переехавшее на сушу — но дышит жабрами, поэтому живёт только во влажных местах", hint: "Под корой, под камнями, в ванных" },
+  { who: "рак-отшельник", fact: "Живёт в чужой раковине, а в клешне держит актинию: та жалит врагов, отшельник её возит — классический симбиоз", hint: "«Отшельник» — бездомный с наёмным оружием" },
+  { who: "краб-паук", fact: "Размах ног до 4 м — самый большой членистоногий на планете", hint: "Японский, живёт на большой глубине" },
+];
+
+const CRUST_USE = [
+  { what: "дафнии", role: "«санитары воды» + корм для аквариумных рыб" },
+  { what: "криль", role: "основа пищевой цепи океана" },
+  { what: "крабы, креветки", role: "промысел" },
+  { what: "мокрицы", role: "переработчики органики в лесу" },
 ];
 
 function VprQuizInline({ quiz }: { quiz: typeof QUIZ }) {
   const [idx, setIdx] = useState(0);
   const [picked, setPicked] = useState<number | null>(null);
   const [score, setScore] = useState(0);
-  const [order, setOrder] = useState(() => quiz.map((_, i) => i).sort(() => Math.random() - 0.5));
+  // Порядок перемешивается только НА КЛИЕНТЕ (после монтирования): случайный
+  // sort в useState-инициализаторе даёт SSR/клиенту разные последовательности
+  // → hydration mismatch «Text content did not match».
+  const [order, setOrder] = useState<number[]>(() => quiz.map((_, i) => i));
+  useEffect(() => {
+    setOrder(quiz.map((_, i) => i).sort(() => Math.random() - 0.5));
+  }, [quiz]);
 
   const q = quiz[order[idx]];
   const done = idx >= order.length;
@@ -206,6 +257,64 @@ function VprQuizInline({ quiz }: { quiz: typeof QUIZ }) {
   );
 }
 
+/* Мини-игра зооблока: угадай рачка по факту (та же механика, что и квиз). */
+function RachokGame() {
+  const [idx, setIdx] = useState(0);
+  const [picked, setPicked] = useState<string | null>(null);
+  const [score, setScore] = useState(0);
+  const cur = RACHOK_GAME[idx];
+
+  return (
+    <Card className="bg-zinc-900 border-emerald-500/30">
+      <CardHeader className="bg-emerald-500/5 border-b border-emerald-500/10">
+        <CardTitle className="flex items-center justify-between text-white">
+          <span className="flex items-center gap-2">
+            <Brain className="w-5 h-5 text-emerald-400" /> Угадай рачка по факту
+          </span>
+          <span className="text-xs font-mono text-zinc-500">счёт: {score}</span>
+        </CardTitle>
+      </CardHeader>
+      <CardContent className="p-6">
+        <p className="text-base sm:text-lg font-bold text-white text-center mb-5 leading-relaxed">«{cur.fact}»</p>
+        <div className="flex flex-wrap gap-2 justify-center">
+          {RACHOK_GAME.map((r) => (
+            <button
+              key={r.who}
+              disabled={picked !== null}
+              onClick={() => { setPicked(r.who); if (r.who === cur.who) setScore(score + 1); }}
+              className={cn(
+                "px-4 py-2 rounded-lg border text-sm font-bold transition-all disabled:cursor-default",
+                picked === null && "bg-zinc-800 border-zinc-700 hover:border-emerald-500/50 hover:text-white",
+                picked !== null && r.who === cur.who && "border-emerald-500 bg-emerald-950/40 text-emerald-300",
+                picked !== null && r.who === picked && r.who !== cur.who && "border-red-500 bg-red-950/40 text-red-300",
+                picked !== null && r.who !== cur.who && r.who !== picked && "border-zinc-800 text-zinc-600"
+              )}
+            >
+              {r.who}
+            </button>
+          ))}
+        </div>
+        {picked !== null && (
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="mt-5 text-center">
+            <p className={cn("inline-flex items-center gap-2 text-sm font-bold mb-2", picked === cur.who ? "text-emerald-400" : "text-red-400")}>
+              {picked === cur.who ? <CheckCircle2 className="w-4 h-4" /> : <XCircle className="w-4 h-4" />}
+              {picked === cur.who ? "Верно!" : `Это ${cur.who}`}
+            </p>
+            <p className="text-xs text-zinc-400 max-w-lg mx-auto mb-4">{cur.hint}</p>
+            <Button
+              variant="outline"
+              onClick={() => { setIdx((idx + 1) % RACHOK_GAME.length); setPicked(null); }}
+              className="border-emerald-500/30 text-emerald-400"
+            >
+              {idx === RACHOK_GAME.length - 1 ? "С начала" : "Следующий факт"} <Sparkles className="w-4 h-4 ml-1" />
+            </Button>
+          </motion.div>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
+
 export default function BiologyCheatsheet8() {
   return (
     <div className="min-h-screen bg-[#030712] text-zinc-200 relative">
@@ -244,7 +353,7 @@ export default function BiologyCheatsheet8() {
             и анализ процессов обмена веществ. Всё это — здесь.
           </p>
           <div className="flex flex-wrap gap-2 mt-6">
-            {["4 отдела НС", "рефлекторная дуга", "4 железы", "кровь ×4", "квиз 8"].map((t) => (
+            {["4 отдела НС", "рефлекторная дуга", "4 железы", "кровь ×4", "рачки ×5", "квиз 10"].map((t) => (
               <span key={t} className="px-3 py-1 rounded-full border border-emerald-500/20 bg-emerald-500/5 text-[10px] font-mono text-emerald-300/80 uppercase tracking-wider">
                 {t}
               </span>
@@ -387,10 +496,64 @@ export default function BiologyCheatsheet8() {
           </div>
         </section>
 
+        {/* ============ TOPIC 4.5: ЧЛЕНИСТОНОГИЕ · РАКООБРАЗНЫЕ ============ */}
+        <section className="mb-12">
+          <h2 className="text-2xl font-bold text-white mb-6 flex items-center gap-3">
+            <Bug className="text-emerald-400" /> 4.5. Членистоногие · Ракообразные
+            <span className="ml-auto text-[10px] font-bold uppercase tracking-widest text-emerald-400/80 bg-emerald-950/40 border border-emerald-500/20 px-2 py-1 rounded-full">зооблок</span>
+          </h2>
+          <p className="text-sm text-zinc-400 mb-4">
+            Повторение зоологии перед курсом «Человек»: ВПР-8 любит проверять, не забыл ли ты беспозвоночных.
+          </p>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+            {ARTHRO_FEATURES.map((a) => (
+              <div key={a.f} className="p-4 bg-zinc-900 border border-zinc-800 rounded-xl">
+                <div className="text-emerald-400 font-bold text-[13px] mb-1">{a.f}</div>
+                <div className="text-zinc-400 text-[12px] leading-relaxed">{a.d}</div>
+              </div>
+            ))}
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+            {MOLT_FACTS.map((m) => (
+              <Card key={m.t} className="bg-zinc-900 border-zinc-800">
+                <CardContent className="p-4">
+                  <div className="text-amber-400 font-bold text-[13px] mb-1">{m.t}</div>
+                  <div className="text-zinc-400 text-[12px] leading-relaxed">{m.d}</div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+          <Card className="bg-emerald-950/10 border-emerald-500/20 mb-4">
+            <CardContent className="p-4 flex items-start gap-3">
+              <Lightbulb className="text-emerald-400 w-10 h-10 flex-shrink-0" />
+              <div className="text-sm">
+                <p className="font-bold text-white mb-1">Хак ВПР: как отличить классы членистоногих</p>
+                <p><b>2 пары усиков</b> — ракообразные. <b>4 пары ходильных ног, без усиков</b> — паукообразные. <b>3 пары ног + 1 пара усиков</b> — насекомые. Считай пары — класс определится сам.</p>
+              </div>
+            </CardContent>
+          </Card>
+          <div className="mb-4">
+            <RachokGame />
+          </div>
+          <Card className="bg-emerald-900/10 border-emerald-500/20">
+            <CardContent className="p-4">
+              <p className="font-bold text-white mb-3 text-sm">Зачем человечеству ракообразные</p>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                {CRUST_USE.map((u) => (
+                  <div key={u.what} className="p-3 bg-black/30 rounded-lg border border-zinc-800 text-center">
+                    <div className="text-emerald-300 font-mono font-bold text-xs mb-1">{u.what}</div>
+                    <div className="text-zinc-500 text-[10px] leading-snug">{u.role}</div>
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+        </section>
+
         {/* ============ TOPIC 5: КВИЗ ============ */}
         <section className="mb-12">
           <h2 className="text-2xl font-bold text-white mb-6 flex items-center gap-3">
-            <Brain className="text-emerald-400" /> 5. Квиз: формат ВПР
+            <Brain className="text-emerald-400" /> 6. Квиз: формат ВПР
           </h2>
           <VprQuizInline quiz={QUIZ} />
         </section>
