@@ -150,6 +150,9 @@ export async function POST(request: Request): Promise<NextResponse> {
     const dueDate = dayWindow.end.toISOString();
     let totalCreated = 0;
 
+    // Resolve and validate every target membership before the first insert so
+    // a bad assignee list cannot leave a partially-created multi-faculty batch.
+    const membersByCrew = new Map<string, { activeIds: string[]; assigneeIds: string[] }>();
     for (const slug of crewSlugs) {
       const crew = crewBySlug.get(slug)!;
       const { data: memberRows, error: membersError } = await supabaseAdmin
@@ -159,21 +162,23 @@ export async function POST(request: Request): Promise<NextResponse> {
         .eq("membership_status", "active")
         .not("user_id", "is", null)
         .limit(MAX_MEMBERS_PER_CREW);
-
       if (membersError) {
         console.error(`[reels-boss-tasks] member lookup failed (${slug}):`, membersError.message);
-        results.push({ slug, members: 0, created: 0, skipped: 0, reason: "member lookup failed" });
-        continue;
+        return jsonError(`Could not load active members for ${slug}`, 500);
       }
-
       const activeIds = [...new Set((memberRows ?? []).map((row) => row.user_id).filter(Boolean))] as string[];
       const assigneeIds = requestedAssignees === undefined
         ? activeIds
         : activeIds.filter((id) => (requestedAssignees as string[]).includes(id));
-
       if (requestedAssignees !== undefined && assigneeIds.length !== requestedAssignees.length) {
         return jsonError(`assignedUserIds contains a non-active member of ${slug}`, 400);
       }
+      membersByCrew.set(slug, { activeIds, assigneeIds });
+    }
+
+    for (const slug of crewSlugs) {
+      const crew = crewBySlug.get(slug)!;
+      const { activeIds, assigneeIds } = membersByCrew.get(slug)!;
       if (assigneeIds.length === 0) {
         results.push({ slug, members: activeIds.length, created: 0, skipped: 0, reason: "no eligible active members" });
         continue;
