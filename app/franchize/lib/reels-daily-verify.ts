@@ -60,14 +60,22 @@ export async function autoVerifyReelsDaily(
     const target = pickDailyTodo((rows ?? []) as ReelsDailyCandidateRow[], window);
     if (!target) return { closed: null, reason: "no-open-todo" };
 
-    const { error: updError } = await supabaseAdmin
+    // Compare-and-set: two posts can race after reading the same candidate.
+    // Postgres re-checks this predicate after a concurrent UPDATE commits, so
+    // only the first request can claim an unfinished task and append its proof.
+    const { data: claimed, error: updError } = await supabaseAdmin
       .from("crew_todos")
       .update({ status: "done", description: appendProofMarker(target.description, postId, at) })
-      .eq("id", target.id);
+      .eq("id", target.id)
+      .neq("status", "done")
+      .select("id")
+      .maybeSingle();
     if (updError) {
       logger.warn("[reels-daily] close update failed:", updError.message);
       return { closed: null, reason: "updated-failed" };
     }
+    if (!claimed) return { closed: null, reason: "no-open-todo" };
+
     // completed_at проставит триггер crew_todos_updated_at (борд считает по нему).
     logger.info("[reels-daily] daily auto-verified", { todoId: target.id, postId });
     return { closed: target.id, reason: "closed" };
