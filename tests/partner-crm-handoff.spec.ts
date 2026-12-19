@@ -47,4 +47,19 @@ describe("Partner CRM research and standalone shell", () => {
     expect(theme).toContain("BottomNav: null");
     expect(theme).toContain("hideStickyChat: true");
   });
+  it("renders Full Package delivery progress separately from the relationship stage", () => {
+    expect(page).toContain("readFullPackageProgress(selected?.metadata)");
+    expect(page).toContain("metadata?.full_package");
+    expect(page).toContain("Прогресс поставки — отдельно от этапа отношений в CRM.");
+    expect(page).toContain("selectedFullPackage.steps.map((step, index)");
+  });
+
+  it("documents Bike City module boundaries and does not claim unbuilt hospitality modules", () => {
+    const launchPack = read("docs/crewDocs/BIKE_CITY_CREW_LAUNCH_PACK_RU.md");
+    const migration = read("supabase/migrations/20261220120000_bike_city_partner_crm_and_roles.sql");
+    expect(launchPack).toContain("Rental booking engine не равен бронированию в баре");
+    expect(launchPack).toContain("POS / меню / склад бара");
+    expect(migration).toContain("'bike-city','Bike City','prospect','researched'");
+    expect(migration).toContain("'full_package'");
+  });
 });
