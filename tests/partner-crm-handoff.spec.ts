@@ -56,6 +56,14 @@ describe("Partner CRM research and standalone shell", () => {
     expect(page).toContain("aria-valuenow={percent}");
   });
 
+  it("keeps Bike City visible as a concept demo, not an unapproved partner endorsement", () => {
+    const landing = read("app/salavey13/Sly13LandingClient.tsx");
+    expect(landing).toContain("Bike City · hospitality demo");
+    expect(landing).toContain("Кейсы и демо");
+    const partnerLogos = landing.split("const PARTNER_LOGOS = [")[1]?.split("const TICKER = [")[0] ?? "";
+    expect(partnerLogos).not.toContain('title: "Bike City"');
+  });
+
   it("documents Bike City module boundaries and does not claim unbuilt hospitality modules", () => {
     const launchPack = read("docs/crewDocs/BIKE_CITY_CREW_LAUNCH_PACK_RU.md");
     const migration = read("supabase/migrations/20261220120000_bike_city_partner_crm_and_roles.sql");
