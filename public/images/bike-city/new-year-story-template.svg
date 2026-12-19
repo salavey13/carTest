@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920" role="img" aria-labelledby="title desc">
+<title id="title">Bike City New Year vertical story template</title><desc id="desc">Editable vertical event story template with placeholders. Not a confirmed event announcement.</desc>
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#08090C"/><stop offset=".55" stop-color="#211316"/><stop offset="1" stop-color="#09090B"/></linearGradient><radialGradient id="glow"><stop stop-color="#F04438" stop-opacity=".55"/><stop offset="1" stop-color="#F04438" stop-opacity="0"/></radialGradient></defs>
+<rect width="1080" height="1920" fill="url(#bg)"/><ellipse cx="810" cy="720" rx="600" ry="740" fill="url(#glow)"/>
+<path d="M0 1150L180 1030 320 1110 510 900 690 1060 870 840 1080 980V1920H0Z" fill="#111012" opacity=".82"/>
+<g fill="none" stroke="#F04438" stroke-width="7" opacity=".58"><path d="M75 230h270M730 220h275M75 260h180M825 250h180"/><path d="M840 130c100 80 100 210 0 290M900 75c150 110 150 290 0 400"/></g>
+<text x="78" y="190" fill="#C9B9B5" font-family="Arial,sans-serif" font-size="25" font-weight="700" letter-spacing="9">ROCK BAR · NIZHNY NOVGOROD</text>
+<text x="68" y="490" fill="#FFF8F2" font-family="Arial,sans-serif" font-size="150" font-weight="900" letter-spacing="-6">BIKE</text><text x="68" y="640" fill="#F04438" font-family="Arial,sans-serif" font-size="150" font-weight="900" letter-spacing="-6">CITY</text>
+<path d="M78 705h920" stroke="#49363A" stroke-width="3"/>
+<text x="80" y="920" fill="#FFF8F2" font-family="Arial,sans-serif" font-size="78" font-weight="900">НОВОГОДНИЙ</text><text x="80" y="1015" fill="#FFF8F2" font-family="Arial,sans-serif" font-size="78" font-weight="900">ВЕЧЕР</text>
+<text x="84" y="1150" fill="#FF765E" font-family="Arial,sans-serif" font-size="52" font-weight="800">[ДАТА] · [ВРЕМЯ]</text><text x="84" y="1230" fill="#C9B9B5" font-family="Arial,sans-serif" font-size="38">БОЛЬШАЯ ПОКРОВСКАЯ, 20</text>
+<rect x="78" y="1460" width="924" height="250" rx="28" fill="#1D191B" stroke="#49363A" stroke-width="3"/><text x="125" y="1545" fill="#FFF8F2" font-family="Arial,sans-serif" font-size="34" font-weight="800">В ПРОГРАММЕ</text><text x="125" y="1620" fill="#C9B9B5" font-family="Arial,sans-serif" font-size="31">[ПОДТВЕРЖДЁННЫЕ ДЕТАЛИ]</text>
+<rect x="78" y="1760" width="924" height="92" rx="18" fill="#F04438"/><text x="540" y="1818" text-anchor="middle" fill="#FFF8F2" font-family="Arial,sans-serif" font-size="29" font-weight="900" letter-spacing="2">[КОНТАКТ / ССЫЛКА]</text>
+</svg>
