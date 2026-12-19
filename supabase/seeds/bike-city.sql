@@ -21,7 +21,7 @@ values (
   ),
   'header',jsonb_build_object('title','BIKE CITY','subtitle','Рок-бар на Большой Покровской','logoUrl','/logos/bike-city-logo.svg','logoHref','/franchize/bike-city/landing',
    'menuLinks',jsonb_build_array(
-    jsonb_build_object('href','/franchize/bike-city/landing#story','label','О месте'),
+    jsonb_build_object('href','/franchize/bike-city/landing#technology','label','О месте'),
     jsonb_build_object('href','/franchize/bike-city/landing#capabilities','label','Атмосфера'),
     jsonb_build_object('href','/franchize/bike-city/landing#faq','label','Вопросы'),
     jsonb_build_object('href','/franchize/bike-city/landing#contacts','label','Контакты')
