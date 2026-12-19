@@ -439,14 +439,14 @@ const STUDIO_OFFER = [
 // task 141: href — куда ведёт карточка (лендинг, если он есть, иначе
 // каталог экипажа /franchize/{slug}; djorudjov теперь настоящий экипаж
 // в БД — мёртвой ссылки больше нет). Используется в компактном списке
-// «Живые бизнес-кейсы» секции «Сценарии» (ниже по странице); лого-витрина
+// «Кейсы и демо» секции «Сценарии» (ниже по странице); лого-витрина
 // партнёров рендерится из PARTNER_LOGOS выше.
 const PIPELINE_CREWS = [
   { slug: "georg-electro", href: "/georg-electro", label: "georg-electro", note: "электрик электробайков — диагностика, контроллеры, свет" },
   { slug: "nn-mototeh-nn", href: "/mototehnn", label: "nn-mototeh-nn · МотоТех НН", note: "мотосалон — техника, запчасти, мотосервис, хранение, эвакуация" },
   { slug: "djorudjov", href: "/leorus", label: "djorudjov · LEORUS", note: "ивент-агентство — фестивали, DJ и шоу, видео, корпоративы" },
   { slug: "vip-bike", href: "/vipbikerental", label: "VIP BIKE Rental", note: "аренда электромото — каталог, бронь, договоры и парк" },
-  { slug: "bike-city", href: "/franchize/bike-city/landing", label: "Bike City", note: "рок-бар — афиша, события, обращения гостей и повторные визиты" },
+  { slug: "bike-city", href: "/franchize/bike-city/landing", label: "Bike City · hospitality demo", note: "концепт рок-бара — витрина, анонсы и гостевые обращения; event-ticket workflow в проектировании" },
 ];
 
 // task 141→144: витрина пайплайна рендерится сквозным компонентом
@@ -547,14 +547,6 @@ const PARTNER_LOGOS = [
     logoAlt: "Рента-Флэт НН",
     backing: "#eef1f6",
     lightBacking: true,
-  },
-  {
-    href: "/franchize/bike-city/landing",
-    title: "Bike City",
-    tagline: "рок-бар — события, гостевые обращения и локальная аудитория",
-    logoSrc: "/logos/bike-city-logo.svg",
-    logoAlt: "Bike City",
-    backing: "#111012",
   },
 ];
 
