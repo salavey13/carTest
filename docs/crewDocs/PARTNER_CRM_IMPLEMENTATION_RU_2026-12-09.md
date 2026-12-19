@@ -154,3 +154,11 @@ Partner CRM — внутренний операционный cockpit для р�
 - Это распределение платформенных ролей, не заявление о юридическом владении заведением.
 - В `metadata.full_package` хранится пошаговый прогресс. Текущая оценка: вертикаль определена; матрица модулей сопоставлена; discovery болей и модель данных продолжаются; путь гостя, операционный процесс, автоматизация, proof и handover впереди.
 - Текущий следующий шаг — подтвердить полномочия Djorudjov и владельца, получить реальные материалы и пройти discovery гостевого пути до решения о бронированиях/ивентах.
+
+### Event catalogue как следующий hospitality capability
+
+Для Bike City discovery уточнён: событие должно быть сущностью franchize catalogue, а Community Wall — каналом анонса, не источником истины по расписанию и остаткам мест. Конкретный occurrence хранит дату/время, timezone, capacity и availability; ticket/reservation ссылается на occurrence. Один Event может иметь несколько дат.
+
+Билетный flow должен повторно использовать общие reservation primitives (availability, hold, idempotent create, confirmation, cancellation/expiry, notifications), но не vehicle-specific rental checkout. Текущие CatalogItemVM/public.cars и OrderPageClient имеют rental-shaped assumptions; event/ticket schema и адаптер пока не реализованы. Поэтому CRM progress не считать завершённым: сначала discovery оплаты/бесплатной регистрации, вместимости, hold TTL, ручного подтверждения, отмены и check-in; затем отдельный scoped implementation + QA.
+
+Это также пример правила Full Package: модульный reuse определяется общими инвариантами и lifecycle, а не совпадением названия кнопки «Забронировать».
