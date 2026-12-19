@@ -759,6 +759,9 @@ export default function PartnerCrmPage() {
                           <div><div className="text-[10px] font-bold uppercase tracking-[0.18em] text-lime-200/80">Delivery progress</div><h3 className="mt-1 text-base font-bold text-white">Full Package</h3><p className="mt-1 text-xs text-zinc-400">Прогресс поставки — отдельно от этапа отношений в CRM.</p></div>
                           <div className="text-right"><div className="text-2xl font-bold tabular-nums text-lime-100">{percent}%</div><div className="text-[10px] text-zinc-500">{completed} из {selectedFullPackage.steps.length} завершено</div></div>
                         </div>
+                        <div className="mt-3 h-2 overflow-hidden rounded-full bg-white/10" role="progressbar" aria-label="Готовность Full Package" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent}>
+                          <div className="h-full rounded-full bg-lime-300 transition-[width]" style={{ width: `${percent}%` }} />
+                        </div>
                         <ol className="mt-4 grid gap-2 sm:grid-cols-2">
                           {selectedFullPackage.steps.map((step, index) => (
                             <li key={step.key} className="flex min-w-0 items-start gap-2 rounded-xl border border-white/[0.06] bg-black/20 p-2.5">
