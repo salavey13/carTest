@@ -412,3 +412,17 @@ Fork сам по себе не является магической изоля�
 - [ ] Ограничения, ручные операции и будущие этапы перечислены.
 
 **Итог:** Full Package = ниша + боли + применимые модули + данные + customer journey + операционный workflow + брендированная витрина + автоматизации + доказанная работа + независимый handover.
+
+## Partner CRM как cockpit развития бизнес-кейсов
+
+`/partner-crm` — внутренний операционный cockpit развития партнёрств и бизнес-кейсов oneSitePls. Это не публичный CRM клиентов и не адресная книга. Он хранит account, проверяемый relationship stage, activity history, tasks/follow-ups и ответственного.
+
+Ключевое архитектурное разделение:
+- **Relationship stage** показывает реальное состояние отношений с компанией. Создание лендинга, demo или seed не является контактом и не повышает stage.
+- **Full Package progress** показывает выполнение продуктовой работы по методологии `Vertical → pains → capability matrix → data model → customer journey → operational workflow → branded landing → automation → proof → independent handover`.
+
+Delivery progress хранится в `partner_crm_accounts.metadata.full_package.steps` и визуализируется в карточке аккаунта. Допустимые состояния шага: `done`, `in_progress`, `planned`, `blocked`. `done` означает готовый проверенный результат, а не просто созданную задачу или документ.
+
+Partner CRM — общий pipeline для партнёрской команды; он не заменяет операционную CRM самого клиента. На discovery мы фиксируем, какие модули реально нужны конкретной вертикали, и не выдаём существующие rental/warehouse/community возможности за hospitality booking, POS или retention analytics.
+
+Bike City — первый hospitality-кейс с отдельной записью в Partner CRM: `researched` остаётся relationship stage до реального контакта с владельцем/уполномоченным лицом. Пошаговый Full Package progress ведётся отдельно. Роли Djorudjov owner / Pavel admin относятся к платформенному crew и не утверждают юридическое владение баром.
