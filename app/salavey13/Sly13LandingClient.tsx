@@ -257,6 +257,7 @@ const VERTICALS = [
   "Инструмент",
   "Катера и water-техника",
   "Сервисы и работы",
+  "Бары, рок-клубы и локальные площадки",
 ];
 
 // AI-воркер: демо-команды боту (промо PDF, ГЛАВНОЕ · АРХИТЕКТУРА).
@@ -438,13 +439,14 @@ const STUDIO_OFFER = [
 // task 141: href — куда ведёт карточка (лендинг, если он есть, иначе
 // каталог экипажа /franchize/{slug}; djorudjov теперь настоящий экипаж
 // в БД — мёртвой ссылки больше нет). Используется в компактном списке
-// «Экипажи на подходе» секции «Сценарии» (ниже по странице); лого-витрина
+// «Живые бизнес-кейсы» секции «Сценарии» (ниже по странице); лого-витрина
 // партнёров рендерится из PARTNER_LOGOS выше.
 const PIPELINE_CREWS = [
   { slug: "georg-electro", href: "/georg-electro", label: "georg-electro", note: "электрик электробайков — диагностика, контроллеры, свет" },
   { slug: "nn-mototeh-nn", href: "/mototehnn", label: "nn-mototeh-nn · МотоТех НН", note: "мотосалон — техника, запчасти, мотосервис, хранение, эвакуация" },
   { slug: "djorudjov", href: "/leorus", label: "djorudjov · LEORUS", note: "ивент-агентство — фестивали, DJ и шоу, видео, корпоративы" },
-  { slug: "vip-bike", href: "/vipbikerental", label: "VIP BIKE Rental", note: "аренда электромото — флагман платформы" },
+  { slug: "vip-bike", href: "/vipbikerental", label: "VIP BIKE Rental", note: "аренда электромото — каталог, бронь, договоры и парк" },
+  { slug: "bike-city", href: "/franchize/bike-city/landing", label: "Bike City", note: "рок-бар — афиша, события, обращения гостей и повторные визиты" },
 ];
 
 // task 141→144: витрина пайплайна рендерится сквозным компонентом
@@ -545,6 +547,14 @@ const PARTNER_LOGOS = [
     logoAlt: "Рента-Флэт НН",
     backing: "#eef1f6",
     lightBacking: true,
+  },
+  {
+    href: "/franchize/bike-city/landing",
+    title: "Bike City",
+    tagline: "рок-бар — события, гостевые обращения и локальная аудитория",
+    logoSrc: "/logos/bike-city-logo.svg",
+    logoAlt: "Bike City",
+    backing: "#111012",
   },
 ];
 
@@ -1431,12 +1441,12 @@ export default function Sly13LandingClient({ palette: p }: { palette: Palette })
                 Запускай <span style={{ color: p.accentMain }}>любой бизнес</span> на одном движке
               </h2>
               <p className="mt-4 max-w-3xl text-base leading-relaxed md:text-lg" style={{ color: p.textSecondary }}>
-                Байки и мото — только первый сценарий. Каждый экипаж — это slug с полной
-                изоляцией данных: своя витрина, свои лиды, свои деньги, своя команда.
-                Каталог + заявки + аренда + деньги = контур проката, продажи или сервиса
-                чего угодно: движку всё равно, что стоит в карточке товара. Конфигуратор
-                витрины меняет меню, палитру и контакты без кода; роли owner / admin /
-                оператор решают, кто что видит.
+                Байки и мото — только первый сценарий. Каждый экипаж — отдельный бизнес-контур
+                с собственной витриной, лидами, данными и командой. Набор модулей зависит
+                от ниши: прокату — каталог, доступность, бронь и договор; сервису — услуги,
+                заявки, сметы и статусы; бару — афиша, события, гостевые обращения и
+                бронирования. Не заставляем бар вести аренду, а сервис — продавать байки.
+                Общие CRM, роли и аналитика собирают нужный процесс в одном месте.
               </p>
             </Reveal>
 
@@ -1465,7 +1475,7 @@ export default function Sly13LandingClient({ palette: p }: { palette: Palette })
                     <span className="font-jb" style={{ color: p.accentMain }}>
                       ⌁
                     </span>
-                    Экипажи на подходе
+                    Живые бизнес-кейсы
                   </h3>
                   <div className="mt-4 space-y-3">
                     {PIPELINE_CREWS.map((c) => (
@@ -2139,7 +2149,7 @@ export default function Sly13LandingClient({ palette: p }: { palette: Palette })
               </SpotlightCard>
             </Reveal>
 
-            {/* Остальные экипажи пайплайна (task 144, босс 2026-10-27: только
+            {/* Остальные витрины бизнес-кейсов (task 144, босс 2026-10-27: только
                 логотипы, название на hover/долгом тапе — сквозной
                 PartnerLogoGrid, как на всех лендингах) */}
             <Reveal delay={0.12}>
