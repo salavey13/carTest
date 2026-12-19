@@ -257,6 +257,7 @@ const VERTICALS = [
   "Инструмент",
   "Катера и water-техника",
   "Сервисы и работы",
+  "Бары, рок-клубы и локальные площадки",
 ];
 
 // AI-воркер: демо-команды боту (промо PDF, ГЛАВНОЕ · АРХИТЕКТУРА).
@@ -445,6 +446,7 @@ const PIPELINE_CREWS = [
   { slug: "nn-mototeh-nn", href: "/mototehnn", label: "nn-mototeh-nn · МотоТех НН", note: "мотосалон — техника, запчасти, мотосервис, хранение, эвакуация" },
   { slug: "djorudjov", href: "/leorus", label: "djorudjov · LEORUS", note: "ивент-агентство — фестивали, DJ и шоу, видео, корпоративы" },
   { slug: "vip-bike", href: "/vipbikerental", label: "VIP BIKE Rental", note: "аренда электромото — флагман платформы" },
+  { slug: "bike-city", href: "/franchize/bike-city/landing", label: "Bike City", note: "рок-бар — нишевая витрина, события и обращения гостей" },
 ];
 
 // task 141→144: витрина пайплайна рендерится сквозным компонентом
@@ -545,6 +547,14 @@ const PARTNER_LOGOS = [
     logoAlt: "Рента-Флэт НН",
     backing: "#eef1f6",
     lightBacking: true,
+  },
+  {
+    href: "/franchize/bike-city/landing",
+    title: "Bike City",
+    tagline: "рок-бар — события, гостевые обращения и локальная аудитория",
+    logoSrc: "/logos/bike-city-logo.svg",
+    logoAlt: "Bike City",
+    backing: "#111012",
   },
 ];
 
