@@ -70,7 +70,7 @@ describe("Partner CRM research and standalone shell", () => {
     expect(launchPack).toContain("Rental booking engine не равен бронированию в баре");
     expect(launchPack).toContain("POS / меню / склад бара");
     expect(launchPack).toContain("event catalogue + ticket-like reservation");
-    expect(launchPack).toContain("не реализованы");
+    expect(launchPack).toContain("готовый event/ticket contract в коде пока не подтверждён");
     expect(page).not.toContain("\nNaN\n");
     expect(migration).toContain("'bike-city','Bike City','prospect','researched'");
     expect(migration).toContain("'full_package'");
