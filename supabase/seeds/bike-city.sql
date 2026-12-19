@@ -1,12 +1,12 @@
 -- Bike City crew bootstrap; idempotent and preserves unrelated metadata.
--- Initial platform owner: Pavel / oneSitePls technical account.
--- Business owner/operator identity and public contact details remain unverified.
+-- Platform crew owner: Djorudjov (7813830016); Pavel (413553377) is admin.
+-- Crew ownership is an operational role and does not assert legal ownership of the bar.
 begin;
 insert into public.crews (name,description,logo_url,owner_id,slug,hq_location,metadata,created_at,updated_at)
 values (
  'Bike City',
  'Небольшой рок-бар на Большой Покровской в Нижнем Новгороде. Музыка, мотоциклетный характер и встречи в центре города.',
- '/logos/bike-city-logo.svg','413553377','bike-city',
+ '/logos/bike-city-logo.svg','7813830016','bike-city',
  'Большая Покровская, 20, Нижний Новгород, Россия',
  jsonb_build_object('franchize',jsonb_build_object(
   'enabled',true,'slug','bike-city','version','2026-12-19-bike-city-v1',
@@ -75,6 +75,10 @@ on conflict (slug) do update set
  updated_at=now();
 
 insert into public.crew_members (crew_id,user_id,role,membership_status,joined_at)
-select id,'413553377','owner','active',now() from public.crews where slug='bike-city'
+select id,'7813830016','owner','active',now() from public.crews where slug='bike-city'
 on conflict (crew_id,user_id) do update set role='owner',membership_status='active';
+
+insert into public.crew_members (crew_id,user_id,role,membership_status,joined_at)
+select id,'413553377','admin','active',now() from public.crews where slug='bike-city'
+on conflict (crew_id,user_id) do update set role='admin',membership_status='active';
 commit;
