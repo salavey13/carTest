@@ -118,3 +118,39 @@
 - В CRM добавлена 13-я запись: `technoliga` / ООО «Технолига» — `prospect`, stage `researched`, priority `high`, source confidence `C`. Применено к production REST-ом (account `025c03f0-bc43-4d80-9953-d347f17640ba`) и зеркалировано миграцией `supabase/migrations/20261216120000_partner_crm_technoliga_account.sql`.
 - Статус по dossier 2026-12-09: bespoke-лендинг `/technoliga` и каталог `/franchize/technoliga` в production, но контакт — значения проекта (hydration SQL), оператор ООО не подтверждён. По правилам pipeline demo-лендинг не продвигает этап: `ready` требует подтверждённого канала.
 - `metadata` хранит `our_landing` / `our_catalog`, статус контактов и чек-лист P0 (юрлицо/ИНН, дилерские полномочия, оператор, актуальный телефон, маршрутизация заявок). Записана системная activity «Импорт контекста Technoliga» с тем же guard-паттерном, что и в seed.
+
+## Роль Partner CRM в Full Package (2026-12-20)
+
+Partner CRM — внутренний операционный cockpit для развития партнёрств и бизнес-кейсов oneSitePls. Это не публичный клиентский CRM и не просто адресная книга.
+
+### Что в ней ведём
+
+- **Account** — организация или бизнес-кейс, тип, ниша, подтверждённый контекст, гипотеза, источник, контактные данные и ответственный.
+- **Pipeline stage** — реальное состояние отношений: researched → ready → attempted → contacted → replied → qualified → meeting → proposal → won/lost/nurture и подтверждённые active client/partner.
+- **Activity** — неизменяемая история реальных звонков, сообщений, писем, встреч и системных импортов.
+- **Task / follow-up** — конкретное следующее действие, ответственный и срок.
+- **Delivery progress** — отдельный от sales stage прогресс Full Package в `metadata.full_package.steps`. Он показывает, что уже сделано в продуктовой упаковке бизнес-кейса, а что ещё требует discovery, реализации или proof.
+
+Важно различать две шкалы:
+1. **Relationship stage** отвечает на вопрос «насколько продвинулось реальное партнёрское/клиентское взаимодействие?».
+2. **Full Package progress** отвечает на вопрос «насколько завершена наша работа по упаковке и внедрению решения?».
+
+Созданный лендинг, seed или демонстрация не являются касанием с владельцем и не переводят account в `contacted`, `qualified` или `won`. Delivery progress также не должен автоматически менять relationship stage.
+
+### Визуальный прогресс Full Package
+
+Для кейсов с `metadata.full_package.steps` интерфейс показывает прогресс-бар, процент завершённых шагов и список этапов с состояниями:
+- `done` — результат подготовлен и проверен;
+- `in_progress` — есть рабочий черновик, нужны подтверждение или QA;
+- `planned` — ещё не выполнено;
+- `blocked` — продолжение зависит от внешнего решения/материалов.
+
+Базовая последовательность: Vertical → pains → capability matrix → data model → customer journey → operational workflow → branded landing → automation → proof → independent handover.
+
+### Bike City — первый hospitality case
+
+- `bike-city` — prospect, stage `researched`, priority `high`; создание crew/лендинга не считается реальным контактом.
+- Djorudjov назначен owner crew и ответственным за account; Pavel — admin crew и автор записи в CRM.
+- Это распределение платформенных ролей, не заявление о юридическом владении заведением.
+- В `metadata.full_package` хранится пошаговый прогресс. Текущая оценка: вертикаль определена; матрица модулей сопоставлена; discovery болей и модель данных продолжаются; путь гостя, операционный процесс, автоматизация, proof и handover впереди.
+- Текущий следующий шаг — подтвердить полномочия Djorudjov и владельца, получить реальные материалы и пройти discovery гостевого пути до решения о бронированиях/ивентах.
