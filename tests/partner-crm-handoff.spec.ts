@@ -52,6 +52,8 @@ describe("Partner CRM research and standalone shell", () => {
     expect(page).toContain("metadata?.full_package");
     expect(page).toContain("Прогресс поставки — отдельно от этапа отношений в CRM.");
     expect(page).toContain("selectedFullPackage.steps.map((step, index)");
+    expect(page).toContain('role="progressbar"');
+    expect(page).toContain("aria-valuenow={percent}");
   });
 
   it("documents Bike City module boundaries and does not claim unbuilt hospitality modules", () => {
