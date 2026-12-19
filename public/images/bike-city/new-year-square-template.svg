@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1080" role="img" aria-labelledby="title desc">
+<title id="title">Bike City New Year square poster template</title><desc id="desc">Editable square event poster template with placeholders. Not a confirmed event announcement.</desc>
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#08090C"/><stop offset=".6" stop-color="#211316"/><stop offset="1" stop-color="#09090B"/></linearGradient><radialGradient id="glow"><stop stop-color="#F04438" stop-opacity=".5"/><stop offset="1" stop-color="#F04438" stop-opacity="0"/></radialGradient></defs>
+<rect width="1080" height="1080" fill="url(#bg)"/><circle cx="850" cy="300" r="390" fill="url(#glow)"/>
+<path d="M0 780L180 680 310 745 470 600 630 720 820 560 1080 690V1080H0Z" fill="#111012" opacity=".8"/>
+<g fill="none" stroke="#F04438" stroke-width="7" opacity=".6"><path d="M80 170h250M750 160h250M80 194h160M850 184h150"/><path d="M850 80c90 60 90 160 0 220M900 45c130 90 130 230 0 320"/></g>
+<text x="82" y="150" fill="#C9B9B5" font-family="Arial,sans-serif" font-size="24" font-weight="700" letter-spacing="10">ROCK BAR · NIZHNY NOVGOROD</text>
+<text x="76" y="365" fill="#FFF8F2" font-family="Arial,sans-serif" font-size="116" font-weight="900" letter-spacing="-4">BIKE</text><text x="76" y="490" fill="#F04438" font-family="Arial,sans-serif" font-size="116" font-weight="900" letter-spacing="-4">CITY</text>
+<path d="M82 545h916" stroke="#49363A" stroke-width="3"/>
+<text x="84" y="660" fill="#FFF8F2" font-family="Arial,sans-serif" font-size="68" font-weight="900">НОВОГОДНИЙ</text><text x="84" y="740" fill="#FFF8F2" font-family="Arial,sans-serif" font-size="68" font-weight="900">ВЕЧЕР</text>
+<text x="86" y="835" fill="#FF765E" font-family="Arial,sans-serif" font-size="38" font-weight="800">[ДАТА] · [ВРЕМЯ]</text><text x="86" y="895" fill="#C9B9B5" font-family="Arial,sans-serif" font-size="29">БОЛЬШАЯ ПОКРОВСКАЯ, 20</text>
+<rect x="82" y="940" width="916" height="82" rx="16" fill="#F04438"/><text x="540" y="993" text-anchor="middle" fill="#FFF8F2" font-family="Arial,sans-serif" font-size="28" font-weight="900" letter-spacing="2">[КОНТАКТ / УСЛОВИЯ ВХОДА]</text>
+</svg>
