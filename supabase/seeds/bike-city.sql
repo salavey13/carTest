@@ -70,7 +70,7 @@ values (
  now(),now()
 )
 on conflict (slug) do update set
- name=excluded.name,description=excluded.description,logo_url=excluded.logo_url,hq_location=excluded.hq_location,
+ name=excluded.name,description=excluded.description,logo_url=excluded.logo_url,owner_id=excluded.owner_id,hq_location=excluded.hq_location,
  metadata=jsonb_set(coalesce(public.crews.metadata,'{}'::jsonb),'{franchize}',coalesce(public.crews.metadata->'franchize','{}'::jsonb)||(excluded.metadata->'franchize'),true),
  updated_at=now();
 
