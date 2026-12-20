@@ -58,7 +58,7 @@ export function BikeCityLanding({ crew, items }: { crew: FranchizeCrewVM; items:
       <ThemeInitializer defaultTheme="dark" />
       <header className="relative z-40 border-b border-white/10 bg-[#0b0a0c]/90 backdrop-blur-xl">
         <div className="mx-auto flex max-w-[1500px] items-center justify-between gap-5 px-5 py-4 sm:px-8 lg:px-12">
-          <Link href="/franchize/bike-city/landing" aria-label="Bike City — главная" className="flex shrink-0 items-center">
+          <Link href="/bike-city" aria-label="Bike City — главная" className="flex shrink-0 items-center">
             <Image src="/logos/bike-city-logo.svg" alt="Bike City Rock Bar" width={190} height={66} priority className="h-12 w-auto sm:h-14" />
           </Link>
           <nav aria-label="Главная навигация" className="hidden items-center gap-7 text-sm font-semibold tracking-[.04em] text-white/70 lg:flex">
@@ -178,7 +178,7 @@ export function BikeCityLanding({ crew, items }: { crew: FranchizeCrewVM; items:
 
       <footer className="border-t border-white/10 bg-black px-5 py-8 sm:px-8 lg:px-12"><div className="mx-auto flex max-w-[1500px] flex-col justify-between gap-6 md:flex-row md:items-center"><Image src="/logos/bike-city-logo.svg" alt="Bike City" width={150} height={52} className="h-10 w-auto"/><p className="text-xs font-medium tracking-[.04em] text-white/35">Рок звучит ближе · Нижний Новгород</p><a href={telegramHref} target="_blank" rel="noreferrer noopener" className="text-xs font-bold text-white/70 transition hover:text-white">Telegram <ArrowUpRight className="inline h-3.5 w-3.5"/></a></div></footer>
 
-      <CrewLeadModal slug="bike-city" name={crew.header.brandName || "Bike City"} accent={accent} accentSoft="#ff765e" landingPath="/franchize/bike-city/landing" copy={{eyebrow:"BIKE CITY · НИЖНИЙ НОВГОРОД",title:"Связаться с Bike City",description:"Оставь имя и телефон — команда свяжется с тобой, чтобы уточнить детали.",successTitle:"Сообщение отправлено",successMessage:"Команда получила обращение и свяжется с тобой.",submitLabel:"Отправить",consentLabel:"Соглашаюсь на обработку персональных данных для ответа на моё обращение",telegramHint:"Также можно написать через общий Telegram-вход."}}/>
+      <CrewLeadModal slug="bike-city" name={crew.header.brandName || "Bike City"} accent={accent} accentSoft="#ff765e" landingPath="/bike-city" copy={{eyebrow:"BIKE CITY · НИЖНИЙ НОВГОРОД",title:"Связаться с Bike City",description:"Оставь имя и телефон — команда свяжется с тобой, чтобы уточнить детали.",successTitle:"Сообщение отправлено",successMessage:"Команда получила обращение и свяжется с тобой.",submitLabel:"Отправить",consentLabel:"Соглашаюсь на обработку персональных данных для ответа на моё обращение",telegramHint:"Также можно написать через общий Telegram-вход."}}/>
     </main>
   );
 }

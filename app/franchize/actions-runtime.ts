@@ -277,6 +277,8 @@ export interface FranchizeCrewVM {
   /** Public-facing composition config; presentation only, never permissions. */
   publicLanding?: {
     template?: string;
+    /** Brand-level hero art for generated landings when no section image is configured. */
+    heroImageUrl?: string;
     sections?: Array<{ type: string; enabled?: boolean; title?: string; subtitle?: string; eyebrow?: string; limit?: number; variant?: string; [key: string]: unknown }>;
   };
   /** Explicit public leadership profile, independent from crew membership roles. */
@@ -1146,13 +1148,17 @@ export async function getFranchizeBySlug(slug: string): Promise<FranchizeBySlugR
       contentBlocks: readFranchizeContentBlocks(franchize, crew.slug ?? safeSlug),
       publicLanding: (() => {
         const raw = readPath<unknown>(franchize, ["landing"], null);
-        if (!raw || typeof raw !== "object" || Array.isArray(raw)) return undefined;
-        const config = raw as UnknownRecord;
+        const config = raw && typeof raw === "object" && !Array.isArray(raw)
+          ? raw as UnknownRecord
+          : {};
         const sections = Array.isArray(config.sections)
           ? config.sections.filter((section): section is UnknownRecord => Boolean(section) && typeof section === "object" && !Array.isArray(section))
           : undefined;
+        const heroImageUrl = safeCardHref(readPath(franchize, ["branding", "heroImageUrl"], ""));
+        if (!Object.keys(config).length && !heroImageUrl) return undefined;
         return {
           template: typeof config.template === "string" ? config.template : undefined,
+          heroImageUrl: heroImageUrl || undefined,
           sections: sections?.map((section) => ({
             ...section,
             type: typeof section.type === "string" ? section.type : "",
