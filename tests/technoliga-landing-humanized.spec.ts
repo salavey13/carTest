@@ -31,7 +31,7 @@ describe("Technoliga bespoke landing — human-first visual contract", () => {
   });
 
   it("keeps technical claims and price guardrails visible", () => {
-    expect(landing).toContain("не является гарантией");
+    expect(landing).toContain("не может автоматически дать одинаковый результат");
     expect(landing).toContain("не заменяет ремонт");
     expect(landing).toContain("не подтверждает заявленные для него показатели");
     expect(design).toContain("Do not invent treatment prices");
