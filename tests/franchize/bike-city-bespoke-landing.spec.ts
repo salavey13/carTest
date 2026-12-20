@@ -21,7 +21,8 @@ describe("Bike City hospitality landing and event catalogue adapter", () => {
     expect(crewRoot).toContain('if (slug === "bike-city" && crew.isFound)');
     expect(crewRoot).toContain('<BikeCityLanding crew={crew} items={items} />');
     expect(landing).toContain('landingPath="/franchize/bike-city/landing"');
-    expect(landing).toContain('src="/images/bike-city/bike-city-hero-photo.webp"');\n    expect(existsSync(join(repo, "public/images/bike-city/bike-city-hero-photo.webp"))).toBe(true);
+    expect(landing).toContain('src="/images/bike-city/bike-city-hero-photo.webp"');
+    expect(existsSync(join(repo, "public/images/bike-city/bike-city-hero-photo.webp"))).toBe(true);
     expect(landing).toContain('id="events"');
     expect(landing).toContain('id="contacts"');
     expect(landing).toContain('aria-label="Разделы Bike City"');
