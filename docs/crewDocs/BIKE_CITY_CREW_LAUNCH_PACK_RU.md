@@ -270,7 +270,7 @@ Bike City — hospitality-кейс на общем crew engine. Не созда�
 6. Публичная карточка показывает только подтверждённые дату, время, цену, доступность и условия. Не показывать неподтверждённые детали.
 7. Протестировать race conditions, повторные запросы, отмену и восстановление capacity.
 
-**Решение для Bike City:** Event хранится в `public.cars` с `type='event'`; его описание, статус, медиа и массив `occurrences` находятся в `specs` JSONB. Ticket/Reservation — отдельная транзакционная запись, привязанная к `car.id` события и occurrence. Цена билета хранится в `specs.ticket_price_rub`, не в `daily_price`; rental dates, vehicle documents и deposit не используются. В текущем коде поддержан catalogue read/display; reservation/payment/capacity flow остаётся следующим этапом.
+**Решение для Bike City:** Event хранится в `public.cars` с `type='event'`; его описание, статус, медиа и массив `occurrences` находятся в `specs` JSONB. Ticket/Reservation — отдельная транзакционная запись, привязанная к `car.id` события и occurrence. Цена билета хранится в `specs.ticket_price_rub` или в конкретном `occurrences[].ticket_price_rub` (override), не в `daily_price`; rental dates, vehicle documents и deposit не используются. В текущем коде поддержан catalogue read/display; reservation/payment/capacity flow остаётся следующим этапом.
 
 
 ## 14. Реализация bespoke landing и визуальные правила (20.12.2026)
