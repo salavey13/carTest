@@ -74,7 +74,7 @@ export function BikeCityLanding({ crew, items }: { crew: FranchizeCrewVM; items:
       </header>
 
       <section className="relative isolate flex min-h-[760px] items-end overflow-hidden border-b border-white/10 sm:min-h-[820px] lg:min-h-[min(900px,92svh)]">
-        <Image src="/images/bike-city/bike-city-hero.svg" alt="Концептуальный образ Bike City: мотоцикл и ночной индустриальный город, не фотография бара" fill priority sizes="100vw" className="absolute inset-0 -z-20 object-cover object-center" />
+        <Image src="/images/bike-city/bike-city-hero-photo.webp" alt="AI-концепт интерьера рок-бара с мотоциклом; это не реальная фотография Bike City" fill priority sizes="100vw" className="absolute inset-0 -z-20 object-cover object-center" />
         <div className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(8,8,10,.96)_0%,rgba(8,8,10,.82)_40%,rgba(8,8,10,.28)_100%),linear-gradient(0deg,#0b0a0c_0%,transparent_44%)]" />
         <div className="mx-auto grid w-full max-w-[1500px] items-end gap-10 px-5 pb-16 pt-28 sm:px-8 sm:pb-20 lg:grid-cols-[1.15fr_.65fr] lg:px-12 lg:pb-24">
           <div className="max-w-4xl">
@@ -88,7 +88,7 @@ export function BikeCityLanding({ crew, items }: { crew: FranchizeCrewVM; items:
               <a href="#events" className="inline-flex min-h-14 items-center justify-center gap-3 bg-[#f04438] px-7 text-sm font-bold tracking-[.03em] text-white transition hover:bg-[#ff6553]">Афиша и события <ArrowDown className="h-4 w-4"/></a>
               <a href={telegramHref} target="_blank" rel="noreferrer noopener" className="inline-flex min-h-14 items-center justify-center gap-3 border border-white/35 bg-black/20 px-7 text-sm font-bold text-white backdrop-blur transition hover:border-white hover:bg-white/10">Уточнить детали <ArrowUpRight className="h-4 w-4"/></a>
             </div>
-            <p className="mt-8 text-xs font-medium tracking-[.04em] text-white/55">Визуальная концепция · не фотография реального интерьера</p>
+            <p className="mt-8 text-xs font-medium tracking-[.04em] text-white/55">AI-концепция · не фотография реального Bike City</p>
           </div>
           <aside className="hidden border-l border-[#f04438]/70 pl-6 pb-2 lg:block">
             <p className="text-xs font-semibold tracking-[.08em] text-[#ff9a83]">Афиша и новости</p>
