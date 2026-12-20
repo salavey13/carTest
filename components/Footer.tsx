@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { Gift, Heart, ExternalLink, Code, Sparkles, ShieldQuestion, FileText, Bolt, BrainCircuit, Network } from "lucide-react";
+import { Gift, Heart, ExternalLink, Code, Sparkles, ShieldQuestion, FileText, Bolt, BrainCircuit, Network, Rocket } from "lucide-react";
 import { useAppContext } from "@/contexts/AppContext";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
