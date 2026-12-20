@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
-const root = resolve(__dirname, "../..");
+const root = resolve(__dirname, "..");
 const landing = readFileSync(resolve(root, "app/technoliga/TechnoligaLanding.tsx"), "utf8");
 const route = readFileSync(resolve(root, "app/technoliga/page.tsx"), "utf8");
 const design = readFileSync(resolve(root, "docs/crewDocs/TECHNOLIGA_DESIGN.md"), "utf8");
