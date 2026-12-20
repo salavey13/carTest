@@ -12,6 +12,7 @@ describe("Bike City hospitality landing and event catalogue adapter", () => {
   const renderer = read("app/franchize/[slug]/landing/CrewPublicLanding.tsx");
   const crewRoot = read("app/franchize/[slug]/page.tsx");
   const metadataPage = read("app/franchize/[slug]/landing/page.tsx");
+  const bespokeRoute = read("app/bike-city/page.tsx");
   const runtime = read("app/franchize/actions-runtime.ts");
   const submissionForm = read("components/CarSubmissionForm.tsx");
   const eventValidation = read("lib/event-catalog-validation.ts");
@@ -19,13 +20,19 @@ describe("Bike City hospitality landing and event catalogue adapter", () => {
   const stageArt = read("public/images/bike-city/bike-city-stage.svg");
   const motoArt = read("public/images/bike-city/bike-city-moto.svg");
 
-  it("routes Bike City to a bespoke hospitality composition", () => {
-    expect(renderer).toContain('import { BikeCityLanding } from "./BikeCityLanding"');
-    expect(renderer).toContain('if (slug === "bike-city") return <BikeCityLanding crew={crew} items={items} />');
-    expect(crewRoot).toContain('if (slug === "bike-city" && crew.isFound)');
-    expect(crewRoot).toContain('<BikeCityLanding crew={crew} items={items} />');
-    expect(metadataPage).toContain('carpix/bike-city/hero.webp');
-    expect(landing).toContain('landingPath="/franchize/bike-city/landing"');
+  it("keeps the bespoke hospitality page and generated crew landing on distinct canonical routes", () => {
+    expect(bespokeRoute).toContain('getFranchizeBySlug("bike-city")');
+    expect(bespokeRoute).toContain('<BikeCityLanding crew={crew} items={items} />');
+    expect(bespokeRoute).toContain('canonical: "/bike-city"');
+    expect(renderer).not.toContain('BikeCityLanding');
+    expect(crewRoot).not.toContain('BikeCityLanding');
+    expect(metadataPage).toContain('pathSuffix: "/landing"');
+    expect(metadataPage).not.toContain('carpix/bike-city/hero.webp');
+    expect(landing).toContain('landingPath="/bike-city"');
+    expect(landing).toContain('href="/bike-city" aria-label="Bike City — главная"');
+    expect(renderer).toContain('crew.publicLanding?.heroImageUrl');
+    expect(renderer).toContain('Boolean(heroImage && (heroVisual || !section.variant))');
+    expect(runtime).toContain('["branding", "heroImageUrl"]');
     expect(landing).toContain('BIKE_CITY_HERO');
     expect(landing).toContain("carpix/bike-city");
     expect(landing).toContain("BIKE_CITY_STAGE");
