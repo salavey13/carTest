@@ -363,3 +363,17 @@ Event validation is shared by the admin form and `/api/cars`: the server rejects
 Event type is exposed only in crew-scoped admin (or when editing an existing event); it is not offered from the global legacy admin/streamer form. The public event agenda is currently implemented in Bike City's bespoke landing. Other crews must add/verify an event section before publishing event items.
 
 Event rows are required to have a `crew_id`; the API rejects orphan/global event rows even if called directly. This matches the crew-scoped authoring UI.
+
+
+## Визуальные ассеты landing — обновление 20.12.2026
+
+Новые исходники для арт-направления:
+- загруженный пользователем чистый hero-кадр с мотоциклом и сценой;
+- дополнительный сгенерированный triptych: сцена, барный интерьер, концертная аудитория;
+- первый широкий screenshot используется как композиционный/брендовый референс, а не как фоновая фотография.
+
+Подготовлены 4 оптимизированных WebP: `hero.webp`, `stage.webp`, `bar.webp`, `crowd.webp`. Целевые пути в публичном bucket `carpix`: `bike-city/<file>`. Landing и OG metadata переключены на эти URL. Скрипт `scripts/upload-bike-city-assets.mjs` повторно оптимизирует изображения через Sharp, делает upsert и проверяет каждый публичный URL через HEAD.
+
+**Операционный статус:** сами бинарные файлы подготовлены и упакованы, но загрузка в Supabase Storage ещё не подтверждена. Не считать изображения доступными, пока uploader не завершится с четырьмя `OK` и URL проверки не пройдут. Service-role key передавать только локально через env; не коммитить и не класть в `NEXT_PUBLIC_*`.
+
+Публичный запуск всё равно требует замены концептуальных кадров на реальные фотографии пространства/команды с разрешением заведения.
