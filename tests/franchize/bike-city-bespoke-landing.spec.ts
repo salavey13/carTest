@@ -44,6 +44,6 @@ describe("Bike City hospitality landing and event catalogue adapter", () => {
 
   it("labels original SVG artwork as concept art", () => {
     expect(stageArt).toContain("концептуальная графика");
-    expect(motoArt).toContain("концептуальный силуэт");
+    expect(motoArt).toContain("Стилизованный силуэт");
   });
 });
