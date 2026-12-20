@@ -82,7 +82,7 @@ export function BikeCityLanding({ crew, items }: { crew: FranchizeCrewVM; items:
       </header>
 
       <section className="relative isolate flex min-h-[760px] items-end overflow-hidden border-b border-white/10 sm:min-h-[820px] lg:min-h-[min(900px,92svh)]">
-        <Image src=BIKE_CITY_HERO alt="AI-концепт интерьера рок-бара с мотоциклом; это не реальная фотография Bike City" fill priority sizes="100vw" className="absolute inset-0 -z-20 object-cover object-center" />
+        <Image src={BIKE_CITY_HERO} alt="AI-концепт интерьера рок-бара с мотоциклом; это не реальная фотография Bike City" fill priority sizes="100vw" className="absolute inset-0 -z-20 object-cover object-center" />
         <div className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(8,8,10,.96)_0%,rgba(8,8,10,.82)_40%,rgba(8,8,10,.28)_100%),linear-gradient(0deg,#0b0a0c_0%,transparent_44%)]" />
         <div className="mx-auto grid w-full max-w-[1500px] items-end gap-10 px-5 pb-16 pt-28 sm:px-8 sm:pb-20 lg:grid-cols-[1.15fr_.65fr] lg:px-12 lg:pb-24">
           <div className="max-w-4xl">
@@ -114,14 +114,14 @@ export function BikeCityLanding({ crew, items }: { crew: FranchizeCrewVM; items:
         <div className="grid gap-8 md:grid-cols-[1fr_.85fr] md:items-end">
           <p className="max-w-2xl text-base leading-8 text-white/70 sm:text-lg">Bike City задуман как камерный рок-бар в центре Нижнего Новгорода. Здесь важны не громкие обещания, а музыка, детали пространства и люди, с которыми хочется задержаться.</p>
           <div className="relative min-h-[260px] overflow-hidden border border-white/10 bg-[#171114]">
-            <Image src=BIKE_CITY_STAGE alt="Концептуальная иллюстрация музыкальной сцены, не фотография Bike City" fill sizes="(max-width: 768px) 100vw, 35vw" className="object-cover"/>
+            <Image src={BIKE_CITY_STAGE} alt="Концептуальная иллюстрация музыкальной сцены, не фотография Bike City" fill sizes="(max-width: 768px) 100vw, 35vw" className="object-cover"/>
             <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 to-transparent p-5"><p className="text-xs font-semibold tracking-[.06em] text-[#ff9a83]">Музыкальный характер</p><p className="mt-2 text-lg font-black uppercase">Звук. Свет. Свои люди.</p></div>
           </div>
         </div>
       </section>
 
       <section id="atmosphere" className="relative isolate overflow-hidden border-y border-white/10 bg-[#151013]">
-        <Image src=BIKE_CITY_CROWD alt="Стилизованный мотоциклетный концепт, не фотография реального байка" fill sizes="100vw" className="absolute inset-0 -z-10 object-cover opacity-35"/>
+        <Image src={BIKE_CITY_CROWD} alt="Стилизованный мотоциклетный концепт, не фотография реального байка" fill sizes="100vw" className="absolute inset-0 -z-10 object-cover opacity-35"/>
         <div className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(9,8,10,.96),rgba(9,8,10,.68)),linear-gradient(0deg,rgba(9,8,10,.9),transparent)]"/>
         <div className="mx-auto max-w-[1500px] px-5 py-20 sm:px-8 sm:py-28 lg:px-12">
           <p className="text-sm font-semibold tracking-[.08em] text-[#ff9a83]">Атмосфера</p>
@@ -162,10 +162,10 @@ export function BikeCityLanding({ crew, items }: { crew: FranchizeCrewVM; items:
           <p className="text-sm font-semibold tracking-[.08em] text-[#f04438]">Визуальный код</p>
           <div className="mt-5 flex flex-col justify-between gap-6 md:flex-row md:items-end"><h2 className="max-w-2xl text-4xl font-black leading-[.95] tracking-[-.05em] sm:text-6xl">Ночь. Металл.<br/><span className="text-[#f04438]">Красный свет.</span></h2><p className="max-w-md text-xs leading-6 text-white/45">Это визуальный образ Bike City для презентации идеи. Перед публичным запуском заменим концепт-кадры реальными фотографиями пространства и команды.</p></div>
           <div className="mt-10 grid gap-3 md:grid-cols-[1.15fr_.85fr]">
-            <figure className="relative min-h-[320px] overflow-hidden border border-white/10 md:min-h-[540px]"><Image src=BIKE_CITY_BAR alt="Концептуальный ночной городской мото-образ" fill sizes="(max-width: 768px) 100vw, 60vw" className="object-cover"/><figcaption className="absolute bottom-0 left-0 bg-black/75 px-4 py-3 text-xs font-medium tracking-[.04em]">Бар и пространство · визуальный концепт</figcaption></figure>
+            <figure className="relative min-h-[320px] overflow-hidden border border-white/10 md:min-h-[540px]"><Image src={BIKE_CITY_BAR} alt="Концептуальный ночной городской мото-образ" fill sizes="(max-width: 768px) 100vw, 60vw" className="object-cover"/><figcaption className="absolute bottom-0 left-0 bg-black/75 px-4 py-3 text-xs font-medium tracking-[.04em]">Бар и пространство · визуальный концепт</figcaption></figure>
             <div className="grid gap-3 sm:grid-rows-2">
-              <figure className="relative min-h-[220px] overflow-hidden border border-white/10"><Image src=BIKE_CITY_STAGE alt="Концептуальная сцена и свет" fill sizes="(max-width: 768px) 100vw, 40vw" className="object-cover"/><figcaption className="absolute bottom-0 left-0 bg-black/75 px-4 py-3 text-xs font-medium tracking-[.04em]">Сцена · визуальный концепт</figcaption></figure>
-              <figure className="relative min-h-[220px] overflow-hidden border border-white/10"><Image src=BIKE_CITY_CROWD alt="Стилизованный мотоцикл" fill sizes="(max-width: 768px) 100vw, 40vw" className="object-cover"/><figcaption className="absolute bottom-0 left-0 bg-black/75 px-4 py-3 text-xs font-medium tracking-[.04em]">Живой звук · визуальный концепт</figcaption></figure>
+              <figure className="relative min-h-[220px] overflow-hidden border border-white/10"><Image src={BIKE_CITY_STAGE} alt="Концептуальная сцена и свет" fill sizes="(max-width: 768px) 100vw, 40vw" className="object-cover"/><figcaption className="absolute bottom-0 left-0 bg-black/75 px-4 py-3 text-xs font-medium tracking-[.04em]">Сцена · визуальный концепт</figcaption></figure>
+              <figure className="relative min-h-[220px] overflow-hidden border border-white/10"><Image src={BIKE_CITY_CROWD} alt="Стилизованный мотоцикл" fill sizes="(max-width: 768px) 100vw, 40vw" className="object-cover"/><figcaption className="absolute bottom-0 left-0 bg-black/75 px-4 py-3 text-xs font-medium tracking-[.04em]">Живой звук · визуальный концепт</figcaption></figure>
             </div>
           </div>
         </div>
