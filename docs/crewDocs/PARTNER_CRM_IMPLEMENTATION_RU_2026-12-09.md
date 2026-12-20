@@ -162,3 +162,21 @@ Partner CRM — внутренний операционный cockpit для р�
 Билетный flow должен повторно использовать общие reservation primitives (availability, hold, idempotent create, confirmation, cancellation/expiry, notifications), но не vehicle-specific rental checkout. Текущие CatalogItemVM/public.cars и OrderPageClient имеют rental-shaped assumptions; event/ticket schema и адаптер пока не реализованы. Поэтому CRM progress не считать завершённым: сначала discovery оплаты/бесплатной регистрации, вместимости, hold TTL, ручного подтверждения, отмены и check-in; затем отдельный scoped implementation + QA.
 
 Это также пример правила Full Package: модульный reuse определяется общими инвариантами и lifecycle, а не совпадением названия кнопки «Забронировать».
+
+
+## Актуализация Bike City / event catalogue (20.12.2026)
+
+Предыдущее описание «event/ticket schema и адаптер пока не реализованы» уточнено после проверки модели данных: `public.cars` — полиморфное хранилище catalogue entities, а не таблица только мотоциклов. `type` задаёт вид сущности, `specs` JSONB содержит специфичные поля. Поэтому `type='event'` — штатный тип catalogue item, а не fake bike.
+
+Что уже сделано в PR #1423:
+- каталоговый read adapter включает `event`;
+- event rows исключаются из rental availability и rental-review joins;
+- ticket price не выводится из `daily_price`; читается из `specs.ticket_price_rub` или occurrence override;
+- Bike City landing — отдельный bespoke hospitality renderer с hero, story, atmosphere, event agenda, gallery, contacts и mobile navigation;
+- афиша показывает только `event_status='published'` и будущие `occurrences[]`, учитывая timezone;
+- пока нет event rows в Bike City crew, landing показывает честный empty state;
+- текущий event CTA ведёт в lead intake / общий Telegram, а не создаёт билет или резерв.
+
+**Ещё не реализовано:** атомарное удержание capacity, ticket/reservation records, payment/refund, cancellation/expiry и check-in. Для них нужен отдельный adapter к общим reservation primitives. Не выдавать lead form за бронирование билета.
+
+Текущий Full Package остаётся 2/10 done (20%): вертикаль и capability matrix завершены; боли и data model in progress; landing in progress до реальных фото, подтверждения фактов и preview QA. Relationship stage остаётся `researched`, пока не было подтверждённого контакта с владельцем/уполномоченным лицом.
