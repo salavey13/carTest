@@ -223,7 +223,7 @@ Bike City — hospitality-кейс на общем crew engine. Не созда�
 | Telegram | oneBikePlsBot deep link / Mini App entrypoint | Временный общий вход; отдельный бот/чат Bike City не подтверждён |
 | Новости и анонсы | Community wall / контентные публикации | Можно использовать для ручных анонсов после подтверждения канала и модераторов |
 | История обращений и следующий шаг | Partner CRM: account, activity, task, follow-up | Карточка Bike City заведена; текущий stage — researched |
-| События и календарь | Нет подтверждённого специализированного hospitality event-management контура | Пока анонсы вручную; календарь/регистрация — отдельная потребность для discovery |
+| События и календарь | `public.cars` — полиморфный каталог; `type='event'` и публичные поля в `specs` | Event entities загружаются каталоговым адаптером; occurrence/ticket reservation lifecycle ещё не реализован |
 | Бронирования столов/мест | Rental booking engine не равен бронированию в баре | Не заявлять как готовую функцию; сначала описать правила резервов, capacity, deposits, cancellation |
 | POS / меню / склад бара | Warehouse/catalogue — товарный склад, не POS и не барный учёт | Не включено; не демонстрировать как готовое |
 | Повторные визиты / лояльность | CRM и community дают основу, но не доказывают retention analytics | Требует отдельной модели гостя, согласий и событий визита |
@@ -258,7 +258,7 @@ Bike City — hospitality-кейс на общем crew engine. Не созда�
 
 Это близко к аренде на уровне lifecycle: availability check, hold, order/reservation, confirmation, notifications, cancellation/expiry. Но билет — не аренда байка. Нельзя требовать rental dates, bike ID, водительские документы, договор аренды или залог. Нужен отдельный event/ticket DTO и адаптер к общим reservation primitives.
 
-Текущие CatalogItemVM/public.cars и OrderPageClient содержат vehicle/rental assumptions; готовый event/ticket contract в коде пока не подтверждён. Не создавать фальшивые cars rows для событий и не называть rental checkout билетной системой.
+`public.cars` — исторически названная, но полиморфная таблица catalogue entities: `type` задаёт вид сущности, `specs` хранит её доменные данные. `type='event'` — корректный тип, это не fake bike. Каталоговый адаптер уже включает `event` и исключает event rows из rental availability/review joins. Landing показывает только опубликованные будущие occurrences. Но Ticket/Reservation checkout пока не реализован; не называть обычный lead CTA готовой билетной системой.
 
 ### Минимальные требования до реализации
 
@@ -270,4 +270,27 @@ Bike City — hospitality-кейс на общем crew engine. Не созда�
 6. Публичная карточка показывает только подтверждённые дату, время, цену, доступность и условия. Не показывать неподтверждённые детали.
 7. Протестировать race conditions, повторные запросы, отмену и восстановление capacity.
 
-**Решение для Bike City:** event catalogue + ticket-like reservation — основной кандидат на hospitality workflow. До discovery это архитектурный план, не production capability.
+**Решение для Bike City:** Event хранится в `public.cars` с `type='event'`; его описание, статус, медиа и массив `occurrences` находятся в `specs` JSONB. Ticket/Reservation — отдельная транзакционная запись, привязанная к `car.id` события и occurrence. Цена билета хранится в `specs.ticket_price_rub`, не в `daily_price`; rental dates, vehicle documents и deposit не используются. В текущем коде поддержан catalogue read/display; reservation/payment/capacity flow остаётся следующим этапом.
+
+
+## 14. Реализация bespoke landing и визуальные правила (20.12.2026)
+
+Bike City получает отдельный hospitality landing renderer: `/franchize/bike-city/landing`. Это намеренно не generic auto-landing skin.
+
+- Арт-направление: charcoal/black, bone-white, industrial red, muted copper; редакционная типографика, крупный ритм заголовков, асимметричная композиция, широкие image-led sections.
+- Навигация: О месте / Афиша / Атмосфера / Галерея / Контакты; CTA ведут к афише, общему Telegram entrypoint и рабочей форме обращения.
+- Секции: hero, история места, атмосфера, афиша, концептуальная галерея, адрес/контакт.
+- Event cards берутся из catalogue items `type='event'`, показывают только `event_status='published'` и ближайший будущий occurrence.
+- Если опубликованных событий нет, landing честно показывает empty state. Не создавать выдуманную новогоднюю дату, меню, цены, часы, отзывы, социальные аккаунты или фото.
+- Текущие hero/stage/moto SVG — авторская концептуальная графика, не фото бара/интерьера/реального байка. Перед публичной рекламной кампанией заменить/дополнить реальными фотографиями с разрешением владельца.
+
+### Human-first visual QA (анти-шаблонный чеклист)
+
+1. Не собирать страницу из одинаковых скруглённых карточек, одинаковых сеток и бесконечных градиентов.
+2. Избегать типового AI-комбо: огромный градиентный заголовок, glassmorphism повсюду, случайные floating blobs, декоративные иконки без смысла, фальшивые метрики/отзывы/логотипы.
+3. Использовать реальный контекст и детали бренда; текст должен звучать как конкретное место, а не как универсальная «атмосфера, эмоции и незабываемые впечатления».
+4. Разнообразить композицию осмысленно: full-bleed hero, редакционная двухколоночная история, широкая фото-полоса, отдельная афиша, компактный контактный финал.
+5. Реальная фотография важнее AI-артов. Пока фото нет, маркировать концепты и не выдавать их за venue photography.
+6. Ограничить motion: короткие переходы, уважать `prefers-reduced-motion`, не анимировать каждую секцию.
+7. Проверить mobile first, контраст, keyboard focus, alt-тексты, loading/error states, реальную работу каждого CTA и отсутствие horizontal overflow.
+8. Сравнить страницу с bespoke reference landings (Technoliga, VIP BIKE и другие) не по числу эффектов, а по цельности арт-дирекшена, читаемости и достоверности.
