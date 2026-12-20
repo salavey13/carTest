@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { existsSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 
@@ -27,11 +27,15 @@ describe("Bike City hospitality landing and event catalogue adapter", () => {
     expect(metadataPage).toContain('carpix/bike-city/hero.webp');
     expect(landing).toContain('landingPath="/franchize/bike-city/landing"');
     expect(landing).toContain('BIKE_CITY_HERO');
-    expect(landing).toContain("carpix/bike-city");\n    expect(landing).toContain("BIKE_CITY_STAGE");\n    expect(landing).toContain("BIKE_CITY_BAR");\n    expect(landing).toContain("BIKE_CITY_CROWD");
+    expect(landing).toContain("carpix/bike-city");
+    expect(landing).toContain("BIKE_CITY_STAGE");
+    expect(landing).toContain("BIKE_CITY_BAR");
+    expect(landing).toContain("BIKE_CITY_CROWD");
     expect(landing).toContain('id="events"');
     expect(landing).toContain('id="contacts"');
     expect(landing).toContain('aria-label="Разделы Bike City"');
-    expect(landing).toContain("CrewLeadModal");\n    expect(read("scripts/upload-bike-city-assets.mjs")).toContain("SUPABASE_SERVICE_ROLE_KEY");
+    expect(landing).toContain("CrewLeadModal");
+    expect(read("scripts/upload-bike-city-assets.mjs")).toContain("SUPABASE_SERVICE_ROLE_KEY");
   });
 
   it("loads event catalogue rows without treating them as rental vehicles", () => {
