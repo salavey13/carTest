@@ -455,15 +455,40 @@ Bike City — первый hospitality-кейс с отдельной запис
 
 ### Что не переносить из аренды
 
-Не связывать билет с bike/car, rental dates, договором аренды, водительскими документами, залогом или возвратом техники. Не использовать поля pricePerDay и availabilityStatus как будто это естественная event-модель. Нужны отдельные event/ticket DTO и явные адаптеры к общим checkout/reservation primitives.
+Не связывать билет с bike/car, rental dates, договором аренды, водительскими документами, залогом или возвратом техники. Не использовать поля pricePerDay и availabilityStatus как будто это естественная event-модель. Нужны отдельные event/ticket DTO и явные адаптеры к общим checkout/reservation primitives. Для Bike City event fields: `title`, `event_status`, `event_category`, `ticket_price_rub`, `occurrences[]` с `starts_at`, `ends_at`, `timezone`, `capacity`, `booking_enabled`. `daily_price` не является ценой билета.
 
 ### Текущая граница реализации
 
-На момент этой редакции существующий CatalogItemVM и franchize catalogue ориентированы на public.cars и имеют rental-/vehicle-shaped поля (pricePerDay, specs, bike availability, sale fields). В коде нет подтверждённого универсального Event/Occurrence/Ticket доменного контракта. Поэтому:
-- **не** добавлять событие как фиктивную запись в public.cars и не выдавать существующий rental checkout за готовую продажу билетов;
-- спроектировать event entity + occurrence + ticket/reservation schema и public-safe catalogue adapter;
+На момент этой редакции `public.cars` — полиморфное хранилище catalogue entities, несмотря на историческое имя таблицы: `type` задаёт вид сущности, `specs` JSONB — доменные данные. `type='event'` является корректным типом, а не фиктивным bike row. Каталоговый адаптер включает `event` и исключает его из rental availability/review joins. Однако универсальный Ticket/Reservation checkout и capacity lifecycle ещё не подтверждены. Поэтому:
+- хранить Event как `public.cars.type='event'`, не маскировать его под bike;
+- держать публичные event-поля и occurrences в `specs` JSONB, а транзакционные ticket/reservation записи — в отдельном reservation/order контуре;
+- не выдавать существующий rental checkout за готовую продажу билетов;
+- спроектировать event/ticket DTO и public-safe catalogue adapter;
 - выделить общий reservation lifecycle из rental-specific checkout;
 - покрыть capacity race conditions, idempotency, holds, cancellation/expiry и роли оператора тестами;
 - после подтверждения требований Bike City решить, нужен ли платёж онлайн, депозит, бесплатная регистрация или ручное подтверждение.
 
 **Продуктовое решение:** события входят в franchize catalogue как отдельный тип доменной сущности; билет/место бронируется через общий reservation pattern. Это целевая архитектура hospitality, а не уже shipped feature.
+
+
+## Bike City: implementation update (20.12.2026)
+
+- `/franchize/bike-city/landing` now has a bespoke hospitality composition, distinct from the generic public landing renderer.
+- The page uses an editorial dark industrial art direction, asymmetrical sections, custom navigation, a full-bleed concept hero, atmosphere/story, event agenda, gallery and contact block.
+- Original stage and motorcycle SVG artworks are concept illustrations and explicitly labelled as such; they are not presented as venue photos.
+- The catalogue read adapter includes `type='event'`; event entities are excluded from rental availability and rental-review joins.
+- Event cards render only published events with future occurrences. Empty state is shown when no confirmed event is available.
+- The CTA currently opens the existing crew lead intake / Telegram path. It does **not** create a ticket, reserve capacity or take payment. Those require the dedicated reservation adapter and atomic capacity protection.
+
+### Human-first landing design standard
+
+For bespoke landings, optimize for authored identity and truthful content rather than the familiar AI-generated visual pattern:
+- Distinctive art direction and real visual hierarchy; avoid interchangeable card grids and over-rounded containers everywhere.
+- Avoid gratuitous gradients, glassmorphism, floating blobs, icon confetti, fake metrics, placeholder testimonials and invented social proof.
+- Use authentic, vertical-specific copy; real entity/venue photography wherever approved; label generated concepts.
+- Use a varied but coherent rhythm: full-bleed hero, editorial story, wide imagery, functional catalogue/events, concise contact close.
+- Keep motion purposeful and restrained; honor reduced-motion preferences.
+- Mobile-first QA: typography, contrast, touch targets, keyboard focus, image crop, no horizontal overflow, and every CTA tested.
+- Never publish unconfirmed menu, hours, prices, event dates, venue photographs, reviews or contact handles.
+
+Bike City remains a researched prospect/demo, not a customer endorsement. The bespoke landing is a product demo until the venue owner approves the brand, imagery and public facts.
