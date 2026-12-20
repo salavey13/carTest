@@ -817,7 +817,8 @@ export async function getFranchizeBySlug(slug: string): Promise<FranchizeBySlugR
       logger.warn("[franchize] failed to load crew cars", { safeSlug, carsError: carsError.message });
     }
 
-    // Event catalogue entities share public.cars storage but are not rental vehicles.\n    const vehicleIds = (cars ?? []).filter((car) => car.type !== "event").map((car) => car.id).filter(Boolean);
+    // Event catalogue entities share public.cars storage but are not rental vehicles.
+    const vehicleIds = (cars ?? []).filter((car) => car.type !== "event").map((car) => car.id).filter(Boolean);
     const { data: activeRentals, error: rentalsError } = vehicleIds.length
       ? await supabaseAdmin
           .from("rentals")
@@ -1256,7 +1257,9 @@ export async function getFranchizeBySlug(slug: string): Promise<FranchizeBySlugR
 
       return {
         id: car.id,
-        title: car.type === "event" && typeof specs.title === "string" && specs.title.trim()\n          ? specs.title.trim()\n          : `${car.make} ${car.model}`.trim(),
+        title: car.type === "event" && typeof specs.title === "string" && specs.title.trim()
+          ? specs.title.trim()
+          : `${car.make} ${car.model}`.trim(),
         subtitle: (typeof specs.subtitle === "string" ? specs.subtitle : car.type === "event" ? "Событие Bike City" : "Доступно") as string,
         description: car.description ?? (typeof specs.description === "string" ? specs.description : "Подробности откроются в карточке"),
         imageUrl: mediaUrls[0] ?? "",
