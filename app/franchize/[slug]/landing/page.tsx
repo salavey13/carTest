@@ -21,7 +21,7 @@ export async function generateMetadata({ params }: LandingPageProps): Promise<Me
     pathSuffix: "/landing",
     image: ({ crew }) =>
       slug === "bike-city"
-        ? "/images/bike-city/bike-city-hero-photo.webp"
+        ? "https://inmctohsodgdohamhzag.supabase.co/storage/v1/object/public/carpix/bike-city/hero.webp"
         : crew.publicLanding?.sections?.find((section) => section.type === "hero" && section.enabled !== false)?.heroImage as string ||
           crew.publicProfile?.image ||
           crew.header.logoUrl ||
