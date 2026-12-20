@@ -1263,6 +1263,10 @@ export async function getFranchizeBySlug(slug: string): Promise<FranchizeBySlugR
         mediaUrls,
         pricePerDay: car.type === "event" ? 0 : car.daily_price ?? 0,
         rentPriceLabel: (() => {
+          if (car.type === "event") {
+            const ticketPrice = Number(readPath(specs, ["ticket_price_rub"], 0));
+            return ticketPrice > 0 ? `${ticketPrice.toLocaleString("ru-RU")} ₽ / билет` : "Условия участия уточняются";
+          }
           const isServiceItem = car.type === "service" || specs.service === true || specs.service === 1;
           // 1. Pre-formatted label from specs (highest priority)
           const preformatted = readPath(specs, ["rent_price_label"], "");
