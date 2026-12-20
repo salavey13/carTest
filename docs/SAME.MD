@@ -475,7 +475,7 @@ Bike City — первый hospitality-кейс с отдельной запис
 
 - `/franchize/bike-city/landing` now has a bespoke hospitality composition, distinct from the generic public landing renderer.
 - The page uses an editorial dark industrial art direction, asymmetrical sections, custom navigation, a full-bleed concept hero, atmosphere/story, event agenda, gallery and contact block.
-- Original stage and motorcycle SVG artworks are concept illustrations and explicitly labelled as such; they are not presented as venue photos.
+- Hero is an AI-generated photorealistic concept image; stage and motorcycle SVG artworks are original concept illustrations. All are explicitly labelled as concepts, never as actual venue photography.
 - The catalogue read adapter includes `type='event'`; event entities are excluded from rental availability and rental-review joins.
 - Event cards render only published events with future occurrences. Empty state is shown when no confirmed event is available.
 - The CTA currently opens the existing crew lead intake / Telegram path. It does **not** create a ticket, reserve capacity or take payment. Those require the dedicated reservation adapter and atomic capacity protection.
