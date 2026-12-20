@@ -24,6 +24,10 @@ function timeLabel(value: string, timezone = "Europe/Moscow") {
     return new Intl.DateTimeFormat("ru-RU", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Moscow" }).format(date);
   }
 }
+function ticketPriceLabel(item: CatalogItemVM, occurrence: EventOccurrence) {
+  const price = Number(occurrence.ticket_price_rub ?? item.rawSpecs?.ticket_price_rub ?? 0);
+  return price > 0 ? `Билет: ${price.toLocaleString("ru-RU")} ₽` : "Условия участия уточняются";
+}
 function publicOccurrences(item: CatalogItemVM): EventOccurrence[] {
   const specs = item.rawSpecs ?? {};
   if (!Array.isArray(specs.occurrences)) return [];
@@ -60,6 +64,13 @@ export function BikeCityLanding({ crew, items }: { crew: FranchizeCrewVM; items:
             <MessageCircle className="h-4 w-4" /> <span className="hidden sm:inline">Написать</span><ArrowUpRight className="h-3.5 w-3.5" />
           </a>
         </div>
+        <nav aria-label="Разделы Bike City" className="flex gap-6 overflow-x-auto border-t border-white/10 px-5 py-3 text-xs font-semibold text-white/65 lg:hidden">
+          <a href="#about" className="shrink-0">О месте</a>
+          <a href="#events" className="shrink-0">Афиша</a>
+          <a href="#atmosphere" className="shrink-0">Атмосфера</a>
+          <a href="#gallery" className="shrink-0">Галерея</a>
+          <a href="#contacts" className="shrink-0">Контакты</a>
+        </nav>
       </header>
 
       <section className="relative isolate flex min-h-[760px] items-end overflow-hidden border-b border-white/10 sm:min-h-[820px] lg:min-h-[min(900px,92svh)]">
@@ -127,7 +138,7 @@ export function BikeCityLanding({ crew, items }: { crew: FranchizeCrewVM; items:
           <div className="mt-10 grid gap-5 md:grid-cols-2">
             {events.map(({item,occurrence}) => <article key={item.id} className="grid overflow-hidden border border-white/10 bg-[#171316] sm:grid-cols-[.8fr_1fr]">
               <div className="relative min-h-[240px] bg-black">{item.imageUrl ? <Image src={item.imageUrl} alt={item.title} fill sizes="(max-width: 640px) 100vw, 35vw" className="object-cover"/> : <div className="grid h-full min-h-[240px] place-items-center text-[#f04438]"><Ticket className="h-14 w-14"/></div>}</div>
-              <div className="flex flex-col p-6"><p className="text-xs font-semibold tracking-[.06em] text-[#ff9a83]">{dateLabel(occurrence.starts_at || "", occurrence.timezone || "Europe/Moscow")} · {timeLabel(occurrence.starts_at || "", occurrence.timezone || "Europe/Moscow")}</p><h3 className="mt-4 text-2xl font-black uppercase">{item.title}</h3><p className="mt-3 flex-1 text-sm leading-6 text-white/60">{item.description || "Подробности программы появятся после подтверждения организатором."}</p><p className="mt-4 text-xs font-semibold text-white/70">{Number(item.rawSpecs?.ticket_price_rub) > 0 ? `Билет: ${Number(item.rawSpecs?.ticket_price_rub).toLocaleString("ru-RU")} ₽` : "Условия участия уточняются"}</p><button type="button" data-lead-modal-open className="mt-6 inline-flex min-h-12 items-center justify-center gap-2 bg-[#f04438] px-5 text-sm font-bold tracking-[.03em]">Связаться с командой <ArrowUpRight className="h-4 w-4"/></button></div>
+              <div className="flex flex-col p-6"><p className="text-xs font-semibold tracking-[.06em] text-[#ff9a83]">{dateLabel(occurrence.starts_at || "", occurrence.timezone || "Europe/Moscow")} · {timeLabel(occurrence.starts_at || "", occurrence.timezone || "Europe/Moscow")}</p><h3 className="mt-4 text-2xl font-black uppercase">{item.title}</h3><p className="mt-3 flex-1 text-sm leading-6 text-white/60">{item.description || "Подробности программы появятся после подтверждения организатором."}</p><p className="mt-4 text-xs font-semibold text-white/70">{ticketPriceLabel(item, occurrence)}</p><button type="button" data-lead-modal-open className="mt-6 inline-flex min-h-12 items-center justify-center gap-2 bg-[#f04438] px-5 text-sm font-bold tracking-[.03em]">Связаться с командой <ArrowUpRight className="h-4 w-4"/></button></div>
             </article>)}
           </div>
         ) : (
