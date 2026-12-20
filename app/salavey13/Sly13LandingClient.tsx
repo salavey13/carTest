@@ -148,16 +148,17 @@ type Palette = {
 // ── Данные витрины (публичное промо платформы — «Каталог → CRM») ────────────
 const SB = "https://inmctohsodgdohamhzag.supabase.co/storage/v1/object/public/carpix";
 const IMG = {
-  hero: `${SB}/46f34997-2589-4ae7-9082-a374f19419a6-c899f118-1692-45b9-b6ef-d1066a607426.jpg`,
+  // SLY13 flagship visual set: generated atmosphere images are art direction,
+  // never product evidence. Actual UI captures and crew/product photos remain
+  // the proof layer in case studies and catalogue sections.
+  hero: `${SB}/salavey13/studio.webp`,
   money: `${SB}/ducati-1199-panigale-2012/image_1.jpg`,
   ai: `${SB}/ural-bobber/image_1.jpg`,
-  cta: `${SB}/suzuki-vzr1800-boulevard-2006/image_1.jpg`,
+  cta: `${SB}/salavey13/workbench.webp`,
   motoHero: "https://static.tildacdn.com/tild3739-3737-4761-a335-353163363963/harley-davidson-ride.jpg",
-  // full-screen «передышки» (boss 2026-10-27: «wall of text — we need full
-  // screen rest picture sections») — та же студийная electro-серия с неоном,
-  // что у актов 02/04: золото ведёт в «деньги», аэро с cyan-трубой — в AI.
-  restGold: `${SB}/ducati-panigale-s-electro-gold/image_1.jpg`,
-  restAero: `${SB}/ducati-panigale-s-electro-black-aero/image_1.jpg`,
+  // Full-screen visual pauses: creative direction → platform infrastructure.
+  restGold: `${SB}/salavey13/design.webp`,
+  restAero: `${SB}/salavey13/platform.webp`,
 };
 
 // Telegram Mini App deep links (boss 2026-10-25): партнёрский блок ведёт в
