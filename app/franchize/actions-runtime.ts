@@ -1260,7 +1260,7 @@ export async function getFranchizeBySlug(slug: string): Promise<FranchizeBySlugR
         title: car.type === "event" && typeof specs.title === "string" && specs.title.trim()
           ? specs.title.trim()
           : `${car.make} ${car.model}`.trim(),
-        subtitle: (typeof specs.subtitle === "string" ? specs.subtitle : car.type === "event" ? "Событие Bike City" : "Доступно") as string,
+        subtitle: (typeof specs.subtitle === "string" ? specs.subtitle : car.type === "event" ? "Событие" : "Доступно") as string,
         description: car.description ?? (typeof specs.description === "string" ? specs.description : "Подробности откроются в карточке"),
         imageUrl: mediaUrls[0] ?? "",
         mediaUrls,
