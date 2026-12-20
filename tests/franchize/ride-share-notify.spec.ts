@@ -262,6 +262,6 @@ describe("wiring (source contract)", () => {
 
   it("the share button uses the post deep link when the bot username is known", () => {
     const client = read("app/franchize/[slug]/community/CommunityWallClient.tsx");
-    expect(client).toContain("wallPostStartParam(post.id, slug)");
+    expect(client).toContain("wallPostStartParam(post.id, postCrewSlug)");
   });
 });

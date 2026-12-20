@@ -47,4 +47,33 @@ describe("Partner CRM research and standalone shell", () => {
     expect(theme).toContain("BottomNav: null");
     expect(theme).toContain("hideStickyChat: true");
   });
+  it("renders Full Package delivery progress separately from the relationship stage", () => {
+    expect(page).toContain("readFullPackageProgress(selected?.metadata)");
+    expect(page).toContain("metadata?.full_package");
+    expect(page).toContain("Прогресс поставки — отдельно от этапа отношений в CRM.");
+    expect(page).toContain("selectedFullPackage.steps.map((step, index)");
+    expect(page).toContain('role="progressbar"');
+    expect(page).toContain("aria-valuenow={percent}");
+  });
+
+  it("keeps Bike City visible as a concept demo, not an unapproved partner endorsement", () => {
+    const landing = read("app/salavey13/Sly13LandingClient.tsx");
+    expect(landing).toContain("Bike City · hospitality demo");
+    expect(landing).toContain("Кейсы и демо");
+    const partnerLogos = landing.split("const PARTNER_LOGOS = [")[1]?.split("const TICKER = [")[0] ?? "";
+    expect(partnerLogos).not.toContain('title: "Bike City"');
+  });
+
+  it("documents Bike City module boundaries and does not claim unbuilt hospitality modules", () => {
+    const launchPack = read("docs/crewDocs/BIKE_CITY_CREW_LAUNCH_PACK_RU.md");
+    const migration = read("supabase/migrations/20261220120000_bike_city_partner_crm_and_roles.sql");
+    expect(launchPack).toContain("Rental booking engine не равен бронированию в баре");
+    expect(launchPack).toContain("POS / меню / склад бара");
+    expect(launchPack).toContain("public.cars");
+    expect(launchPack).toContain("type='event'");
+    expect(launchPack).toContain("Ticket/Reservation checkout пока не реализован");
+    expect(page).not.toContain("\nNaN\n");
+    expect(migration).toContain("'bike-city','Bike City','prospect','researched'");
+    expect(migration).toContain("'full_package'");
+  });
 });

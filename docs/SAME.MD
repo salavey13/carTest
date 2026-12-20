@@ -412,3 +412,112 @@ Fork сам по себе не является магической изоля�
 - [ ] Ограничения, ручные операции и будущие этапы перечислены.
 
 **Итог:** Full Package = ниша + боли + применимые модули + данные + customer journey + операционный workflow + брендированная витрина + автоматизации + доказанная работа + независимый handover.
+
+## Partner CRM как cockpit развития бизнес-кейсов
+
+`/partner-crm` — внутренний операционный cockpit развития партнёрств и бизнес-кейсов oneSitePls. Это не публичный CRM клиентов и не адресная книга. Он хранит account, проверяемый relationship stage, activity history, tasks/follow-ups и ответственного.
+
+Ключевое архитектурное разделение:
+- **Relationship stage** показывает реальное состояние отношений с компанией. Создание лендинга, demo или seed не является контактом и не повышает stage.
+- **Full Package progress** показывает выполнение продуктовой работы по методологии `Vertical → pains → capability matrix → data model → customer journey → operational workflow → branded landing → automation → proof → independent handover`.
+
+Delivery progress хранится в `partner_crm_accounts.metadata.full_package.steps` и визуализируется в карточке аккаунта. Допустимые состояния шага: `done`, `in_progress`, `planned`, `blocked`. `done` означает готовый проверенный результат, а не просто созданную задачу или документ.
+
+Partner CRM — общий pipeline для партнёрской команды; он не заменяет операционную CRM самого клиента. На discovery мы фиксируем, какие модули реально нужны конкретной вертикали, и не выдаём существующие rental/warehouse/community возможности за hospitality booking, POS или retention analytics.
+
+Bike City — первый hospitality-кейс с отдельной записью в Partner CRM: `researched` остаётся relationship stage до реального контакта с владельцем/уполномоченным лицом. Пошаговый Full Package progress ведётся отдельно. Роли Djorudjov owner / Pavel admin относятся к платформенному crew и не утверждают юридическое владение баром.
+
+## Hospitality: событие как сущность каталога, билет как бронирование
+
+Для Bike City уточнение discovery: **события должны быть полноценными сущностями каталога franchize**, а не только текстовыми постами на Community Wall. Посетитель должен увидеть карточку события, открыть подробности и оформить место/билет через знакомый платформе reservation/checkout-подобный путь.
+
+### Модель предметной области
+
+Разделять два уровня:
+
+1. **Event (событие)** — описание и публичная карточка: название, описание, постер/медиа, crew, статус публикации, правила участия, возрастные/доступные ограничения при необходимости.
+2. **Event occurrence (конкретный сеанс/дата)** — дата и время, timezone, площадка/зона, вместимость, доступное количество мест, статус, правила регистрации. Одно событие может иметь несколько дат/сеансов.
+
+Билет/резерв относится к конкретному occurrence, а не только к общему Event. Это позволяет повторять вечеринки и концерты без дублирования описания события и корректно учитывать вместимость по каждому сеансу.
+
+### Что можно переиспользовать
+
+У платформы уже есть общие элементы каталога, корзины/checkout, order creation, статусы операций, уведомления, Telegram entrypoints и части rental availability/confirmation lifecycle. Поэтому **бронирование билета концептуально близко к аренде**, но это не означает, что текущий rental flow можно подключить к бару без адаптации.
+
+Переиспользовать стоит общие primitives после выделения их от rental-specific поведения:
+- выбор сущности/предложения и количества;
+- проверка доступности перед подтверждением;
+- создание reservation/order с идемпотентным ключом;
+- pending → confirmed / cancelled / expired (и paid/refunded, если подключена оплата);
+- уведомления гостю и ответственному;
+- аудит изменений и безопасная повторная доставка уведомлений;
+- capacity decrement/restore при подтверждении/отмене/истечении hold.
+
+### Что не переносить из аренды
+
+Не связывать билет с bike/car, rental dates, договором аренды, водительскими документами, залогом или возвратом техники. Не использовать поля pricePerDay и availabilityStatus как будто это естественная event-модель. Нужны отдельные event/ticket DTO и явные адаптеры к общим checkout/reservation primitives. Для Bike City event fields: `title`, `event_status`, `event_category`, `ticket_price_rub`, `occurrences[]` с `starts_at`, `ends_at`, `timezone`, `capacity`, `booking_enabled`; occurrence-level `ticket_price_rub` может переопределять цену события. `daily_price` не является ценой билета.
+
+### Текущая граница реализации
+
+На момент этой редакции `public.cars` — полиморфное хранилище catalogue entities, несмотря на историческое имя таблицы: `type` задаёт вид сущности, `specs` JSONB — доменные данные. `type='event'` является корректным типом, а не фиктивным bike row. Каталоговый адаптер включает `event` и исключает его из rental availability/review joins. Однако универсальный Ticket/Reservation checkout и capacity lifecycle ещё не подтверждены. Поэтому:
+- хранить Event как `public.cars.type='event'`, не маскировать его под bike;
+- держать публичные event-поля и occurrences в `specs` JSONB, а транзакционные ticket/reservation записи — в отдельном reservation/order контуре;
+- не выдавать существующий rental checkout за готовую продажу билетов;
+- спроектировать event/ticket DTO и public-safe catalogue adapter;
+- выделить общий reservation lifecycle из rental-specific checkout;
+- покрыть capacity race conditions, idempotency, holds, cancellation/expiry и роли оператора тестами;
+- после подтверждения требований Bike City решить, нужен ли платёж онлайн, депозит, бесплатная регистрация или ручное подтверждение.
+
+**Продуктовое решение:** события входят в franchize catalogue как отдельный тип доменной сущности; билет/место бронируется через общий reservation pattern. Это целевая архитектура hospitality, а не уже shipped feature.
+
+
+## Bike City: implementation update (20.12.2026)
+
+- `/franchize/bike-city/landing` now has a bespoke hospitality composition, distinct from the generic public landing renderer.
+- The page uses an editorial dark industrial art direction, asymmetrical sections, custom navigation, a full-bleed concept hero, atmosphere/story, event agenda, gallery and contact block.
+- Hero is an AI-generated photorealistic concept image; stage and motorcycle SVG artworks are original concept illustrations. All are explicitly labelled as concepts, never as actual venue photography.
+- The catalogue read adapter includes `type='event'`; event entities are excluded from rental availability and rental-review joins.
+- Event cards render only published events with future occurrences. Empty state is shown when no confirmed event is available.
+- The CTA currently opens the existing crew lead intake / Telegram path. It does **not** create a ticket, reserve capacity or take payment. Those require the dedicated reservation adapter and atomic capacity protection.
+
+### Human-first landing design standard
+
+For bespoke landings, optimize for authored identity and truthful content rather than the familiar AI-generated visual pattern:
+- Distinctive art direction and real visual hierarchy; avoid interchangeable card grids and over-rounded containers everywhere.
+- Avoid gratuitous gradients, glassmorphism, floating blobs, icon confetti, fake metrics, placeholder testimonials and invented social proof.
+- Use authentic, vertical-specific copy; real entity/venue photography wherever approved; label generated concepts.
+- Use a varied but coherent rhythm: full-bleed hero, editorial story, wide imagery, functional catalogue/events, concise contact close.
+- Keep motion purposeful and restrained; honor reduced-motion preferences.
+- Mobile-first QA: typography, contrast, touch targets, keyboard focus, image crop, no horizontal overflow, and every CTA tested.
+- Never publish unconfirmed menu, hours, prices, event dates, venue photographs, reviews or contact handles.
+
+Bike City remains a researched prospect/demo, not a customer endorsement. The bespoke landing is a product demo until the venue owner approves the brand, imagery and public facts.
+
+ 
+### Источники для human-first landing QA
+
+- Honter Studio (2026-10-29): https://www.honterstudio.com/insights/make-website-look-less-ai-generated — проверка generic hero, типографики, контраста, карт, текста и подлинности proof.
+- DeLaParra Services Frontend Design (Apache-2.0): https://delaparra-services.nl/skills/frontend-design.pdf — контекст предмета, визуальная иерархия, намеренная типографика и движение.
+- Refero Design Anti-AI-Slop Guide: https://github.com/referodesign/refero_skill/blob/master/skills/refero-design/references/anti-ai-slop.md — не использовать карточки и декоративные паттерны без функциональной причины; сохранять роль важных изображений.
+
+Эти источники — эвристики, не жёсткие запреты: тёмный индустриальный дизайн и выразительная типографика оправданы Bike City, если это осознанная брендовая система, а не генераторный дефолт.
+
+
+### Bike City event booking: shared rentals candidate, not drop-in reuse
+
+Production audit confirms that `public.rentals.vehicle_id` references `public.cars(id)`, the row carries common status/payment/date/total-cost/metadata fields, and `crew_id` can be derived from the linked catalogue item. Equipment already uses this shared table with `metadata.item_type='equipment'`. Therefore an event reservation may use `metadata.item_type='event'` and point `vehicle_id` to a `cars.type='event'` row.
+
+Do **not** call the current bike `createBooking` directly: it creates a `car_rental` invoice, computes a 10% interest/deposit, sends vehicle-specific messages, and the completion trigger writes `income_rental` / category «Аренда» / `rental_hourly` commission. Deposit-return and vehicle-return/odometer flows are also bike-specific. Rental dashboards and lifecycle notifications need explicit event exclusions/branches.
+
+Preferred implementation: event-specific booking adapter + atomic DB capacity lock + idempotency + event payment/webhook discriminator + ticket-specific ledger category/commission + event cancellation/expiry/check-in. Reuse the shared `rentals` row only after auditing all downstream consumers; otherwise use a dedicated `event_reservations` table while reusing payment/notification primitives. This is not implemented yet.
+
+
+The catalogue admin form now exposes `type='event'` and uses the existing JSONB Specs editor for `title`, `event_status`, `event_category`, `ticket_price_rub`, and `occurrences[]`. New events default to draft; publishing requires a future, timezone-aware occurrence. Event rows always store `daily_price=0`; random stock imagery and `booking_enabled=true` are blocked until approved media and ticket checkout exist.
+
+
+Event publishing is validated both client-side and in `/api/cars`: published events need at least one future occurrence with ISO-8601 offset + valid timezone; ticket price/capacity must be non-negative; `booking_enabled=true` is rejected until the event reservation adapter exists.
+
+
+Event authoring is crew-scoped. The generic legacy admin/streamer form does not offer the event type without a crew context; the public event agenda is currently implemented in Bike City's bespoke landing. Enable the type in another vertical only after its landing has a verified event section.
+
+The `/api/cars` endpoint rejects event rows without a `crew_id`; events are crew-owned catalogue entities, not global orphan inventory.

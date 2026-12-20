@@ -1,0 +1,80 @@
+import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { dirname, join } from "node:path";
+
+const here = dirname(fileURLToPath(import.meta.url));
+const repo = join(here, "..", "..");
+const read = (path: string) => readFileSync(join(repo, path), "utf8");
+
+describe("Bike City hospitality landing and event catalogue adapter", () => {
+  const landing = read("app/franchize/[slug]/landing/BikeCityLanding.tsx");
+  const renderer = read("app/franchize/[slug]/landing/CrewPublicLanding.tsx");
+  const crewRoot = read("app/franchize/[slug]/page.tsx");
+  const metadataPage = read("app/franchize/[slug]/landing/page.tsx");
+  const runtime = read("app/franchize/actions-runtime.ts");
+  const submissionForm = read("components/CarSubmissionForm.tsx");
+  const eventValidation = read("lib/event-catalog-validation.ts");
+  const carsApi = read("app/api/cars/route.ts");
+  const stageArt = read("public/images/bike-city/bike-city-stage.svg");
+  const motoArt = read("public/images/bike-city/bike-city-moto.svg");
+
+  it("routes Bike City to a bespoke hospitality composition", () => {
+    expect(renderer).toContain('import { BikeCityLanding } from "./BikeCityLanding"');
+    expect(renderer).toContain('if (slug === "bike-city") return <BikeCityLanding crew={crew} items={items} />');
+    expect(crewRoot).toContain('if (slug === "bike-city" && crew.isFound)');
+    expect(crewRoot).toContain('<BikeCityLanding crew={crew} items={items} />');
+    expect(metadataPage).toContain('carpix/bike-city/hero.webp');
+    expect(landing).toContain('landingPath="/franchize/bike-city/landing"');
+    expect(landing).toContain('BIKE_CITY_HERO');
+    expect(landing).toContain("carpix/bike-city");
+    expect(landing).toContain("BIKE_CITY_STAGE");
+    expect(landing).toContain("BIKE_CITY_BAR");
+    expect(landing).toContain("BIKE_CITY_CROWD");
+    expect(landing).toContain('id="events"');
+    expect(landing).toContain('id="contacts"');
+    expect(landing).toContain('aria-label="Разделы Bike City"');
+    expect(landing).toContain("CrewLeadModal");
+    expect(read("scripts/upload-bike-city-assets.mjs")).toContain("SUPABASE_SERVICE_ROLE_KEY");
+  });
+
+  it("loads event catalogue rows without treating them as rental vehicles", () => {
+    expect(runtime).toContain('"equipment", "event"');
+    expect(runtime).toContain('.filter((car) => car.type !== "event")');
+    expect(runtime).toContain('if (car.type === "event")');
+    expect(runtime).toContain('category: car.type === "event"');
+    expect(runtime).toContain('availabilityLabel: car.type === "event" ? "Анонс"');
+    expect(submissionForm).toContain('type CarType = "car" | "bike" | "cross" | "sauna" | "blog" | "stream" | "massage" | "massage_master" | "equipment" | "service" | "event"');
+    expect(submissionForm).toContain('<option value="event">Event / Событие</option>');
+    expect(submissionForm).toContain('(crewId || vehicleToEdit?.type === "event")');
+    expect(submissionForm).toContain('obj.event_status = obj.event_status || "draft"');
+    expect(submissionForm).toContain('daily_price: type === "event" ? 0');
+    expect(submissionForm).toContain("validateEventSpecs(specsObject)");
+    expect(eventValidation).toContain("Ticket checkout ещё не подключён. Оставьте booking_enabled=false");
+    expect(eventValidation).toContain("Для публикации события добавьте хотя бы один будущий occurrence");
+    expect(submissionForm).toContain('type !== "event"');
+    expect(carsApi).toContain("validateEventSpecs(mergedSpecs)");
+    expect(carsApi).toContain("validateEventSpecs(nextSpecs)");
+    expect(carsApi).toContain("Event catalogue items must belong to a crew.");
+    expect(runtime).toContain('["ticket_price_rub"]');
+    expect(landing).toContain('item.type === "event"');
+    expect(landing).toContain('item.rawSpecs?.event_status === "published"');
+    expect(landing).toContain('Date.parse(row.starts_at) > Date.now()');
+    expect(landing).toContain('occurrence.timezone || "Europe/Moscow"');
+    expect(landing).toContain("ticketPriceLabel(item, occurrence)");
+    expect(landing).toContain("Вход свободный");
+    expect(landing).toContain('Следующее событие появится здесь.');
+  });
+
+  it("does not invent an event or claim that a lead is a ticket reservation", () => {
+    expect(landing).toContain("Афиша обновляется");
+    expect(landing).toContain("Связаться с командой");
+    expect(landing).not.toMatch(/28 декабря|20:00|купить билет|билет забронирован/i);
+    expect(landing).toContain("ВИЗУАЛЬНАЯ КОНЦЕПЦИЯ");
+  });
+
+  it("labels original SVG artwork as concept art", () => {
+    expect(stageArt).toContain("концептуальная графика");
+    expect(motoArt).toContain("Стилизованный силуэт");
+  });
+});

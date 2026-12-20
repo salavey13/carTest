@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 // Query-param driven GET (reads request.url) → never statically prerender.
 export const dynamic = "force-dynamic";
 import { supabaseAdmin } from "@/lib/supabaseAdmin";
+import { validateEventSpecs } from "@/lib/event-catalog-validation";
 import { resolveServerActorUserId } from "@/app/franchize/server-actions/shared/auth-helpers";
 import type { Database } from "@/types/database.types";
 
@@ -112,7 +113,7 @@ export async function POST(request: Request) {
 
     const { data: existing, error: existingError } = await supabaseAdmin
       .from("cars")
-      .select("id, owner_id, crew_id, specs")
+      .select("id, owner_id, crew_id, specs, type, make")
       .eq("id", rowId)
       .maybeSingle();
     if (existingError) {
@@ -151,6 +152,16 @@ export async function POST(request: Request) {
     const mergedSpecs = existing?.specs && typeof existing.specs === "object" && !Array.isArray(existing.specs)
       ? { ...(existing.specs as Record<string, unknown>), ...(incomingSpecs as Record<string, unknown>) }
       : incomingSpecs as Record<string, unknown>;
+    if (type === "event" && !(existing?.crew_id || requestedCrewId)) {
+      return NextResponse.json({ success: false, error: "Event catalogue items must belong to a crew." }, { status: 400 });
+    }
+    if (type === "event") {
+      if (typeof mergedSpecs.title !== "string" || !mergedSpecs.title.trim()) {
+        mergedSpecs.title = explicitMake || title;
+      }
+      const eventSpecsError = validateEventSpecs(mergedSpecs);
+      if (eventSpecsError) return NextResponse.json({ success: false, error: eventSpecsError }, { status: 400 });
+    }
     const platformAdmin = await isPlatformAdmin(actorUserId);
     if (!existing && !targetCrew && typeof body.owner_id === "string" && body.owner_id !== actorUserId && !platformAdmin) {
       return NextResponse.json({ success: false, error: "Нельзя создавать технику от имени другого владельца." }, { status: 403 });
@@ -206,7 +217,7 @@ export async function PATCH(request: Request) {
 
     const { data: existing, error: readError } = await supabaseAdmin
       .from("cars")
-      .select("id, owner_id, crew_id, specs")
+      .select("id, owner_id, crew_id, specs, type, make")
       .eq("id", id)
       .maybeSingle();
     if (readError) return NextResponse.json({ success: false, error: readError.message }, { status: 500 });
@@ -239,6 +250,24 @@ export async function PATCH(request: Request) {
         ? existing.specs as Record<string, unknown>
         : {};
       patch.specs = { ...existingSpecs, ...(patch.specs as Record<string, unknown>) };
+    }
+
+    const nextType = typeof patch.type === "string" ? patch.type : existing.type;
+    if (nextType === "event" && !existing.crew_id) {
+      return NextResponse.json({ success: false, error: "Event catalogue items must belong to a crew." }, { status: 400 });
+    }
+    if (nextType === "event") {
+      const nextSpecs = (patch.specs && typeof patch.specs === "object" && !Array.isArray(patch.specs)
+        ? patch.specs
+        : existing.specs && typeof existing.specs === "object" && !Array.isArray(existing.specs)
+          ? existing.specs
+          : {}) as Record<string, unknown>;
+      if (typeof nextSpecs.title !== "string" || !nextSpecs.title.trim()) {
+        nextSpecs.title = typeof patch.make === "string" ? patch.make : existing.make;
+      }
+      const eventSpecsError = validateEventSpecs(nextSpecs);
+      if (eventSpecsError) return NextResponse.json({ success: false, error: eventSpecsError }, { status: 400 });
+      patch.specs = nextSpecs;
     }
 
     const { data, error } = await supabaseAdmin

@@ -211,8 +211,8 @@ describe("rider profile wiring", () => {
 
   it("wall authors and comment authors link to the rider profile", () => {
     const client = read("app/franchize/[slug]/community/CommunityWallClient.tsx");
-    expect(client).toContain("href={`/franchize/${slug}/rider/${post.author.userId}`}");
-    expect(client).toContain("href={`/franchize/${slug}/rider/${c.author.userId}`}");
+    expect(client).toContain("href={`/franchize/${postCrewSlug}/rider/${post.author.userId}`}");
+    expect(client).toContain("href={`/franchize/${postCrewSlug}/rider/${c.author.userId}`}");
     // crew-scope posts keep the plain header (the crew speaks, not a person)
     expect(client).toContain('post.authorScope === "rider" ? (');
   });

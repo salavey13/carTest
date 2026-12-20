@@ -20,10 +20,11 @@ import {
 } from "@/lib/spec-serializer";
 import type { Database } from "@/types/database.types";
 import { getTelegramInitData } from "@/lib/telegram-webapp-init-data";
+import { validateEventSpecs } from "@/lib/event-catalog-validation";
 
 type VehicleData = Partial<Database["public"]["Tables"]["cars"]["Row"]>;
 
-type CarType = "car" | "bike" | "cross" | "sauna" | "blog" | "stream" | "massage" | "massage_master" | "equipment" | "service";
+type CarType = "car" | "bike" | "cross" | "sauna" | "blog" | "stream" | "massage" | "massage_master" | "equipment" | "service" | "event";
 // FIX (2026-10-19, boss): complex jsonb values used to become "[object Object]"
 // here (String(value)) and any save wrote that string back over the real
 // value. rawValue keeps the untouched DB value, isComplex opens the JSON
@@ -296,6 +297,13 @@ export function CarSubmissionForm({ ownerId = null, crewId = null, vehicleToEdit
     const galleryUrls = gallery.map((g) => g.url).filter(Boolean);
     if (galleryUrls.length) obj.gallery = galleryUrls;
 
+    // Events are catalogue entities too; their domain fields live in specs JSONB.
+    if (type === "event") {
+      obj.title = make.trim() || String(obj.title || "Event").trim();
+      obj.event_status = obj.event_status || "draft";
+      if (!Array.isArray(obj.occurrences)) obj.occurrences = [];
+    }
+
     // blog type fields override (store inside specs)
     if (type === "blog") {
       obj.title = blogTitle || make || "Blog post";
@@ -342,11 +350,23 @@ export function CarSubmissionForm({ ownerId = null, crewId = null, vehicleToEdit
       let finalImageUrl = imageUrl;
       let specsObject = buildSpecsObject();
 
+      if (type === "event") {
+        if (!make.trim()) throw new Error("Укажите название события");
+        specsObject.title = make.trim();
+        specsObject.event_status = specsObject.event_status || "draft";
+        if (!Array.isArray(specsObject.occurrences)) specsObject.occurrences = [];
+        const eventSpecsError = validateEventSpecs(specsObject);
+        if (eventSpecsError) throw new Error(eventSpecsError);
+        if (specsObject.ticket_price_rub !== undefined && specsObject.ticket_price_rub !== null) {
+          specsObject.ticket_price_rub = Number(specsObject.ticket_price_rub);
+        }
+      }
+
       // resolve target id BEFORE upload so the image lands in carpix/<id>/image_1.jpg
       // (bikes use this pattern; the old behavior uploaded to the carpix root with a
       // random UUID filename, making it impossible to find/reuse images by item id)
-      const rawMake = make || (type === "blog" ? (specsObject.title ?? "blog") : "unknown");
-      const rawModel = model || (type === "blog" ? (specsObject.slug ?? `blog-${Date.now()}`) : `item-${Date.now()}`);
+      const rawMake = make || (type === "blog" ? (specsObject.title ?? "blog") : type === "event" ? "event" : "unknown");
+      const rawModel = model || (type === "blog" ? (specsObject.slug ?? `blog-${Date.now()}`) : type === "event" ? `event-${Date.now()}` : `item-${Date.now()}`);
       const safeIdPart = (value: string) => value
         .normalize("NFKC")
         .toLowerCase()
@@ -397,9 +417,9 @@ export function CarSubmissionForm({ ownerId = null, crewId = null, vehicleToEdit
         model: rawModel,
         description: description || (specsObject.excerpt ?? ""),
         specs: specsObject,
-        daily_price: Number(dailyPrice || 0),
+        daily_price: type === "event" ? 0 : Number(dailyPrice || 0),
         image_url: finalImageUrl,
-        rent_link: rentLink || "",
+        rent_link: type === "event" ? "" : rentLink || "",
         is_test_result: Boolean(isTest),
         type: type,
         owner_id: ownerIdState ?? null,
@@ -486,6 +506,7 @@ export function CarSubmissionForm({ ownerId = null, crewId = null, vehicleToEdit
             <option value="cross">Cross</option>
             <option value="equipment">Equipment</option>
             <option value="service">Service</option>
+            {(crewId || vehicleToEdit?.type === "event") && <option value="event">Event / Событие</option>}
             <option value="sauna">Sauna</option>
             <option value="blog">Blog (post)</option>
             <option value="stream">Stream (overlay)</option>
@@ -502,12 +523,12 @@ export function CarSubmissionForm({ ownerId = null, crewId = null, vehicleToEdit
       {/* generic fields */}
       <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
         <div className="min-w-0">
-          <Label className="text-xs text-foreground">Make / Title</Label> {/* Fixed contrast */}
-          <Input value={make} onChange={(e) => setMake(e.target.value)} className="input-cyber" placeholder={type === "blog" ? "Заголовок поста" : "Марка / Title"} />
+          <Label className="text-xs text-foreground">{type === "event" ? "Event title / Название события" : "Make / Title"}</Label>
+          <Input value={make} onChange={(e) => setMake(e.target.value)} className="input-cyber" placeholder={type === "event" ? "Название события" : type === "blog" ? "Заголовок поста" : "Марка / Title"} />
         </div>
         <div className="min-w-0">
-          <Label className="text-xs text-foreground">Model / Slug</Label> {/* Fixed */}
-          <Input value={model} onChange={(e) => setModel(e.target.value)} className="input-cyber" placeholder={type === "blog" ? "slug-для-url" : "Модель / slug"} />
+          <Label className="text-xs text-foreground">{type === "event" ? "Event slug (optional)" : "Model / Slug"}</Label>
+          <Input value={model} onChange={(e) => setModel(e.target.value)} className="input-cyber" placeholder={type === "event" ? "event-slug" : type === "blog" ? "slug-для-url" : "Модель / slug"} />
         </div>
       </div>
 
@@ -517,8 +538,15 @@ export function CarSubmissionForm({ ownerId = null, crewId = null, vehicleToEdit
       </div>
 
       {/* bike-specific specs editor (also for car/sauna/massage generic extra fields) */}
-      {(type === "bike" || type === "cross" || type === "car" || type === "sauna" || type === "massage" || type === "massage_master") && (
+      {(type === "bike" || type === "cross" || type === "car" || type === "sauna" || type === "massage" || type === "massage_master" || type === "event") && (
         <>
+          {type === "event" && (
+            <div className="rounded-xl border border-border bg-muted/20 p-3 text-sm">
+              <p className="font-semibold">Event catalogue data lives in specs JSONB</p>
+              <p className="mt-1 text-xs text-muted-foreground">Добавьте ключи event_status (draft / published / cancelled / archived), event_category, ticket_price_rub и occurrences как JSON-массив с starts_at, ends_at, timezone, capacity и booking_enabled=false.</p>
+              <p className="mt-1 text-xs text-muted-foreground">Публичная афиша сейчас подключена в Bike City bespoke landing; для других crews сначала реализуйте event section. Публикация требует будущий occurrence с явным часовым поясом. Ticket checkout ещё не реализован — не включайте booking_enabled.</p>
+            </div>
+          )}
           <div>
             <div className="mb-2 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
               <h4 className="text-sm font-semibold text-foreground">Характеристики (Specs)</h4>
@@ -588,7 +616,8 @@ export function CarSubmissionForm({ ownerId = null, crewId = null, vehicleToEdit
         <div className="mb-2 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <h4 className="text-sm font-semibold text-foreground">Gallery (optional)</h4>
           <div className="flex gap-2">
-            <Button type="button" onClick={addGallery} variant="outline" size="sm">Добавить случайное</Button>
+            {type !== "event" && <Button type="button" onClick={addGallery} variant="outline" size="sm">Добавить случайное</Button>}
+            {type === "event" && <span className="text-xs text-muted-foreground">Только утверждённые постеры и фотографии</span>}
             <Button type="button" onClick={() => { setGallery([]); toast.info("Галерея очищена"); }} variant="ghost" size="sm">Очистить</Button>
           </div>
         </div>
@@ -667,17 +696,18 @@ export function CarSubmissionForm({ ownerId = null, crewId = null, vehicleToEdit
       {/* common media / price */}
       <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
         <div>
-          <Label className="text-xs text-foreground">Price</Label> {/* Fixed */}
-          <Input type="number" value={dailyPrice} onChange={(e) => setDailyPrice(e.target.value)} className="input-cyber" />
+          <Label className="text-xs text-foreground">{type === "event" ? "Daily price (unused for events)" : "Price"}</Label>
+          <Input type="number" value={type === "event" ? "0" : dailyPrice} onChange={(e) => setDailyPrice(e.target.value)} className="input-cyber" disabled={type === "event"} />
+          {type === "event" && <p className="mt-1 text-xs text-muted-foreground">Цена билета хранится в specs.ticket_price_rub. daily_price сохраняется как 0.</p>}
         </div>
         <div>
-          <Label className="text-xs text-foreground">Image URL or upload</Label> {/* Fixed */}
+          <Label className="text-xs text-foreground">{type === "event" ? "Event poster / image" : "Image URL or upload"}</Label>
           <div className="flex flex-col gap-2 lg:flex-row">
-            <Input value={imageUrl} onChange={(e) => { setImageUrl(e.target.value); setImagePreview(e.target.value); }} className="input-cyber flex-1" placeholder="https://..." />
+            <Input value={imageUrl} onChange={(e) => { setImageUrl(e.target.value); setImagePreview(e.target.value); }} className="input-cyber flex-1" placeholder={type === "event" ? "URL утверждённого постера или фото" : "https://..."} />
             <div className="flex flex-wrap gap-2">
-              <Button type="button" variant="ghost" className="w-full sm:w-auto" onClick={() => { const newUrl = RANDOM_UNSPLASH("hero"); setImageUrl(newUrl); setImagePreview(newUrl); toast.info("Случайная обложка обновлена"); }}>
+              {type !== "event" && <Button type="button" variant="ghost" className="w-full sm:w-auto" onClick={() => { const newUrl = RANDOM_UNSPLASH("hero"); setImageUrl(newUrl); setImagePreview(newUrl); toast.info("Случайная обложка обновлена"); }}>
                 Random
-              </Button>
+              </Button>}
               <label htmlFor={`file-${formId}`} className="btn input-cyber cursor-pointer p-2 border border-border rounded-md flex items-center">
               <VibeContentRenderer content="::FaUpload::" />&nbsp;Upload
             </label>
@@ -689,7 +719,7 @@ export function CarSubmissionForm({ ownerId = null, crewId = null, vehicleToEdit
 
       {imagePreview && (
         <div className="flex items-center justify-center overflow-hidden">
-          <Image src={imagePreview} alt="preview" width={420} height={240} className="h-auto max-w-full rounded-lg object-cover" />
+          <Image src={imagePreview} alt={type === "event" ? "Предпросмотр афиши события" : "preview"} width={420} height={240} className="h-auto max-w-full rounded-lg object-cover" />
         </div>
       )}
 

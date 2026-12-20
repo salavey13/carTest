@@ -628,7 +628,8 @@ describe("bike-rentals-report: source guards", () => {
     const reportBody = action.slice(reportIdx);
     expect(reportBody).toContain('.eq("id", bikeId)');
     expect(reportBody).toContain('.eq("crew_id", crewId)');
-    expect(reportBody).toContain('.eq("type", "bike")');
+    expect(reportBody).toContain('.in("type", FLEET_WALL_TYPES)');
+    expect(action).toContain('const FLEET_WALL_TYPES = ["bike", "snowmobile", "quadro"]');
     // subrenter scope, same as the story action
     expect(reportBody).toContain("subrenterVehicleIds.includes");
     // service-work rows (vehicle_id = svc price item) can't sneak in

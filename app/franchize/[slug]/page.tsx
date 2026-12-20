@@ -10,6 +10,7 @@ import { FranchizeErrorBoundary } from "../components/ErrorBoundary";
 import { ThemeInitializer } from "../components/ThemeInitializer";
 import { JoinCrewBanner } from "../components/JoinCrewBanner";
 import { getFranchizeBySlug } from "../actions";
+import { BikeCityLanding } from "./landing/BikeCityLanding";
 import { getFranchizeRouteCtaPolicy } from "../lib/route-cta-policy";
 import { crewPaletteWithCssVars } from "../lib/theme";
 import { firstNonEmptyCatalogMode } from "../lib/catalog-utils";
@@ -26,6 +27,9 @@ export default async function FranchizeSlugPage({ params }: FranchizeSlugPagePro
     slug === "vip-bike" &&
     (hostname === "rental.vip-bike.ru" || hostname === "www.rental.vip-bike.ru");
   const { crew, items } = await getFranchizeBySlug(slug);
+  if (slug === "bike-city" && crew.isFound) {
+    return <BikeCityLanding crew={crew} items={items} />;
+  }
   const surface = crewPaletteWithCssVars(crew.theme);
   const ctaPolicy = getFranchizeRouteCtaPolicy(
     isVipBikeRentalHost ? "rental" : "catalog",

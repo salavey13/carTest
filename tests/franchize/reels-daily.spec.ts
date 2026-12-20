@@ -155,7 +155,9 @@ describe("source contracts", () => {
 
   it("daily seed is manual/agent-triggered and absent from every scheduler", () => {
     const wf = readFileSync(".github/workflows/vip-bike-cron.yml", "utf8");
-    expect(wf).not.toContain("/api/cron/reels-daily-seed");
+    // Ignore comments: the manual endpoint is documented there, but must not be executable in this scheduler.
+    const executableWorkflow = wf.split(/\r?\n/).filter((line) => !line.trimStart().startsWith("#")).join("\n");
+    expect(executableWorkflow).not.toContain("/api/cron/reels-daily-seed");
     expect(wf).toContain("снят с расписания");
     // vercel.json НЕ должен получить третий cron (Hobby cap = 2).
     const vercel = JSON.parse(readFileSync("vercel.json", "utf8"));
