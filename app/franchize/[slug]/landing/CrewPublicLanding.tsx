@@ -194,8 +194,6 @@ export async function CrewPublicLanding({ params }: LandingPageProps) {
   const { crew, items } = await getFranchizeBySlug(slug);
   if (!crew.isFound) notFound();
 
-  // Bike City is a bespoke hospitality reference implementation, not a skin of the generic auto-landing renderer.
-
   const resolvedSlug = crew.slug || slug;
   const surface = crewPaletteWithCssVars(crew.theme);
   const serviceCatalog = items.filter((item) => item.type === "service");
