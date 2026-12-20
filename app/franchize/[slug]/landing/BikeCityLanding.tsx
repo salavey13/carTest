@@ -26,7 +26,7 @@ function timeLabel(value: string, timezone = "Europe/Moscow") {
 }
 function ticketPriceLabel(item: CatalogItemVM, occurrence: EventOccurrence) {
   const rawPrice = occurrence.ticket_price_rub ?? item.rawSpecs?.ticket_price_rub;
-  if (rawPrice === 0 || rawPrice === "0") return "Вход свободный";
+  if (rawPrice !== undefined && rawPrice !== null && rawPrice !== "" && Number(rawPrice) === 0) return "Вход свободный";
   const price = Number(rawPrice);
   return Number.isFinite(price) && price > 0 ? `Билет: ${price.toLocaleString("ru-RU")} ₽` : "Условия участия уточняются";
 }
