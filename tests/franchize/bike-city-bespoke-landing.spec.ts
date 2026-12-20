@@ -24,14 +24,14 @@ describe("Bike City hospitality landing and event catalogue adapter", () => {
     expect(renderer).toContain('if (slug === "bike-city") return <BikeCityLanding crew={crew} items={items} />');
     expect(crewRoot).toContain('if (slug === "bike-city" && crew.isFound)');
     expect(crewRoot).toContain('<BikeCityLanding crew={crew} items={items} />');
-    expect(metadataPage).toContain('"/images/bike-city/bike-city-hero-photo.webp"');
+    expect(metadataPage).toContain('carpix/bike-city/hero.webp');
     expect(landing).toContain('landingPath="/franchize/bike-city/landing"');
-    expect(landing).toContain('src="/images/bike-city/bike-city-hero-photo.webp"');
-    expect(existsSync(join(repo, "public/images/bike-city/bike-city-hero-photo.webp"))).toBe(true);
+    expect(landing).toContain('BIKE_CITY_HERO');
+    expect(landing).toContain("carpix/bike-city");\n    expect(landing).toContain("BIKE_CITY_STAGE");\n    expect(landing).toContain("BIKE_CITY_BAR");\n    expect(landing).toContain("BIKE_CITY_CROWD");
     expect(landing).toContain('id="events"');
     expect(landing).toContain('id="contacts"');
     expect(landing).toContain('aria-label="Разделы Bike City"');
-    expect(landing).toContain("CrewLeadModal");
+    expect(landing).toContain("CrewLeadModal");\n    expect(read("scripts/upload-bike-city-assets.mjs")).toContain("SUPABASE_SERVICE_ROLE_KEY");
   });
 
   it("loads event catalogue rows without treating them as rental vehicles", () => {
