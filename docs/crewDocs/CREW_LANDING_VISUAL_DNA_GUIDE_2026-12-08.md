@@ -3,9 +3,9 @@
 **Updated:** 2026-12-20  
 **Scope:** shared `CrewPublicLanding` renderer, crew metadata and standalone custom landing references.
 
-## 1. Route contract — two different products, not aliases
+## 1. Route contract — distinct public experiences, not aliases
 
-The public URLs intentionally serve two distinct experiences:
+The public URLs intentionally serve distinct experiences:
 
 | URL | Renderer | Purpose |
 |---|---|---|
