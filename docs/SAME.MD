@@ -519,3 +519,5 @@ Event publishing is validated both client-side and in `/api/cars`: published eve
 
 
 Event authoring is crew-scoped. The generic legacy admin/streamer form does not offer the event type without a crew context; the public event agenda is currently implemented in Bike City's bespoke landing. Enable the type in another vertical only after its landing has a verified event section.
+
+The `/api/cars` endpoint rejects event rows without a `crew_id`; events are crew-owned catalogue entities, not global orphan inventory.

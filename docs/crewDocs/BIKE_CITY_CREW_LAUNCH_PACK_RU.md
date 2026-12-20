@@ -361,3 +361,5 @@ Event validation is shared by the admin form and `/api/cars`: the server rejects
 
 
 Event type is exposed only in crew-scoped admin (or when editing an existing event); it is not offered from the global legacy admin/streamer form. The public event agenda is currently implemented in Bike City's bespoke landing. Other crews must add/verify an event section before publishing event items.
+
+Event rows are required to have a `crew_id`; the API rejects orphan/global event rows even if called directly. This matches the crew-scoped authoring UI.

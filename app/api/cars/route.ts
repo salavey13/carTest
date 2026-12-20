@@ -152,6 +152,9 @@ export async function POST(request: Request) {
     const mergedSpecs = existing?.specs && typeof existing.specs === "object" && !Array.isArray(existing.specs)
       ? { ...(existing.specs as Record<string, unknown>), ...(incomingSpecs as Record<string, unknown>) }
       : incomingSpecs as Record<string, unknown>;
+    if (type === "event" && !(existing?.crew_id || requestedCrewId)) {
+      return NextResponse.json({ success: false, error: "Event catalogue items must belong to a crew." }, { status: 400 });
+    }
     if (type === "event") {
       if (typeof mergedSpecs.title !== "string" || !mergedSpecs.title.trim()) {
         mergedSpecs.title = explicitMake || title;
@@ -250,6 +253,9 @@ export async function PATCH(request: Request) {
     }
 
     const nextType = typeof patch.type === "string" ? patch.type : existing.type;
+    if (nextType === "event" && !existing.crew_id) {
+      return NextResponse.json({ success: false, error: "Event catalogue items must belong to a crew." }, { status: 400 });
+    }
     if (nextType === "event") {
       const nextSpecs = (patch.specs && typeof patch.specs === "object" && !Array.isArray(patch.specs)
         ? patch.specs

@@ -51,6 +51,7 @@ describe("Bike City hospitality landing and event catalogue adapter", () => {
     expect(submissionForm).toContain('type !== "event"');
     expect(carsApi).toContain("validateEventSpecs(mergedSpecs)");
     expect(carsApi).toContain("validateEventSpecs(nextSpecs)");
+    expect(carsApi).toContain("Event catalogue items must belong to a crew.");
     expect(runtime).toContain('["ticket_price_rub"]');
     expect(landing).toContain('item.type === "event"');
     expect(landing).toContain('item.rawSpecs?.event_status === "published"');
