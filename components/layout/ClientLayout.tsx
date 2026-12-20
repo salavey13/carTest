@@ -265,6 +265,15 @@ const THEME_CONFIG = {
     BottomNav: null,
     isTransparent: false,
     hideStickyChat: true,
+  },  // Bike City is a bespoke rock-bar landing with its own navigation/footer.
+  // Keep it isolated from the legacy app shell just like other standalone brands.
+  bikeCity: {
+    paths: ["/bike-city"],
+    Header: null,
+    Footer: null,
+    BottomNav: null,
+    isTransparent: false,
+    hideStickyChat: true,
   },
   // Partner CRM is a full-screen operational workspace; suppress platform chrome.
   partnerCrm: {
@@ -356,6 +365,9 @@ const getThemeForPath = (pathname: string) => {
   }
   if (pathname === "/technoliga" || pathname.startsWith("/technoliga/")) {
     return THEME_CONFIG.technoliga;
+  }
+  if (pathname === "/bike-city" || pathname.startsWith("/bike-city/")) {
+    return THEME_CONFIG.bikeCity;
   }
   if (pathname === "/partner-crm" || pathname.startsWith("/partner-crm/")) {
     return THEME_CONFIG.partnerCrm;
