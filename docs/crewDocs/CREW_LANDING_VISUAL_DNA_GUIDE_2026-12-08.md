@@ -41,7 +41,7 @@ The shared renderer now supports optional local editorial images in:
 - process;
 - capabilities.
 
-Images are accepted only as safe local paths (leading `/`, not protocol-relative, no `..`). Each image has an explicit alt-text field with a brand-specific fallback. Existing crews without image metadata keep their previous layout.
+Section-level editorial images are accepted only as safe local paths (leading `/`, not protocol-relative, no `..`). Brand-level `heroImageUrl` may be a safe HTTPS asset URL. Each image has an explicit alt-text field with a brand-specific fallback. Existing crews without image metadata keep their previous layout.
 
 Hero composition supports a `cinematic` variant. It can be enabled explicitly in metadata, or inferred when a brand-level hero image is available (including `franchize.branding.heroImageUrl`) or when both atmospheric background art and separate foreground hero art are configured. This prevents crews with a real hero asset but no explicit landing-section record from falling back to a logo-only hero. The cinematic version expands to a viewport-wide editorial hero instead of remaining a rounded card inside the content column.
 
@@ -106,4 +106,11 @@ The target is a shared engine capable of producing a page that feels bespoke whe
 - Rest-break captions use a white foreground with restrained text shadow; the accent kicker is mixed toward white for predictable contrast over imagery.
 - The process-card secondary copy is being darkened against the crew's primary text color in the shared renderer; the bespoke Technoliga process cards retain a fixed high-contrast palette.
 - QA should cover both `/technoliga` (bespoke) and `/franchize/technoliga/landing` (generic). The Round-2 notes predate the corrected route split, so record each route separately in the next capture set.
-\n\n## Route separation and generated hero fallback — 20 Dec 2026\n\n- Bike City bespoke hospitality page now lives at `/bike-city`; `/franchize/bike-city` remains the catalogue, and `/franchize/bike-city/landing` uses the shared generated renderer.\n- The bespoke route has its own canonical and social metadata. The generated route keeps the standard `/franchize/{slug}/landing` canonical.\n- Shared landing hydration now exposes `franchize.branding.heroImageUrl` as a fallback hero image when a crew has no explicit `franchize.landing` config. A configured section image still takes precedence.\n- This is a general renderer improvement, not a VIP BIKE special case: any crew with brand-level hero art benefits.\n
+
+
+## Route separation and generated hero fallback — 20 Dec 2026
+
+- Bike City bespoke hospitality page now lives at `/bike-city`; `/franchize/bike-city` remains the catalogue, and `/franchize/bike-city/landing` uses the shared generated renderer.
+- The bespoke route has its own canonical and social metadata. The generated route keeps the standard `/franchize/{slug}/landing` canonical.
+- Shared landing hydration now exposes `franchize.branding.heroImageUrl` as a fallback hero image when a crew has no explicit `franchize.landing` config. A configured section image still takes precedence.
+- This is a general renderer improvement, not a VIP BIKE special case: any crew with brand-level hero art benefits.
