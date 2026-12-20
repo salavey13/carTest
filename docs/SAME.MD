@@ -521,3 +521,17 @@ Event publishing is validated both client-side and in `/api/cars`: published eve
 Event authoring is crew-scoped. The generic legacy admin/streamer form does not offer the event type without a crew context; the public event agenda is currently implemented in Bike City's bespoke landing. Enable the type in another vertical only after its landing has a verified event section.
 
 The `/api/cars` endpoint rejects event rows without a `crew_id`; events are crew-owned catalogue entities, not global orphan inventory.
+
+
+## SLY13 flagship visual asset set (20.12.2026)
+
+The `/salavey13` landing is the product/creator flagship, not a Bike City clone. Keep its cyan/graphite identity, founder voice, actual product UI captures and crew case studies. The new generated concept imagery is only atmospheric art direction:
+
+- `carpix/salavey13/studio.webp` — hero atmosphere / maker studio.
+- `carpix/salavey13/design.webp` — creative direction visual pause.
+- `carpix/salavey13/platform.webp` — platform infrastructure visual pause.
+- `carpix/salavey13/workbench.webp` — final CTA atmosphere.
+
+Generated imagery must never be presented as an actual office, real infrastructure, product UI or customer proof. Keep screenshots and real crew/product imagery as the evidence layer. Upload with `scripts/upload-salavey13-assets.mjs`; use the same local server-only Supabase credential handling as the Bike City uploader. The images are optimized WebP and served from the public `carpix` bucket. The ZIP is a handoff artifact; do not commit generated binaries into the application repository.
+
+Human-first art direction: preserve a distinct identity per vertical; use imagery to create pacing and context rather than filling every section with generic cards; avoid fabricated dashboards, metrics, testimonials and client logos; use actual product captures where making capability claims; maintain contrast, readable overlays, responsive crops, reduced-motion and useful image alt text.
