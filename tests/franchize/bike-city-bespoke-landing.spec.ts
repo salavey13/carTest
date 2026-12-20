@@ -21,6 +21,7 @@ describe("Bike City hospitality landing and event catalogue adapter", () => {
     expect(landing).toContain('src="/images/bike-city/bike-city-hero.svg"');
     expect(landing).toContain('id="events"');
     expect(landing).toContain('id="contacts"');
+    expect(landing).toContain('aria-label="Разделы Bike City"');
     expect(landing).toContain("CrewLeadModal");
   });
 
@@ -32,6 +33,8 @@ describe("Bike City hospitality landing and event catalogue adapter", () => {
     expect(landing).toContain('item.type === "event"');
     expect(landing).toContain('item.rawSpecs?.event_status === "published"');
     expect(landing).toContain('Date.parse(row.starts_at) > Date.now()');
+    expect(landing).toContain('occurrence.timezone || "Europe/Moscow"');
+    expect(landing).toContain("ticketPriceLabel(item, occurrence)");
     expect(landing).toContain('Следующее событие появится здесь.');
   });
 
