@@ -172,7 +172,7 @@ Partner CRM — внутренний операционный cockpit для р�
 - каталоговый read adapter включает `event`;
 - event rows исключаются из rental availability и rental-review joins;
 - ticket price не выводится из `daily_price`; читается из `specs.ticket_price_rub` или occurrence override;
-- Bike City landing — отдельный bespoke hospitality renderer с hero, story, atmosphere, event agenda, gallery, contacts и mobile navigation;
+- Bike City landing — отдельный bespoke hospitality renderer с AI-generated hero-концептом (не фото площадки), авторскими stage/moto SVG, story, atmosphere, event agenda, gallery, contacts и mobile navigation;
 - афиша показывает только `event_status='published'` и будущие `occurrences[]`, учитывая timezone;
 - пока нет event rows в Bike City crew, landing показывает честный empty state;
 - текущий event CTA ведёт в lead intake / общий Telegram, а не создаёт билет или резерв.
