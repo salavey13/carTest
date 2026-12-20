@@ -1298,11 +1298,13 @@ export async function getFranchizeBySlug(slug: string): Promise<FranchizeBySlugR
           // 6. Fallback to daily_price (only for non-service)
           return `${Number(car.daily_price ?? 0).toLocaleString("ru-RU")} ₽ / день`;
         })(),
-        category: car.type === "equipment"
-          ? EQUIPMENT_CATEGORY_LABELS[String(readPath(specs, ["category"], ""))] || subtype
-          : subtype,
-        availabilityStatus: availabilityByVehicle.get(car.id)?.status ?? fallbackStatus,
-        availabilityLabel: availabilityByVehicle.get(car.id)?.label ?? fallbackLabel,
+        category: car.type === "event"
+          ? (typeof specs.event_category === "string" ? specs.event_category : "Событие")
+          : car.type === "equipment"
+            ? EQUIPMENT_CATEGORY_LABELS[String(readPath(specs, ["category"], ""))] || subtype
+            : subtype,
+        availabilityStatus: car.type === "event" ? "available" : availabilityByVehicle.get(car.id)?.status ?? fallbackStatus,
+        availabilityLabel: car.type === "event" ? "Анонс" : availabilityByVehicle.get(car.id)?.label ?? fallbackLabel,
         isHot:
           Number(car.daily_price ?? 0) >= 7000 ||
           Boolean(readPath(specs, ["is_hot"], false)) ||
