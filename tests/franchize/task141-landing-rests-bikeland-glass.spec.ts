@@ -94,8 +94,8 @@ describe("task141 — /sly13 full-screen rest picture sections", () => {
   });
 
   it("rest images come from the same electro-neon studio series as acts 02/04", () => {
-    expect(sly).toContain("restGold: `${SB}/ducati-panigale-s-electro-gold/image_1.jpg`");
-    expect(sly).toContain("restAero: `${SB}/ducati-panigale-s-electro-black-aero/image_1.jpg`");
+    expect(sly).toContain("restGold: `${SB}/salavey13/design.webp`");
+    expect(sly).toContain("restAero: `${SB}/salavey13/platform.webp`");
     // the picture IS the content here — near-full opacity, unlike the 45% acts
     expect((sly.match(/imageClassName="opacity-90"/g) ?? []).length).toBe(2);
     // ParallaxBg default stays muted for the text acts
