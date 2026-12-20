@@ -366,9 +366,6 @@ const getThemeForPath = (pathname: string) => {
   if (pathname === "/technoliga" || pathname.startsWith("/technoliga/")) {
     return THEME_CONFIG.technoliga;
   }
-  if (pathname === "/bike-city" || pathname.startsWith("/bike-city/")) {
-    return THEME_CONFIG.bikeCity;
-  }
   if (pathname === "/partner-crm" || pathname.startsWith("/partner-crm/")) {
     return THEME_CONFIG.partnerCrm;
   }
@@ -387,6 +384,21 @@ const getThemeForPath = (pathname: string) => {
   if (pathname.startsWith("/bio30")) {
     return THEME_CONFIG.bio30;
   }
+
+  // Safety net for standalone branded pages: a route declared with no global
+  // Header/Footer/BottomNav should not also need a second hand-written resolver.
+  // This prevents the recurring "theme exists, but default chrome still mounts"
+  // regression when a new custom landing is added.
+  const standaloneTheme = Object.values(THEME_CONFIG).find((candidate) =>
+    candidate.Header === null &&
+    candidate.Footer === null &&
+    candidate.BottomNav === null &&
+    candidate.paths.some((path) =>
+      pathname === path || pathname.startsWith(path.endsWith("/") ? path : path + "/")
+    )
+  );
+  if (standaloneTheme) return standaloneTheme;
+
   return THEME_CONFIG.default;
 };
 
