@@ -189,3 +189,6 @@ Partner CRM — внутренний операционный cockpit для р�
 Но bike `createBooking` напрямую не подходит: invoice `car_rental`, 10% interest/deposit, vehicle-specific messages и finance trigger `income_rental` / «Аренда» / `rental_hourly`; возврат депозита и vehicle-return workflow тоже bike-specific. Для event нужен отдельный adapter, atomic capacity lock, idempotency, event-specific payment/webhook, ledger category/commission, cancellation/expiry/check-in и исключение event rows из bike dashboards. Если downstream consumers не удаётся безопасно ветвить по `item_type`, использовать отдельную `event_reservations` таблицу с общими payment/notification primitives.
 
 Это уточняет «почти готовое переиспользование»: общий storage и lifecycle primitives есть, готового ticket checkout нет.
+
+
+Event authoring is wired through the existing `CarSubmissionForm`: `type='event'`, title and event metadata in JSONB Specs, draft-by-default, future timezone-aware occurrence required for publish, `daily_price=0`, random stock covers hidden, and `booking_enabled=true` rejected until ticket checkout is implemented.

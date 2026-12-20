@@ -350,3 +350,8 @@ The result is intentionally a bespoke hospitality experience, not a clone of any
 7. Если все downstream consumers нельзя безопасно разделить по `item_type`, использовать отдельную `event_reservations` таблицу, но сохранить общие payment/notification primitives.
 
 Это архитектурный план, не shipped booking capability. Сейчас landing умеет читать и показывать event catalogue entities; билетная бронь, capacity lock, оплата и check-in не реализованы.
+
+
+### Создание event entity через каталоговую форму
+
+`CarSubmissionForm` поддерживает `type='event'`. Event title сохраняется в `specs.title`; все event-specific поля редактируются через существующий JSONB Specs editor: `event_status`, `event_category`, `ticket_price_rub`, `occurrences[]`. Новый event по умолчанию создаётся как `draft`; публикация требует хотя бы один будущий occurrence с ISO-8601 timestamps, явным offset и валидным timezone. `daily_price` принудительно равен 0. Случайные Unsplash-обложки скрыты для event; используйте утверждённый постер/изображение. `booking_enabled=true` пока запрещён, пока ticket checkout не реализован.

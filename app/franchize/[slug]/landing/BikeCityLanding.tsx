@@ -25,8 +25,10 @@ function timeLabel(value: string, timezone = "Europe/Moscow") {
   }
 }
 function ticketPriceLabel(item: CatalogItemVM, occurrence: EventOccurrence) {
-  const price = Number(occurrence.ticket_price_rub ?? item.rawSpecs?.ticket_price_rub ?? 0);
-  return price > 0 ? `Билет: ${price.toLocaleString("ru-RU")} ₽` : "Условия участия уточняются";
+  const rawPrice = occurrence.ticket_price_rub ?? item.rawSpecs?.ticket_price_rub;
+  if (rawPrice === 0 || rawPrice === "0") return "Вход свободный";
+  const price = Number(rawPrice);
+  return Number.isFinite(price) && price > 0 ? `Билет: ${price.toLocaleString("ru-RU")} ₽` : "Условия участия уточняются";
 }
 function publicOccurrences(item: CatalogItemVM): EventOccurrence[] {
   const specs = item.rawSpecs ?? {};

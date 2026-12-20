@@ -13,6 +13,7 @@ describe("Bike City hospitality landing and event catalogue adapter", () => {
   const crewRoot = read("app/franchize/[slug]/page.tsx");
   const metadataPage = read("app/franchize/[slug]/landing/page.tsx");
   const runtime = read("app/franchize/actions-runtime.ts");
+  const submissionForm = read("components/CarSubmissionForm.tsx");
   const stageArt = read("public/images/bike-city/bike-city-stage.svg");
   const motoArt = read("public/images/bike-city/bike-city-moto.svg");
 
@@ -37,12 +38,20 @@ describe("Bike City hospitality landing and event catalogue adapter", () => {
     expect(runtime).toContain('if (car.type === "event")');
     expect(runtime).toContain('category: car.type === "event"');
     expect(runtime).toContain('availabilityLabel: car.type === "event" ? "Анонс"');
+    expect(submissionForm).toContain('type CarType = "car" | "bike" | "cross" | "sauna" | "blog" | "stream" | "massage" | "massage_master" | "equipment" | "service" | "event"');
+    expect(submissionForm).toContain('<option value="event">Event / Событие</option>');
+    expect(submissionForm).toContain('obj.event_status = obj.event_status || "draft"');
+    expect(submissionForm).toContain('daily_price: type === "event" ? 0');
+    expect(submissionForm).toContain('Ticket checkout ещё не подключён. Оставьте booking_enabled=false');
+    expect(submissionForm).toContain('Для публикации события добавьте хотя бы один будущий occurrence');
+    expect(submissionForm).toContain('type !== "event"');
     expect(runtime).toContain('["ticket_price_rub"]');
     expect(landing).toContain('item.type === "event"');
     expect(landing).toContain('item.rawSpecs?.event_status === "published"');
     expect(landing).toContain('Date.parse(row.starts_at) > Date.now()');
     expect(landing).toContain('occurrence.timezone || "Europe/Moscow"');
     expect(landing).toContain("ticketPriceLabel(item, occurrence)");
+    expect(landing).toContain("Вход свободный");
     expect(landing).toContain('Следующее событие появится здесь.');
   });
 
