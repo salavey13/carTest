@@ -1261,7 +1261,7 @@ export async function getFranchizeBySlug(slug: string): Promise<FranchizeBySlugR
         description: car.description ?? (typeof specs.description === "string" ? specs.description : "Подробности откроются в карточке"),
         imageUrl: mediaUrls[0] ?? "",
         mediaUrls,
-        pricePerDay: car.daily_price ?? 0,
+        pricePerDay: car.type === "event" ? 0 : car.daily_price ?? 0,
         rentPriceLabel: (() => {
           const isServiceItem = car.type === "service" || specs.service === true || specs.service === 1;
           // 1. Pre-formatted label from specs (highest priority)
