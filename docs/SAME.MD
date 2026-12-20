@@ -516,3 +516,6 @@ The catalogue admin form now exposes `type='event'` and uses the existing JSONB 
 
 
 Event publishing is validated both client-side and in `/api/cars`: published events need at least one future occurrence with ISO-8601 offset + valid timezone; ticket price/capacity must be non-negative; `booking_enabled=true` is rejected until the event reservation adapter exists.
+
+
+Event authoring is crew-scoped. The generic legacy admin/streamer form does not offer the event type without a crew context; the public event agenda is currently implemented in Bike City's bespoke landing. Enable the type in another vertical only after its landing has a verified event section.

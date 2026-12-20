@@ -42,6 +42,7 @@ describe("Bike City hospitality landing and event catalogue adapter", () => {
     expect(runtime).toContain('availabilityLabel: car.type === "event" ? "Анонс"');
     expect(submissionForm).toContain('type CarType = "car" | "bike" | "cross" | "sauna" | "blog" | "stream" | "massage" | "massage_master" | "equipment" | "service" | "event"');
     expect(submissionForm).toContain('<option value="event">Event / Событие</option>');
+    expect(submissionForm).toContain('(crewId || vehicleToEdit?.type === "event")');
     expect(submissionForm).toContain('obj.event_status = obj.event_status || "draft"');
     expect(submissionForm).toContain('daily_price: type === "event" ? 0');
     expect(submissionForm).toContain("validateEventSpecs(specsObject)");

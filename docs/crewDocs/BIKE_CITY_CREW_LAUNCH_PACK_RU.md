@@ -358,3 +358,6 @@ The result is intentionally a bespoke hospitality experience, not a clone of any
 
 
 Event validation is shared by the admin form and `/api/cars`: the server rejects invalid status, malformed timestamps/timezones, past-only published events, negative capacity/prices and `booking_enabled=true`. This prevents a direct API caller from bypassing the UI guardrails.
+
+
+Event type is exposed only in crew-scoped admin (or when editing an existing event); it is not offered from the global legacy admin/streamer form. The public event agenda is currently implemented in Bike City's bespoke landing. Other crews must add/verify an event section before publishing event items.

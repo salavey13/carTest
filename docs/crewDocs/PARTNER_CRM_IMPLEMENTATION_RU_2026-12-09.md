@@ -195,3 +195,6 @@ Event authoring is wired through the existing `CarSubmissionForm`: `type='event'
 
 
 Event catalogue validation is shared between `CarSubmissionForm` and the server `/api/cars` endpoint, so invalid public event data and premature ticket-booking flags cannot bypass the UI.
+
+
+The event type is exposed from crew-scoped catalogue management; the global legacy admin/streamer form does not offer it without a crew context. Bike City is the first public event renderer; other verticals need a verified event section before enabling this catalogue type.

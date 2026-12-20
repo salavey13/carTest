@@ -506,7 +506,7 @@ export function CarSubmissionForm({ ownerId = null, crewId = null, vehicleToEdit
             <option value="cross">Cross</option>
             <option value="equipment">Equipment</option>
             <option value="service">Service</option>
-            <option value="event">Event / Событие</option>
+            {(crewId || vehicleToEdit?.type === "event") && <option value="event">Event / Событие</option>}
             <option value="sauna">Sauna</option>
             <option value="blog">Blog (post)</option>
             <option value="stream">Stream (overlay)</option>
@@ -544,7 +544,7 @@ export function CarSubmissionForm({ ownerId = null, crewId = null, vehicleToEdit
             <div className="rounded-xl border border-border bg-muted/20 p-3 text-sm">
               <p className="font-semibold">Event catalogue data lives in specs JSONB</p>
               <p className="mt-1 text-xs text-muted-foreground">Добавьте ключи event_status (draft / published / cancelled / archived), event_category, ticket_price_rub и occurrences как JSON-массив с starts_at, ends_at, timezone, capacity и booking_enabled=false.</p>
-              <p className="mt-1 text-xs text-muted-foreground">Публикация требует будущий occurrence с явным часовым поясом. Ticket checkout ещё не реализован — не включайте booking_enabled.</p>
+              <p className="mt-1 text-xs text-muted-foreground">Публичная афиша сейчас подключена в Bike City bespoke landing; для других crews сначала реализуйте event section. Публикация требует будущий occurrence с явным часовым поясом. Ticket checkout ещё не реализован — не включайте booking_enabled.</p>
             </div>
           )}
           <div>
