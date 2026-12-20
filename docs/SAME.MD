@@ -535,3 +535,20 @@ The `/salavey13` landing is the product/creator flagship, not a Bike City clone.
 Generated imagery must never be presented as an actual office, real infrastructure, product UI or customer proof. Keep screenshots and real crew/product imagery as the evidence layer. Upload with `scripts/upload-salavey13-assets.mjs`; use the same local server-only Supabase credential handling as the Bike City uploader. The images are optimized WebP and served from the public `carpix` bucket. The ZIP is a handoff artifact; do not commit generated binaries into the application repository.
 
 Human-first art direction: preserve a distinct identity per vertical; use imagery to create pacing and context rather than filling every section with generic cards; avoid fabricated dashboards, metrics, testimonials and client logos; use actual product captures where making capability claims; maintain contrast, readable overlays, responsive crops, reduced-motion and useful image alt text.
+
+
+## Technoliga bespoke landing visual refresh (20.12.2026)
+
+The canonical public route remains `/technoliga`; service catalogue remains `/franchize/technoliga`. This is a surgical redesign within the existing burgundy/graphite identity, not a rebrand.
+
+- New hero and three alpha-feathered floating WebP assets live under `carpix/technoliga/landing/`.
+- Hero is a generated concept image, not a photo of Technoliga's actual premises or equipment.
+- Floating images are decorative composition layers only; they must never imply measured product outcomes, customer cases, or real test equipment.
+- The hero social-preview metadata uses the same hero asset.
+- The mobile section menu exposes all major anchors; decorative floating images are hidden on small screens.
+- The process section uses an open numbered sequence rather than four identical cards; source references are an editorial bibliography rather than a three-card feature grid.
+- Existing technical claims guardrails, research links, lead modal, CRM path, service catalogue, and legal copy remain intact.
+
+Project-local humanization skill: `.agents/skills/avoid-ai-design/SKILL.md`. It adapts the workflow of [funboy322/avoid-ai-design](https://github.com/funboy322/avoid-ai-design), checked 2026-12-20. Its core rule: audit the actual product and existing design system first; remove generic defaults structurally; derive the visual direction from the vertical; preserve behavior, truth, accessibility and responsive quality; render and re-scan after edits.
+
+The Technoliga art direction is documented in `docs/crewDocs/TECHNOLIGA_DESIGN.md`. Do not copy Bike City's red/black rock-bar identity or SLY13's creator-studio imagery into Technoliga. Different verticals need distinct visual languages.
