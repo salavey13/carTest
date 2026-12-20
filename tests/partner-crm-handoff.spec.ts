@@ -69,8 +69,9 @@ describe("Partner CRM research and standalone shell", () => {
     const migration = read("supabase/migrations/20261220120000_bike_city_partner_crm_and_roles.sql");
     expect(launchPack).toContain("Rental booking engine не равен бронированию в баре");
     expect(launchPack).toContain("POS / меню / склад бара");
-    expect(launchPack).toContain("event catalogue + ticket-like reservation");
-    expect(launchPack).toContain("готовый event/ticket contract в коде пока не подтверждён");
+    expect(launchPack).toContain("public.cars");
+    expect(launchPack).toContain("type='event'");
+    expect(launchPack).toContain("Ticket/Reservation checkout пока не реализован");
     expect(page).not.toContain("\nNaN\n");
     expect(migration).toContain("'bike-city','Bike City','prospect','researched'");
     expect(migration).toContain("'full_package'");
