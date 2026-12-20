@@ -552,3 +552,42 @@ The canonical public route remains `/technoliga`; service catalogue remains `/fr
 Project-local humanization skill: `.agents/skills/avoid-ai-design/SKILL.md`. It adapts the workflow of [funboy322/avoid-ai-design](https://github.com/funboy322/avoid-ai-design), checked 2026-12-20. Its core rule: audit the actual product and existing design system first; remove generic defaults structurally; derive the visual direction from the vertical; preserve behavior, truth, accessibility and responsive quality; render and re-scan after edits.
 
 The Technoliga art direction is documented in `docs/crewDocs/TECHNOLIGA_DESIGN.md`. Do not copy Bike City's red/black rock-bar identity or SLY13's creator-studio imagery into Technoliga. Different verticals need distinct visual languages.
+
+## Event reservation architecture — production audit update (20.12.2026)
+
+The catalogue model is confirmed: `public.cars` is the shared polymorphic catalogue table; `type` selects the entity kind and `specs` stores type-specific JSONB. `type='event'` is a first-class catalogue entity, not a vehicle subtype. The crew-scoped `CarSubmissionForm` already supports event authoring; `lib/event-catalog-validation.ts` validates event status, timezone-aware occurrences, non-negative capacity/price, future occurrence for publication, and rejects `booking_enabled=true` until checkout exists.
+
+The legacy `public.events` table is an operational event/audit log linked to `rental_id`, not the public event catalogue. Do not confuse the two.
+
+### Why ticket reservations must not be inserted into rentals blindly
+
+Production schema confirms `rentals.vehicle_id -> cars.id` and a crew-derivation trigger. However, `rentals` has bike lifecycle side effects:
+- completing a row triggers automatic deposit-return logic;
+- completing a row creates `income_rental` and a `rental_hourly` commission;
+- cancellation/completion can create deposit ledger entries;
+- existing server actions, notifications, dashboards, contracts, photos, odometer and return flows assume a vehicle.
+
+Therefore `public.rentals` is technically capable of pointing to an event catalogue row, but it is **not a safe drop-in ticket reservation store**. Do not create event bookings there until every trigger and downstream consumer has an explicit item-type branch and regression coverage.
+
+### Recommended first implementation
+
+Use `public.cars(type='event')` for the event entity and a dedicated `public.event_reservations` transaction table for ticket/seat reservations. Reuse shared platform primitives (crew authorization, customer identity, Telegram notifications, payment provider integration, ledger interfaces) through an event adapter, not vehicle semantics.
+
+Minimum reservation contract:
+- `event_id` FK to `cars.id`, `crew_id`, stable `occurrence_id` (not an array index), `user_id`, ticket quantity and frozen unit/total price;
+- lifecycle states: `pending_payment`, `confirmed`, `cancelled`, `expired`, `refunded`, `checked_in` (with allowed transitions enforced server-side);
+- payment state/provider/reference stored separately from reservation state;
+- unique idempotency key scoped to crew/user; webhook event IDs deduplicated;
+- atomic capacity protection in one database transaction (lock a normalized occurrence/capacity row, count active holds and confirmed tickets, reject oversell);
+- hold expiry and cleanup; cancellation/refund policy; check-in token with single-use/duplicate scan protection;
+- ticket-specific ledger category and optional `ticket_sales` commission rule; never `income_rental`, rental deposits or `rental_hourly` by accident;
+- RLS and server-side Telegram `initData` validation; service-role access stays server-only.
+
+Because occurrences currently live in `specs.occurrences[]`, the implementation should first normalize occurrence identity/capacity into a small occurrence table (or equivalent transactional capacity rows) while retaining `cars` as the canonical catalogue entity. Updating a JSONB array under concurrent checkouts is not a safe capacity lock by itself.
+
+### Current Bike City truth
+
+- Event catalogue authoring and validation exist; the bespoke Bike City landing can display published future events.
+- No actual Bike City event row currently exists in production; do not invent an event/date or show a fake ticket CTA.
+- Ticket checkout, capacity lock, payment, refunds and check-in are not shipped.
+- Bike City remains a researched/demo prospect; venue owner approval and real venue content are outstanding.
