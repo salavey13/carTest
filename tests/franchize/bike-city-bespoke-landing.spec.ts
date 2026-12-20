@@ -14,6 +14,7 @@ describe("Bike City hospitality landing and event catalogue adapter", () => {
   const metadataPage = read("app/franchize/[slug]/landing/page.tsx");
   const runtime = read("app/franchize/actions-runtime.ts");
   const submissionForm = read("components/CarSubmissionForm.tsx");
+  const eventValidation = read("lib/event-catalog-validation.ts");
   const carsApi = read("app/api/cars/route.ts");
   const stageArt = read("public/images/bike-city/bike-city-stage.svg");
   const motoArt = read("public/images/bike-city/bike-city-moto.svg");
@@ -43,8 +44,9 @@ describe("Bike City hospitality landing and event catalogue adapter", () => {
     expect(submissionForm).toContain('<option value="event">Event / Событие</option>');
     expect(submissionForm).toContain('obj.event_status = obj.event_status || "draft"');
     expect(submissionForm).toContain('daily_price: type === "event" ? 0');
-    expect(submissionForm).toContain('Ticket checkout ещё не подключён. Оставьте booking_enabled=false');
-    expect(submissionForm).toContain('Для публикации события добавьте хотя бы один будущий occurrence');
+    expect(submissionForm).toContain("validateEventSpecs(specsObject)");
+    expect(eventValidation).toContain("Ticket checkout ещё не подключён. Оставьте booking_enabled=false");
+    expect(eventValidation).toContain("Для публикации события добавьте хотя бы один будущий occurrence");
     expect(submissionForm).toContain('type !== "event"');
     expect(carsApi).toContain("validateEventSpecs(mergedSpecs)");
     expect(carsApi).toContain("validateEventSpecs(nextSpecs)");
