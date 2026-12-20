@@ -14,6 +14,7 @@ describe("Bike City hospitality landing and event catalogue adapter", () => {
   const metadataPage = read("app/franchize/[slug]/landing/page.tsx");
   const runtime = read("app/franchize/actions-runtime.ts");
   const submissionForm = read("components/CarSubmissionForm.tsx");
+  const carsApi = read("app/api/cars/route.ts");
   const stageArt = read("public/images/bike-city/bike-city-stage.svg");
   const motoArt = read("public/images/bike-city/bike-city-moto.svg");
 
@@ -45,6 +46,8 @@ describe("Bike City hospitality landing and event catalogue adapter", () => {
     expect(submissionForm).toContain('Ticket checkout ещё не подключён. Оставьте booking_enabled=false');
     expect(submissionForm).toContain('Для публикации события добавьте хотя бы один будущий occurrence');
     expect(submissionForm).toContain('type !== "event"');
+    expect(carsApi).toContain("validateEventSpecs(mergedSpecs)");
+    expect(carsApi).toContain("validateEventSpecs(nextSpecs)");
     expect(runtime).toContain('["ticket_price_rub"]');
     expect(landing).toContain('item.type === "event"');
     expect(landing).toContain('item.rawSpecs?.event_status === "published"');

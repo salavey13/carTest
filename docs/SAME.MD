@@ -513,3 +513,6 @@ Preferred implementation: event-specific booking adapter + atomic DB capacity lo
 
 
 The catalogue admin form now exposes `type='event'` and uses the existing JSONB Specs editor for `title`, `event_status`, `event_category`, `ticket_price_rub`, and `occurrences[]`. New events default to draft; publishing requires a future, timezone-aware occurrence. Event rows always store `daily_price=0`; random stock imagery and `booking_enabled=true` are blocked until approved media and ticket checkout exist.
+
+
+Event publishing is validated both client-side and in `/api/cars`: published events need at least one future occurrence with ISO-8601 offset + valid timezone; ticket price/capacity must be non-negative; `booking_enabled=true` is rejected until the event reservation adapter exists.

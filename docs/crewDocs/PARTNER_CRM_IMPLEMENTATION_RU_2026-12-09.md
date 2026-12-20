@@ -192,3 +192,6 @@ Partner CRM — внутренний операционный cockpit для р�
 
 
 Event authoring is wired through the existing `CarSubmissionForm`: `type='event'`, title and event metadata in JSONB Specs, draft-by-default, future timezone-aware occurrence required for publish, `daily_price=0`, random stock covers hidden, and `booking_enabled=true` rejected until ticket checkout is implemented.
+
+
+Event catalogue validation is shared between `CarSubmissionForm` and the server `/api/cars` endpoint, so invalid public event data and premature ticket-booking flags cannot bypass the UI.

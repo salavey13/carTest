@@ -355,3 +355,6 @@ The result is intentionally a bespoke hospitality experience, not a clone of any
 ### Создание event entity через каталоговую форму
 
 `CarSubmissionForm` поддерживает `type='event'`. Event title сохраняется в `specs.title`; все event-specific поля редактируются через существующий JSONB Specs editor: `event_status`, `event_category`, `ticket_price_rub`, `occurrences[]`. Новый event по умолчанию создаётся как `draft`; публикация требует хотя бы один будущий occurrence с ISO-8601 timestamps, явным offset и валидным timezone. `daily_price` принудительно равен 0. Случайные Unsplash-обложки скрыты для event; используйте утверждённый постер/изображение. `booking_enabled=true` пока запрещён, пока ticket checkout не реализован.
+
+
+Event validation is shared by the admin form and `/api/cars`: the server rejects invalid status, malformed timestamps/timezones, past-only published events, negative capacity/prices and `booking_enabled=true`. This prevents a direct API caller from bypassing the UI guardrails.

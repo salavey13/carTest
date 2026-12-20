@@ -20,6 +20,7 @@ import {
 } from "@/lib/spec-serializer";
 import type { Database } from "@/types/database.types";
 import { getTelegramInitData } from "@/lib/telegram-webapp-init-data";
+import { validateEventSpecs } from "@/lib/event-catalog-validation";
 
 type VehicleData = Partial<Database["public"]["Tables"]["cars"]["Row"]>;
 
@@ -352,41 +353,12 @@ export function CarSubmissionForm({ ownerId = null, crewId = null, vehicleToEdit
       if (type === "event") {
         if (!make.trim()) throw new Error("Укажите название события");
         specsObject.title = make.trim();
-        const eventStatus = String(specsObject.event_status || "draft");
-        if (!["draft", "published", "cancelled", "archived"].includes(eventStatus)) {
-          throw new Error("event_status должен быть draft, published, cancelled или archived");
-        }
-        const occurrences = Array.isArray(specsObject.occurrences) ? specsObject.occurrences : [];
-        const validFutureOccurrences: any[] = [];
-        for (const occurrence of occurrences) {
-          if (!occurrence || typeof occurrence !== "object") throw new Error("Каждый occurrence должен быть JSON-объектом");
-          const startsAt = typeof occurrence.starts_at === "string" ? occurrence.starts_at : "";
-          const endsAt = typeof occurrence.ends_at === "string" ? occurrence.ends_at : "";
-          if (!startsAt && !endsAt) continue;
-          if (!startsAt || !endsAt || !/(Z|[+-]\d{2}:\d{2})$/i.test(startsAt) || !/(Z|[+-]\d{2}:\d{2})$/i.test(endsAt)) {
-            throw new Error("starts_at и ends_at должны быть ISO-8601 с часовым смещением");
-          }
-          const start = Date.parse(startsAt);
-          const end = Date.parse(endsAt);
-          if (!Number.isFinite(start) || !Number.isFinite(end) || end <= start) {
-            throw new Error("Проверьте даты occurrence: окончание должно быть позже начала");
-          }
-          const timezone = typeof occurrence.timezone === "string" ? occurrence.timezone : "";
-          if (!timezone) throw new Error("Укажите timezone для каждого occurrence");
-          try { new Intl.DateTimeFormat("ru-RU", { timeZone: timezone }).format(new Date(start)); }
-          catch { throw new Error(`Некорректный timezone: ${timezone}`); }
-          if (String(occurrence.booking_enabled).toLowerCase() === "true") {
-            throw new Error("Ticket checkout ещё не подключён. Оставьте booking_enabled=false");
-          }
-          if (start > Date.now()) validFutureOccurrences.push(occurrence);
-        }
-        if (eventStatus === "published" && validFutureOccurrences.length === 0) {
-          throw new Error("Для публикации события добавьте хотя бы один будущий occurrence");
-        }
+        specsObject.event_status = specsObject.event_status || "draft";
+        if (!Array.isArray(specsObject.occurrences)) specsObject.occurrences = [];
+        const eventSpecsError = validateEventSpecs(specsObject);
+        if (eventSpecsError) throw new Error(eventSpecsError);
         if (specsObject.ticket_price_rub !== undefined && specsObject.ticket_price_rub !== null) {
-          const ticketPrice = Number(specsObject.ticket_price_rub);
-          if (!Number.isFinite(ticketPrice) || ticketPrice < 0) throw new Error("ticket_price_rub должен быть числом не меньше нуля");
-          specsObject.ticket_price_rub = ticketPrice;
+          specsObject.ticket_price_rub = Number(specsObject.ticket_price_rub);
         }
       }
 
