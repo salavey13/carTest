@@ -27,6 +27,7 @@ import { resolveFranchizeSiteUrl, toAbsoluteFranchizeUrl } from "../metadata";
 import { getPublicChildCrews, type PublicChildCrewCard } from "../../server-actions/public-landing";
 import { RestBreak } from "@/components/landings/RestBreak";
 import { CrewLandingMotion } from "@/components/landings/CrewLandingMotion";
+import { BikeCityLanding } from "./BikeCityLanding";
 
 interface LandingPageProps {
   params: Promise<{ slug: string }>;
@@ -193,6 +194,9 @@ export async function CrewPublicLanding({ params }: LandingPageProps) {
   const { slug } = await params;
   const { crew, items } = await getFranchizeBySlug(slug);
   if (!crew.isFound) notFound();
+
+  // Bike City is a bespoke hospitality reference implementation, not a skin of the generic auto-landing renderer.
+  if (slug === "bike-city") return <BikeCityLanding crew={crew} items={items} />;
 
   const resolvedSlug = crew.slug || slug;
   const surface = crewPaletteWithCssVars(crew.theme);
