@@ -39,5 +39,6 @@ describe("Technoliga bespoke landing — human-first visual contract", () => {
 
   it("does not reintroduce the official-dealer claim before proof is supplied", () => {
     expect(landing).not.toContain("Официальный дилер ГТМ-технологии");
+    expect(landing).not.toContain("ОФИЦИАЛЬНЫЙ ДИЛЕР ГТМ");
   });
 });
