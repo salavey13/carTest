@@ -521,3 +521,20 @@ Event publishing is validated both client-side and in `/api/cars`: published eve
 Event authoring is crew-scoped. The generic legacy admin/streamer form does not offer the event type without a crew context; the public event agenda is currently implemented in Bike City's bespoke landing. Enable the type in another vertical only after its landing has a verified event section.
 
 The `/api/cars` endpoint rejects event rows without a `crew_id`; events are crew-owned catalogue entities, not global orphan inventory.
+
+
+## Technoliga bespoke landing visual refresh (20.12.2026)
+
+The canonical public route remains `/technoliga`; service catalogue remains `/franchize/technoliga`. This is a surgical redesign within the existing burgundy/graphite identity, not a rebrand.
+
+- New hero and three alpha-feathered floating WebP assets live under `carpix/technoliga/landing/`.
+- Hero is a generated concept image, not a photo of Technoliga's actual premises or equipment.
+- Floating images are decorative composition layers only; they must never imply measured product outcomes, customer cases, or real test equipment.
+- The hero social-preview metadata uses the same hero asset.
+- The mobile section menu exposes all major anchors; decorative floating images are hidden on small screens.
+- The process section uses an open numbered sequence rather than four identical cards; source references are an editorial bibliography rather than a three-card feature grid.
+- Existing technical claims guardrails, research links, lead modal, CRM path, service catalogue, and legal copy remain intact.
+
+Project-local humanization skill: `.agents/skills/avoid-ai-design/SKILL.md`. It adapts the workflow of [funboy322/avoid-ai-design](https://github.com/funboy322/avoid-ai-design), checked 2026-12-20. Its core rule: audit the actual product and existing design system first; remove generic defaults structurally; derive the visual direction from the vertical; preserve behavior, truth, accessibility and responsive quality; render and re-scan after edits.
+
+The Technoliga art direction is documented in `docs/crewDocs/TECHNOLIGA_DESIGN.md`. Do not copy Bike City's red/black rock-bar identity or SLY13's creator-studio imagery into Technoliga. Different verticals need distinct visual languages.
