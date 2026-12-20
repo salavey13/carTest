@@ -10,6 +10,7 @@ const read = (path: string) => readFileSync(join(repo, path), "utf8");
 describe("Bike City hospitality landing and event catalogue adapter", () => {
   const landing = read("app/franchize/[slug]/landing/BikeCityLanding.tsx");
   const renderer = read("app/franchize/[slug]/landing/CrewPublicLanding.tsx");
+  const crewRoot = read("app/franchize/[slug]/page.tsx");
   const runtime = read("app/franchize/actions-runtime.ts");
   const stageArt = read("public/images/bike-city/bike-city-stage.svg");
   const motoArt = read("public/images/bike-city/bike-city-moto.svg");
@@ -17,6 +18,8 @@ describe("Bike City hospitality landing and event catalogue adapter", () => {
   it("routes Bike City to a bespoke hospitality composition", () => {
     expect(renderer).toContain('import { BikeCityLanding } from "./BikeCityLanding"');
     expect(renderer).toContain('if (slug === "bike-city") return <BikeCityLanding crew={crew} items={items} />');
+    expect(crewRoot).toContain('if (slug === "bike-city" && crew.isFound)');
+    expect(crewRoot).toContain('<BikeCityLanding crew={crew} items={items} />');
     expect(landing).toContain('landingPath="/franchize/bike-city/landing"');
     expect(landing).toContain('src="/images/bike-city/bike-city-hero.svg"');
     expect(landing).toContain('id="events"');
