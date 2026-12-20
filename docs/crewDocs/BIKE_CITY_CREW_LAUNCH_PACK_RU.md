@@ -314,3 +314,39 @@ Bike City получает отдельный hospitality landing renderer: `/fr
 - **Generic CrewPublicLanding**: reused its established crew data and lead intake integration, but bypassed its generic visual composition for Bike City.
 
 The result is intentionally a bespoke hospitality experience, not a clone of any reference page.
+
+
+## 15. Аудит переиспользования booking/rental engine для билетов (20.12.2026)
+
+### Что можно переиспользовать
+
+Проверена production-схема `public.rentals`:
+- `vehicle_id` — обязательный FK на `public.cars(id)`, поэтому технически может ссылаться на catalogue entity с `type='event'`;
+- `user_id` и `owner_id` обязательны; `crew_id` может быть автоматически получен из связанной catalogue entity триггером `set_rentals_crew_id_from_vehicle`;
+- уже есть общие поля `status`, `payment_status`, `requested_start_date`, `requested_end_date`, `total_cost` и JSONB `metadata`;
+- equipment уже использует общий `rentals` storage с `metadata.item_type='equipment'`.
+
+**Вывод:** `public.rentals` — кандидат на общий transaction/reservation record для билетов. Предлагаемый discriminator: `metadata.item_type='event'`; occurrence id/start/end/timezone, ticket count, ticket price и idempotency key — в metadata. `vehicle_id` будет ссылаться на event catalogue row, а не на мотоцикл.
+
+### Почему нельзя напрямую вызвать текущий createBooking
+
+Текущая реализация всё ещё vehicle-specific:
+- загружает vehicle и его make/model/image;
+- создаёт invoice с типом `car_rental`;
+- рассчитывает 10% interest/deposit;
+- отправляет арендатору и владельцу транспортно-специфичные сообщения;
+- `auto_create_rental_transaction` при завершении создаёт `income_rental`, категорию «Аренда» и применяет commission operation `rental_hourly`;
+- deposit-return triggers, `confirmVehicleReturn`, odometer, паспортные фото и возврат транспорта не относятся к ticket booking;
+- dashboards/notifications должны явно исключать `item_type='event'` из bike rental workflows; equipment уже имеет отдельную ветку, event пока нет.
+
+### Правильный event adapter
+
+1. Server action / SQL RPC проверяет опубликованный event и occurrence, цену, timezone, количество мест и пользователя.
+2. В одной DB-транзакции блокирует event row или отдельный occurrence-capacity row, пересчитывает активные holds/резервы и не допускает oversell.
+3. Проверяет idempotency key и создаёт reservation row (кандидат — `public.rentals`, `metadata.item_type='event'`) с `total_cost = ticket_count × ticket_price`; без bike deposit.
+4. Использует event-specific invoice/webhook discriminator, а не `car_rental`.
+5. Ветвление finance trigger создаёт ticket/event income category и применяет отдельный `ticket_sales` commission rule только если он настроен.
+6. Отдельные lifecycle notifications, cancellation/expiry/refund и check-in; никакого vehicle-return workflow.
+7. Если все downstream consumers нельзя безопасно разделить по `item_type`, использовать отдельную `event_reservations` таблицу, но сохранить общие payment/notification primitives.
+
+Это архитектурный план, не shipped booking capability. Сейчас landing умеет читать и показывать event catalogue entities; билетная бронь, capacity lock, оплата и check-in не реализованы.

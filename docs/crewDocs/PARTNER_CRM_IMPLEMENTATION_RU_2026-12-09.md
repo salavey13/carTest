@@ -180,3 +180,12 @@ Partner CRM — внутренний операционный cockpit для р�
 **Ещё не реализовано:** атомарное удержание capacity, ticket/reservation records, payment/refund, cancellation/expiry и check-in. Для них нужен отдельный adapter к общим reservation primitives. Не выдавать lead form за бронирование билета.
 
 Текущий Full Package остаётся 2/10 done (20%): вертикаль и capability matrix завершены; боли и data model in progress; landing in progress до реальных фото, подтверждения фактов и preview QA. Relationship stage остаётся `researched`, пока не было подтверждённого контакта с владельцем/уполномоченным лицом.
+
+
+### Уточнение по переиспользованию booking engine
+
+`public.rentals` — реальный кандидат для event reservations: `vehicle_id` ссылается на polymorphic `public.cars`, есть общие status/payment/date/total_cost/metadata поля, а `crew_id` выставляется от catalogue row. Equipment уже использует `metadata.item_type='equipment'`.
+
+Но bike `createBooking` напрямую не подходит: invoice `car_rental`, 10% interest/deposit, vehicle-specific messages и finance trigger `income_rental` / «Аренда» / `rental_hourly`; возврат депозита и vehicle-return workflow тоже bike-specific. Для event нужен отдельный adapter, atomic capacity lock, idempotency, event-specific payment/webhook, ledger category/commission, cancellation/expiry/check-in и исключение event rows из bike dashboards. Если downstream consumers не удаётся безопасно ветвить по `item_type`, использовать отдельную `event_reservations` таблицу с общими payment/notification primitives.
+
+Это уточняет «почти готовое переиспользование»: общий storage и lifecycle primitives есть, готового ticket checkout нет.

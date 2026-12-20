@@ -501,3 +501,12 @@ Bike City remains a researched prospect/demo, not a customer endorsement. The be
 - Refero Design Anti-AI-Slop Guide: https://github.com/referodesign/refero_skill/blob/master/skills/refero-design/references/anti-ai-slop.md — не использовать карточки и декоративные паттерны без функциональной причины; сохранять роль важных изображений.
 
 Эти источники — эвристики, не жёсткие запреты: тёмный индустриальный дизайн и выразительная типографика оправданы Bike City, если это осознанная брендовая система, а не генераторный дефолт.
+
+
+### Bike City event booking: shared rentals candidate, not drop-in reuse
+
+Production audit confirms that `public.rentals.vehicle_id` references `public.cars(id)`, the row carries common status/payment/date/total-cost/metadata fields, and `crew_id` can be derived from the linked catalogue item. Equipment already uses this shared table with `metadata.item_type='equipment'`. Therefore an event reservation may use `metadata.item_type='event'` and point `vehicle_id` to a `cars.type='event'` row.
+
+Do **not** call the current bike `createBooking` directly: it creates a `car_rental` invoice, computes a 10% interest/deposit, sends vehicle-specific messages, and the completion trigger writes `income_rental` / category «Аренда» / `rental_hourly` commission. Deposit-return and vehicle-return/odometer flows are also bike-specific. Rental dashboards and lifecycle notifications need explicit event exclusions/branches.
+
+Preferred implementation: event-specific booking adapter + atomic DB capacity lock + idempotency + event payment/webhook discriminator + ticket-specific ledger category/commission + event cancellation/expiry/check-in. Reuse the shared `rentals` row only after auditing all downstream consumers; otherwise use a dedicated `event_reservations` table while reusing payment/notification primitives. This is not implemented yet.
