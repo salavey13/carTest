@@ -70,7 +70,7 @@ describe("Bike City hospitality landing and event catalogue adapter", () => {
     expect(landing).toContain("Афиша обновляется");
     expect(landing).toContain("Связаться с командой");
     expect(landing).not.toMatch(/28 декабря|20:00|купить билет|билет забронирован/i);
-    expect(landing).toContain("не фотография реального Bike City");
+    expect(landing).toContain("ВИЗУАЛЬНАЯ КОНЦЕПЦИЯ");
   });
 
   it("labels original SVG artwork as concept art", () => {
