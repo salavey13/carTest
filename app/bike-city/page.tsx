@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getFranchizeBySlug } from "@/app/franchize/actions";
 import { BikeCityLanding } from "@/app/franchize/[slug]/landing/BikeCityLanding";
+import { resolveFranchizeSiteUrl } from "@/app/franchize/[slug]/metadata";
 
-const canonical = "https://v0-car-test.vercel.app/bike-city";
+const canonical = `${resolveFranchizeSiteUrl()}/bike-city`;
 const heroImage = "https://inmctohsodgdohamhzag.supabase.co/storage/v1/object/public/carpix/bike-city/hero.webp";
 
 export const metadata: Metadata = {
