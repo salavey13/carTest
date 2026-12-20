@@ -455,7 +455,7 @@ Bike City — первый hospitality-кейс с отдельной запис
 
 ### Что не переносить из аренды
 
-Не связывать билет с bike/car, rental dates, договором аренды, водительскими документами, залогом или возвратом техники. Не использовать поля pricePerDay и availabilityStatus как будто это естественная event-модель. Нужны отдельные event/ticket DTO и явные адаптеры к общим checkout/reservation primitives. Для Bike City event fields: `title`, `event_status`, `event_category`, `ticket_price_rub`, `occurrences[]` с `starts_at`, `ends_at`, `timezone`, `capacity`, `booking_enabled`. `daily_price` не является ценой билета.
+Не связывать билет с bike/car, rental dates, договором аренды, водительскими документами, залогом или возвратом техники. Не использовать поля pricePerDay и availabilityStatus как будто это естественная event-модель. Нужны отдельные event/ticket DTO и явные адаптеры к общим checkout/reservation primitives. Для Bike City event fields: `title`, `event_status`, `event_category`, `ticket_price_rub`, `occurrences[]` с `starts_at`, `ends_at`, `timezone`, `capacity`, `booking_enabled`; occurrence-level `ticket_price_rub` может переопределять цену события. `daily_price` не является ценой билета.
 
 ### Текущая граница реализации
 
