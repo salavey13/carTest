@@ -291,35 +291,44 @@ export default function Header() {
   return (
     <>
       <motion.header
-        className={cn("fixed top-0 left-0 right-0 z-40 bg-background/80 border-b border-border shadow-sm backdrop-blur-md transition-transform duration-300")}
+        className="fixed inset-x-0 top-0 z-40 border-b border-border/70 bg-background/78 shadow-[0_8px_32px_rgba(15,23,42,0.07)] backdrop-blur-2xl"
         animate={{ y: isHeaderVisible ? 0 : "-100%" }}
+        transition={{ duration: 0.24, ease: "easeOut" }}
       >
-        <div className="container mx-auto px-4 h-16 flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-2 group" onClick={() => setIsNavOpen(false)}>
-            <div className="w-8 h-8 rounded bg-brand-red-orange/20 flex items-center justify-center border border-brand-red-orange/50 group-hover:rotate-12 transition-transform">
-               <Rocket className="w-5 h-5 text-brand-red-orange" />
-            </div>
-            <span className="font-orbitron font-bold text-xl tracking-wider text-foreground">
-              {logoText}
+        <div className="mx-auto flex h-[4.25rem] w-full max-w-[1440px] items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+          <Link href="/" className="group flex min-w-0 items-center gap-3 rounded-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-red-orange" onClick={() => setIsNavOpen(false)} aria-label="oneSitePls — на главную">
+            <span className="relative grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-[1.1rem] border border-brand-red-orange/35 bg-brand-red-orange/10 text-brand-red-orange shadow-sm transition duration-300 group-hover:-rotate-6 group-hover:scale-105">
+              <Rocket className="h-[1.15rem] w-[1.15rem]" />
+              <span className="absolute -bottom-2 -right-2 h-5 w-5 rounded-full bg-brand-red-orange/20 blur-sm" />
+            </span>
+            <span className="min-w-0">
+              <span className="block truncate font-orbitron text-base font-black tracking-[0.08em] text-foreground sm:text-lg">{logoText}</span>
+              <span className="hidden text-[9px] font-bold uppercase tracking-[0.2em] text-muted-foreground sm:block">AI-powered product studio</span>
             </span>
           </Link>
 
-          <div className="flex items-center gap-2">
-            <button 
-              onClick={() => setCurrentLang(l => l === 'en' ? 'ru' : 'en')}
-              className="p-2 rounded-md hover:bg-accent text-xs font-bold hidden sm:block"
-            >
-              {currentLang.toUpperCase()}
-            </button>
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             <button
+              type="button"
+              onClick={() => setCurrentLang(l => l === "en" ? "ru" : "en")}
+              aria-label={currentLang === "en" ? "Switch language to Russian" : "Switch language to English"}
+              className="hidden min-h-9 min-w-11 items-center justify-center rounded-xl border border-border/70 bg-background/70 px-3 text-[11px] font-extrabold tracking-wider text-muted-foreground transition hover:border-brand-red-orange/40 hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-red-orange sm:inline-flex"
+            >{currentLang.toUpperCase()}</button>
+            <button
+              type="button"
               onClick={() => setIsNavOpen(true)}
-              className="p-2 text-brand-green hover:bg-brand-green/10 rounded-md transition-colors"
+              aria-label={t("Open navigation")}
+              className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-brand-green/25 bg-brand-green/10 px-3 text-sm font-bold text-brand-green transition hover:border-brand-green/50 hover:bg-brand-green/15 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-green"
             >
-              <LayoutGrid className="h-6 w-6" />
+              <LayoutGrid className="h-[1.1rem] w-[1.1rem]" />
+              <span className="hidden sm:inline">Навигация</span>
             </button>
-            <UserInfo />
+            <div className="ml-0.5 rounded-xl border border-border/60 bg-background/55 px-1 py-0.5">
+              <UserInfo />
+            </div>
           </div>
         </div>
+        <div className="h-px w-full bg-gradient-to-r from-transparent via-brand-red-orange/35 to-transparent" />
       </motion.header>
 
       {/* --- MEGA MENU OVERLAY --- */}
