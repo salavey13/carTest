@@ -305,3 +305,12 @@ Bike City получает отдельный hospitality landing renderer: `/fr
 
 
 **Маршруты:** `/franchize/bike-city` и `/franchize/bike-city/landing` используют один и тот же bespoke hospitality renderer. Прямой вход в корень экипажа не должен показывать event rows как rental cards.
+
+
+### Reference review used for bespoke art direction
+
+- **Technoliga** (`app/technoliga/TechnoligaLanding.tsx`): borrowed the discipline of vertical-specific copy, image-led hero, meaningful section sequence and clear lead CTA. Bike City uses a different palette and tone; no technical proof blocks are copied.
+- **VIP BIKE** (`app/vipbikerental/VipBikeRentalClient.tsx`): reference for separating section responsibilities and connecting CTA to existing crew/catalogue capabilities. Its adaptive survey/profile pipeline is intentionally not copied into this simpler hospitality landing.
+- **Generic CrewPublicLanding**: reused its established crew data and lead intake integration, but bypassed its generic visual composition for Bike City.
+
+The result is intentionally a bespoke hospitality experience, not a clone of any reference page.
