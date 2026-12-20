@@ -27,7 +27,6 @@ import { resolveFranchizeSiteUrl, toAbsoluteFranchizeUrl } from "../metadata";
 import { getPublicChildCrews, type PublicChildCrewCard } from "../../server-actions/public-landing";
 import { RestBreak } from "@/components/landings/RestBreak";
 import { CrewLandingMotion } from "@/components/landings/CrewLandingMotion";
-import { BikeCityLanding } from "./BikeCityLanding";
 
 interface LandingPageProps {
   params: Promise<{ slug: string }>;
@@ -196,7 +195,6 @@ export async function CrewPublicLanding({ params }: LandingPageProps) {
   if (!crew.isFound) notFound();
 
   // Bike City is a bespoke hospitality reference implementation, not a skin of the generic auto-landing renderer.
-  if (slug === "bike-city") return <BikeCityLanding crew={crew} items={items} />;
 
   const resolvedSlug = crew.slug || slug;
   const surface = crewPaletteWithCssVars(crew.theme);
@@ -288,7 +286,7 @@ export async function CrewPublicLanding({ params }: LandingPageProps) {
         {sections.map((section, index) => {
           switch (section.type) {
             case "hero": {
-              const rawHeroImage = safeCardHref(publicText(asPublicRecord(section), ["backgroundImage", "image", "imageUrl"], 500));
+              const rawHeroImage = safeCardHref(publicText(asPublicRecord(section), ["backgroundImage", "image", "imageUrl"], 500) || crew.publicLanding?.heroImageUrl || "");
               const heroImage = normalizePublicLandingImageSrc(rawHeroImage);
               // Foreground hero art is separate from the atmospheric background.
               const rawHeroVisual = safeCardHref(publicText(asPublicRecord(section), ["heroImage", "visualImage", "foregroundImage"], 500));
@@ -297,7 +295,7 @@ export async function CrewPublicLanding({ params }: LandingPageProps) {
               const heroBackgroundAlt = publicText(asPublicRecord(section), ["backgroundImageAlt", "imageAlt"], 180) || `${crew.header.brandName} — фоновая визуализация`;
               const rawHeroCtaHref = safeCardHref(publicText(asPublicRecord(section), ["primaryCtaHref"], 500));
               const heroCtaHref = rawHeroCtaHref.startsWith("/") && !rawHeroCtaHref.startsWith("//") && !rawHeroCtaHref.includes("..") ? rawHeroCtaHref : "";
-              const cinematicHero = section.variant === "cinematic" || Boolean(heroImage && heroVisual);
+              const cinematicHero = section.variant === "cinematic" || Boolean(heroImage && (heroVisual || !section.variant));
               return (
                 <section key={`hero-${index}`} className={`group relative isolate min-w-0 overflow-hidden border px-4 py-10 shadow-[0_24px_90px_rgba(0,0,0,0.10)] sm:px-8 sm:py-14 lg:px-12 lg:py-16 2xl:px-16 2xl:py-24 ${cinematicHero ? "mx-[calc(50%-50vw)] min-h-[min(88svh,920px)] rounded-none border-x-0 border-y sm:flex sm:items-center sm:py-20 lg:py-24" : "rounded-[1.5rem] sm:rounded-[2rem]"}`} style={{ borderColor: "var(--franchize-border-soft)", background: "linear-gradient(135deg, var(--franchize-bg-card) 0%, color-mix(in srgb, var(--franchize-bg-card) 88%, var(--franchize-accent-main)) 58%, var(--franchize-bg-base) 100%)" }}>
                   {heroImage && <>
