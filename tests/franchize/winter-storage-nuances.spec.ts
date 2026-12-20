@@ -164,8 +164,8 @@ describe("nuance 4 — achievements + owner notification polish", () => {
     // BEHAVIOUR pins: the anonymous/unclaimed guard short-circuits BEFORE the
     // grant, every grant runs inside try/catch, and callers fire-and-forget.
     expect(storageAchievements.includes('if (!userId || !/^\\d+$/.test(userId)) return;')).toBe(true);
-    expect(module.includes("grantFranchizeAchievementAction")).toBe(true);
-    expect(module.includes("try {")).toBe(true); // every grant path is try/catch-wrapped
+    expect(storageAchievements.includes("grantFranchizeAchievementAction")).toBe(true);
+    expect(storageAchievements.includes("try {")).toBe(true); // every grant path is try/catch-wrapped
     expect(runtime.includes("void grantStorageRequestCreated(")).toBe(true);
     expect(actions.includes("void grantStorageSeasonStarted(")).toBe(true);
     expect(actions.includes("void grantStorageOwnerPhotos(")).toBe(true);
