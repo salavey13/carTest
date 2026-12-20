@@ -806,7 +806,7 @@ export async function getFranchizeBySlug(slug: string): Promise<FranchizeBySlugR
 
     // 2026-12-15 (task242): + "snowmobile", "quadro" — vip-bike catalog now
     // carries IRBIS winter machines (snegohody) and ATVs alongside bikes.
-    const catalogTypes = ["bike", "snowmobile", "quadro", "accessories", "gear", "wbitem", "metal_stuff", "service", "equipment"];
+    const catalogTypes = ["bike", "snowmobile", "quadro", "accessories", "gear", "wbitem", "metal_stuff", "service", "equipment", "event"];
     const { data: cars, error: carsError } = await supabaseAdmin
       .from("cars")
       .select("id, make, model, description, image_url, daily_price, type, specs, availability_rules")
@@ -817,7 +817,7 @@ export async function getFranchizeBySlug(slug: string): Promise<FranchizeBySlugR
       logger.warn("[franchize] failed to load crew cars", { safeSlug, carsError: carsError.message });
     }
 
-    const vehicleIds = (cars ?? []).map((car) => car.id).filter(Boolean);
+    // Event catalogue entities share public.cars storage but are not rental vehicles.\n    const vehicleIds = (cars ?? []).filter((car) => car.type !== "event").map((car) => car.id).filter(Boolean);
     const { data: activeRentals, error: rentalsError } = vehicleIds.length
       ? await supabaseAdmin
           .from("rentals")
@@ -1256,8 +1256,8 @@ export async function getFranchizeBySlug(slug: string): Promise<FranchizeBySlugR
 
       return {
         id: car.id,
-        title: `${car.make} ${car.model}`.trim(),
-        subtitle: (typeof specs.subtitle === "string" ? specs.subtitle : "Доступно") as string,
+        title: car.type === "event" && typeof specs.title === "string" && specs.title.trim()\n          ? specs.title.trim()\n          : `${car.make} ${car.model}`.trim(),
+        subtitle: (typeof specs.subtitle === "string" ? specs.subtitle : car.type === "event" ? "Событие Bike City" : "Доступно") as string,
         description: car.description ?? (typeof specs.description === "string" ? specs.description : "Подробности откроются в карточке"),
         imageUrl: mediaUrls[0] ?? "",
         mediaUrls,
