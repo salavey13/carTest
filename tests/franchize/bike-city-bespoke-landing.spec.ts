@@ -1,0 +1,49 @@
+import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { dirname, join } from "node:path";
+
+const here = dirname(fileURLToPath(import.meta.url));
+const repo = join(here, "..", "..");
+const read = (path: string) => readFileSync(join(repo, path), "utf8");
+
+describe("Bike City hospitality landing and event catalogue adapter", () => {
+  const landing = read("app/franchize/[slug]/landing/BikeCityLanding.tsx");
+  const renderer = read("app/franchize/[slug]/landing/CrewPublicLanding.tsx");
+  const runtime = read("app/franchize/actions-runtime.ts");
+  const stageArt = read("public/images/bike-city/bike-city-stage.svg");
+  const motoArt = read("public/images/bike-city/bike-city-moto.svg");
+
+  it("routes Bike City to a bespoke hospitality composition", () => {
+    expect(renderer).toContain('import { BikeCityLanding } from "./BikeCityLanding"');
+    expect(renderer).toContain('if (slug === "bike-city") return <BikeCityLanding crew={crew} items={items} />');
+    expect(landing).toContain('landingPath="/franchize/bike-city/landing"');
+    expect(landing).toContain('src="/images/bike-city/bike-city-hero.svg"');
+    expect(landing).toContain('id="events"');
+    expect(landing).toContain('id="contacts"');
+    expect(landing).toContain("CrewLeadModal");
+  });
+
+  it("loads event catalogue rows without treating them as rental vehicles", () => {
+    expect(runtime).toContain('"equipment", "event"');
+    expect(runtime).toContain('.filter((car) => car.type !== "event")');
+    expect(runtime).toContain('if (car.type === "event")');
+    expect(runtime).toContain('["ticket_price_rub"]');
+    expect(landing).toContain('item.type === "event"');
+    expect(landing).toContain('item.rawSpecs?.event_status === "published"');
+    expect(landing).toContain('Date.parse(row.starts_at) > Date.now()');
+    expect(landing).toContain('Следующее событие появится здесь.');
+  });
+
+  it("does not invent an event or claim that a lead is a ticket reservation", () => {
+    expect(landing).toContain("Афиша обновляется");
+    expect(landing).toContain("Связаться с командой");
+    expect(landing).not.toMatch(/28 декабря|20:00|купить билет|билет забронирован/i);
+    expect(landing).toContain("не фотография реального интерьера");
+  });
+
+  it("labels original SVG artwork as concept art", () => {
+    expect(stageArt).toContain("концептуальная графика");
+    expect(motoArt).toContain("концептуальный силуэт");
+  });
+});
