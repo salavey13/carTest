@@ -294,3 +294,11 @@ Bike City получает отдельный hospitality landing renderer: `/fr
 6. Ограничить motion: короткие переходы, уважать `prefers-reduced-motion`, не анимировать каждую секцию.
 7. Проверить mobile first, контраст, keyboard focus, alt-тексты, loading/error states, реальную работу каждого CTA и отсутствие horizontal overflow.
 8. Сравнить страницу с bespoke reference landings (Technoliga, VIP BIKE и другие) не по числу эффектов, а по цельности арт-дирекшена, читаемости и достоверности.
+
+### Исследовательские источники по anti-generic / human-first design
+
+- Honter Studio, *How to make your website look less AI-generated* (29.10.2026): https://www.honterstudio.com/insights/make-website-look-less-ai-generated — типовые дефолты, hero, типографика, контраст, одинаковые карточки и fake proof.
+- DeLaParra Services, *Frontend Design skill* (Apache-2.0): https://delaparra-services.nl/skills/frontend-design.pdf — предметный контекст, осознанный hero, типографика, смысловая роль декора и сдержанное движение.
+- Refero Design, *Anti-AI-Slop Guide*: https://github.com/referodesign/refero_skill/blob/master/skills/refero-design/references/anti-ai-slop.md — cards only when interaction needs them, избегать дефолтного dark mode, декоративных паттернов и подмены медиа слабыми CSS-формами.
+
+**Применение:** это не запрет на тёмные фоны, uppercase или карточки. Решения должны вытекать из бренда Bike City и роли каждого элемента; не применять анти-паттерны механически и не заменять одну универсальную AI-эстетику другой.
