@@ -302,3 +302,6 @@ Bike City получает отдельный hospitality landing renderer: `/fr
 - Refero Design, *Anti-AI-Slop Guide*: https://github.com/referodesign/refero_skill/blob/master/skills/refero-design/references/anti-ai-slop.md — cards only when interaction needs them, избегать дефолтного dark mode, декоративных паттернов и подмены медиа слабыми CSS-формами.
 
 **Применение:** это не запрет на тёмные фоны, uppercase или карточки. Решения должны вытекать из бренда Bike City и роли каждого элемента; не применять анти-паттерны механически и не заменять одну универсальную AI-эстетику другой.
+
+
+**Маршруты:** `/franchize/bike-city` и `/franchize/bike-city/landing` используют один и тот же bespoke hospitality renderer. Прямой вход в корень экипажа не должен показывать event rows как rental cards.
