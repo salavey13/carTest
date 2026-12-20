@@ -29,7 +29,7 @@ Keep existing logo, font choices, canonical nav, lead modal, CRM flow, legal not
 
 ## Truth and trust
 
-Generated imagery is concept art, not Technoliga's workshop, equipment, product, customer vehicle, measurement, or proof. Keep the existing disclaimers, source links, applicability-first messaging, and "no guaranteed outcome" language. Do not invent price, warranty, operating hours, cases, or measured results.
+Every generated concept image is illustrative concept art and not a photo of Technoliga's actual premises, workshop, equipment, product, customer vehicle, measurement, or proof. Keep the existing disclaimers, source links, applicability-first messaging, and "no guaranteed outcome" language. Do not invent treatment prices, warranty, operating hours, cases, or measured results.
 
 ## QA
 
