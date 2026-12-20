@@ -492,3 +492,12 @@ For bespoke landings, optimize for authored identity and truthful content rather
 - Never publish unconfirmed menu, hours, prices, event dates, venue photographs, reviews or contact handles.
 
 Bike City remains a researched prospect/demo, not a customer endorsement. The bespoke landing is a product demo until the venue owner approves the brand, imagery and public facts.
+
+ 
+### Источники для human-first landing QA
+
+- Honter Studio (2026-10-29): https://www.honterstudio.com/insights/make-website-look-less-ai-generated — проверка generic hero, типографики, контраста, карт, текста и подлинности proof.
+- DeLaParra Services Frontend Design (Apache-2.0): https://delaparra-services.nl/skills/frontend-design.pdf — контекст предмета, визуальная иерархия, намеренная типографика и движение.
+- Refero Design Anti-AI-Slop Guide: https://github.com/referodesign/refero_skill/blob/master/skills/refero-design/references/anti-ai-slop.md — не использовать карточки и декоративные паттерны без функциональной причины; сохранять роль важных изображений.
+
+Эти источники — эвристики, не жёсткие запреты: тёмный индустриальный дизайн и выразительная типографика оправданы Bike City, если это осознанная брендовая система, а не генераторный дефолт.
