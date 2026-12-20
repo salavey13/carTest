@@ -45,10 +45,10 @@ values
     jsonb_build_object('key','vertical','title','Вертикаль','status','done','note','Небольшой рок-бар / hospitality; исходный формат известен из брифа.'),
     jsonb_build_object('key','pains','title','Потребности и боли','status','in_progress','note','Гипотезы: анонсы, гостевые обращения, бронирования и повторные визиты — подтвердить с управляющим и владельцем.'),
     jsonb_build_object('key','capability_matrix','title','Матрица модулей','status','done','note','Сопоставлены существующие crew, landing, CRM, Telegram и community; booking/POS не заявлены как готовые hospitality-модули.'),
-    jsonb_build_object('key','data_model','title','Модель данных','status','in_progress','note','Crew, роли, landing config и CRM account готовы; модель событий/резервов зависит от подтверждённого процесса.'),
+    jsonb_build_object('key','data_model','title','Модель данных','status','in_progress','note','Каталожная сущность события согласована с public.cars type=event и JSONB specs; билетная бронь и управление вместимостью ещё требуют discovery и реализации.'),
     jsonb_build_object('key','customer_journey','title','Путь гостя','status','planned','note','Нужно уточнить путь от анонса до вопроса, резерва и повторного визита.'),
     jsonb_build_object('key','operations','title','Операционный процесс','status','planned','note','Нужны роли ответственных, правила ответа и обработка резервов/изменений.'),
-    jsonb_build_object('key','landing','title','Брендированная витрина','status','in_progress','note','Crew landing сконфигурирован; концепт-арт нужно заменить реальными фото, факты подтвердить.'),
+    jsonb_build_object('key','landing','title','Брендированная витрина','status','in_progress','note','В PR реализован отдельный hospitality landing с AI-generated hero-концептом, stage/moto SVG, афишей и lead/Telegram CTA; реальные фото, подтверждённые владельцем факты и preview QA ещё впереди.'),
     jsonb_build_object('key','automation','title','Автоматизация','status','planned','note','Общий Telegram-вход временный; уведомления/бронь не считать внедрёнными до QA.'),
     jsonb_build_object('key','proof','title','Проверка результата','status','planned','note','Нужны подтверждение владельца, реальные сценарии и smoke-тесты.'),
     jsonb_build_object('key','handover','title','Независимая передача','status','planned','note','После согласования — отдельный fork, Supabase, Vercel, bot credentials и доступы.')
