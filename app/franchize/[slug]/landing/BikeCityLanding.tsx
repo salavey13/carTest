@@ -6,15 +6,23 @@ import CrewLeadModal from "../../components/CrewLeadModal";
 import { ThemeInitializer } from "../../components/ThemeInitializer";
 
 type EventOccurrence = { starts_at?: string; ends_at?: string; timezone?: string; capacity?: number; ticket_price_rub?: number; booking_enabled?: boolean };
-function dateLabel(value: string) {
+function dateLabel(value: string, timezone = "Europe/Moscow") {
   const date = new Date(value);
   if (!Number.isFinite(date.getTime())) return "";
-  return new Intl.DateTimeFormat("ru-RU", { day: "numeric", month: "long", weekday: "short", timeZone: "Europe/Moscow" }).format(date);
+  try {
+    return new Intl.DateTimeFormat("ru-RU", { day: "numeric", month: "long", weekday: "short", timeZone: timezone }).format(date);
+  } catch {
+    return new Intl.DateTimeFormat("ru-RU", { day: "numeric", month: "long", weekday: "short", timeZone: "Europe/Moscow" }).format(date);
+  }
 }
-function timeLabel(value: string) {
+function timeLabel(value: string, timezone = "Europe/Moscow") {
   const date = new Date(value);
   if (!Number.isFinite(date.getTime())) return "";
-  return new Intl.DateTimeFormat("ru-RU", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Moscow" }).format(date);
+  try {
+    return new Intl.DateTimeFormat("ru-RU", { hour: "2-digit", minute: "2-digit", timeZone: timezone }).format(date);
+  } catch {
+    return new Intl.DateTimeFormat("ru-RU", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Moscow" }).format(date);
+  }
 }
 function publicOccurrences(item: CatalogItemVM): EventOccurrence[] {
   const specs = item.rawSpecs ?? {};
