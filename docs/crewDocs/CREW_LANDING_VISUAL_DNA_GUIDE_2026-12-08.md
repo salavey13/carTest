@@ -1,6 +1,6 @@
 # Crew landing visual DNA — from generated layout to editorial quality
 
-**Updated:** 2026-12-08  
+**Updated:** 2026-12-20  
 **Scope:** shared `CrewPublicLanding` renderer, crew metadata and standalone custom landing references.
 
 ## 1. Route contract — two different products, not aliases
@@ -10,12 +10,15 @@ The public URLs intentionally serve two distinct experiences:
 | URL | Renderer | Purpose |
 |---|---|---|
 | /technoliga | app/technoliga/page.tsx → TechnoligaLanding | Bespoke, manually art-directed Technoliga landing |
+| /bike-city | app/bike-city/page.tsx → BikeCityLanding | Bespoke, hospitality-focused Bike City landing |
 | /franchize/technoliga/landing | CrewPublicLanding | Standard data-driven public crew landing for Technoliga |
+| /franchize/bike-city | app/franchize/[slug]/page.tsx | Bike City catalogue; never the bespoke landing |
+| /franchize/bike-city/landing | CrewPublicLanding | Generated, metadata-driven Bike City landing |
 | /franchize/{slug}/landing | CrewPublicLanding | The same shared renderer for every crew |
 
-The dynamic franchise route must never import TechnoligaLanding, redirect Technoliga away, or special-case its metadata canonical. Its job is to resolve the slug and render the same shared component for every crew. The bespoke route must never be used as a replacement for the generated route.
+The dynamic franchise landing route must never import a bespoke crew page or special-case its metadata canonical. Its job is to resolve the slug and render the same shared component for every crew, including Bike City. The bespoke route must never replace the generated route. The franchise root remains the catalogue route; a bespoke marketing page belongs at its clean top-level slug.
 
-The two routes may share crew data, catalogue links, contact flows, imagery and visual assets. They must not share a canonical URL: the custom page canonical is /technoliga; the generated page canonical is /franchize/technoliga/landing.
+The two experiences may share crew data, catalogue links, contact flows, imagery and visual assets. They must not share a canonical URL: bespoke pages use their clean top-level paths (/technoliga, /bike-city); generated pages use /franchize/{slug}/landing.
 
 This distinction is a hard architectural invariant. Any PR that changes it must update both route tests and this guide in the same change.
 
@@ -40,7 +43,7 @@ The shared renderer now supports optional local editorial images in:
 
 Images are accepted only as safe local paths (leading `/`, not protocol-relative, no `..`). Each image has an explicit alt-text field with a brand-specific fallback. Existing crews without image metadata keep their previous layout.
 
-Hero composition supports a `cinematic` variant. It can be enabled explicitly in metadata, or inferred when both atmospheric background art and separate foreground hero art are configured. The cinematic version expands to a viewport-wide editorial hero instead of remaining a rounded card inside the content column.
+Hero composition supports a `cinematic` variant. It can be enabled explicitly in metadata, or inferred when a brand-level hero image is available (including `franchize.branding.heroImageUrl`) or when both atmospheric background art and separate foreground hero art are configured. This prevents crews with a real hero asset but no explicit landing-section record from falling back to a logo-only hero. The cinematic version expands to a viewport-wide editorial hero instead of remaining a rounded card inside the content column.
 
 Configured rest-break sections now use the shared SLY13-style full-bleed, 100svh visual pause. The existing `RestBreak` component respects reduced-motion preference and provides the image/scrim transition between sections.
 
@@ -103,3 +106,4 @@ The target is a shared engine capable of producing a page that feels bespoke whe
 - Rest-break captions use a white foreground with restrained text shadow; the accent kicker is mixed toward white for predictable contrast over imagery.
 - The process-card secondary copy is being darkened against the crew's primary text color in the shared renderer; the bespoke Technoliga process cards retain a fixed high-contrast palette.
 - QA should cover both `/technoliga` (bespoke) and `/franchize/technoliga/landing` (generic). The Round-2 notes predate the corrected route split, so record each route separately in the next capture set.
+\n\n## Route separation and generated hero fallback — 20 Dec 2026\n\n- Bike City bespoke hospitality page now lives at `/bike-city`; `/franchize/bike-city` remains the catalogue, and `/franchize/bike-city/landing` uses the shared generated renderer.\n- The bespoke route has its own canonical and social metadata. The generated route keeps the standard `/franchize/{slug}/landing` canonical.\n- Shared landing hydration now exposes `franchize.branding.heroImageUrl` as a fallback hero image when a crew has no explicit `franchize.landing` config. A configured section image still takes precedence.\n- This is a general renderer improvement, not a VIP BIKE special case: any crew with brand-level hero art benefits.\n
