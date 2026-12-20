@@ -9,7 +9,7 @@ export async function generateMetadata(): Promise<Metadata> {
       "ООО «Технолига» в Нижнем Новгороде: о трибологии, геотрибомодификаторах трения, оценке применимости к двигателю и трансмиссии и контроле результата.",
     pathSuffix: "",
     canonicalPath: "/technoliga",
-    image: () => "https://inmctohsodgdohamhzag.supabase.co/storage/v1/object/public/carpix/technoliga/technoliga-hero-bg.webp",
+    image: () => "https://inmctohsodgdohamhzag.supabase.co/storage/v1/object/public/carpix/technoliga/landing/hero.webp",
     imageAlt: () => "Концептуальная иллюстрация двигателя и трансмиссии",
   });
 }
