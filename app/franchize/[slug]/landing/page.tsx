@@ -10,19 +10,27 @@ export async function generateMetadata({ params }: LandingPageProps): Promise<Me
   const { slug } = await params;
   return buildFranchizeSectionMetadata(slug, {
     sectionTitle: ({ crew }) =>
-      crew.publicLanding?.sections?.find((section) => section.type === "hero" && section.enabled !== false)?.title ||
-      crew.header.brandName,
+      slug === "bike-city"
+        ? "Bike City — рок-бар на Большой Покровской"
+        : crew.publicLanding?.sections?.find((section) => section.type === "hero" && section.enabled !== false)?.title ||
+          crew.header.brandName,
     sectionDescription: ({ crew }) =>
-      crew.description || crew.header.tagline || `Публичная страница ${crew.header.brandName}.`,
+      slug === "bike-city"
+        ? "Рок-бар в центре Нижнего Новгорода. Афиша событий и связь с командой Bike City."
+        : crew.description || crew.header.tagline || `Публичная страница ${crew.header.brandName}.`,
     pathSuffix: "/landing",
     image: ({ crew }) =>
-      crew.publicLanding?.sections?.find((section) => section.type === "hero" && section.enabled !== false)?.heroImage as string ||
-      crew.publicProfile?.image ||
-      crew.header.logoUrl ||
-      crew.logoUrl,
+      slug === "bike-city"
+        ? "/images/bike-city/bike-city-hero-photo.webp"
+        : crew.publicLanding?.sections?.find((section) => section.type === "hero" && section.enabled !== false)?.heroImage as string ||
+          crew.publicProfile?.image ||
+          crew.header.logoUrl ||
+          crew.logoUrl,
     imageAlt: ({ crew }) =>
-      crew.publicLanding?.sections?.find((section) => section.type === "hero" && section.enabled !== false)?.heroImageAlt as string ||
-      (crew.publicProfile?.name ? `${crew.publicProfile.name} · ${crew.header.brandName}` : crew.header.brandName),
+      slug === "bike-city"
+        ? "AI-концепт интерьера рок-бара с мотоциклом, не реальная фотография Bike City"
+        : crew.publicLanding?.sections?.find((section) => section.type === "hero" && section.enabled !== false)?.heroImageAlt as string ||
+          (crew.publicProfile?.name ? `${crew.publicProfile.name} · ${crew.header.brandName}` : crew.header.brandName),
   });
 }
 
