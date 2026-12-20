@@ -265,6 +265,15 @@ const THEME_CONFIG = {
     BottomNav: null,
     isTransparent: false,
     hideStickyChat: true,
+  },  // Bike City is a bespoke rock-bar landing with its own navigation/footer.
+  // Keep it isolated from the legacy app shell just like other standalone brands.
+  bikeCity: {
+    paths: ["/bike-city"],
+    Header: null,
+    Footer: null,
+    BottomNav: null,
+    isTransparent: false,
+    hideStickyChat: true,
   },
   // Partner CRM is a full-screen operational workspace; suppress platform chrome.
   partnerCrm: {
@@ -375,6 +384,21 @@ const getThemeForPath = (pathname: string) => {
   if (pathname.startsWith("/bio30")) {
     return THEME_CONFIG.bio30;
   }
+
+  // Safety net for standalone branded pages: a route declared with no global
+  // Header/Footer/BottomNav should not also need a second hand-written resolver.
+  // This prevents the recurring "theme exists, but default chrome still mounts"
+  // regression when a new custom landing is added.
+  const standaloneTheme = Object.values(THEME_CONFIG).find((candidate) =>
+    candidate.Header === null &&
+    candidate.Footer === null &&
+    candidate.BottomNav === null &&
+    candidate.paths.some((path) =>
+      pathname === path || pathname.startsWith(path.endsWith("/") ? path : path + "/")
+    )
+  );
+  if (standaloneTheme) return standaloneTheme;
+
   return THEME_CONFIG.default;
 };
 
