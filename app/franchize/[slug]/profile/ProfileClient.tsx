@@ -413,7 +413,7 @@ export function FranchizeProfileClient({
     [catalog, unlockedSet],
   );
 
-  // ── Task 79 (2026-10-07) boss-review refactor: TABS ──────────────────────
+  // ── Task 79 (2026-10-07) boss-review refactor: TABS ────────────────────
   // Boss-review verdict 4/10: the page stacked up to 10 panels vertically
   // (~15 phone screens for the owner) mixing four different user intents.
   // The composition is now tabbed; the panels themselves are UNTOUCHED.
@@ -566,8 +566,7 @@ export function FranchizeProfileClient({
       )}
 
       {/* Header Panel — the identity card stays ABOVE the tabs for every role */}
-      <FranchizeEventTicketsPanel crewId={crew.id} />
-              <ProfileHeaderPanel
+      <ProfileHeaderPanel
         crewName={profile?.crewName || crew.header.brandName || slug}
         slug={slug}
         riderId={dbUser?.user_id ?? null}
@@ -577,6 +576,11 @@ export function FranchizeProfileClient({
         totalHoursWorked={profile?.counters?.totalHoursWorked || 0}
         T={T}
       />
+
+      {/* Event tickets (PR #1430): this Telegram user's Bike City tickets.
+          Renders nothing until the user actually holds a ticket, so every
+          role keeps the familiar identity-card-first profile. */}
+      <FranchizeEventTicketsPanel crewId={crew.id} />
 
       {/* Task 79: tab rail — composition/visibility per role, panels untouched */}
       <ProfileTabBar tabs={visibleTabs} activeTab={activeTab} onSelect={selectTab} T={T} />
