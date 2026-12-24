@@ -79,6 +79,7 @@ import {
   type OwnerCashFormValues,
 } from "./components/profile-shared";
 import { ProfileHeaderPanel } from "./components/ProfileHeaderPanel";
+import { FranchizeEventTicketsPanel } from "./components/FranchizeEventTicketsPanel";
 import { RentalsPurchasesPanel } from "./components/RentalsPurchasesPanel";
 import { SubrenterMyBikesPanel } from "./components/SubrenterMyBikesPanel";
 import { SubrentersOverviewPanel } from "./components/SubrentersOverviewPanel";
@@ -565,7 +566,8 @@ export function FranchizeProfileClient({
       )}
 
       {/* Header Panel — the identity card stays ABOVE the tabs for every role */}
-      <ProfileHeaderPanel
+      <FranchizeEventTicketsPanel slug={slug} />
+              <ProfileHeaderPanel
         crewName={profile?.crewName || crew.header.brandName || slug}
         slug={slug}
         riderId={dbUser?.user_id ?? null}
