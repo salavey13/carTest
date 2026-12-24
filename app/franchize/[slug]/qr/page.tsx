@@ -1,7 +1,106 @@
 "use client";
-import {useState} from "react";
-import {getTelegramInitData} from "@/lib/telegram-webapp-init-data";
-export default function EventScanner(){const [code,setCode]=useState("");const [result,setResult]=useState("");const [busy,setBusy]=useState(false);
- async function scan(value:string){if(!value||busy)return;setBusy(true);try{const r=await fetch("/api/franchize/events/tickets",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"scan",code:value,initData:getTelegramInitData()})});const d=await r.json();setResult(d.result?.status||d.error||"Ошибка");}catch{setResult("Ошибка сети");}finally{setBusy(false);}}
- function camera(){const tg=(window as any).Telegram?.WebApp;if(!tg?.showScanQrPopup){setResult("Используйте ручной ввод");return;}tg.showScanQrPopup({text:"Сканируйте билет"},(value:string)=>{tg.closeScanQrPopup();void scan(value);return true;});}
- return <main className="mx-auto max-w-lg space-y-4 p-6"><h1 className="text-2xl font-bold">Проверка билетов</h1><button onClick={camera} className="w-full rounded bg-orange-500 p-4 text-black">Сканировать QR</button><input value={code} onChange={e=>setCode(e.target.value)} placeholder="Код билета" className="w-full rounded border p-3"/><button disabled={busy} onClick={()=>void scan(code)} className="rounded border p-3">Проверить</button><p role="status">{result}</p></main>;}
+import { useEffect, useState } from "react";
+import { useParams } from "next/navigation";
+import { getTelegramInitData } from "@/lib/telegram-webapp-init-data";
+
+/**
+ * Staff ticket scanner (Bike City event ticket foundation, PR #1430).
+ * The page probes the `staff` action BEFORE rendering the scanner, so a
+ * customer who opens the link sees a friendly refusal instead of a scanner
+ * that 403s on every attempt. The server-side truth still lives in the
+ * checkin RPC — this gate is UX, not the security boundary.
+ */
+export default function EventScanner() {
+  const params = useParams<{ slug: string }>();
+  const slug = typeof params?.slug === "string" ? params.slug : "";
+  const [code, setCode] = useState("");
+  const [result, setResult] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [gate, setGate] = useState<"checking" | "ok" | "denied">("checking");
+
+  useEffect(() => {
+    let active = true;
+    const initData = getTelegramInitData();
+    if (!initData || !slug) {
+      setGate("denied");
+      return;
+    }
+    fetch("/api/franchize/events/tickets", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "staff", slug, initData }),
+    })
+      .then(async (r) => {
+        const d = await r.json();
+        if (!r.ok) throw Error(d.error || "Ошибка");
+        return d;
+      })
+      .then((d) => {
+        if (active) setGate(d.staff ? "ok" : "denied");
+      })
+      .catch(() => {
+        if (active) setGate("denied");
+      });
+    return () => {
+      active = false;
+    };
+  }, [slug]);
+
+  async function scan(value: string) {
+    if (!value || busy) return;
+    setBusy(true);
+    try {
+      const r = await fetch("/api/franchize/events/tickets", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "scan", code: value, initData: getTelegramInitData() }),
+      });
+      const d = await r.json();
+      setResult(d.result?.status || d.error || "Ошибка");
+    } catch {
+      setResult("Ошибка сети");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function camera() {
+    const tg = (window as any).Telegram?.WebApp;
+    if (!tg?.showScanQrPopup) {
+      setResult("Используйте ручной ввод");
+      return;
+    }
+    tg.showScanQrPopup({ text: "Сканируйте билет" }, (value: string) => {
+      tg.closeScanQrPopup();
+      void scan(value);
+      return true;
+    });
+  }
+
+  if (gate !== "ok") {
+    return (
+      <main className="mx-auto max-w-lg space-y-4 p-6">
+        <h1 className="text-2xl font-bold">Проверка билетов</h1>
+        <p role="status">
+          {gate === "checking"
+            ? "Проверяем доступ…"
+            : "Раздел доступен только команде экипажа. Откройте приложение через Telegram под аккаунтом сотрудника."}
+        </p>
+      </main>
+    );
+  }
+
+  return (
+    <main className="mx-auto max-w-lg space-y-4 p-6">
+      <h1 className="text-2xl font-bold">Проверка билетов</h1>
+      <button onClick={camera} className="w-full rounded bg-orange-500 p-4 text-black">
+        Сканировать QR
+      </button>
+      <input value={code} onChange={(e) => setCode(e.target.value)} placeholder="Код билета" className="w-full rounded border p-3" />
+      <button disabled={busy} onClick={() => void scan(code)} className="rounded border p-3">
+        Проверить
+      </button>
+      <p role="status">{result}</p>
+    </main>
+  );
+}
