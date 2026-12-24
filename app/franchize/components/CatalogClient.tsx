@@ -683,10 +683,12 @@ export function CatalogClient({ crew, slug, items, mode = "rental", ctaPolicy }:
     isVipBikeRental && (requestedMode === null || requestedMode === "rent");
   const displayItems = useMemo(
     () =>
-      isVipBikeRental
-        ? buildVipBikeRentalCatalog(items, paidRentalSegment)
-        : items,
-    [isVipBikeRental, items, paidRentalSegment],
+      displayMode === "events"
+        ? items.filter(item => item.type === "event" && item.rawSpecs?.event_status === "published")
+        : isVipBikeRental
+          ? buildVipBikeRentalCatalog(items, paidRentalSegment)
+          : items,
+    [displayMode, isVipBikeRental, items, paidRentalSegment],
   );
   const showFloatingCart = SHOW_CART && (ctaPolicy ? shouldShowFloatingCart(ctaPolicy, { cartRelevant: true }) : true);
   const carouselRefs = useRef<Record<string, HTMLDivElement | null>>({});
@@ -847,7 +849,7 @@ export function CatalogClient({ crew, slug, items, mode = "rental", ctaPolicy }:
     return displayItems.filter((item) => {
       const matchesSearch = !query || [item.title, item.subtitle, item.description, item.category].join(" ").toLowerCase().includes(query);
       if (!matchesSearch) return false;
-      return matchesQuickFilter(item, displayMode === "service" ? "all" : quickFilter);
+      return displayMode === "events" || matchesQuickFilter(item, displayMode === "service" ? "all" : quickFilter);
     });
   }, [displayItems, quickFilter, searchQuery, displayMode]);
 
