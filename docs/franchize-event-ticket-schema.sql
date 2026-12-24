@@ -31,13 +31,13 @@ revoke all on public.franchize_event_occurrences,public.franchize_event_tables,p
 revoke all on sequence public.franchize_event_ticket_audit_id_seq from public,anon,authenticated;
 create or replace function public.franchize_event_register(p_occurrence uuid,p_user text,p_table uuid,p_hash text)
 returns jsonb language plpgsql security invoker set search_path=pg_catalog,public as $$
-declare o public.franchize_event_occurrences; t public.franchize_event_tickets; n int; seats_count int;
+declare o public.franchize_event_occurrences; t public.franchize_event_tickets; n int; seats_count int; was_reissue boolean;
 begin
  if p_user !~ '^[0-9]{4,20}$' or p_hash !~ '^[0-9a-f]{64}$' then raise exception 'invalid input'; end if;
  select * into o from public.franchize_event_occurrences where id=p_occurrence for update;
  if not found or not o.booking_enabled or o.starts_at<=now() then raise exception 'event unavailable'; end if;
  select * into t from public.franchize_event_tickets where occurrence_id=p_occurrence and user_id=p_user for update;
- if found and t.status<>'revoked' then return jsonb_build_object('id',t.id,'status',t.status,'table_id',t.table_id,'existing',true); end if;
+ if found and t.status<>'revoked' then return jsonb_build_object('id',t.id,'status',t.status,'table_id',t.table_id,'existing',true,'issued_at',t.created_at); end if;
  select count(*) into n from public.franchize_event_tickets where occurrence_id=p_occurrence and status<>'revoked';
  if o.capacity is not null and n>=o.capacity then raise exception 'event full'; end if;
  if p_table is not null then
@@ -46,13 +46,14 @@ begin
    select count(*) into n from public.franchize_event_tickets where occurrence_id=p_occurrence and table_id=p_table and status<>'revoked';
    if n>=seats_count then raise exception 'table full'; end if;
  end if;
+ was_reissue := t.id is not null;
  if t.id is null then
    insert into public.franchize_event_tickets(occurrence_id,user_id,table_id,token_hash) values(p_occurrence,p_user,p_table,p_hash) returning * into t;
  else
    update public.franchize_event_tickets set table_id=p_table,token_hash=p_hash,status='ok',created_at=now(),checked_in_at=null,checked_in_by=null where id=t.id returning * into t;
  end if;
- insert into public.franchize_event_ticket_audit(ticket_id,actor_id,action) values(t.id,p_user,case when t.created_at=now() and t.id is not null then 'issued' else 'reissued' end);
- return jsonb_build_object('id',t.id,'status',t.status,'table_id',t.table_id,'existing',false);
+ insert into public.franchize_event_ticket_audit(ticket_id,actor_id,action) values(t.id,p_user,case when was_reissue then 'reissued' else 'issued' end);
+ return jsonb_build_object('id',t.id,'status',t.status,'table_id',t.table_id,'existing',false,'issued_at',t.created_at);
 end $$;
 revoke all on function public.franchize_event_register(uuid,text,uuid,text) from public,anon,authenticated;
 grant execute on function public.franchize_event_register(uuid,text,uuid,text) to service_role;
