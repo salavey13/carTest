@@ -215,3 +215,48 @@ profile QR panel → scanner gate as staff and as customer).
   all of them pin regions far from the event early-return; replayed green
   this round, but check them before touching Item.tsx again.
 
+
+### Round 4 — 2026-12-24 (push + CI watch + live preview QA)
+
+The Round 3 commit `b9cf1bb` (server-rendered ticket QR + Item.tsx modal wiring)
+was verified locally before push: `bun install --frozen-lockfile` (CI parity),
+141 tests green across the 9 specs that read the touched files, ESLint clean on
+all six changed paths. Then pushed to the PR branch.
+
+- **CI**: `Vitest + ESLint` **success** on head `b9cf1bb`
+  (run 51587456035); Vercel preview deployed
+  (`v0-car-test-git-codex-bike-city-even-da2cbb-salavey13s-projects.vercel.app`).
+  No pin drift this round.
+- **Preview QA (browser, no Telegram session)**:
+  - landing/catalog render clean; rent mode honestly empty (0 bikes);
+    «События» pill correctly hidden — the live event
+    `bike-city-new-year-rock` is `draft` + `booking_enabled=false`, and
+    `isPublishedEvent()`/the events-pill special case keep it out of the rail
+    BY DESIGN until the operator flips status.
+  - `/franchize/bike-city/qr` as a customer: polite refusal
+    («Раздел доступен только команде экипажа…»), no scanner UI — gate works.
+  - `/franchize/bike-city/profile` renders without errors (tickets panel needs
+    a Telegram session, exercised by spec pins instead).
+  - `POST /api/franchize/events/tickets action=staff` with empty initData →
+    `{"error":"Откройте через Telegram"}`. Route auth posture verified live.
+  - Booking modal / register flow / real QR tray / staff scan: **not
+    QA-able pre-launch** (draft event, no public registration — by design).
+    Covered by contract spec pins until operator go-live.
+- **NEW FINDING + FIX — seed-only cleanup left live data stale**: Round 1
+  removed the «Проверка билетов» scanner pill from
+  `supabase/seeds/bike-city.sql`, but seeds don't mutate an existing DB — the
+  LIVE crew row still carried
+  `metadata.franchize.header.menuLinks[4] = {href:'/franchize/bike-city/qr'}`
+  and the preview footer leaked it to customers. Fixed surgically via
+  service-role REST PATCH: dropped only the `/qr` entry (other 4 links
+  preserved), re-fetched to verify, browser-confirmed the footer is clean on
+  landing AND profile pages. Lesson: a seed change that intends to alter an
+  existing environment must be replayed against that environment in the same
+  pass.
+
+**TODO status after Round 4**: #1 ✔ closed; #2 ✔ landed (b9cf1bb); #8 ✔
+landed (b9cf1bb); #3/#4 still blocked on live DDL (unchanged); #5/#6/#7/#9
+unchanged; #10 partially satisfied (CI green + browser QA) — PR **stays
+draft** because #3/#4 are pre-launch requirements and the operator-side
+Telegram QA (real initData: register → profile QR tray → staff scan) can only
+happen after the event is published.
