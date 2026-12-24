@@ -310,3 +310,77 @@ panel, and spec.
 DDL (exact ask: Management token or psql); #6/#7/#9 unchanged; #10 gated on
 #3 + operator-side Telegram QA (register → cancel → re-register → profile QR
 tray → staff scan) after the event goes live.
+
+### Round 6 — 2026-12-24 (DB password delivered → TODOs #3/#4 finished on the live DB)
+
+**DDL channel opened.** No psql in the sandbox and the direct `db.*` host is
+IPv6-only from here; the session pooler works — project region discovered by
+probing auth per region: `aws-0-eu-central-1.pooler.supabase.com`, user
+`postgres.inmctohsodgdohamhzag`. Credentials live in /tmp files only
+(0600, never echoed, never committed).
+
+**TODO #3 — integer ticket version — LANDED ON PRODUCTION.**
+`20261224110000_event_ticket_integer_version.sql` (idempotent):
+- `franchize_event_tickets.version integer NOT NULL DEFAULT 1`;
+- register reissue bumps `version=version+1`, RPC returns `version`;
+- checkin switches to `p_version integer`; the old timestamptz overload is
+  dropped explicitly (a changed arg type under `create or replace` would
+  silently keep BOTH as overloads);
+- NEW server-only `franchize_event_cancel(p_ticket uuid, p_actor text)`.
+Verified post-apply: version column integer/default 1/NOT NULL; exactly ONE
+checkin signature (integer); all three RPCs granted to service_role only and
+zero rows for public/anon/authenticated; event tables still empty.
+
+**TODO #4 hardened too.** Round 5's route-side cancel had a real flaw: its
+conditional UPDATE could match 0 rows after a concurrent check-in, PostgREST
+reports no error for that, and the route still answered «cancelled» + wrote
+a 'revoked' audit row while the ticket stayed live. The cancel action now
+calls the atomic RPC (row-locked with checkin, version bump, refuses after
+`starts_at`); route maps `event started` → 409 «Событие уже началось»,
+not-cancelled → 404.
+
+**Rolled-back production E2E — 17/17.** One transaction, synthetic fixtures,
+ROLLBACK at the end (zero residue): fresh register v1 → duplicate register
+keeps v1 → cancel revokes → STALE version 1 rejected at check-in (the whole
+point of #3) → non-staff forbidden → reissue bumps to v3 → check-in ok →
+cancel-after-check-in refused → 1-seat table full → capacity-5 event full →
+wrong version rejected → audit counts exact (issued 5 / reissued 1 /
+revoked 1 / checked_in 1) → rollback leaves 0 rows.
+The E2E caught a real bug BEFORE it could ship: the cancel draft wrote
+`t.user_id=p_actor` without a table alias, and PL/pgSQL resolved `t` as the
+DECLAREd record variable — the predicate compared NULL silently and every
+cancel returned «unknown». Fixed to bare `user_id=p_actor` with a comment.
+
+**Route + spec switched to integers.** `ticketQr(id, version: number)`;
+register signs `data.version`; scan validates
+`typeof v === "number" && Number.isInteger(v)`; mine selects and signs
+`t.version`; contract spec gained the integer-version describe, cancel pins
+re-anchored to the RPC, migrations count 200 → 201. Local full suite
+4272/4272 + ESLint clean; CI green on `9216ec0` and `c729786`.
+
+**Asset chain (referenced → exists → public 200 → renders).** Audited every
+Bike City asset reference: 5 carpix objects (hero/bar/stage/crowd/logo)
+return 200 on the CDN; all 6 repo-local `/images/bike-city` files return 200
+on the preview. ONE gap found and closed: the event row's
+`image_url=/images/bike-city/new-year-rock.webp` was a 404 — wired in the DB
+but never created. Rendered the in-repo square template into that exact path
+(1080×1080 webp, 31 KB) with grounded fill-ins only — «ДАТА УТОЧНЯЕТСЯ»
+(the row description says the date is TBC) and «ВХОД ПО БЕСПЛАТНОЙ
+РЕГИСТРАЦИИ» (`ticket_price_rub=0`, free Telegram registration). Template
+file untouched. Deploy serves the file byte-exact (31206 B, HTTP 200).
+The final chain step — the poster rendering on a catalog card — is
+publish-gated: a draft event is excluded from the customer grid by design,
+so it joins the publish-time Telegram QA.
+
+### TODO state after Round 6
+- TODO #3 integer version — DONE (DB + RPC + route + spec, E2E-proven).
+- TODO #4 cancellation — DONE (Round 5 UX + Round 6 atomic RPC).
+- TODO #5 scanner scoping beyond `member` — now UNBLOCKED (same
+  create-or-replace path via a new idempotent migration + apply) whenever
+  the operator decides the tighter roster.
+- Poster — DONE (rendered from the repo template; deliberately generic
+  lines until the operator confirms date/program).
+- Occurrence/layout real data — still operator input.
+- TODO #10 flip out of draft — still gated on publish-time Telegram QA
+  (register → profile QR tray → staff scan), now also covering the poster
+  card render.
