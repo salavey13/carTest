@@ -107,7 +107,7 @@ describe("iter29: migrations apply path is cloner-safe", () => {
     // 173 → 174: 20260923000000_dirt_routes_between_bridges.sql (map-riders: старые треки снесены, грунтовые «между мостами» вдоль Оки засеяны)
     // 174 → 175: 20260923210000_set_bike_condition_specs.sql (catalog CSV: явные specs.condition new/used для 12 подтверждённых байков — годовой эвристики мало)
     // 175 → 176: 20260925120000_meetup_photo_url.sql (map-riders: фото meetup-точки — маркер носит его круглой аватаркой)
-    // 176 → 177: 20260926120000_salary_wallet_mirror.sql (salary audit: кошелёк → формальный леджер — триггер-зеркало + бэкфилл + view, «уже выплачено» по обеим книгам)
+    // 176 → 177: 20260926120000_Salary_wallet_mirror.sql (salary audit: кошелёк → формальный леджер — триггер-зеркало + бэкфилл + view, «уже выплачено» по обеим книгам)
     // 177 → 178: 20260927120000_winter_storage.sql (зимнее хранение: storage_bikes + storage_bike_events — стена для владельцев, трекинг каждого перемещения, RLS owner-read)
     // 178 → 179: 20260927130000_winter_storage_v2.sql (зимнее хранение v2: paid_until + события payment/owner_linked — прозрачность владельца на уровне Мотопарка)
     // 179 → 180: 20260927140000_winter_storage_v3.sql (зимнее хранение v3: фотофиксация — photo_paths jsonb на событиях + тип 'photo' + публичный бакет storagepix)
@@ -126,7 +126,10 @@ describe("iter29: migrations apply path is cloner-safe", () => {
     // 194 → 195: SLY13 structured budget ranges and exact amount.
     // 195 → 198: three later platform migrations landed after this original baseline.
     // 198 → 199: Bike City Full Package CRM + crew role alignment.
-    expect(files.length).toBe(199);
+    // 199 → 200: 20261224090000_franchize_event_tickets.sql (PR #1430: Bike City
+    // event ticketing — occurrences/tables/tickets/audit + server-only RPCs;
+    // the schema moved from docs/ into migrations during the 2026-12-24 codereview).
+    expect(files.length).toBe(200);
     expect(files.every((f) => f.endsWith(".sql"))).toBe(true);
     expect(files.some((f) => /cron/i.test(f))).toBe(false);
     expect(files.some((f) => /NOTAPPLIED/i.test(f))).toBe(false);
