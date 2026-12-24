@@ -57,3 +57,21 @@ begin
 end $$;
 revoke all on function public.franchize_event_register(uuid,text,uuid,text) from public,anon,authenticated;
 grant execute on function public.franchize_event_register(uuid,text,uuid,text) to service_role;
+
+create or replace function public.franchize_event_checkin(p_ticket uuid,p_version timestamptz,p_actor text)
+returns jsonb language plpgsql security invoker set search_path=pg_catalog,public as $$
+declare t public.franchize_event_tickets; o public.franchize_event_occurrences;
+begin
+ select * into t from public.franchize_event_tickets where id=p_ticket for update;
+ if not found then return jsonb_build_object('status','unknown'); end if;
+ select * into o from public.franchize_event_occurrences where id=t.occurrence_id;
+ if not exists(select 1 from public.crews c where c.id=o.crew_id and c.owner_id=p_actor)
+ and not exists(select 1 from public.crew_members m where m.crew_id=o.crew_id and m.user_id=p_actor and m.membership_status='active' and m.role in ('owner','member','admin')) then raise exception 'forbidden'; end if;
+ if t.created_at<>p_version then return jsonb_build_object('status','revoked'); end if;
+ if t.status<>'ok' then return jsonb_build_object('status',t.status); end if;
+ update public.franchize_event_tickets set status='checked_in',checked_in_at=now(),checked_in_by=p_actor where id=t.id;
+ insert into public.franchize_event_ticket_audit(ticket_id,actor_id,action) values(t.id,p_actor,'checked_in');
+ return jsonb_build_object('status','checked_in','ticket_id',t.id,'table_id',t.table_id);
+end $$;
+revoke all on function public.franchize_event_checkin(uuid,timestamptz,text) from public,anon,authenticated;
+grant execute on function public.franchize_event_checkin(uuid,timestamptz,text) to service_role;
