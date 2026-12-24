@@ -566,7 +566,7 @@ export function FranchizeProfileClient({
       )}
 
       {/* Header Panel — the identity card stays ABOVE the tabs for every role */}
-      <FranchizeEventTicketsPanel slug={slug} />
+      <FranchizeEventTicketsPanel crewId={crew.id} />
               <ProfileHeaderPanel
         crewName={profile?.crewName || crew.header.brandName || slug}
         slug={slug}
