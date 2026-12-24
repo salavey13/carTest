@@ -8,13 +8,13 @@ import { eventTicketQrDataUrl } from "@/app/franchize/lib/qr-code";
 export const runtime = "nodejs";
 
 // Bike City / franchize event ticketing — one POST endpoint with explicit
-// actions: layout (public, pre-auth browsing) / staff / register / scan / mine.
-// Every write goes through server-only RPCs (franchize_event_register,
-// franchize_event_checkin) that are revoked from public/anon/authenticated and
-// granted to service_role only — browsers never touch the tables directly.
-// The QR payload is {id, v: ticket version} signed with HMAC-SHA256; the RPC
-// compares the embedded version against the live row, so a reissued/revoked
-// ticket instantly invalidates older printed codes.
+// actions: layout (public, pre-auth browsing) / staff / register / scan /
+// mine / cancel. Every write goes through server-only RPCs
+// (franchize_event_register, franchize_event_checkin) that are revoked from
+// public/anon/authenticated and granted to service_role only — browsers never
+// touch the tables directly. The QR payload is {id, v: ticket version} signed
+// with HMAC-SHA256; the RPC compares the embedded version against the live
+// row, so a reissued/revoked ticket instantly invalidates older printed codes.
 const TICKET_PREFIX = "franchize_event_";
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
@@ -307,6 +307,63 @@ export async function POST(req: NextRequest) {
           }),
         ),
       });
+    }
+
+    // Self-service cancellation (worklog TODO #4, Round 5). Safe without the
+    // TODO #3 version column: the check-in RPC already answers «revoked» for
+    // any status<>'ok' ticket, and register counts capacity over
+    // status<>'revoked' — so a cancelled seat is refunded automatically and
+    // its printed QR dies at the RPC. Re-registering later goes through the
+    // existing reissue path (new created_at ⇒ old codes stay dead).
+    if (action === "cancel") {
+      if (!UUID_RE.test(b.ticketId)) {
+        return NextResponse.json({ error: "Неверные данные" }, { status: 400 });
+      }
+      const { data: ticket, error: ticketError } = await supabaseAdmin
+        .from("franchize_event_tickets")
+        .select("id,status,occurrence_id")
+        .eq("id", b.ticketId)
+        .eq("user_id", user)
+        .maybeSingle();
+      if (ticketError) {
+        logger.warn("[event-tickets] cancel ticket lookup failed", { user, ticket: b.ticketId, error: ticketError.message });
+        return NextResponse.json({ error: "Не удалось отменить билет" }, { status: 500 });
+      }
+      if (!ticket || ticket.status !== "ok") {
+        return NextResponse.json({ error: "Билет не найден или уже отменён" }, { status: 404 });
+      }
+      // Only before the event starts — after start, attendance is staff's call.
+      const { data: occ, error: occError } = await supabaseAdmin
+        .from("franchize_event_occurrences")
+        .select("starts_at")
+        .eq("id", ticket.occurrence_id)
+        .maybeSingle();
+      if (occError || !occ) {
+        logger.warn("[event-tickets] cancel occurrence lookup failed", { user, ticket: ticket.id, error: occError?.message });
+        return NextResponse.json({ error: "Не удалось отменить билет" }, { status: 500 });
+      }
+      if (new Date(occ.starts_at).getTime() <= Date.now()) {
+        return NextResponse.json({ error: "Событие уже началось — обратитесь к команде экипажа" }, { status: 409 });
+      }
+      const { error: updError } = await supabaseAdmin
+        .from("franchize_event_tickets")
+        .update({ status: "revoked" })
+        .eq("id", ticket.id)
+        .eq("user_id", user)
+        .eq("status", "ok");
+      if (updError) {
+        logger.warn("[event-tickets] cancel update failed", { user, ticket: ticket.id, error: updError.message });
+        return NextResponse.json({ error: "Не удалось отменить билет" }, { status: 500 });
+      }
+      const { error: auditError } = await supabaseAdmin
+        .from("franchize_event_ticket_audit")
+        .insert({ ticket_id: ticket.id, actor_id: user, action: "revoked" });
+      if (auditError) {
+        // The ticket IS cancelled (seat refunded, QR dead) — an audit gap is
+        // logged for the operator, never thrown back at the user.
+        logger.warn("[event-tickets] cancel audit insert failed", { user, ticket: ticket.id, error: auditError.message });
+      }
+      return NextResponse.json({ cancelled: true });
     }
 
     return NextResponse.json({ error: "Неизвестное действие" }, { status: 400 });

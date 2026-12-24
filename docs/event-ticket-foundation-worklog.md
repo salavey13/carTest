@@ -260,3 +260,53 @@ unchanged; #10 partially satisfied (CI green + browser QA) — PR **stays
 draft** because #3/#4 are pre-launch requirements and the operator-side
 Telegram QA (real initData: register → profile QR tray → staff scan) can only
 happen after the event is published.
+
+### Round 5 — 2026-12-24 (TODO #4 landed; DDL channel probed and confirmed absent)
+
+**DDL probe first**: listed every PostgREST-exposed RPC on the production
+project via the OpenAPI spec — there is NO generic SQL-exec channel
+(no `exec_sql`/`run_sql`; only domain RPCs). So TODO #3 (integer version) and
+TODO #5 (tighten check-in staff scoping) remain blocked on a Supabase
+Management-API token or a psql session — do NOT push schema/RPC changes
+until that exists.
+
+**TODO #4 — self-service cancellation — LANDED (route-side, no DDL).** The
+earlier "blocked on #3" note was overly conservative: the existing RPC
+semantics already make cancellation safe today.
+- `register` counts capacity over `status<>'revoked'` (whole-event AND
+  per-table) ⇒ a cancelled ticket refunds its seat automatically, no
+  "capacity refund semantics" decision needed.
+- `checkin` answers `{"status":"revoked"}` for any `status<>'ok'` ticket ⇒ a
+  cancelled ticket's printed/scanned QR dies at the RPC immediately.
+- Re-registering after cancel flows through the existing reissue path (new
+  `created_at` ⇒ old codes stay dead, audit gets `reissued`).
+Route `cancel` action: fresh initData required; ticket must be the CALLER'S
+OWN (`.eq("user_id", user)` on both the lookup and the conditional update),
+`status='ok'`, and `starts_at > now()` (after start, attendance is staff's
+call — 409 «Событие уже началось…»); the UPDATE is status-conditional so a
+concurrent check-in can't be stomped. Audit gets the reserved `revoked`
+action; an audit-insert failure is logged but NOT thrown at the user (the
+cancellation itself already succeeded — seat refunded, QR dead). Every
+failure path logs via `logger.warn`, mirroring the route's posture.
+Panel: two-step confirm («Отменить регистрацию» → «Точно отменить билет» /
+«Оставить»), busy-lock, server errors surfaced via the existing role=alert
+line, and the revoked ticket mirrors the server's `mine` shape locally
+(qr-null ⇒ the `t.status === "ok" && t.qr` gate hides the QR/copy block).
+
+**TODO #5 — exact facts for whoever gets the DDL session**: the check-in RPC
+authorizes `crew owner OR active crew_member with role in
+('owner','member','admin')` (one line in
+20261224090000_franchize_event_tickets.sql). Tightening to owner/admin or a
+per-event staff list = `create or replace function franchize_event_checkin`
+in a live-DDL migration, same commit as the repo migration file (Round 1
+rule).
+
+**Verification**: full repo suite — 244 files / 4269 tests passed (23
+skipped as designed), including the 4 new cancellation pins in
+`event-tickets-foundation.spec.ts` (now 23 tests); ESLint clean on route,
+panel, and spec.
+
+**TODO status after Round 5**: #1/#2/#4/#8 ✔ closed; #3/#5 blocked on live
+DDL (exact ask: Management token or psql); #6/#7/#9 unchanged; #10 gated on
+#3 + operator-side Telegram QA (register → cancel → re-register → profile QR
+tray → staff scan) after the event goes live.

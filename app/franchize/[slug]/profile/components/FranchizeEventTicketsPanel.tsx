@@ -18,6 +18,8 @@ type Ticket = {
 export function FranchizeEventTicketsPanel({ crewId }: { crewId: string }) {
   const [tickets, setTickets] = useState<Ticket[]>([]);
   const [error, setError] = useState("");
+  const [confirmingId, setConfirmingId] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -44,6 +46,33 @@ export function FranchizeEventTicketsPanel({ crewId }: { crewId: string }) {
     };
   }, [crewId]);
 
+  /** Self-service cancellation (worklog TODO #4). Two-step confirm, then the
+   * server flips the ticket to revoked; we mirror it locally so the QR/copy
+   * block disappears without a refetch — the server's `mine` would return
+   * qr:null for a revoked ticket, so this matches that shape. */
+  async function cancelTicket(id: string) {
+    const initData = getTelegramInitData();
+    if (!initData || busy) return;
+    setBusy(true);
+    setError("");
+    try {
+      const r = await fetch("/api/franchize/events/tickets", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "cancel", initData, ticketId: id }),
+      });
+      const d = await r.json();
+      if (!r.ok) throw Error(d.error || "Ошибка");
+      setTickets((ts) => ts.map((t) => (t.id === id ? { ...t, status: "revoked" } : t)));
+      setConfirmingId(null);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Не удалось отменить билет");
+      setConfirmingId(null);
+    } finally {
+      setBusy(false);
+    }
+  }
+
   if (!tickets.length && !error) return null;
 
   return (
@@ -58,7 +87,7 @@ export function FranchizeEventTicketsPanel({ crewId }: { crewId: string }) {
             {t.table_label ? " · " + t.table_label : ""}
           </p>
           <p>{t.status === "ok" ? "Билет активен" : t.status === "checked_in" ? "Вход подтверждён" : "Билет отменён"}</p>
-          {t.qr && (
+          {t.status === "ok" && t.qr && (
             <>
               {t.qrImage ? (
                 /* White tray keeps scanner contrast on dark profile themes. */
@@ -72,6 +101,29 @@ export function FranchizeEventTicketsPanel({ crewId }: { crewId: string }) {
                 Скопировать код
               </button>
             </>
+          )}
+          {t.status === "ok" && (
+            <div className="flex flex-wrap items-center gap-2">
+              {confirmingId === t.id ? (
+                <>
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => cancelTicket(t.id)}
+                    className="rounded border border-red-400 px-3 py-2 text-red-600 disabled:opacity-50"
+                  >
+                    Точно отменить билет
+                  </button>
+                  <button type="button" disabled={busy} onClick={() => setConfirmingId(null)} className="rounded border px-3 py-2 disabled:opacity-50">
+                    Оставить
+                  </button>
+                </>
+              ) : (
+                <button type="button" onClick={() => setConfirmingId(t.id)} className="rounded border px-3 py-2 text-red-600">
+                  Отменить регистрацию
+                </button>
+              )}
+            </div>
           )}
         </article>
       ))}

@@ -169,6 +169,37 @@ describe("profile tickets panel placement", () => {
   });
 });
 
+describe("ticket cancellation (Round 5, worklog TODO #4)", () => {
+  it("cancel is authenticated, scoped to the caller's own ticket, and logged on failure", () => {
+    expect(route).toContain('action === "cancel"');
+    // Both the lookup and the write are pinned to the authenticated user —
+    // nobody can cancel someone else's ticket by guessing UUIDs.
+    expect(route).toContain(".eq(\"id\", b.ticketId)");
+    expect(route).toContain('.eq("user_id", user)');
+    expect(route).toContain('.eq("status", "ok")');
+    expect(route).toContain('logger.warn("[event-tickets] cancel ticket lookup failed"');
+    expect(route).toContain('logger.warn("[event-tickets] cancel occurrence lookup failed"');
+    expect(route).toContain('logger.warn("[event-tickets] cancel update failed"');
+    expect(route).toContain('logger.warn("[event-tickets] cancel audit insert failed"');
+  });
+
+  it("cancel refuses once the event has started and writes the reserved audit action", () => {
+    expect(route).toContain("Событие уже началось");
+    expect(route).toContain('action: "revoked"');
+  });
+
+  it("the panel offers a two-step cancel and surfaces server errors", () => {
+    expect(ticketsPanel).toContain("Отменить регистрацию");
+    expect(ticketsPanel).toContain("Точно отменить билет");
+    expect(ticketsPanel).toContain("Оставить");
+    expect(ticketsPanel).toContain('action: "cancel"');
+  });
+
+  it("a locally cancelled ticket stops rendering its QR (matches the server's mine shape)", () => {
+    expect(ticketsPanel).toContain('t.status === "ok" && t.qr');
+  });
+});
+
 describe("seed hygiene", () => {
   it("no dead `roles` metadata and no customer-visible scanner menu link", () => {
     // menuLinks renderers consume label|href only — a `roles` key would be
