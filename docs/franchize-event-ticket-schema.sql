@@ -35,7 +35,7 @@ declare o public.franchize_event_occurrences; t public.franchize_event_tickets; 
 begin
  if p_user !~ '^[0-9]{4,20}$' or p_hash !~ '^[0-9a-f]{64}$' then raise exception 'invalid input'; end if;
  select * into o from public.franchize_event_occurrences where id=p_occurrence for update;
- if not found or not o.booking_enabled or o.starts_at<=now() then raise exception 'event unavailable'; end if;
+ if not found or not o.booking_enabled or o.starts_at<=now() or not exists(select 1 from public.cars c where c.id=o.car_id and c.type='event' and c.specs->>'event_status'='published') then raise exception 'event unavailable'; end if;
  select * into t from public.franchize_event_tickets where occurrence_id=p_occurrence and user_id=p_user for update;
  if found and t.status<>'revoked' then return jsonb_build_object('id',t.id,'status',t.status,'table_id',t.table_id,'existing',true,'issued_at',t.created_at); end if;
  select count(*) into n from public.franchize_event_tickets where occurrence_id=p_occurrence and status<>'revoked';
