@@ -23,7 +23,7 @@ import {
   resolveFranchizeHeaderPaddingTop,
 } from "../lib/route-cta-policy";
 import type { FranchizeSectionLink } from "../lib/section-links";
-import { hasRentPrice, hasSalePrice, hasServicePrice, hasEquipmentPrice } from "../lib/catalog-utils";
+import { hasRentPrice, hasSalePrice, hasServicePrice, hasEquipmentPrice, isPublishedEvent } from "../lib/catalog-utils";
 import { resolveCrewTabLabels, type FranchizeTabKey } from "../lib/crew-ui";
 import { readablePaletteTextOnColor, withAlpha } from "../lib/theme";
 
@@ -413,13 +413,13 @@ export function CrewHeader({
                 room on both sides while the negative margins keep the pills
                 aligned with the header content above (centering moved to the
                 wrapper — mx-auto would fight -mx-3 on the scroller itself). */}
-            <div className="-mx-3 -mb-1.5 -mt-2.5 flex gap-2 overflow-x-auto px-3 [overflow-y:clip] [touch-action:pan-y_pan-x] overscroll-behavior-x-contain pb-2.5 pt-2.5 [scrollbar-width:thin] [&::-webkit-scrollbar]:h-1.5 [&::-webkit-scrollbar-track]:rounded-full [&::-webkit-scrollbar-track:bg-transparent] [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-current/20 [&::-webkit-scrollbar-thumb:hover]:bg-current/30" role="tablist" aria-label={crew.slug === "reels-league" ? "Навигация команды" : "Навигация экипажа"} style={{ WebkitOverflowScrolling: 'touch' }}>
+            <div className="-mx-3 -mb-1.5 -mt-2.5 flex gap-2 overflow-x-auto px-3 [overflow-y:clip] [touch-action:pan-y_pan-x] overscroll-behavior-x-contain pb-2.5 pt-2.5 [scrollbar-width:thin] [&::-webkit-scrollbar]:h-1.5 [&::-webkit-scrollbar-track]:rounded-full [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-current/20 [&::-webkit-scrollbar-thumb:hover]:bg-current/30" role="tablist" aria-label={crew.slug === "reels-league" ? "Навигация команды" : "Навигация экипажа"} style={{ WebkitOverflowScrolling: 'touch' }}>
             {([
               { key: "rent" as const, label: tabLabels.rent, count: items?.filter(hasRentPrice).length ?? 0 },
               { key: "sale" as const, label: tabLabels.sale, count: items?.filter(hasSalePrice).length ?? 0 },
               { key: "service" as const, label: tabLabels.service, count: items?.filter(hasServicePrice).length ?? 0 },
               { key: "equipment" as const, label: tabLabels.equipment, count: items?.filter(hasEquipmentPrice).length ?? 0, isEquipment: true },
-              { key: "events" as const, label: "События", count: items?.filter(item => item.type === "event" && item.rawSpecs?.event_status === "published").length ?? 0 },
+              { key: "events" as const, label: "События", count: items?.filter(isPublishedEvent).length ?? 0 },
               { key: "parts" as const, label: tabLabels.parts, count: 0, icon: Wrench, isExternal: true },
               // 2026-09-27: «Хранение» — route pill to the winter-storage wall
               // (same pattern as parts; visibility gated on storageEnabled).
