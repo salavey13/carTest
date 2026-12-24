@@ -6,11 +6,11 @@ insert into public.crews (name,description,logo_url,owner_id,slug,hq_location,me
 values (
  'Bike City',
  'Небольшой рок-бар на Большой Покровской в Нижнем Новгороде. Музыка, мотоциклетный характер и встречи в центре города.',
- '/logos/bike-city-logo.svg','7813830016','bike-city',
+ 'https://inmctohsodgdohamhzag.supabase.co/storage/v1/object/public/carpix/bike-city/bike-city-logo.png','7813830016','bike-city',
  'Большая Покровская, 20, Нижний Новгород, Россия',
  jsonb_build_object('franchize',jsonb_build_object(
   'enabled',true,'slug','bike-city','version','2026-12-19-bike-city-v1',
-  'branding',jsonb_build_object('name','BIKE CITY','shortName','BIKE CITY','tagline','Рок. Мото. Свои люди.','logoUrl','/logos/bike-city-logo.svg'),
+  'branding',jsonb_build_object('name','BIKE CITY','shortName','BIKE CITY','tagline','Рок. Мото. Свои люди.','logoUrl','https://inmctohsodgdohamhzag.supabase.co/storage/v1/object/public/carpix/bike-city/bike-city-logo.png'),
   'theme',jsonb_build_object(
    'mode','auto','isAuto',true,
    'palette',jsonb_build_object('bgBase','#111012','bgCard','#1D191B','accentMain','#F04438','accentMainHover','#FF6A4F','borderSoft','#49363A','textPrimary','#FFF8F2','textSecondary','#C9B9B5'),
@@ -19,12 +19,13 @@ values (
     'light',jsonb_build_object('bgBase','#F6F1ED','bgCard','#FFFFFF','accentMain','#B92D27','accentMainHover','#D94335','borderSoft','#E4D6D0','textPrimary','#211A19','textSecondary','#6D5B56')
    )
   ),
-  'header',jsonb_build_object('title','BIKE CITY','subtitle','Рок-бар на Большой Покровской','logoUrl','/logos/bike-city-logo.svg','logoHref','/franchize/bike-city/landing',
+  'header',jsonb_build_object('title','BIKE CITY','subtitle','Рок-бар на Большой Покровской','logoUrl','https://inmctohsodgdohamhzag.supabase.co/storage/v1/object/public/carpix/bike-city/bike-city-logo.png','logoHref','/franchize/bike-city/landing',
    'menuLinks',jsonb_build_array(
     jsonb_build_object('href','/franchize/bike-city/landing#technology','label','О месте'),
     jsonb_build_object('href','/franchize/bike-city/landing#capabilities','label','Атмосфера'),
     jsonb_build_object('href','/franchize/bike-city/landing#faq','label','Вопросы'),
-    jsonb_build_object('href','/franchize/bike-city/landing#contacts','label','Контакты')
+    jsonb_build_object('href','/franchize/bike-city/landing#contacts','label','Контакты'),
+    jsonb_build_object('href','/franchize/bike-city/qr','label','Проверка билетов','roles',jsonb_build_array('owner','member','admin'))
    )
   ),
   'landing',jsonb_build_object('template','crew-public-v1','sections',jsonb_build_array(
