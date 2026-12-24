@@ -66,7 +66,7 @@ export const hasSalePrice = (item: CatalogItemVM): boolean => {
 };
 
 /** The four countable catalog display modes, in header-rail order. */
-export type CatalogDisplayMode = "rent" | "sale" | "service" | "equipment";
+export type CatalogDisplayMode = "rent" | "sale" | "service" | "equipment" | "events";
 
 /**
  * task207b (boss: «fix modal by not showing bike equipment for non-bike
@@ -96,6 +96,7 @@ export const isVehicleItem = (item: CatalogItemVM): boolean => {
  * renders something familiar rather than a blank section.
  */
 export function firstNonEmptyCatalogMode(items: CatalogItemVM[]): CatalogDisplayMode {
+  if (items.some(item => item.type === "event" && item.rawSpecs?.event_status === "published")) return "events";
   if (items.some(hasRentPrice)) return "rent";
   if (items.some(hasSalePrice)) return "sale";
   if (items.some(hasServicePrice)) return "service";
