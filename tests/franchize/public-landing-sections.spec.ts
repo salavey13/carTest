@@ -87,7 +87,10 @@ describe("public crew landing section registry", () => {
     expect(page).toContain("group relative isolate overflow-hidden rounded-[2rem]");
     expect(page).toContain("hover:-translate-y-2");
     expect(page).toContain("const rawImage = safeCardHref(publicText(asPublicRecord(section), [\"src\", \"image\", \"imageUrl\"], 500))");
-    expect(page).toContain("const rawHeroImage = safeCardHref(publicText(asPublicRecord(section), [\"backgroundImage\", \"image\", \"imageUrl\"], 500))");
+    // 2026-12-24 (PR #1430 codereview): main extended the hero fallback chain —
+    // the sanitized publicText now falls back to the crew's configured
+    // heroImageUrl before the "" terminator. Re-anchored to the actual line.
+    expect(page).toContain('const rawHeroImage = safeCardHref(publicText(asPublicRecord(section), ["backgroundImage", "image", "imageUrl"], 500) || crew.publicLanding?.heroImageUrl || "")');
     expect(page).toContain("const heroImage = normalizePublicLandingImageSrc(rawHeroImage)");
     expect(page).toContain("backgroundImage");
     expect(page).toContain("const image = normalizePublicLandingImageSrc(rawImage)");

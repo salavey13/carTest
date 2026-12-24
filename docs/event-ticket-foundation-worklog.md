@@ -114,3 +114,21 @@ all green; `esbuild` syntax-checked all edited TS/TSX. Watch the real
   public event goes live; the route throws at sign time without it.
 - No public registration is enabled anywhere; occurrences ship with
   `booking_enabled=false` until the operator confirms the real event.
+
+## Round 2 — CI watch fixes (same day; the two failures on head `e36b7fe`)
+
+The first watch run failed on two tests NOT caused by the feature changes —
+both are spec-side drift, fixed with dated comments:
+
+1. `tests/franchize/iter29-db-types-migrations.spec.ts` — the migrations-count
+   pin expected 199 files; the canonical event-tickets migration made it 200.
+   Bumped to 200 with the ledger comment (`199 → 200`), per the file's own
+   convention.
+2. `tests/franchize/public-landing-sections.spec.ts` — the `rawHeroImage` pin
+   expected the old sanitize chain; main had extended it with
+   `|| crew.publicLanding?.heroImageUrl || ""`. Re-anchored to the actual line.
+
+Lesson for the next agent: this branch was cut from an older main, so CI
+failures on files the PR never touched can be main-side drift riding along —
+check the run annotations (`GET /repos/.../check-runs/{id}/annotations` works
+without admin; job LOGS do not) before blaming the PR.
