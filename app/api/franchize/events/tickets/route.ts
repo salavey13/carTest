@@ -241,6 +241,13 @@ export async function POST(req: NextRequest) {
         p_actor: user,
       });
       if (error) {
+        if (/forbidden/.test(error.message)) {
+          // Agreed scanner policy (TODO #5): only owner/admin/member of the
+          // event's crew; everyone else — including staff of OTHER crews —
+          // gets an explicit rights refusal, not a generic failure.
+          logger.info("[event-tickets] scan rejected: not staff of this crew", { user, ticket: decoded.id });
+          return NextResponse.json({ error: "Недостаточно прав: проверка билетов доступна только команде экипажа" }, { status: 403 });
+        }
         logger.warn("[event-tickets] checkin rpc failed", { user, ticket: decoded.id, error: error.message });
         return NextResponse.json({ error: "Не удалось проверить билет" }, { status: 403 });
       }

@@ -384,3 +384,48 @@ so it joins the publish-time Telegram QA.
 - TODO #10 flip out of draft — still gated on publish-time Telegram QA
   (register → profile QR tray → staff scan), now also covering the poster
   card render.
+
+### Round 7 — 2026-12-24 (final codereview + polish; TODO #5 agreed and proven)
+
+**Scanner policy settled with the operator:** only owner/admin/member of
+THAT event's crew may scan; staff of other crews and outsiders are disabled.
+Codereview found all three layers ALREADY implement exactly this predicate
+(route `isStaff` probe, checkin RPC, scanner page gate) — so Round 7 turned
+the agreement into proof, pins and docs rather than a behavior change:
+
+- **Production-proof E2E matrix (rolled-back txn, 22/22 total):** owner ✓
+  (covered since Round 6), THIS-crew active member → checked_in ✓,
+  OTHER-crew active member → forbidden ✓, invited (inactive) admin of this
+  crew → forbidden ✓; post-matrix audit exact (issued 7 / reissued 1 /
+  revoked 1 / checked_in 2); rollback leaves zero rows. Harness lesson:
+  `crew_members.user_id` carries an FK to `users(user_id)` — synthetic ids
+  violate it, so the matrix picks conflict-free real users for scanning
+  actors (ticket holders stay synthetic; `franchize_event_tickets.user_id`
+  is FK-free by design).
+- **Route polish:** a non-staff `scan` used to get the generic «Не удалось
+  проверить билет»; now `forbidden` maps to `403 «Недостаточно прав:
+  проверка билетов доступна только команде экипажа»` (info-level log, the
+  generic warn kept for real RPC failures).
+- **Contract spec:** new scanner-policy describe pins the exact predicate in
+  all three layers (route `.eq("crew_id", crewId)` + role list; RPC
+  `m.crew_id=o.crew_id and m.user_id=p_actor and m.membership_status='active'
+  and m.role in ('owner','member','admin')`; page denial string) — 28/28.
+
+**Feature documentation:** `docs/franchize-event-tickets.md` — user flows,
+the agreed scanner policy, ticket lifecycle/version table, security model,
+route action table, ops runbook (publish/floor/capacity/audit/migrations)
+and the go-live Telegram QA checklist. This is the handoff doc for the
+operator and the next agent.
+
+**Codereview sweep of the rest of the branch:** booking component (r.ok
+outage handling, floor reset on occurrence change), floor picker (a11y
+labels, remaining<=0 disabled), event modal a11y shell, events-mode
+plumbing (`isPublishedEvent` single predicate, pill hidden at count 0,
+URL mode support) — no defects found; shared-file diffs are the events
+feature plus scrollbar-class normalization.
+
+### TODO state after Round 7
+- TODO #5 scanner scoping — DONE and production-proven (policy above).
+- Poster, occurrence/layout data, TODO #10 flip out of draft — unchanged:
+  waiting on the operator (dates/program + go-live Telegram QA per
+  `docs/franchize-event-tickets.md`).

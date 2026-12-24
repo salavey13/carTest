@@ -231,6 +231,29 @@ describe("integer ticket version (Round 6, worklog TODO #3)", () => {
   });
 });
 
+describe("scanner staff policy (Round 7, TODO #5 — agreed with the operator)", () => {
+  it("only owner/admin/member of THE event's crew pass — same predicate in all three layers", () => {
+    // Route-side probe (UX gate for /franchize/[slug]/qr): crew-scoped lookup.
+    expect(route).toContain("async function isStaff(crewId: string, user: string)");
+    expect(route).toContain('.eq("crew_id", crewId)');
+    expect(route).toContain('.eq("user_id", user)');
+    expect(route).toContain('m.data?.membership_status === "active"');
+    expect(route).toContain('["owner", "member", "admin"].includes(m.data.role)');
+    // The RPC is the security boundary: the identical predicate runs against
+    // the OCCURRENCE's crew — a member of a DIFFERENT crew is still forbidden.
+    expect(migration).toContain("c.id=o.crew_id and c.owner_id=p_actor");
+    expect(migration).toContain("m.crew_id=o.crew_id and m.user_id=p_actor and m.membership_status='active' and m.role in ('owner','member','admin')");
+    // The page renders a friendly denial for everyone else.
+    expect(scanner).toContain("Раздел доступен только команде экипажа");
+    expect(scanner).toContain('setGate(d.staff ? "ok" : "denied")');
+  });
+
+  it("a non-staff scan answers with an explicit rights error, not a generic failure", () => {
+    expect(route).toContain("Недостаточно прав: проверка билетов доступна только команде экипажа");
+    expect(route).toContain("scan rejected: not staff of this crew");
+  });
+});
+
 describe("seed hygiene", () => {
   it("no dead `roles` metadata and no customer-visible scanner menu link", () => {
     // menuLinks renderers consume label|href only — a `roles` key would be
