@@ -144,7 +144,7 @@ interface ItemModalProps {
   /** Shows "С возвращением!" badge for returning users */
   isReturningUser?: boolean;
   /** Display mode from catalog filter — overrides flowType for content visibility */
-  displayMode?: "rent" | "sale" | "service" | "equipment";
+  displayMode?: "rent" | "sale" | "service" | "equipment" | "events";
   /** Restricts rental counter goals to the canonical VIP BIKE rental flow. */
   vipBikeRentalTrackingEnabled?: boolean;
 }
