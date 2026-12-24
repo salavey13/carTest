@@ -6,6 +6,7 @@ import CrewLeadModal from "../../components/CrewLeadModal";
 import { ThemeInitializer } from "../../components/ThemeInitializer";
 
 const BIKE_CITY_MEDIA = "https://inmctohsodgdohamhzag.supabase.co/storage/v1/object/public/carpix/bike-city";
+const BIKE_CITY_LOGO = `${BIKE_CITY_MEDIA}/bike-city-logo.png`;
 const BIKE_CITY_HERO = `${BIKE_CITY_MEDIA}/hero.webp`;
 const BIKE_CITY_STAGE = `${BIKE_CITY_MEDIA}/stage.webp`;
 const BIKE_CITY_BAR = `${BIKE_CITY_MEDIA}/bar.webp`;
@@ -47,6 +48,9 @@ function publicOccurrences(item: CatalogItemVM): EventOccurrence[] {
 export function BikeCityLanding({ crew, items }: { crew: FranchizeCrewVM; items: CatalogItemVM[] }) {
   const address = crew.contacts.address || crew.hqLocation || "Большая Покровская, 20, Нижний Новгород";
   const telegramHref = "https://t.me/oneBikePlsBot/app?startapp=crew_bike-city";
+  // Logo is data-driven (crew metadata → crews.logo_url), the carpix constant
+  // is only the last-resort fallback — no hardcoded project URL in markup.
+  const logoUrl = crew.header.logoUrl || crew.logoUrl || BIKE_CITY_LOGO;
   const events = items
     .filter((item) => item.type === "event" && item.rawSpecs?.event_status === "published")
     .map((item) => ({ item, occurrence: publicOccurrences(item)[0] }))
@@ -59,7 +63,7 @@ export function BikeCityLanding({ crew, items }: { crew: FranchizeCrewVM; items:
       <header className="relative z-40 border-b border-white/10 bg-[#0b0a0c]/90 backdrop-blur-xl">
         <div className="mx-auto flex max-w-[1500px] items-center justify-between gap-5 px-5 py-4 sm:px-8 lg:px-12">
           <Link href="/bike-city" aria-label="Bike City — главная" className="flex shrink-0 items-center">
-            <Image src="https://inmctohsodgdohamhzag.supabase.co/storage/v1/object/public/carpix/bike-city/bike-city-logo.png" alt="Bike City Rock Bar" width={190} height={66} priority className="h-12 w-auto sm:h-14" />
+            <Image src={logoUrl} alt="Bike City Rock Bar" width={190} height={66} priority className="h-12 w-auto sm:h-14" />
           </Link>
           <nav aria-label="Главная навигация" className="hidden items-center gap-7 text-sm font-semibold tracking-[.04em] text-white/70 lg:flex">
             <a href="#about" className="transition hover:text-white">О месте</a>
@@ -162,9 +166,9 @@ export function BikeCityLanding({ crew, items }: { crew: FranchizeCrewVM; items:
           <p className="text-sm font-semibold tracking-[.08em] text-[#f04438]">Визуальный код</p>
           <div className="mt-5 flex flex-col justify-between gap-6 md:flex-row md:items-end"><h2 className="max-w-2xl text-4xl font-black leading-[.95] tracking-[-.05em] sm:text-6xl">Ночь. Металл.<br/><span className="text-[#f04438]">Красный свет.</span></h2><p className="max-w-md text-xs leading-6 text-white/45">Рок, мотоциклы и ночная жизнь города.</p></div>
           <div className="mt-10 grid gap-3 md:grid-cols-[1.15fr_.85fr]">
-            <figure className="relative min-h-[320px] overflow-hidden border border-white/10 md:min-h-[540px]"><div role="img" aria-label="Концептуальный интерьер бара" className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: `url("${BIKE_CITY_BAR}"), url("/images/bike-city/bike-city-hero.svg")` }} /><figcaption className="absolute bottom-0 left-0 bg-black/75 px-4 py-3 text-xs font-medium tracking-[.04em]">Бар и пространство</figcaption></figure>
+            <figure className="relative min-h-[320px] overflow-hidden border border-white/10 md:min-h-[540px]"><div role="img" aria-label="Интерьер бара" className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: `url("${BIKE_CITY_BAR}"), url("/images/bike-city/bike-city-hero.svg")` }} /><figcaption className="absolute bottom-0 left-0 bg-black/75 px-4 py-3 text-xs font-medium tracking-[.04em]">Бар и пространство</figcaption></figure>
             <div className="grid gap-3 sm:grid-rows-2">
-              <figure className="relative min-h-[220px] overflow-hidden border border-white/10"><div role="img" aria-label="Концептуальная сцена и свет" className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: `url("${BIKE_CITY_STAGE}"), url("/images/bike-city/bike-city-stage.svg")` }} /><figcaption className="absolute bottom-0 left-0 bg-black/75 px-4 py-3 text-xs font-medium tracking-[.04em]">Сцена</figcaption></figure>
+              <figure className="relative min-h-[220px] overflow-hidden border border-white/10"><div role="img" aria-label="Сцена и свет" className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: `url("${BIKE_CITY_STAGE}"), url("/images/bike-city/bike-city-stage.svg")` }} /><figcaption className="absolute bottom-0 left-0 bg-black/75 px-4 py-3 text-xs font-medium tracking-[.04em]">Сцена</figcaption></figure>
               <figure className="relative min-h-[220px] overflow-hidden border border-white/10"><div role="img" aria-label="Концертная аудитория в красном сценическом свете" className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: `url("${BIKE_CITY_CROWD}"), url("/images/bike-city/bike-city-moto.svg")` }} /><figcaption className="absolute bottom-0 left-0 bg-black/75 px-4 py-3 text-xs font-medium tracking-[.04em]">Живой звук</figcaption></figure>
             </div>
           </div>
@@ -176,7 +180,7 @@ export function BikeCityLanding({ crew, items }: { crew: FranchizeCrewVM; items:
         <div className="flex flex-col justify-between border-l border-[#f04438]/70 pl-7 py-2"><div><p className="text-xs font-semibold tracking-[.08em] text-[#ff9a83]">Есть вопрос или идея?</p><h3 className="mt-4 max-w-lg text-3xl font-black leading-tight">Напиши команде — уточним детали.</h3><p className="mt-4 max-w-md text-sm leading-7 text-white/55">Для связи пока используется общий вход oneBikePlsBot. Отдельный публичный контакт Bike City ещё не подтверждён.</p></div><div className="mt-8 flex flex-wrap gap-3"><a href={telegramHref} target="_blank" rel="noreferrer noopener" className="inline-flex min-h-14 items-center gap-3 bg-[#f04438] px-6 text-sm font-bold tracking-[.03em]">Открыть Telegram <MessageCircle className="h-4 w-4"/></a><button type="button" data-lead-modal-open className="inline-flex min-h-14 items-center gap-3 border border-white/25 px-6 text-sm font-bold tracking-[.03em]">Оставить контакты</button></div></div>
       </section>
 
-      <footer className="border-t border-white/10 bg-black px-5 py-8 sm:px-8 lg:px-12"><div className="mx-auto flex max-w-[1500px] flex-col justify-between gap-6 md:flex-row md:items-center"><Image src="https://inmctohsodgdohamhzag.supabase.co/storage/v1/object/public/carpix/bike-city/bike-city-logo.png" alt="Bike City" width={150} height={52} className="h-10 w-auto"/><p className="text-xs font-medium tracking-[.04em] text-white/35">Рок звучит ближе · Нижний Новгород</p><a href={telegramHref} target="_blank" rel="noreferrer noopener" className="text-xs font-bold text-white/70 transition hover:text-white">Telegram <ArrowUpRight className="inline h-3.5 w-3.5"/></a></div></footer>
+      <footer className="border-t border-white/10 bg-black px-5 py-8 sm:px-8 lg:px-12"><div className="mx-auto flex max-w-[1500px] flex-col justify-between gap-6 md:flex-row md:items-center"><Image src={logoUrl} alt="Bike City" width={150} height={52} className="h-10 w-auto"/><p className="text-xs font-medium tracking-[.04em] text-white/35">Рок звучит ближе · Нижний Новгород</p><a href={telegramHref} target="_blank" rel="noreferrer noopener" className="text-xs font-bold text-white/70 transition hover:text-white">Telegram <ArrowUpRight className="inline h-3.5 w-3.5"/></a></div></footer>
 
       <CrewLeadModal slug="bike-city" name={crew.header.brandName || "Bike City"} accent={accent} accentSoft="#ff765e" landingPath="/bike-city" copy={{eyebrow:"BIKE CITY · НИЖНИЙ НОВГОРОД",title:"Связаться с Bike City",description:"Оставь имя и телефон — команда свяжется с тобой, чтобы уточнить детали.",successTitle:"Сообщение отправлено",successMessage:"Команда получила обращение и свяжется с тобой.",submitLabel:"Отправить",consentLabel:"Соглашаюсь на обработку персональных данных для ответа на моё обращение",telegramHint:"Также можно написать через общий Telegram-вход."}}/>
     </main>

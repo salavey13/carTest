@@ -24,8 +24,7 @@ values (
     jsonb_build_object('href','/franchize/bike-city/landing#technology','label','О месте'),
     jsonb_build_object('href','/franchize/bike-city/landing#capabilities','label','Атмосфера'),
     jsonb_build_object('href','/franchize/bike-city/landing#faq','label','Вопросы'),
-    jsonb_build_object('href','/franchize/bike-city/landing#contacts','label','Контакты'),
-    jsonb_build_object('href','/franchize/bike-city/qr','label','Проверка билетов','roles',jsonb_build_array('owner','member','admin'))
+    jsonb_build_object('href','/franchize/bike-city/landing#contacts','label','Контакты')
    )
   ),
   'landing',jsonb_build_object('template','crew-public-v1','sections',jsonb_build_array(
