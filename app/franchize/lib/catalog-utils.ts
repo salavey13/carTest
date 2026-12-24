@@ -65,8 +65,18 @@ export const hasSalePrice = (item: CatalogItemVM): boolean => {
   return item.saleAvailable && Boolean(item.salePrice && item.salePrice > 0);
 };
 
-/** The four countable catalog display modes, in header-rail order. */
+/** The five countable catalog display modes, in header-rail order. */
 export type CatalogDisplayMode = "rent" | "sale" | "service" | "equipment" | "events";
+
+/**
+ * Bike City event ticketing (PR #1430): a catalog row becomes a public event
+ * card only when it is type="event" AND specs.event_status="published".
+ * Single source of truth — CatalogClient, the CrewHeader rail pill and
+ * firstNonEmptyCatalogMode all read this predicate; draft/unsaved events
+ * stay invisible to visitors.
+ */
+export const isPublishedEvent = (item: CatalogItemVM): boolean =>
+  item.type === "event" && item.rawSpecs?.event_status === "published";
 
 /**
  * task207b (boss: «fix modal by not showing bike equipment for non-bike
@@ -96,7 +106,9 @@ export const isVehicleItem = (item: CatalogItemVM): boolean => {
  * renders something familiar rather than a blank section.
  */
 export function firstNonEmptyCatalogMode(items: CatalogItemVM[]): CatalogDisplayMode {
-  if (items.some(item => item.type === "event" && item.rawSpecs?.event_status === "published")) return "events";
+  // Published events jump the queue (Bike City keeps bikes in the same
+  // catalog; the «События» tab must still open first when events exist).
+  if (items.some(isPublishedEvent)) return "events";
   if (items.some(hasRentPrice)) return "rent";
   if (items.some(hasSalePrice)) return "sale";
   if (items.some(hasServicePrice)) return "service";
