@@ -132,3 +132,86 @@ Lesson for the next agent: this branch was cut from an older main, so CI
 failures on files the PR never touched can be main-side drift riding along —
 check the run annotations (`GET /repos/.../check-runs/{id}/annotations` works
 without admin; job LOGS do not) before blaming the PR.
+
+## Round 3 — 2026-12-24 (fix pass executed against this log)
+
+CI first (TODO #1): confirmed GREEN on head `9068e15` BEFORE touching anything
+(`Vitest + ESLint` success, run 51579896644; Vercel preview comment bot green).
+No pin drift to repair this round.
+
+### DONE — TODO #2 · ticket QR rendering (server-side, dependency-free)
+
+The `mine` action now returns `qrImage` per active ticket: a scannable PNG
+data-URL rendered ON THE SERVER. The profile panel renders it in a white tray
+(scanner contrast on dark themes) and keeps the old payload `<code>` + copy
+button as the fallback when `qrImage` is null.
+
+Two rejected alternatives, so nobody re-introduces them:
+- **`api.qrserver.com` (the `RentalQrCode.tsx` pattern)** — the ticket payload
+  is a signed credential; shipping it to a third-party image service hands a
+  valid ticket to that third party.
+- **`qrcode` npm dep** — CI installs with `bun install --frozen-lockfile`
+  (bun.lock) while Vercel runs `npm ci` (package-lock.json): adding one dep
+  means regenerating BOTH lockfiles in lockstep, a real break-the-branch risk
+  for one image.
+
+So: new `app/franchize/lib/qr-code.ts` — a narrow QR encoder (byte mode, EC
+level M, versions 1-10, PNG via `node:zlib`; structure follows ISO/IEC 18004,
+informed by Project Nayuki's public-domain generator) guarded by
+`import "server-only"`. Route-side `ticketQrImage()` catches encoder throws,
+logs `[event-tickets] qr image render failed`, and returns null — the panel
+degrades to the payload blob; a QR bug can never 500 the ticket list.
+
+**Verification (independent of CI):** round-trip decoded with jsQR+pngjs in a
+sandbox harness — 259/259 pass: realistic MSK-timestamp payloads (172 chars →
+v9), EVERY version boundary v1-v10 at exact capacity and capacity+1, 200
+random payloads across the real band (140-180 chars), a 1..213 length sweep,
+oversize (>213) correctly throws, output deterministic. Contract spec replay
+on the real repo files: 111/111 tests green across the 6 specs that read the
+edited files (event-tickets-foundation 19, item-share 23,
+owner-ux-flash-testdrive 17, task166 26, task194 17, native-picker 9), plus
+esbuild parse checks on all five touched files. New pins in
+`event-tickets-foundation.spec.ts` freeze: server-only + no qrcode dep + no
+qrserver.com, logged fallback, labelled `<img src={t.qrImage}>` + copy button.
+
+### DONE — TODO #8 · Item.tsx wired to the extracted modal
+
+The `type === "event"` early-return now hands the item to
+`<FranchizeEventModal item={item} onClose={onClose} />` (import swapped from
+`FranchizeEventBooking`; the inline dialog JSX is gone). Escape close /
+scroll lock / focus were already in the shell. The spec's Item.tsx test now
+pins the wired component AND `not.toContain("FranchizeEventBooking")` — the
+component no longer appears anywhere in Item.tsx.
+
+### STILL BLOCKED — TODO #3 · integer ticket version
+
+Unchanged and still correctly deferred: it needs live DDL on the production
+Supabase (`alter table ... add column version int not null default 1` +
+`create or replace function franchize_event_checkin(... p_version int ...)`).
+The sandbox only holds the service key, and PostgREST cannot run DDL — this
+needs a Management-API token or a psql session with the DB password. Per the
+Round 1 rule: do NOT push the migration/RPC changes without applying the DDL
+in the same step.
+
+### Unchanged TODOs
+
+#4 cancellation flow (blocked on #3's version column), #5 scanner scoping
+beyond `member`, #6 menu role-gating platform feature, #7 route-local rate
+limit (only if abuse appears), #9 PR #1420 rebase/retire, #10 flip out of
+draft after green CI + Vercel preview QA (catalog → События → booking modal →
+profile QR panel → scanner gate as staff and as customer).
+
+### Environment notes (new facts for the next agent)
+
+- CI lockfile reality: `.github/workflows/ci-tests.yml` runs
+  `bun install --frozen-lockfile` — **bun.lock is the merge gate**;
+  `package-lock.json` exists too (Vercel `npm ci`). Any dependency change
+  must update both.
+- The franchize profile tickets panel lives at
+  `app/franchize/[slug]/profile/components/FranchizeEventTicketsPanel.tsx`
+  (not under `components/` — it took a directory listing to find).
+- Item.tsx is read by FIVE other pinning specs (item-share,
+  owner-ux-flash-testdrive, task194, native-picker-dark-icons, task166) —
+  all of them pin regions far from the event early-return; replayed green
+  this round, but check them before touching Item.tsx again.
+

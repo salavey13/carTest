@@ -3,6 +3,7 @@ import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypt
 import { computeTelegramWebAppHash, isTelegramInitDataFresh } from "@/lib/telegram-webapp-auth";
 import { supabaseAdmin } from "@/lib/supabase-server";
 import { logger } from "@/lib/logger";
+import { eventTicketQrDataUrl } from "@/app/franchize/lib/qr-code";
 
 export const runtime = "nodejs";
 
@@ -30,6 +31,20 @@ function sign(payload: string): string {
 function ticketQr(id: string, version: string): string {
   const payload = Buffer.from(JSON.stringify({ id, v: version })).toString("base64url");
   return TICKET_PREFIX + payload + "." + sign(payload);
+}
+
+/** Server-rendered scannable QR for the signed payload (see lib/qr-code.ts).
+ * Returns null instead of throwing — the profile panel then degrades to the
+ * copyable payload blob, so a QR rendering bug can never 500 the ticket list. */
+function ticketQrImage(payload: string): string | null {
+  try {
+    return eventTicketQrDataUrl(payload);
+  } catch (err) {
+    logger.warn("[event-tickets] qr image render failed", {
+      error: err instanceof Error ? err.message : String(err),
+    });
+    return null;
+  }
 }
 
 /** Crew staff = the crew owner or an active member with a staff role. */
@@ -273,17 +288,24 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ error: "Не удалось загрузить билеты" }, { status: 500 });
       }
       return NextResponse.json({
-        tickets: (data || []).map((t) => {
-          const o = occ?.find((x) => x.id === t.occurrence_id);
-          const car = cr.data?.find((x) => x.id === o?.car_id);
-          return {
-            ...t,
-            title: car?.specs?.title || car?.model,
-            starts_at: o?.starts_at,
-            table_label: tr.data?.find((x) => x.id === t.table_id)?.label || null,
-            qr: t.status === "ok" ? ticketQr(t.id, t.created_at) : null,
-          };
-        }),
+        tickets: await Promise.all(
+          (data || []).map(async (t) => {
+            const o = occ?.find((x) => x.id === t.occurrence_id);
+            const car = cr.data?.find((x) => x.id === o?.car_id);
+            const qr = t.status === "ok" ? ticketQr(t.id, t.created_at) : null;
+            return {
+              ...t,
+              title: car?.specs?.title || car?.model,
+              starts_at: o?.starts_at,
+              table_label: tr.data?.find((x) => x.id === t.table_id)?.label || null,
+              qr,
+              // Scannable image rendered server-side (worklog TODO #2, Round 3):
+              // the client stays dependency-free and the signed payload never
+              // leaves the server unrendered.
+              qrImage: qr ? ticketQrImage(qr) : null,
+            };
+          }),
+        ),
       });
     }
 

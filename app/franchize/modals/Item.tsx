@@ -35,7 +35,7 @@ import {
   isSameCatalogPropulsion,
 } from "@/app/franchize/lib/catalog-propulsion";
 import { ItemGallery } from "../components/ItemGallery";
-import { FranchizeEventBooking } from "../components/FranchizeEventBooking";
+import { FranchizeEventModal } from "./FranchizeEventModal";
 import { buildCatalogRentalStrip } from "../lib/catalog-rental-strip";
 import { readableTextOnColor, withAlpha } from "../lib/theme";
 import { FRANCHIZE_MODAL_CLOSE_SAFE_AREA_STYLE } from "../lib/route-cta-policy";
@@ -1951,16 +1951,13 @@ export function ItemModal({
   );
 
   if (!item) return null;
-  if (item.type === "event") return (
-    <div role="dialog" aria-modal="true" aria-label={item.title} className="fixed inset-0 z-[100] flex items-end justify-center bg-black/70 p-2 sm:items-center">
-      <div className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-3xl border border-orange-500/30 bg-zinc-950 p-5 text-white">
-        <button type="button" onClick={onClose} aria-label="Закрыть" className="float-right rounded-full border p-2"><X size={20}/></button>
-        <h2 className="pr-12 text-2xl font-bold">{item.title}</h2>
-        {item.description&&<p className="my-4 text-zinc-300">{item.description}</p>}
-        <FranchizeEventBooking carId={item.id}/>
-      </div>
-    </div>
-  );
+  if (item.type === "event") {
+    // 2026-12-24 (worklog TODO #8): events are delegated to the extracted
+    // a11y shell — Escape close, body scroll lock and focus handling live in
+    // FranchizeEventModal; the booking flow renders inside it. This branch
+    // still fires BEFORE any bike-specific logic below.
+    return <FranchizeEventModal item={item} onClose={onClose} />;
+  }
 
   // Generalized fallback specs — rental vs order
   // Use dynamic pricing when dates are selected, otherwise fallback to rentPriceLabel

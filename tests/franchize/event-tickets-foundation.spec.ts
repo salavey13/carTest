@@ -10,7 +10,9 @@
 //   * layout batches the floor fan-out (two queries, not 2-per-occurrence);
 //   * scanner page refuses non-staff before rendering the scanner;
 //   * the published-event predicate lives in ONE place (catalog-utils);
-//   * the ticketing schema is a real migration (canonical, idempotent).
+//   * the ticketing schema is a real migration (canonical, idempotent);
+//   * tickets render a server-side QR image (Round 3: worklog TODO #2) and
+//     the catalog event modal is the extracted a11y shell (TODO #8).
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 
@@ -25,6 +27,8 @@ const catalogClient = read("app/franchize/components/CatalogClient.tsx");
 const crewHeader = read("app/franchize/components/CrewHeader.tsx");
 const booking = read("app/franchize/components/FranchizeEventBooking.tsx");
 const profile = read("app/franchize/[slug]/profile/ProfileClient.tsx");
+const ticketsPanel = read("app/franchize/[slug]/profile/components/FranchizeEventTicketsPanel.tsx");
+const qrLib = read("app/franchize/lib/qr-code.ts");
 const seed = read("supabase/seeds/bike-city.sql");
 const migration = read("supabase/migrations/20261224090000_franchize_event_tickets.sql");
 
@@ -80,6 +84,32 @@ describe("event ticket route security posture", () => {
   });
 });
 
+describe("ticket QR rendering (Round 3, worklog TODO #2)", () => {
+  it("mine pre-renders the QR server-side — the client stays dependency-free", () => {
+    expect(route).toContain("qrImage");
+    expect(route).toContain("ticketQrImage(qr)");
+    expect(qrLib).toContain("import \"server-only\"");
+    expect(qrLib).toContain("export function eventTicketQrDataUrl");
+    // No third-party QR service, no new npm dep — the signed payload is a
+    // credential and must not leave the server to be rendered.
+    expect(qrLib).not.toMatch(/from ["']qrcode["']|require\(["']qrcode/);
+    expect(qrLib).not.toContain("qrserver.com");
+    expect(route).not.toContain("qrserver.com");
+  });
+
+  it("a QR rendering failure degrades to the payload blob, never breaks the list", () => {
+    expect(route).toContain('logger.warn("[event-tickets] qr image render failed"');
+    expect(ticketsPanel).toContain("t.qrImage");
+    expect(ticketsPanel).toContain("<code className=\"block break-all text-xs\">{t.qr}</code>");
+  });
+
+  it("the panel shows a labelled scannable image and keeps the copy fallback", () => {
+    expect(ticketsPanel).toContain("alt={`QR-код билета: ${t.title}`}");
+    expect(ticketsPanel).toContain("<img src={t.qrImage}");
+    expect(ticketsPanel).toContain("Скопировать код");
+  });
+});
+
 describe("scanner page staff gate", () => {
   it("probes `staff` BEFORE rendering the scanner and refuses non-staff politely", () => {
     expect(scanner).toContain('action: "staff"');
@@ -103,13 +133,15 @@ describe("published-event predicate single source of truth", () => {
 });
 
 describe("event modal shell", () => {
-  it("Item.tsx renders a dedicated early-return dialog for type=event", () => {
-    // The big ItemModal branches out BEFORE any bike-specific logic: an
-    // event item gets its own minimal dialog + booking flow, never the
-    // moto specs / rental strip path.
-    expect(itemModal).toContain('if (item.type === "event") return (');
-    expect(itemModal).toContain('role="dialog"');
-    expect(itemModal).toContain("<FranchizeEventBooking carId={item.id}");
+  it("Item.tsx hands type=event to the extracted FranchizeEventModal a11y shell", () => {
+    // The big ItemModal branches out BEFORE any bike-specific logic: an event
+    // item is delegated to the extracted modal (Escape close / scroll lock /
+    // focus live there; worklog TODO #8, wired 2026-12-24) — never the moto
+    // specs / rental strip path.
+    expect(itemModal).toContain('if (item.type === "event") {');
+    expect(itemModal).toContain("<FranchizeEventModal item={item} onClose={onClose} />");
+    expect(itemModal).toContain('from "./FranchizeEventModal"');
+    expect(itemModal).not.toContain("FranchizeEventBooking");
   });
 
   it("FranchizeEventModal is the extracted a11y shell (Escape close, scroll lock, focus)", () => {

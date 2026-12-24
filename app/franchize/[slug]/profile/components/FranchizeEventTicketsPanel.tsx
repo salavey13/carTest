@@ -2,7 +2,18 @@
 import { useEffect, useState } from "react";
 import { getTelegramInitData } from "@/lib/telegram-webapp-init-data";
 
-type Ticket = { id: string; status: string; qr: string | null; table_id: string | null; title: string; starts_at: string; table_label: string | null };
+type Ticket = {
+  id: string;
+  status: string;
+  qr: string | null;
+  /** Server-rendered PNG data-URL (Round 3, worklog TODO #2) — null when the
+   * QR rendering failed, in which case the payload blob below stays usable. */
+  qrImage?: string | null;
+  table_id: string | null;
+  title: string;
+  starts_at: string;
+  table_label: string | null;
+};
 
 export function FranchizeEventTicketsPanel({ crewId }: { crewId: string }) {
   const [tickets, setTickets] = useState<Ticket[]>([]);
@@ -49,7 +60,14 @@ export function FranchizeEventTicketsPanel({ crewId }: { crewId: string }) {
           <p>{t.status === "ok" ? "Билет активен" : t.status === "checked_in" ? "Вход подтверждён" : "Билет отменён"}</p>
           {t.qr && (
             <>
-              <code className="block break-all text-xs">{t.qr}</code>
+              {t.qrImage ? (
+                /* White tray keeps scanner contrast on dark profile themes. */
+                <div className="mx-auto w-fit rounded-xl bg-white p-3">
+                  <img src={t.qrImage} alt={`QR-код билета: ${t.title}`} className="h-48 w-48" />
+                </div>
+              ) : (
+                <code className="block break-all text-xs">{t.qr}</code>
+              )}
               <button type="button" onClick={() => navigator.clipboard.writeText(t.qr!)} className="rounded border px-3 py-2">
                 Скопировать код
               </button>
