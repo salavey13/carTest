@@ -1,0 +1,7 @@
+"use client";
+import {useState} from "react";
+import {getTelegramInitData} from "@/lib/telegram-webapp-init-data";
+export default function EventScanner(){const [code,setCode]=useState("");const [result,setResult]=useState("");const [busy,setBusy]=useState(false);
+ async function scan(value:string){if(!value||busy)return;setBusy(true);try{const r=await fetch("/api/franchize/events/tickets",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"scan",code:value,initData:getTelegramInitData()})});const d=await r.json();setResult(d.result?.status||d.error||"Ошибка");}catch{setResult("Ошибка сети");}finally{setBusy(false);}}
+ function camera(){const tg=(window as any).Telegram?.WebApp;if(!tg?.showScanQrPopup){setResult("Используйте ручной ввод");return;}tg.showScanQrPopup({text:"Сканируйте билет"},(value:string)=>{tg.closeScanQrPopup();void scan(value);return true;});}
+ return <main className="mx-auto max-w-lg space-y-4 p-6"><h1 className="text-2xl font-bold">Проверка билетов</h1><button onClick={camera} className="w-full rounded bg-orange-500 p-4 text-black">Сканировать QR</button><input value={code} onChange={e=>setCode(e.target.value)} placeholder="Код билета" className="w-full rounded border p-3"/><button disabled={busy} onClick={()=>void scan(code)} className="rounded border p-3">Проверить</button><p role="status">{result}</p></main>;}
