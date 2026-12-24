@@ -419,6 +419,7 @@ export function CrewHeader({
               { key: "sale" as const, label: tabLabels.sale, count: items?.filter(hasSalePrice).length ?? 0 },
               { key: "service" as const, label: tabLabels.service, count: items?.filter(hasServicePrice).length ?? 0 },
               { key: "equipment" as const, label: tabLabels.equipment, count: items?.filter(hasEquipmentPrice).length ?? 0, isEquipment: true },
+              { key: "events" as const, label: "События", count: items?.filter(item => item.type === "event" && item.rawSpecs?.event_status === "published").length ?? 0 },
               { key: "parts" as const, label: tabLabels.parts, count: 0, icon: Wrench, isExternal: true },
               // 2026-09-27: «Хранение» — route pill to the winter-storage wall
               // (same pattern as parts; visibility gated on storageEnabled).
@@ -429,7 +430,7 @@ export function CrewHeader({
               // moto-selection's services-only rail must not show empty «Аренда»
               // /«Продажа» pills. Contract lives in lib/crew-rail.ts (unit-tested):
               // an UNLOADED catalog (`items === undefined`) keeps the classic rail.
-              .filter((pill) => isRailPillVisible(pill, { itemsLoaded: Array.isArray(items), hiddenTabs, storageEnabled, partsAvailable }))
+              .filter((pill) => pill.key === "events" ? pill.count > 0 : isRailPillVisible(pill, { itemsLoaded: Array.isArray(items), hiddenTabs, storageEnabled, partsAvailable }))
               .map((pill) => {
               // Equipment/Parts/Storage use pathname-based active state (separate
               // routes); rent/sale/service use displayMode-based active state
@@ -456,7 +457,7 @@ export function CrewHeader({
                 // Only the three catalog filter modes may fall through here —
                 // equipment/parts/storage already returned above; the explicit
                 // key check narrows the union for setDisplayMode's DisplayMode.
-                if (pill.key === "rent" || pill.key === "sale" || pill.key === "service") {
+                if (pill.key === "rent" || pill.key === "sale" || pill.key === "service" || pill.key === "events") {
                   if (isOnCatalogPage) {
                     setDisplayMode(pill.key);
                   } else {
