@@ -10,11 +10,12 @@ export const runtime = "nodejs";
 // Bike City / franchize event ticketing — one POST endpoint with explicit
 // actions: layout (public, pre-auth browsing) / staff / register / scan /
 // mine / cancel. Every write goes through server-only RPCs
-// (franchize_event_register, franchize_event_checkin) that are revoked from
-// public/anon/authenticated and granted to service_role only — browsers never
-// touch the tables directly. The QR payload is {id, v: ticket version} signed
-// with HMAC-SHA256; the RPC compares the embedded version against the live
-// row, so a reissued/revoked ticket instantly invalidates older printed codes.
+// (franchize_event_register, franchize_event_checkin, franchize_event_cancel)
+// that are revoked from public/anon/authenticated and granted to service_role
+// only — browsers never touch the tables directly. The QR payload is
+// {id, v: integer ticket version} signed with HMAC-SHA256; the RPC compares
+// the embedded version against the live row, so a reissued/revoked ticket
+// instantly invalidates older printed codes.
 const TICKET_PREFIX = "franchize_event_";
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
@@ -28,7 +29,7 @@ function sign(payload: string): string {
   return createHmac("sha256", secret()).update(payload).digest("base64url");
 }
 
-function ticketQr(id: string, version: string): string {
+function ticketQr(id: string, version: number): string {
   const payload = Buffer.from(JSON.stringify({ id, v: version })).toString("base64url");
   return TICKET_PREFIX + payload + "." + sign(payload);
 }
@@ -205,7 +206,7 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ error: "Регистрация недоступна или место занято" }, { status: 409 });
       }
       return NextResponse.json({
-        ticket: { ...data, qr: data.status === "ok" ? ticketQr(data.id, data.issued_at) : null },
+        ticket: { ...data, qr: data.status === "ok" ? ticketQr(data.id, data.version) : null },
       });
     }
 
@@ -225,13 +226,13 @@ export async function POST(req: NextRequest) {
         logger.info("[event-tickets] scan rejected: bad signature", { user });
         return NextResponse.json({ error: "Неверная подпись" }, { status: 403 });
       }
-      let decoded: { id?: string; v?: string };
+      let decoded: { id?: string; v?: number };
       try {
         decoded = JSON.parse(Buffer.from(payload, "base64url").toString());
       } catch {
         return NextResponse.json({ error: "Неверный QR" }, { status: 400 });
       }
-      if (!decoded?.id || !UUID_RE.test(decoded.id) || typeof decoded.v !== "string") {
+      if (!decoded?.id || !UUID_RE.test(decoded.id) || typeof decoded.v !== "number" || !Number.isInteger(decoded.v)) {
         return NextResponse.json({ error: "Неверный QR" }, { status: 400 });
       }
       const { data, error } = await supabaseAdmin.rpc("franchize_event_checkin", {
@@ -262,7 +263,7 @@ export async function POST(req: NextRequest) {
       if (!ids.length) return NextResponse.json({ tickets: [] });
       const { data, error } = await supabaseAdmin
         .from("franchize_event_tickets")
-        .select("id,status,created_at,table_id,occurrence_id")
+        .select("id,status,created_at,table_id,occurrence_id,version")
         .eq("user_id", user)
         .in("occurrence_id", ids)
         .order("created_at", { ascending: false });
@@ -292,7 +293,7 @@ export async function POST(req: NextRequest) {
           (data || []).map(async (t) => {
             const o = occ?.find((x) => x.id === t.occurrence_id);
             const car = cr.data?.find((x) => x.id === o?.car_id);
-            const qr = t.status === "ok" ? ticketQr(t.id, t.created_at) : null;
+            const qr = t.status === "ok" ? ticketQr(t.id, t.version) : null;
             return {
               ...t,
               title: car?.specs?.title || car?.model,
@@ -309,59 +310,29 @@ export async function POST(req: NextRequest) {
       });
     }
 
-    // Self-service cancellation (worklog TODO #4, Round 5). Safe without the
-    // TODO #3 version column: the check-in RPC already answers «revoked» for
-    // any status<>'ok' ticket, and register counts capacity over
-    // status<>'revoked' — so a cancelled seat is refunded automatically and
-    // its printed QR dies at the RPC. Re-registering later goes through the
-    // existing reissue path (new created_at ⇒ old codes stay dead).
+    // Self-service cancellation (worklog TODO #4; Round 6 hardened it into the
+    // franchize_event_cancel RPC). The whole decision lives in the RPC under
+    // the same row lock as checkin — the old route-side check-then-update
+    // could match 0 rows after a concurrent check-in and STILL answer
+    // «cancelled» with a 'revoked' audit row while the ticket stayed live.
     if (action === "cancel") {
       if (!UUID_RE.test(b.ticketId)) {
         return NextResponse.json({ error: "Неверные данные" }, { status: 400 });
       }
-      const { data: ticket, error: ticketError } = await supabaseAdmin
-        .from("franchize_event_tickets")
-        .select("id,status,occurrence_id")
-        .eq("id", b.ticketId)
-        .eq("user_id", user)
-        .maybeSingle();
-      if (ticketError) {
-        logger.warn("[event-tickets] cancel ticket lookup failed", { user, ticket: b.ticketId, error: ticketError.message });
+      const { data, error } = await supabaseAdmin.rpc("franchize_event_cancel", {
+        p_ticket: b.ticketId,
+        p_actor: user,
+      });
+      if (error) {
+        if (/event started/.test(error.message)) {
+          // Only before the event starts — after start, attendance is staff's call.
+          return NextResponse.json({ error: "Событие уже началось — обратитесь к команде экипажа" }, { status: 409 });
+        }
+        logger.warn("[event-tickets] cancel rpc failed", { user, ticket: b.ticketId, error: error.message });
         return NextResponse.json({ error: "Не удалось отменить билет" }, { status: 500 });
       }
-      if (!ticket || ticket.status !== "ok") {
+      if (!data?.cancelled) {
         return NextResponse.json({ error: "Билет не найден или уже отменён" }, { status: 404 });
-      }
-      // Only before the event starts — after start, attendance is staff's call.
-      const { data: occ, error: occError } = await supabaseAdmin
-        .from("franchize_event_occurrences")
-        .select("starts_at")
-        .eq("id", ticket.occurrence_id)
-        .maybeSingle();
-      if (occError || !occ) {
-        logger.warn("[event-tickets] cancel occurrence lookup failed", { user, ticket: ticket.id, error: occError?.message });
-        return NextResponse.json({ error: "Не удалось отменить билет" }, { status: 500 });
-      }
-      if (new Date(occ.starts_at).getTime() <= Date.now()) {
-        return NextResponse.json({ error: "Событие уже началось — обратитесь к команде экипажа" }, { status: 409 });
-      }
-      const { error: updError } = await supabaseAdmin
-        .from("franchize_event_tickets")
-        .update({ status: "revoked" })
-        .eq("id", ticket.id)
-        .eq("user_id", user)
-        .eq("status", "ok");
-      if (updError) {
-        logger.warn("[event-tickets] cancel update failed", { user, ticket: ticket.id, error: updError.message });
-        return NextResponse.json({ error: "Не удалось отменить билет" }, { status: 500 });
-      }
-      const { error: auditError } = await supabaseAdmin
-        .from("franchize_event_ticket_audit")
-        .insert({ ticket_id: ticket.id, actor_id: user, action: "revoked" });
-      if (auditError) {
-        // The ticket IS cancelled (seat refunded, QR dead) — an audit gap is
-        // logged for the operator, never thrown back at the user.
-        logger.warn("[event-tickets] cancel audit insert failed", { user, ticket: ticket.id, error: auditError.message });
       }
       return NextResponse.json({ cancelled: true });
     }

@@ -12,7 +12,9 @@
 //   * the published-event predicate lives in ONE place (catalog-utils);
 //   * the ticketing schema is a real migration (canonical, idempotent);
 //   * tickets render a server-side QR image (Round 3: worklog TODO #2) and
-//     the catalog event modal is the extracted a11y shell (TODO #8).
+//     the catalog event modal is the extracted a11y shell (TODO #8);
+//   * the QR payload embeds an INTEGER ticket version and cancellation runs
+//     through the atomic franchize_event_cancel RPC (Round 6: TODOs #3/#4).
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 
@@ -31,6 +33,7 @@ const ticketsPanel = read("app/franchize/[slug]/profile/components/FranchizeEven
 const qrLib = read("app/franchize/lib/qr-code.ts");
 const seed = read("supabase/seeds/bike-city.sql");
 const migration = read("supabase/migrations/20261224090000_franchize_event_tickets.sql");
+const versionMigration = read("supabase/migrations/20261224110000_event_ticket_integer_version.sql");
 
 describe("event ticket route security posture", () => {
   it("every write goes through the server-only RPCs (browser never touches tables)", () => {
@@ -169,23 +172,32 @@ describe("profile tickets panel placement", () => {
   });
 });
 
-describe("ticket cancellation (Round 5, worklog TODO #4)", () => {
-  it("cancel is authenticated, scoped to the caller's own ticket, and logged on failure", () => {
+describe("ticket cancellation (Round 5 route → Round 6 atomic RPC, worklog TODO #4)", () => {
+  it("cancel goes through the server-only RPC, scoped to the caller's own ticket", () => {
     expect(route).toContain('action === "cancel"');
-    // Both the lookup and the write are pinned to the authenticated user —
-    // nobody can cancel someone else's ticket by guessing UUIDs.
-    expect(route).toContain(".eq(\"id\", b.ticketId)");
-    expect(route).toContain('.eq("user_id", user)');
-    expect(route).toContain('.eq("status", "ok")');
-    expect(route).toContain('logger.warn("[event-tickets] cancel ticket lookup failed"');
-    expect(route).toContain('logger.warn("[event-tickets] cancel occurrence lookup failed"');
-    expect(route).toContain('logger.warn("[event-tickets] cancel update failed"');
-    expect(route).toContain('logger.warn("[event-tickets] cancel audit insert failed"');
+    expect(route).toContain('rpc("franchize_event_cancel"');
+    expect(route).toContain("p_ticket: b.ticketId");
+    expect(route).toContain("p_actor: user");
+    // Ownership, the ok-status guard and the row lock live INSIDE the RPC —
+    // nobody can revoke someone else's ticket by guessing UUIDs, and a
+    // concurrent check-in can no longer be overwritten (the old route-side
+    // check-then-update could answer «cancelled» while matching 0 rows).
+    expect(versionMigration).toContain("franchize_event_cancel(p_ticket uuid,p_actor text)");
+    expect(versionMigration).toContain("where id=p_ticket and user_id=p_actor for update");
+    expect(versionMigration).toContain("if t.status<>'ok'");
+    expect(versionMigration).toContain("grant execute on function public.franchize_event_cancel(uuid,text) to service_role");
+    // Seat refund is automatic: register counts capacity over status<>'revoked'.
+    expect(migration).toContain("status<>'revoked'");
   });
 
   it("cancel refuses once the event has started and writes the reserved audit action", () => {
     expect(route).toContain("Событие уже началось");
-    expect(route).toContain('action: "revoked"');
+    expect(versionMigration).toContain("raise exception 'event started'");
+    expect(versionMigration).toContain("'revoked'");
+  });
+
+  it("cancel failure paths are logged, never silent", () => {
+    expect(route).toContain('logger.warn("[event-tickets] cancel rpc failed"');
   });
 
   it("the panel offers a two-step cancel and surfaces server errors", () => {
@@ -197,6 +209,25 @@ describe("ticket cancellation (Round 5, worklog TODO #4)", () => {
 
   it("a locally cancelled ticket stops rendering its QR (matches the server's mine shape)", () => {
     expect(ticketsPanel).toContain('t.status === "ok" && t.qr');
+  });
+});
+
+describe("integer ticket version (Round 6, worklog TODO #3)", () => {
+  it("the version column exists and the QR payload embeds it as a number", () => {
+    expect(versionMigration).toContain("add column if not exists version integer not null default 1");
+    expect(route).toContain("function ticketQr(id: string, version: number)");
+    expect(route).toContain("ticketQr(data.id, data.version)");
+    expect(route).toContain("ticketQr(t.id, t.version)");
+    expect(route).toContain('.select("id,status,created_at,table_id,occurrence_id,version")');
+  });
+
+  it("checkin compares the integer version; reissue and cancel bump it", () => {
+    expect(versionMigration).toContain("franchize_event_checkin(p_ticket uuid,p_version integer,p_actor text)");
+    expect(versionMigration).toContain("if t.version<>p_version then return jsonb_build_object('status','revoked')");
+    expect(versionMigration).toContain("version=version+1");
+    // The old timestamptz overload must not linger behind the new signature.
+    expect(versionMigration).toContain("drop function if exists public.franchize_event_checkin(uuid,timestamptz,text)");
+    expect(route).toContain('typeof decoded.v !== "number"');
   });
 });
 

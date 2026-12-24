@@ -21,6 +21,10 @@
 --     string — any client that reformats the date breaks check-in silently.
 --     Migrate to an integer version column (default 1, incremented on
 --     reissue) BEFORE the first real event; needs a live-DDL migration.
+--     RESOLVED 2026-12-24: 20261224110000_event_ticket_integer_version.sql
+--     adds the integer `version` column, switches checkin to an integer
+--     signature and adds the atomic franchize_event_cancel RPC. Applied to
+--     production and verified with a rolled-back E2E — worklog Round 6.
 
 -- Bike City / franchize event ticketing. Server-only RPC; no browser table access.
 create table if not exists public.franchize_event_occurrences (
