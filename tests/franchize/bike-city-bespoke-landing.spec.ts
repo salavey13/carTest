@@ -77,7 +77,16 @@ describe("Bike City hospitality landing and event catalogue adapter", () => {
     expect(landing).toContain("Афиша обновляется");
     expect(landing).toContain("Связаться с командой");
     expect(landing).not.toMatch(/28 декабря|20:00|купить билет|билет забронирован/i);
-    expect(landing).toContain("ВИЗУАЛЬНАЯ КОНЦЕПЦИЯ");
+    // 2026-12-24 (PR #1430 codereview): real photography landed in
+    // carpix/bike-city (hero/bar/stage/crowd .webp), so the «ВИЗУАЛЬНАЯ
+    // КОНЦЕПЦИЯ» disclaimers were honestly replaced by real-photo copy.
+    // The honesty contract now pins: the landing uses the real carpix media,
+    // the concept SVGs survive only as last-resort background fallbacks,
+    // and the stale «мы заменим концепт-кадры» promise is gone.
+    expect(landing).toContain("carpix/bike-city");
+    expect(landing).toContain(".webp");
+    expect(landing).toContain('url("/images/bike-city/bike-city-hero.svg")');
+    expect(landing).not.toContain("заменим концепт-кадры");
   });
 
   it("labels original SVG artwork as concept art", () => {
