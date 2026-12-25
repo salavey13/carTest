@@ -103,6 +103,9 @@ describe("event ticket route security posture", () => {
     const layoutAction = route.slice(route.indexOf('if (action === "layout")'), route.indexOf('if (action === "staff")'));
     expect(layoutAction).toContain('rpc("franchize_event_public_layout"');
     expect(layoutAction).not.toContain('.from("franchize_event_tickets")');
+    expect(route).toContain("export async function GET(request: NextRequest)");
+    expect(route).toContain("s-maxage=15, stale-while-revalidate=30");
+    expect(booking).toContain("action=layout&carId=");
     expect(hardeningMigration).toContain("order by o.starts_at limit 20");
     expect(hardeningMigration).toContain("status in ('ok','checked_in')");
   });
