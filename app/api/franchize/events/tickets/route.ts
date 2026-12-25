@@ -151,6 +151,15 @@ export async function POST(req: NextRequest) {
       return NextResponse.json(data || { occurrences: [] });
     }
 
+    // Every action that can reveal or mutate user/staff ticket data must be
+    // bound to fresh Telegram initData. Only the aggregate public layout above
+    // is intentionally anonymous.
+    const initData = typeof b.initData === "string" ? b.initData : "";
+    const user = await authUser(initData);
+    if (!user) {
+      return NextResponse.json({ error: "Откройте через Telegram" }, { status: 401 });
+    }
+
     if (action === "staff") {
       // Scanner page gate: a cheap "may this user check tickets here" probe so
       // the /franchize/[slug]/qr page can refuse non-staff before rendering.
