@@ -139,3 +139,8 @@ Cancellation after the event has started is refused (RPC raises
 - Check-in is one-way in production RPCs (no uncheck); fixing a mistaken
   check-in means a DB-level update by the operator.
 - Occurrence dates/layout are placeholders until the operator confirms them.
+- UX/adaptability/functionality gaps vs reference ticketing products are
+  catalogued with a prioritized backlog in
+  `docs/event-ticket-ux-codereview.md` (date visibility, timezone
+  consistency, scanner verdict copy + haptics, staff counters, calendar,
+  notifications; palette threading and paid tickets pinned as v2 scope).
