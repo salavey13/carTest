@@ -96,7 +96,7 @@ export function BikeCityLanding({ crew, items }: { crew: FranchizeCrewVM; items:
               BIKE<br/>CITY
             </h1>
             <p className="mt-9 max-w-2xl text-xl font-semibold leading-snug text-white/90 sm:text-2xl lg:text-[2rem]">Рок. Мото. Свои люди.</p>
-            <p className="mt-4 max-w-xl text-sm leading-7 text-white/65 sm:text-base">Рок-бар на Большой Покровской. Афиша, музыка и встречи — без лишнего пафоса.</p>
+            <p className="mt-4 max-w-xl text-sm leading-7 text-white/65 sm:text-base">Бар для тех, кому близки живой звук, мотоциклы и люди с характером. Заходи на концерт, встречу или просто провести вечер по-своему.</p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <a href="#events" className="inline-flex min-h-14 items-center justify-center gap-3 bg-[#f04438] px-7 text-sm font-bold tracking-[.03em] text-white transition hover:bg-[#ff6553]">Афиша и события <ArrowDown className="h-4 w-4"/></a>
               <a href={telegramHref} target="_blank" rel="noreferrer noopener" className="inline-flex min-h-14 items-center justify-center gap-3 border border-white/35 bg-black/20 px-7 text-sm font-bold text-white backdrop-blur transition hover:border-white hover:bg-white/10">Открыть в Telegram <ArrowUpRight className="h-4 w-4"/></a>
@@ -105,8 +105,8 @@ export function BikeCityLanding({ crew, items }: { crew: FranchizeCrewVM; items:
           </div>
           <aside className="hidden border-l border-[#f04438]/70 pl-6 pb-2 lg:block">
             <p className="text-xs font-semibold tracking-[.08em] text-[#ff9a83]">Афиша и новости</p>
-            <p className="mt-4 max-w-xs text-2xl font-black leading-tight text-[#fff8f2]">Смотри афишу.<br/>Занимай столик.</p>
-            <p className="mt-4 max-w-xs text-xs leading-6 text-white/55">Афиша и бронь столика — в нашем Telegram. Анонсы вечеров выходят первыми там.</p>
+            <p className="mt-4 max-w-xs text-2xl font-black leading-tight text-[#fff8f2]">Выбирай вечер.<br/>Встречаемся у сцены.</p>
+            <p className="mt-4 max-w-xs text-xs leading-6 text-white/55">Следи за новыми датами, уточняй детали и пиши команде — ответим в Telegram.</p>
           </aside>
         </div>
       </section>
@@ -117,7 +117,7 @@ export function BikeCityLanding({ crew, items }: { crew: FranchizeCrewVM; items:
           <h2 className="mt-6 max-w-xl text-4xl font-black leading-[.94] tracking-[-.05em] text-[#fff8f2] sm:text-6xl">Рок встречается<br/><span className="text-[#f04438]">с мото-культурой.</span></h2>
         </div>
         <div className="grid gap-8 md:grid-cols-[1fr_.85fr] md:items-end">
-          <p className="max-w-2xl text-base leading-8 text-white/70 sm:text-lg">Bike City — рок-бар на Большой Покровской. Здесь соединяются музыка, мотоциклетная эстетика и встречи людей, которым близок этот характер. Афиша пополняется — события и столики уже в Telegram.</p>
+          <p className="max-w-2xl text-base leading-8 text-white/70 sm:text-lg">Bike City — место для живого звука, мото-культуры и встреч без формальностей. Здесь можно прийти на концерт, собраться с друзьями или познакомиться с теми, кому близка та же энергия.</p>
           <div className="relative min-h-[260px] overflow-hidden border border-white/10 bg-[#171114]">
             <div role="img" aria-label="Сцена Bike City под красным светом" className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: `url("${BIKE_CITY_STAGE}"), url("/images/bike-city/bike-city-stage.svg")` }} />
             <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 to-transparent p-5"><p className="text-xs font-semibold tracking-[.06em] text-[#ff9a83]">Музыкальный характер</p><p className="mt-2 text-lg font-black uppercase">Звук. Свет. Свои люди.</p></div>
@@ -133,10 +133,10 @@ export function BikeCityLanding({ crew, items }: { crew: FranchizeCrewVM; items:
           <div className="mt-7 grid gap-12 lg:grid-cols-[1fr_1fr] lg:items-end">
             <h2 className="max-w-3xl text-4xl font-black leading-[.92] tracking-[-.05em] text-[#fff8f2] sm:text-6xl">Рок. Мото.<br/>И вечер, который<br/><span className="text-[#f04438]">запомнится.</span></h2>
             <div className="grid gap-6 border-l border-white/20 pl-6 sm:grid-cols-2">
-              <div><Music2 className="h-6 w-6 text-[#f04438]"/><h3 className="mt-4 text-sm font-bold tracking-[.03em] text-[#fff8f2]">Музыка</h3><p className="mt-2 text-sm leading-6 text-white/60">Анонсы вечеров — в афише и в Telegram: узнавай первыми.</p></div>
-              <div><Bike className="h-6 w-6 text-[#f04438]"/><h3 className="mt-4 text-sm font-bold tracking-[.03em] text-[#fff8f2]">Мото-характер</h3><p className="mt-2 text-sm leading-6 text-white/60">Мотоциклетная эстетика — часть характера Bike City, от афиши до атмосферы вечера.</p></div>
-              <div><Users className="h-6 w-6 text-[#f04438]"/><h3 className="mt-4 text-sm font-bold tracking-[.03em] text-[#fff8f2]">Свои люди</h3><p className="mt-2 text-sm leading-6 text-white/60">Место для встреч, общения и новых знакомств.</p></div>
-              <div><CalendarDays className="h-6 w-6 text-[#f04438]"/><h3 className="mt-4 text-sm font-bold tracking-[.03em] text-[#fff8f2]">События</h3><p className="mt-2 text-sm leading-6 text-white/60">Даты и программа — в афише и в Telegram. Ближайший вечер уже в работе.</p></div>
+              <div><Music2 className="h-6 w-6 text-[#f04438]"/><h3 className="mt-4 text-sm font-bold tracking-[.03em] text-[#fff8f2]">Музыка</h3><p className="mt-2 text-sm leading-6 text-white/60">Новые концерты и встречи — в афише. Следи за обновлениями.</p></div>
+              <div><Bike className="h-6 w-6 text-[#f04438]"/><h3 className="mt-4 text-sm font-bold tracking-[.03em] text-[#fff8f2]">Мото-характер</h3><p className="mt-2 text-sm leading-6 text-white/60">Мото-культура здесь не декорация, а часть общего характера места.</p></div>
+              <div><Users className="h-6 w-6 text-[#f04438]"/><h3 className="mt-4 text-sm font-bold tracking-[.03em] text-[#fff8f2]">Свои люди</h3><p className="mt-2 text-sm leading-6 text-white/60">Приходи своей компанией или знакомься с новыми людьми.</p></div>
+              <div><CalendarDays className="h-6 w-6 text-[#f04438]"/><h3 className="mt-4 text-sm font-bold tracking-[.03em] text-[#fff8f2]">События</h3><p className="mt-2 text-sm leading-6 text-white/60">Смотри ближайшие даты и программу. Если нужной информации пока нет — спроси команду.</p></div>
             </div>
           </div>
         </div>
@@ -145,18 +145,18 @@ export function BikeCityLanding({ crew, items }: { crew: FranchizeCrewVM; items:
       <section id="events" className="mx-auto max-w-[1500px] px-5 py-20 sm:px-8 sm:py-28 lg:px-12">
         <div className="flex flex-col justify-between gap-6 border-b border-white/15 pb-8 md:flex-row md:items-end">
           <div><p className="text-sm font-semibold tracking-[.08em] text-[#f04438]">Афиша</p><h2 className="mt-5 text-4xl font-black tracking-[-.05em] text-[#fff8f2] sm:text-6xl">Ближайшие события</h2></div>
-          <p className="max-w-md text-sm leading-7 text-white/55">События появляются здесь карточками — с датой, программой и выбором столика прямо из Telegram.</p>
+          <p className="max-w-md text-sm leading-7 text-white/55">Концерты, тематические вечера и встречи. Выбирай событие, открывай подробности и уточняй участие.</p>
         </div>
         {events.length ? (
           <div className="mt-10 grid gap-5 md:grid-cols-2">
             {events.map(({item,occurrence}) => <article key={item.id} className="grid overflow-hidden border border-white/10 bg-[#171316] sm:grid-cols-[.8fr_1fr]">
               <div className="relative min-h-[240px] bg-black">{item.imageUrl ? <Image src={item.imageUrl} alt={item.title} fill sizes="(max-width: 640px) 100vw, 35vw" className="object-cover"/> : <div className="grid h-full min-h-[240px] place-items-center text-[#f04438]"><Ticket className="h-14 w-14"/></div>}</div>
-              <div className="flex flex-col p-6"><p className="text-xs font-semibold tracking-[.06em] text-[#ff9a83]">{dateLabel(occurrence.starts_at || "", occurrence.timezone || item.eventTimezone || "Europe/Moscow")} · {timeLabel(occurrence.starts_at || "", occurrence.timezone || item.eventTimezone || "Europe/Moscow")}</p><h3 className="mt-4 text-2xl font-black uppercase text-[#fff8f2]">{item.title}</h3><p className="mt-3 flex-1 text-sm leading-6 text-white/60">{item.description || "Лайнап и детали вечера — в карточке события в Telegram."}</p><p className="mt-4 text-xs font-semibold text-white/70">{ticketPriceLabel(item, occurrence)}</p><a href={telegramHref} target="_blank" rel="noreferrer noopener" className="mt-6 inline-flex min-h-12 items-center justify-center gap-2 bg-[#f04438] px-5 text-sm font-bold tracking-[.03em]">Выбрать столик <ArrowUpRight className="h-4 w-4"/></a></div>
+              <div className="flex flex-col p-6"><p className="text-xs font-semibold tracking-[.06em] text-[#ff9a83]">{dateLabel(occurrence.starts_at || "", occurrence.timezone || item.eventTimezone || "Europe/Moscow")} · {timeLabel(occurrence.starts_at || "", occurrence.timezone || item.eventTimezone || "Europe/Moscow")}</p><h3 className="mt-4 text-2xl font-black uppercase text-[#fff8f2]">{item.title}</h3><p className="mt-3 flex-1 text-sm leading-6 text-white/60">{item.description || "Лайнап и детали вечера — в карточке события в Telegram."}</p><p className="mt-4 text-xs font-semibold text-white/70">{ticketPriceLabel(item, occurrence)}</p><a href={telegramHref} target="_blank" rel="noreferrer noopener" className="mt-6 inline-flex min-h-12 items-center justify-center gap-2 bg-[#f04438] px-5 text-sm font-bold tracking-[.03em]">Уточнить участие <ArrowUpRight className="h-4 w-4"/></a></div>
             </article>)}
           </div>
         ) : (
           <div className="mt-10 grid min-h-[300px] items-center gap-8 border border-dashed border-white/20 bg-[linear-gradient(120deg,#171316,#0e0d0f)] p-8 sm:p-12 md:grid-cols-[1fr_auto]">
-            <div><p className="text-xs font-semibold tracking-[.08em] text-[#ff9a83]">Афиша обновляется</p><h3 className="mt-4 max-w-2xl text-3xl font-black leading-tight text-[#fff8f2] sm:text-4xl">Первый вечер уже в работе.</h3><p className="mt-4 max-w-xl text-sm leading-7 text-white/55">Новогодний вечер в Bike City — детали и столики появляются в Telegram первыми.</p></div>
+            <div><p className="text-xs font-semibold tracking-[.08em] text-[#ff9a83]">Афиша обновляется</p><h3 className="mt-4 max-w-2xl text-3xl font-black leading-tight text-[#fff8f2] sm:text-4xl">Скоро встретимся под громкий звук.</h3><p className="mt-4 max-w-xl text-sm leading-7 text-white/55">Готовим новогодний рок-вечер. Напиши нам — расскажем, что уже известно, и сообщим, когда откроется запись.</p></div>
             <a href={telegramHref} target="_blank" rel="noreferrer noopener" className="inline-flex min-h-14 items-center justify-center gap-3 border border-[#f04438] px-6 text-sm font-bold tracking-[.03em] transition hover:bg-[#f04438]">Спросить в Telegram <ArrowUpRight className="h-4 w-4"/></a>
           </div>
         )}
@@ -178,7 +178,7 @@ export function BikeCityLanding({ crew, items }: { crew: FranchizeCrewVM; items:
 
       <section id="contacts" className="mx-auto grid max-w-[1500px] gap-10 px-5 py-20 sm:px-8 sm:py-28 lg:grid-cols-[1fr_.8fr] lg:px-12">
         <div><p className="text-sm font-semibold tracking-[.08em] text-[#f04438]">Как найти Bike City</p><h2 className="mt-5 text-4xl font-black leading-[.95] tracking-[-.05em] text-[#fff8f2] sm:text-6xl">До встречи<br/>на Покровке.</h2><p className="mt-7 flex items-start gap-3 text-base text-white/75"><MapPin className="mt-1 h-5 w-5 shrink-0 text-[#f04438]"/>{address}</p><a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`} target="_blank" rel="noreferrer noopener" className="mt-7 inline-flex min-h-12 items-center gap-3 border border-white/25 px-5 text-sm font-bold tracking-[.03em] transition hover:border-[#f04438]">Открыть карту <ArrowUpRight className="h-4 w-4"/></a></div>
-        <div className="flex flex-col justify-between border-l border-[#f04438]/70 pl-7 py-2"><div><p className="text-xs font-semibold tracking-[.08em] text-[#ff9a83]">Есть вопрос или идея?</p><h3 className="mt-4 max-w-lg text-3xl font-black leading-tight text-[#fff8f2]">Напиши команде — мы на связи.</h3><p className="mt-4 max-w-md text-sm leading-7 text-white/55">Telegram — наш главный канал: события, столики и быстрые ответы по визиту. Всё в одном месте.</p></div><div className="mt-8 flex flex-wrap gap-3"><a href={telegramHref} target="_blank" rel="noreferrer noopener" className="inline-flex min-h-14 items-center gap-3 bg-[#f04438] px-6 text-sm font-bold tracking-[.03em]">Открыть Telegram <MessageCircle className="h-4 w-4"/></a><button type="button" data-lead-modal-open className="inline-flex min-h-14 items-center gap-3 border border-white/25 px-6 text-sm font-bold tracking-[.03em]">Оставить контакты</button></div></div>
+        <div className="flex flex-col justify-between border-l border-[#f04438]/70 pl-7 py-2"><div><p className="text-xs font-semibold tracking-[.08em] text-[#ff9a83]">Есть вопрос или идея?</p><h3 className="mt-4 max-w-lg text-3xl font-black leading-tight text-[#fff8f2]">Напиши команде — мы на связи.</h3><p className="mt-4 max-w-md text-sm leading-7 text-white/55">Хочешь узнать о ближайшем концерте, уточнить детали вечера или задать вопрос по визиту? Напиши нам в Telegram.</p></div><div className="mt-8 flex flex-wrap gap-3"><a href={telegramHref} target="_blank" rel="noreferrer noopener" className="inline-flex min-h-14 items-center gap-3 bg-[#f04438] px-6 text-sm font-bold tracking-[.03em]">Открыть Telegram <MessageCircle className="h-4 w-4"/></a><button type="button" data-lead-modal-open className="inline-flex min-h-14 items-center gap-3 border border-white/25 px-6 text-sm font-bold tracking-[.03em]">Оставить контакты</button></div></div>
       </section>
 
       <footer className="border-t border-white/10 bg-black px-5 py-8 sm:px-8 lg:px-12"><div className="mx-auto flex max-w-[1500px] flex-col justify-between gap-6 md:flex-row md:items-center"><Image src={logoUrl} alt="Bike City" width={150} height={52} className="h-10 w-auto self-start"/><p className="text-xs font-medium tracking-[.04em] text-white/35">Рок звучит ближе · Нижний Новгород</p><a href={telegramHref} target="_blank" rel="noreferrer noopener" className="text-xs font-bold text-white/70 transition hover:text-white">Telegram <ArrowUpRight className="inline h-3.5 w-3.5"/></a></div></footer>
