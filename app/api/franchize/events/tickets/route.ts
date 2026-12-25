@@ -4,6 +4,7 @@ import { computeTelegramWebAppHash, isTelegramInitDataFresh } from "@/lib/telegr
 import { supabaseAdmin } from "@/lib/supabase-server";
 import { logger } from "@/lib/logger";
 import { eventTicketQrDataUrl } from "@/app/franchize/lib/qr-code";
+import { isEventTicketStaffRole } from "@/app/franchize/lib/event-ticket-permissions";
 
 export const runtime = "nodejs";
 
@@ -63,7 +64,7 @@ async function isStaff(crewId: string, user: string): Promise<boolean> {
     });
     return false;
   }
-  return c.data?.owner_id === user || (m.data?.membership_status === "active" && ["owner", "member", "admin"].includes(m.data.role));
+  return c.data?.owner_id === user || (m.data?.membership_status === "active" && isEventTicketStaffRole(m.data.role));
 }
 
 /** Resolve an occurrence/crew IANA timezone; Europe/Moscow is the documented platform fallback. */
