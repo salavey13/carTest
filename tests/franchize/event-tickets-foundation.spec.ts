@@ -78,6 +78,7 @@ describe("event ticket route security posture", () => {
     expect(route).toContain("computeTelegramWebAppHash");
     expect(route).toContain("isTelegramInitDataFresh");
     expect(route).toContain("async function authUser(raw: string): Promise<string | null>");
+    expect(route).toContain("if (!raw || raw.length > 8192) return null;");
     expect(route).toContain("if (!auth.isValid || !isTelegramInitDataFresh(raw)) return null;");
     expect(route).toContain('const user = await authUser(initData);');
     expect(route).toContain('error: "Откройте через Telegram"');
