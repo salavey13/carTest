@@ -103,13 +103,15 @@ export function FranchizeEventBooking({ carId }: { carId: string }) {
         type="button"
         disabled={busy || selected.remaining === 0}
         onClick={() => void register()}
-        className="w-full rounded-xl p-3 font-bold disabled:opacity-50"\n        style={{ backgroundColor: "var(--franchize-accent-main,#d99a00)", color: "var(--franchize-shell-primary-contrast,#111111)" }}
+        className="w-full rounded-xl p-3 font-bold disabled:opacity-50"
+        style={{ backgroundColor: "var(--franchize-accent-main,#d99a00)", color: "var(--franchize-shell-primary-contrast,#111111)" }}
       >
         {busy ? "Регистрируем…" : "Получить бесплатный билет"}
       </button>
       <p role="status" className="text-sm text-[var(--franchize-text-secondary,#a7abb4)]">{message}</p>
       {registered && (
-        <Link href={`${pathname}/profile`} className="block rounded-xl border p-3 text-center font-bold"\n          style={{ borderColor: "var(--franchize-accent-main,#d99a00)", color: "var(--franchize-text-primary,#f2f2f3)" }}>
+        <Link href={`${pathname}/profile`} className="block rounded-xl border p-3 text-center font-bold"
+          style={{ borderColor: "var(--franchize-accent-main,#d99a00)", color: "var(--franchize-text-primary,#f2f2f3)" }}>
           Мои билеты и QR
         </Link>
       )}
