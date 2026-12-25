@@ -266,3 +266,16 @@ Do not weaken the existing database row locks, capacity checks, integer ticket v
 **Remaining:**
 - After PR merge and Vercel production deployment: run the activation migration, verify HTTP 200 from pg_net, inspect one synthetic outbox delivery in a safe test chat, then confirm normal operation.
 - No live Telegram message has been sent during this review.
+
+
+### Round 9 — 2026-12-25 — CI lint failure found and corrected
+
+**Finding:** First complete CI run reached ESLint and failed on a literal escaped newline accidentally inserted into the booking select JSX while applying the crew theme.
+
+**Correction:**
+- Replaced the literal `\\n` sequence with a real JSX newline.
+- No behavior change; this was a syntax-only repair.
+
+**Verification:**
+- Previous run: ESLint failed at `FranchizeEventBooking.tsx:90` with `Parsing error: Invalid character`; Vitest was skipped.
+- A fresh CI run on the corrected head is required. Do not treat the previous ESLint pass on older heads as current verification.
