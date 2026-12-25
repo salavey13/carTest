@@ -35,7 +35,10 @@ This ledger supersedes stale TODO statements in the earlier handoff where later 
 | H17 | P2 | Waiting list missing for sold-out events | OUT OF SCOPE v1 / v2 | Documented product decision; no misleading waitlist affordance |
 | H18 | P3 | Ticket transfer missing | OUT OF SCOPE v1 / v2 | Documented product decision; transfer cannot be implied in UI |
 | H19 | P2 | Public catalogue card date, timezone consistency, immediate profile QR link, events label, staff counters, Telegram confirmation | MOSTLY CLOSED in Rounds 8–9; re-verify on merged main | Current code and tests match the worklog; do not duplicate work if already landed |
-| H20 | P2 | QR hash/token design may be redundant and confusing | FIXED with H09 in Round 1 | One documented credential model; no dead security fields |\n| H21 | P0 (adjacent platform) | 49 tables in exposed public schema reported with RLS disabled | OPEN — separate security workstream | Table-by-table RLS and least-privilege policy audit; do not blanket-enable without policies |\n| H22 | P1 (adjacent platform) | Existing cron command text contains hardcoded authorization credential(s) | OPEN — separate secret rotation/cleanup | Rotate exposed credentials; move secrets to Vault/managed env; no plaintext in cron.job.command |\n| H23 | P1 | Ticket POST handler defined Telegram initData validator but did not invoke it before protected actions; `user` was referenced without a local authenticated value | FIXED in Round 11 — public layout remains anonymous; every other POST action validates fresh body `initData` before staff/ticket operations | Unauthenticated/stale requests receive 401 before staff, stats, register, scan, mine or cancel logic; contract test pins ordering and error response |
+| H20 | P2 | QR hash/token design may be redundant and confusing | FIXED with H09 in Round 1 | One documented credential model; no dead security fields |
+| H21 | P0 (adjacent platform) | 49 tables in exposed public schema reported with RLS disabled | OPEN — separate security workstream | Table-by-table RLS and least-privilege policy audit; do not blanket-enable without policies |
+| H22 | P1 (adjacent platform) | Existing cron command text contains hardcoded authorization credential(s) | OPEN — separate secret rotation/cleanup | Rotate exposed credentials; move secrets to Vault/managed env; no plaintext in cron.job.command |
+| H23 | P1 | Ticket POST handler defined Telegram initData validator but did not invoke it before protected actions; `user` was referenced without a local authenticated value | FIXED in Round 11 — public layout remains anonymous; every other POST action validates fresh body `initData` before staff/ticket operations | Unauthenticated/stale requests receive 401 before staff, stats, register, scan, mine or cancel logic; contract test pins ordering and error response |
 
 ## Priority rules
 
@@ -273,7 +276,8 @@ Do not weaken the existing database row locks, capacity checks, integer ticket v
 **Finding:** First complete CI run reached ESLint and failed on a literal escaped newline accidentally inserted into the booking select JSX while applying the crew theme.
 
 **Correction:**
-- Replaced the literal `\\n` sequence with a real JSX newline.
+- Replaced the literal `\
+` sequence with a real JSX newline.
 - No behavior change; this was a syntax-only repair.
 
 **Verification:**
@@ -286,9 +290,34 @@ Do not weaken the existing database row locks, capacity checks, integer ticket v
 **Finding:** The next CI run found two additional literal escaped-newline sequences in the same booking component (button style and profile link style), which the first targeted correction had not removed.
 
 **Correction:**
-- Replaced all remaining literal `\\n` sequences in `FranchizeEventBooking.tsx` with real line breaks.
+- Replaced all remaining literal `\
+` sequences in `FranchizeEventBooking.tsx` with real line breaks.
 - Verified the file contains zero remaining literal backslash-n sequences.
 
 **Verification:**
 - The latest run failed at ESLint line 106 before Vitest; this correction is on the current head. Another clean CI run is required.
-\n\n### Round 11 — 2026-12-25 — stale contracts and missing Telegram auth gate\n\n**Findings addressed:** H23; CI contract drift for H04, H10, H12.\n\n**Changes:**\n- Fixed a critical route wiring omission: `authUser()` existed but was never called in `POST`; the handler referenced `user` without defining it. Added a single fresh-Telegram-initData gate after the intentionally public `layout` action and before every protected action (`staff`, `stats`, `register`, `scan`, `mine`, `cancel`). Invalid/missing/stale initData now returns HTTP 401. All current clients already send `initData` in the JSON body.\n- Corrected stale source-contract assertions to follow the current implementation rather than obsolete string spellings: modal Escape handling uses `event.key`; Bike City uses the shared `isPublishedEvent` predicate and resolved item timezone; the migration apply-path test now explicitly permits only the event outbox cron-pause migration and asserts that it unschedules rather than schedules the worker.\n- Corrected the published-event predicate assertion after CI showed it uses `item.type !== "event"` as the fail-closed guard.\n\n**Verification actually performed:**\n- Latest completed CI attempt before the final predicate-test correction: ESLint passed; 4,282 Vitest tests passed, 23 skipped, and one stale Bike City assertion failed. That assertion was corrected.\n- The immediately preceding run had exposed four stale assertions; three were corrected and the remaining Bike City predicate assertion was corrected after the next run.\n- Vercel Preview Comments check passed for the latest code commit. A fresh full CI run for the final Round 11 head is still pending.\n- Supabase security issues rechecked: no event-ticket RPC appears in the anon/authenticated SECURITY DEFINER executable findings; event tables/outbox are RLS-enabled with no public policies, as intended for service-role-only access. The broader 49-table RLS-disabled finding remains separate.\n\n**Not verified / blocked:**\n- No true separate-connection concurrency suite or full browser/Telegram E2E.\n- Production outbox worker is not deployed; cron remains deliberately paused.\n- Migration replay/history parity remains open: production migration history contains event versions `20261224071120` and `20261224071239`, while the repository foundation files use different timestamp prefixes. Do not edit production migration history or rename these files without proving the DDL is byte-for-byte/schema-equivalent.\n- Per-client/per-event rate limiting remains open; edge caching and bounded queries are not a substitute.\n- Worker lease acknowledgements currently identify a job by id without a lease token; stale workers could acknowledge a job after another worker has reclaimed it. Harden lease fencing before enabling the cron.\n\n**Remaining:** H03 deployment + lease fencing, H07 concurrency/E2E, H11 clean replay/history reconciliation, H12 request throttling, H21/H22 separate platform security workstream.\n
+
+
+### Round 11 — 2026-12-25 — stale contracts and missing Telegram auth gate
+
+**Findings addressed:** H23; CI contract drift for H04, H10, H12.
+
+**Changes:**
+- Fixed a critical route wiring omission: `authUser()` existed but was never called in `POST`; the handler referenced `user` without defining it. Added a single fresh-Telegram-initData gate after the intentionally public `layout` action and before every protected action (`staff`, `stats`, `register`, `scan`, `mine`, `cancel`). Invalid/missing/stale initData now returns HTTP 401. All current clients already send `initData` in the JSON body.
+- Corrected stale source-contract assertions to follow the current implementation rather than obsolete string spellings: modal Escape handling uses `event.key`; Bike City uses the shared `isPublishedEvent` predicate and resolved item timezone; the migration apply-path test now explicitly permits only the event outbox cron-pause migration and asserts that it unschedules rather than schedules the worker.
+- Corrected the published-event predicate assertion after CI showed it uses `item.type !== "event"` as the fail-closed guard.
+
+**Verification actually performed:**
+- Latest completed CI attempt before the final predicate-test correction: ESLint passed; 4,282 Vitest tests passed, 23 skipped, and one stale Bike City assertion failed. That assertion was corrected.
+- The immediately preceding run had exposed four stale assertions; three were corrected and the remaining Bike City predicate assertion was corrected after the next run.
+- Vercel Preview Comments check passed for the latest code commit. A fresh full CI run for the final Round 11 head is still pending.
+- Supabase security issues rechecked: no event-ticket RPC appears in the anon/authenticated SECURITY DEFINER executable findings; event tables/outbox are RLS-enabled with no public policies, as intended for service-role-only access. The broader 49-table RLS-disabled finding remains separate.
+
+**Not verified / blocked:**
+- No true separate-connection concurrency suite or full browser/Telegram E2E.
+- Production outbox worker is not deployed; cron remains deliberately paused.
+- Migration replay/history parity remains open: production migration history contains event versions `20261224071120` and `20261224071239`, while the repository foundation files use different timestamp prefixes. Do not edit production migration history or rename these files without proving the DDL is byte-for-byte/schema-equivalent.
+- Per-client/per-event rate limiting remains open; edge caching and bounded queries are not a substitute.
+- Worker lease acknowledgements currently identify a job by id without a lease token; stale workers could acknowledge a job after another worker has reclaimed it. Harden lease fencing before enabling the cron.
+
+**Remaining:** H03 deployment + lease fencing, H07 concurrency/E2E, H11 clean replay/history reconciliation, H12 request throttling, H21/H22 separate platform security workstream.
