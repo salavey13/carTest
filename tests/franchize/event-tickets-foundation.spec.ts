@@ -30,17 +30,39 @@ const actionsRuntime = read("app/franchize/actions-runtime.ts");
 const catalogClient = read("app/franchize/components/CatalogClient.tsx");
 const crewHeader = read("app/franchize/components/CrewHeader.tsx");
 const booking = read("app/franchize/components/FranchizeEventBooking.tsx");
+const floorPicker = read("app/franchize/components/EventFloorPicker.tsx");
 const profile = read("app/franchize/[slug]/profile/ProfileClient.tsx");
 const ticketsPanel = read("app/franchize/[slug]/profile/components/FranchizeEventTicketsPanel.tsx");
 const qrLib = read("app/franchize/lib/qr-code.ts");
+const eventPermissions = read("app/franchize/lib/event-ticket-permissions.ts");
+const bikeCityLanding = read("app/franchize/[slug]/landing/BikeCityLanding.tsx");
 const seed = read("supabase/seeds/bike-city.sql");
 const migration = read("supabase/migrations/20261224090000_franchize_event_tickets.sql");
 const versionMigration = read("supabase/migrations/20261224110000_event_ticket_integer_version.sql");
+const hardeningMigration = read("supabase/migrations/20261225111624_event_ticket_hardening_round_1.sql");
+const compatibilityMigration = read("supabase/migrations/20261225111725_event_ticket_hardening_compatibility.sql");
+const timezoneMigration = read("supabase/migrations/20261225111543_event_occurrence_timezone.sql");
+const outboxMigration = read("supabase/migrations/20261225112415_event_ticket_notification_outbox.sql");
+const notificationWorker = read("app/api/cron/event-ticket-notifications/route.ts");
+const freeOnlyMigration = read("supabase/migrations/20261225112653_event_ticket_free_only_guard.sql");
+const cronPauseMigration = read("supabase/migrations/20261225113214_event_ticket_notification_cron_pause.sql");
+const leaseMigration = read("supabase/migrations/20261225120620_event_ticket_outbox_lease_fencing.sql");
+const rateLimitMigration = read("supabase/migrations/20261225120818_event_ticket_public_layout_rate_limit.sql");
 
 describe("event ticket route security posture", () => {
   it("every write goes through the server-only RPCs (browser never touches tables)", () => {
     expect(route).toContain('rpc("franchize_event_register"');
     expect(route).toContain('rpc("franchize_event_checkin"');
+    expect(route).toContain("p_expected_crew: crew.id");
+    expect(route).not.toContain("p_hash");
+    expect(hardeningMigration).toContain("drop column if exists token_hash");
+    expect(hardeningMigration).toContain("franchize_event_public_layout(p_car_id text)");
+    expect(hardeningMigration).toContain("franchize_event_staff_stats");
+    expect(compatibilityMigration).toContain("Temporary compatibility");
+    expect(timezoneMigration).toContain("add column if not exists timezone text");
+    expect(freeOnlyMigration).toContain("paid ticket checkout not enabled");
+    expect(freeOnlyMigration).toContain("ticket_price_rub");
+    expect(freeOnlyMigration).toContain("before insert or update of occurrence_id,table_id,user_id");
     expect(migration).toContain(
       "revoke all on public.franchize_event_occurrences,public.franchize_event_tables,public.franchize_event_tickets,public.franchize_event_ticket_audit from public,anon,authenticated",
     );
@@ -55,14 +77,21 @@ describe("event ticket route security posture", () => {
   it("authenticates every non-layout action with a fresh Telegram session", () => {
     expect(route).toContain("computeTelegramWebAppHash");
     expect(route).toContain("isTelegramInitDataFresh");
+    expect(route).toContain("async function authUser(raw: string): Promise<string | null>");
+    expect(route).toContain("if (!raw || raw.length > 8192 || !token) return null;");
+    expect(route).toContain("if (!auth.isValid || !isTelegramInitDataFresh(raw)) return null;");
+    expect(route).toContain('const user = await authUser(initData);');
     expect(route).toContain('error: "Откройте через Telegram"');
-    expect(route).toContain('error: "Сессия устарела"');
+    expect(route).toContain("if (action === \"layout\")");
   });
 
   it("QR payloads stay signed and compared timing-safely", () => {
     expect(route).toContain('createHmac("sha256", secret())');
     expect(route).toContain("timingSafeEqual");
     expect(route).toContain("startsWith(TICKET_PREFIX)");
+    expect(route).toContain("rawCode.length > 512");
+    expect(route).toContain('decodedBytes.toString("base64url") !== payload');
+    expect(route).toContain("Number.isSafeInteger(decoded.v)");
   });
 
   it("failures are logged, not swallowed (the old silent `catch {}` is gone)", () => {
@@ -73,14 +102,28 @@ describe("event ticket route security posture", () => {
   });
 
   it("layout is published-event guarded and never masks a DB outage as «no events»", () => {
-    expect(route).toContain('event_status !== "published"');
-    expect(route).toContain('.eq("booking_enabled", true)');
+    expect(hardeningMigration).toContain("c.specs->>'event_status'='published'");
+    expect(hardeningMigration).toContain("o.booking_enabled");
+    expect(route).toContain('rpc("franchize_event_public_layout"');
     expect(route).toContain('error: "Не удалось загрузить расписание"');
   });
 
-  it("layout batches the floor fan-out (two queries, not 2 per occurrence)", () => {
-    expect(route).toContain('.in("occurrence_id", ids)');
-    expect(route).not.toContain("Promise.all((occ || []).map");
+  it("layout uses a bounded public aggregate RPC and never reads ticket rows in the route", () => {
+    const layoutAction = route.slice(route.indexOf('if (action === "layout")'), route.indexOf('if (action === "staff")'));
+    expect(layoutAction).toContain('rpc("franchize_event_public_layout"');
+    expect(layoutAction).not.toContain('.from("franchize_event_tickets")');
+    expect(route).toContain("export async function GET(request: NextRequest)");
+    expect(route).toContain("s-maxage=15, stale-while-revalidate=30");
+    expect(booking).toContain("action=layout&carId=");
+    expect(hardeningMigration).toContain("order by o.starts_at limit 20");
+    expect(hardeningMigration).toContain("status in ('ok','checked_in')");
+    expect(route).toContain("enforcePublicLayoutRateLimit");
+    expect(route).toContain("p_max_requests: 120");
+    expect(route).toContain("p_max_requests: 30");
+    expect(route).toContain('"Retry-After"');
+    expect(rateLimitMigration).toContain("enable row level security");
+    expect(rateLimitMigration).toContain("on conflict(scope_key) do update");
+    expect(rateLimitMigration).toContain("grant execute on function public.franchize_event_consume_rate_limit(text,integer,integer) to service_role");
   });
 
   it("staff probe resolves the crew by slug before the membership checks", () => {
@@ -126,6 +169,8 @@ describe("scanner page staff gate", () => {
 describe("published-event predicate single source of truth", () => {
   it("catalog-utils exports isPublishedEvent and the default-mode picker uses it", () => {
     expect(catalogUtils).toContain("export const isPublishedEvent");
+    expect(catalogUtils).toContain("ticket_price_rub");
+    expect(catalogUtils).toContain("Number.isFinite(price) && price === 0");
     expect(catalogUtils).toContain('if (items.some(isPublishedEvent)) return "events";');
   });
 
@@ -154,10 +199,19 @@ describe("event modal shell", () => {
     // (`return <FranchizeEventModal item={item} onClose={onClose} />;`)
     // without touching the big component's hook order. See
     // docs/event-ticket-foundation-worklog.md TODO #8.
-    expect(eventModal).toContain('e.key === "Escape"');
+    expect(eventModal).toContain('event.key === "Escape"');
     expect(eventModal).toContain('document.body.style.overflow = "hidden"');
     expect(eventModal).toContain("closeRef.current?.focus()");
     expect(eventModal).toContain('role="dialog"');
+    expect(eventModal).toContain('event.key !== "Tab"');
+    expect(eventModal).toContain("last.focus()");
+    expect(eventModal).toContain("first.focus()");
+    expect(eventModal).toContain("opener.focus()");
+    expect(eventModal).toContain('aria-labelledby={titleId}');
+    expect(eventModal).toContain("--franchize-bg-card");
+    expect(booking).toContain("--franchize-accent-main");
+    expect(floorPicker).toContain("--franchize-border-soft");
+    expect(floorPicker).toContain("--franchize-text-primary");
   });
 
   it("booking client surfaces server errors instead of silently empty layout", () => {
@@ -240,7 +294,9 @@ describe("scanner staff policy (Round 7, TODO #5 — agreed with the operator)",
     expect(route).toContain('.eq("crew_id", crewId)');
     expect(route).toContain('.eq("user_id", user)');
     expect(route).toContain('m.data?.membership_status === "active"');
-    expect(route).toContain('["owner", "member", "admin"].includes(m.data.role)');
+    expect(route).toContain("isEventTicketStaffRole(m.data.role)");
+    expect(eventPermissions).toContain('["owner", "member", "admin"]');
+    expect(eventPermissions).toContain("export function isEventTicketStaffRole");
     // The RPC is the security boundary: the identical predicate runs against
     // the OCCURRENCE's crew — a member of a DIFFERENT crew is still forbidden.
     expect(migration).toContain("c.id=o.crew_id and c.owner_id=p_actor");
@@ -258,7 +314,7 @@ describe("scanner staff policy (Round 7, TODO #5 — agreed with the operator)",
 
 describe("Round 8 polish — UX review P0/P1 pins (docs/event-ticket-ux-codereview.md)", () => {
   it("U2: layout exposes the occurrence timezone and booking formats with it", () => {
-    expect(route).toContain('.select("id,starts_at,ends_at,capacity,timezone")');
+    expect(hardeningMigration).toContain("nullif(o.timezone,'')");
     expect(booking).toContain('timeZone: o.timezone || "Europe/Moscow"');
     // No hardcoded timezone left outside the tz-aware expression.
     expect(booking).not.toContain('timeZone: "Europe/Moscow"');
@@ -279,6 +335,9 @@ describe("Round 8 polish — UX review P0/P1 pins (docs/event-ticket-ux-coderevi
     expect(scanner).toContain("Билет принят");
     expect(scanner).toContain("Билет отозван");
     expect(scanner).toContain("Билет не найден");
+    expect(scanner).toContain("Этот билет уже использован");
+    expect(scanner).toContain("Билет другого экипажа");
+    expect(scanner).toContain("slug, initData");
     expect(scanner).toContain("HapticFeedback");
     expect(scanner).toContain("notificationOccurred");
   });
@@ -300,6 +359,10 @@ describe("Round 9 polish — review backlog P1s (U1/F4/F2/F1)", () => {
     // One batched lookup, ordered so the first row per car is the next date.
     expect(actionsRuntime).toContain('.in("car_id", eventCarIds)');
     expect(actionsRuntime).toContain('.order("starts_at")');
+    expect(actionsRuntime).toContain("crewEventTimezone");
+    expect(actionsRuntime).toContain("safeEventTimezone(row.timezone, crewEventTimezone)");
+    expect(bikeCityLanding).toContain(".filter(isPublishedEvent)");
+    expect(bikeCityLanding).toContain("item.eventTimezone || \"Europe/Moscow\"");
     expect(catalogClient).toContain("item.eventStartsAt");
     expect(catalogClient).toContain('item.eventTimezone || "Europe/Moscow"');
   });
@@ -307,7 +370,8 @@ describe("Round 9 polish — review backlog P1s (U1/F4/F2/F1)", () => {
   it("F4: door counters are staff-gated and render on the scanner page", () => {
     expect(route).toContain('action === "stats"');
     expect(route).toContain("if (!(await isStaff(crew.id, user)))");
-    expect(route).toContain('.gte("starts_at", since)');
+    expect(route).toContain('rpc("franchize_event_staff_stats"');
+    expect(hardeningMigration).toContain("count(t.id) filter(where t.status='checked_in')");
     expect(scanner).toContain("Счётчик входов");
     expect(scanner).toContain("прошли /");
   });
@@ -320,10 +384,24 @@ describe("Round 9 polish — review backlog P1s (U1/F4/F2/F1)", () => {
     expect(ticketsPanel).not.toContain('timeZone: "Europe/Moscow"');
   });
 
-  it("F1: register fires the bot confirmation; a notify failure never fails the ticket", () => {
-    expect(route).toContain("data.existing === false");
-    expect(route).toContain("/sendMessage");
-    expect(route).toContain("ticket confirmation notify failed");
+  it("F1: registration atomically enqueues a durable confirmation; Telegram runs out-of-band", () => {
+    expect(route).toContain("p_enqueue_notification: true");
+    expect(route).not.toContain("/sendMessage");
+    expect(outboxMigration).toContain("unique(ticket_id,ticket_version)");
+    expect(outboxMigration).toContain("franchize_event_claim_notifications");
+    expect(outboxMigration).toContain("cron.schedule('event-ticket-notification-outbox'");
+    expect(outboxMigration).toContain("vault.decrypted_secrets");
+    expect(outboxMigration).not.toContain("Bearer ");
+    expect(cronPauseMigration).toContain("cron.unschedule(jobid)");
+    expect(notificationWorker).toContain('request.headers.get("x-cron-secret")');
+    expect(notificationWorker).toContain('rpc("franchize_event_complete_notification"');
+    expect(notificationWorker).toContain('rpc("franchize_event_fail_notification"');
+    expect(notificationWorker).toContain("p_lease_token: job.lease_token");
+    expect(notificationWorker).toContain("p_limit: 4");
+    expect(notificationWorker).toContain("timingSafeEqual");
+    expect(leaseMigration).toContain("add column if not exists lease_token uuid");
+    expect(leaseMigration).toContain("lease_token=gen_random_uuid()");
+    expect(leaseMigration).toContain("and lease_token=p_lease_token");
   });
 });
 

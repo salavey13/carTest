@@ -394,6 +394,20 @@ export interface FranchizeConfigState {
 
 const defaultTheme = DEFAULT_FRANCHIZE_THEME;
 
+function safeEventTimezone(value: unknown, fallback = "Europe/Moscow"): string {
+  const candidate = typeof value === "string" ? value.trim() : "";
+  for (const timezone of [candidate, fallback]) {
+    if (!timezone || timezone.length > 64) continue;
+    try {
+      new Intl.DateTimeFormat("en-US", { timeZone: timezone });
+      return timezone;
+    } catch {
+      // Try the next known fallback.
+    }
+  }
+  return "Europe/Moscow";
+}
+
 const franchizeConfigSchema = z.object({
   slug: z.string().trim().min(2, "Slug is required"),
   brandName: z.string().trim().min(2, "Brand name is required"),
@@ -842,6 +856,10 @@ export async function getFranchizeBySlug(slug: string): Promise<FranchizeBySlugR
     // cards' date badges. One query per page load; a lookup failure only
     // means no badges — never an empty catalog.
     const eventCarIds = (cars ?? []).filter((car) => car.type === "event").map((car) => car.id).filter(Boolean);
+    const crewMetadata = (crew.metadata ?? {}) as UnknownRecord;
+    const crewEventTimezone = safeEventTimezone(
+      readPath(crewMetadata, ["franchize", "timezone"], "Europe/Moscow"),
+    );
     const nextOcc = eventCarIds.length
       ? await supabaseAdmin
           .from("franchize_event_occurrences")
@@ -860,7 +878,7 @@ export async function getFranchizeBySlug(slug: string): Promise<FranchizeBySlugR
       // Rows arrive ordered by starts_at — the first per car is the next one.
       if (!nextStartByCar.has(row.car_id)) {
         nextStartByCar.set(row.car_id, row.starts_at);
-        if (row.timezone) nextTzByCar.set(row.car_id, row.timezone);
+        nextTzByCar.set(row.car_id, safeEventTimezone(row.timezone, crewEventTimezone));
       }
     }
 

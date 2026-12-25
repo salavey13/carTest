@@ -75,8 +75,15 @@ export type CatalogDisplayMode = "rent" | "sale" | "service" | "equipment" | "ev
  * firstNonEmptyCatalogMode all read this predicate; draft/unsaved events
  * stay invisible to visitors.
  */
-export const isPublishedEvent = (item: CatalogItemVM): boolean =>
-  item.type === "event" && item.rawSpecs?.event_status === "published";
+export const isPublishedEvent = (item: CatalogItemVM): boolean => {
+  if (item.type !== "event" || item.rawSpecs?.event_status !== "published") return false;
+  // v1 ticketing is free-only until payment settlement/refunds are integrated.
+  // Missing price keeps legacy free-event compatibility; malformed/paid values
+  // fail closed and must not expose a registration CTA.
+  const rawPrice = item.rawSpecs.ticket_price_rub;
+  const price = rawPrice == null || rawPrice === "" ? 0 : Number(rawPrice);
+  return Number.isFinite(price) && price === 0;
+};
 
 /**
  * task207b (boss: «fix modal by not showing bike equipment for non-bike

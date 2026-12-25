@@ -17,6 +17,8 @@ import { getTelegramInitData } from "@/lib/telegram-webapp-init-data";
 // HapticFeedback.notificationOccurred type (success/error/warning).
 const VERDICT: Record<string, { text: string; tone: string; haptic: "success" | "error" | "warning" }> = {
   checked_in: { text: "✓ Билет принят — проход разрешён", tone: "text-green-400", haptic: "success" },
+  already_checked_in: { text: "⚠ Этот билет уже использован", tone: "text-yellow-400", haptic: "warning" },
+  wrong_crew: { text: "✗ Билет другого экипажа", tone: "text-red-400", haptic: "error" },
   revoked: { text: "✗ Билет отозван или недействителен", tone: "text-red-400", haptic: "error" },
   unknown: { text: "Билет не найден — проверьте код", tone: "text-orange-400", haptic: "warning" },
 };
@@ -90,7 +92,7 @@ export default function EventScanner() {
       const r = await fetch("/api/franchize/events/tickets", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "scan", code: value, initData: getTelegramInitData() }),
+        body: JSON.stringify({ action: "scan", code: value, slug, initData: getTelegramInitData() }),
       });
       const d = await r.json();
       const v = VERDICT[d.result?.status as string];

@@ -16,6 +16,7 @@ describe("Bike City hospitality landing and event catalogue adapter", () => {
   const runtime = read("app/franchize/actions-runtime.ts");
   const submissionForm = read("components/CarSubmissionForm.tsx");
   const eventValidation = read("lib/event-catalog-validation.ts");
+  const catalogUtils = read("app/franchize/lib/catalog-utils.ts");
   const carsApi = read("app/api/cars/route.ts");
   const stageArt = read("public/images/bike-city/bike-city-stage.svg");
   const motoArt = read("public/images/bike-city/bike-city-moto.svg");
@@ -64,10 +65,11 @@ describe("Bike City hospitality landing and event catalogue adapter", () => {
     expect(carsApi).toContain("validateEventSpecs(nextSpecs)");
     expect(carsApi).toContain("Event catalogue items must belong to a crew.");
     expect(runtime).toContain('["ticket_price_rub"]');
-    expect(landing).toContain('item.type === "event"');
-    expect(landing).toContain('item.rawSpecs?.event_status === "published"');
+    expect(landing).toContain("filter(isPublishedEvent)");
+    expect(catalogUtils).toContain('item.type !== "event"');
+    expect(catalogUtils).toContain('item.rawSpecs?.event_status !== "published"');
     expect(landing).toContain('Date.parse(row.starts_at) > Date.now()');
-    expect(landing).toContain('occurrence.timezone || "Europe/Moscow"');
+    expect(landing).toContain('occurrence.timezone || item.eventTimezone || "Europe/Moscow"');
     expect(landing).toContain("ticketPriceLabel(item, occurrence)");
     expect(landing).toContain("Вход свободный");
     // 2026-12-25: confident empty state — the New Year evening is real
