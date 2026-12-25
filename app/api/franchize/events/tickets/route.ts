@@ -66,6 +66,31 @@ async function isStaff(crewId: string, user: string): Promise<boolean> {
   return c.data?.owner_id === user || (m.data?.membership_status === "active" && ["owner", "member", "admin"].includes(m.data.role));
 }
 
+/** Resolve an occurrence/crew IANA timezone; Europe/Moscow is the documented platform fallback. */
+function validTimezone(value: unknown): string | null {
+  if (typeof value !== "string" || value.length > 64) return null;
+  try {
+    new Intl.DateTimeFormat("en-US", { timeZone: value });
+    return value;
+  } catch {
+    return null;
+  }
+}
+
+async function getCrewTimezone(crewId: string): Promise<string> {
+  const { data, error } = await supabaseAdmin
+    .from("crews")
+    .select("metadata")
+    .eq("id", crewId)
+    .maybeSingle();
+  if (error) {
+    logger.warn("[event-tickets] crew timezone lookup failed", { crewId, error: error.message });
+    return "Europe/Moscow";
+  }
+  const metadata = data?.metadata as { franchize?: { timezone?: unknown } } | null;
+  return validTimezone(metadata?.franchize?.timezone) || "Europe/Moscow";
+}
+
 /** Validate fresh Telegram initData → user id, or null (never throws). */
 async function authUser(raw: string): Promise<string | null> {
   const token = process.env.TELEGRAM_BOT_TOKEN;
@@ -176,7 +201,7 @@ export async function POST(req: NextRequest) {
           if (Number.isFinite(chatId)) {
             const { data: oc } = await supabaseAdmin
               .from("franchize_event_occurrences")
-              .select("starts_at,timezone,car_id")
+              .select("starts_at,timezone,car_id,crew_id")
               .eq("id", b.occurrenceId)
               .maybeSingle();
             let title = "";
@@ -184,8 +209,11 @@ export async function POST(req: NextRequest) {
               const { data: car } = await supabaseAdmin.from("cars").select("model,specs").eq("id", oc.car_id).maybeSingle();
               title = (car?.specs as { title?: string } | null)?.title || car?.model || "";
             }
+            const notificationTimezone = oc
+              ? validTimezone(oc.timezone) || await getCrewTimezone(oc.crew_id)
+              : "Europe/Moscow";
             const when = oc?.starts_at
-              ? new Date(oc.starts_at).toLocaleString("ru-RU", { dateStyle: "long", timeStyle: "short", timeZone: (oc.timezone as string | null) || "Europe/Moscow" })
+              ? new Date(oc.starts_at).toLocaleString("ru-RU", { dateStyle: "long", timeStyle: "short", timeZone: notificationTimezone })
               : "";
             const text = [
               "🎟 Билет получен!",
@@ -303,6 +331,7 @@ export async function POST(req: NextRequest) {
         logger.warn("[event-tickets] mine occurrences lookup failed", { user, crewId: b.crewId, error: occError.message });
         return NextResponse.json({ error: "Не удалось загрузить билеты" }, { status: 500 });
       }
+      const fallbackTimezone = await getCrewTimezone(b.crewId);
       const ids = (occ || []).map((o) => o.id);
       if (!ids.length) return NextResponse.json({ tickets: [] });
       const { data, error } = await supabaseAdmin
@@ -343,7 +372,7 @@ export async function POST(req: NextRequest) {
               title: car?.specs?.title || car?.model,
               starts_at: o?.starts_at,
               ends_at: o?.ends_at ?? null,
-              timezone: o?.timezone ?? null,
+              timezone: validTimezone(o?.timezone) || fallbackTimezone,
               table_label: tr.data?.find((x) => x.id === t.table_id)?.label || null,
               qr,
               // Scannable image rendered server-side (worklog TODO #2, Round 3):
