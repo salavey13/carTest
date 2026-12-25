@@ -132,7 +132,7 @@ describe("iter29: migrations apply path is cloner-safe", () => {
     // 200 → 201: 20261224110000_event_ticket_integer_version.sql (PR #1430 TODO #3:
     // integer ticket version + atomic franchize_event_cancel RPC; applied to
     // production 2026-12-24, worklog Round 6).
-    expect(files.length).toBe(207);
+    expect(files.length).toBe(208);
     expect(files.every((f) => f.endsWith(".sql"))).toBe(true);
     expect(files.some((f) => /cron/i.test(f))).toBe(false);
     expect(files.some((f) => /NOTAPPLIED/i.test(f))).toBe(false);
