@@ -25,7 +25,7 @@ This ledger supersedes stale TODO statements in the earlier handoff where later 
 | H07 | P1 | Behavioral integration/concurrency tests insufficient; source-string pins are not proof | OPEN | Separate-connection concurrent tests for capacity/table last-seat races, cancel-vs-checkin, reissue-vs-old-QR, cross-crew scan, row-count >1k |
 | H08 | P2 | QR scanner accepts unbounded input / insufficient canonical payload validation | FIXED in Round 1 | Strict max length and canonical base64url/segment/signature/type validation before crypto/DB work |
 | H09 | P2 | Random stored token_hash may not participate in QR verification | FIXED in Round 1 — column removed after consumer search | Either demonstrate security purpose with tests or remove safely via migration after proving no consumers; don't remove speculatively |
-| H10 | P2 | Timezone fallback defaults to Europe/Moscow instead of crew timezone | MOSTLY FIXED — occurrence → crew metadata → Europe/Moscow in layout/stats/profile/confirmation/catalogue card; custom Bike City landing still needs a pass | Occurrence → crew timezone → documented platform fallback, same resolver across all surfaces |
+| H10 | P2 | Timezone fallback defaults to Europe/Moscow instead of crew timezone | FIXED in Round 7 — custom Bike City landing now consumes the resolved item timezone | Occurrence → crew timezone → documented platform fallback, same resolver across all surfaces |
 | H11 | P2 | Migration reproducibility and production/schema parity not demonstrated | OPEN | Fresh local DB migration replay + schema/function privilege comparison against production; document exact commands/results |
 | H12 | P2 | Availability endpoint lacks explicit query bounds/rate limiting/cache policy | PARTIAL — bounded to 20 occurrences + 15s edge cache; no per-client rate limiter yet | Bounded occurrences/tables and reasonable request throttling/cache; public response safe under repeated requests |
 | H13 | P2 | Ticket stats must remain accurate and staff-only | FIXED in Round 1 — staff-gated PostgreSQL aggregate RPC | SQL aggregate/counts; current-crew scoping; no stats leakage; counters tested against seeded high volume |
@@ -234,3 +234,20 @@ Do not weaken the existing database row locks, capacity checks, integer ticket v
 
 **Verification:**
 - Source contract assertions added; browser screenshots in both light/dark crew palettes are still pending.
+
+
+### Round 7 — 2026-12-25 — custom landing parity and white-label checks
+
+**Findings addressed:** H10 final surface; H16 catalogue consistency.
+
+**Changes:**
+- Bike City custom landing now uses the same published/free-only event predicate as the shared catalogue, so paid events cannot leak through its bespoke event list.
+- Its date/time labels now resolve occurrence timezone → shared catalogue's crew-metadata timezone → platform fallback.
+- This closes the last identified custom landing timezone fallback.
+- Added source contract pins for the custom landing.
+
+**Remaining:**
+- H07 concurrent registration/cancel/check-in tests and full browser E2E.
+- H11 clean migration replay and migration-history reconciliation.
+- H12 per-client/per-event limiter; currently bounded and edge cached.
+- H03 production worker deployment/delivery verification and cron activation.
