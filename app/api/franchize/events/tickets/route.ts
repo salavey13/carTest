@@ -95,7 +95,7 @@ async function getCrewTimezone(crewId: string): Promise<string> {
 /** Validate fresh Telegram initData → user id, or null (never throws). */
 async function authUser(raw: string): Promise<string | null> {
   const token = process.env.TELEGRAM_BOT_TOKEN;
-  if (!raw || !token) return null;
+  if (!raw || raw.length > 8192 || !token) return null;
   const auth = await computeTelegramWebAppHash(raw, token);
   if (!auth.isValid || !isTelegramInitDataFresh(raw)) return null;
   try {
