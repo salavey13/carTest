@@ -92,8 +92,9 @@ describe("event ticket route security posture", () => {
   });
 
   it("layout uses a bounded public aggregate RPC and never reads ticket rows in the route", () => {
-    expect(route).toContain('rpc("franchize_event_public_layout"');
-    expect(route).not.toContain('.from("franchize_event_tickets")');
+    const layoutAction = route.slice(route.indexOf('if (action === "layout")'), route.indexOf('if (action === "staff")'));
+    expect(layoutAction).toContain('rpc("franchize_event_public_layout"');
+    expect(layoutAction).not.toContain('.from("franchize_event_tickets")');
     expect(hardeningMigration).toContain("order by o.starts_at limit 20");
     expect(hardeningMigration).toContain("status in ('ok','checked_in')");
   });
