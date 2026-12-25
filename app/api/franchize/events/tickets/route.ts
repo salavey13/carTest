@@ -187,59 +187,15 @@ export async function POST(req: NextRequest) {
         p_occurrence: b.occurrenceId,
         p_user: user,
         p_table: b.tableId || null,
+        p_enqueue_notification: true,
       });
       if (error) {
         logger.warn("[event-tickets] register rpc failed", { user, occurrence: b.occurrenceId, error: error.message });
         return NextResponse.json({ error: "Регистрация недоступна или место занято" }, { status: 409 });
       }
-      // Round 9 (UX review F1): bot confirmation right after a NEW ticket is
-      // issued. The auth gate above guarantees TELEGRAM_BOT_TOKEN, and the
-      // chat is the visitor's own Telegram id from initData — a silent
-      // degradation on notify failure, never a failed registration.
-      if (data.status === "ok" && data.existing === false) {
-        try {
-          const chatId = Number(user);
-          if (Number.isFinite(chatId)) {
-            const { data: oc } = await supabaseAdmin
-              .from("franchize_event_occurrences")
-              .select("starts_at,timezone,car_id,crew_id")
-              .eq("id", b.occurrenceId)
-              .maybeSingle();
-            let title = "";
-            if (oc?.car_id) {
-              const { data: car } = await supabaseAdmin.from("cars").select("model,specs").eq("id", oc.car_id).maybeSingle();
-              title = (car?.specs as { title?: string } | null)?.title || car?.model || "";
-            }
-            const notificationTimezone = oc
-              ? validTimezone(oc.timezone) || await getCrewTimezone(oc.crew_id)
-              : "Europe/Moscow";
-            const when = oc?.starts_at
-              ? new Date(oc.starts_at).toLocaleString("ru-RU", { dateStyle: "long", timeStyle: "short", timeZone: notificationTimezone })
-              : "";
-            const text = [
-              "🎟 Билет получен!",
-              title ? `Событие: ${title}` : "",
-              when ? `Дата: ${when}` : "",
-              "Покажите QR-код в профиле бота — раздел «Мои билеты».",
-            ]
-              .filter(Boolean)
-              .join("\n");
-            const tg = await fetch(`https://api.telegram.org/bot${process.env.TELEGRAM_BOT_TOKEN}/sendMessage`, {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ chat_id: chatId, text }),
-            });
-            if (!tg.ok) {
-              logger.warn("[event-tickets] ticket confirmation sendMessage failed", { user, http: tg.status });
-            }
-          }
-        } catch (notifyError) {
-          logger.warn("[event-tickets] ticket confirmation notify failed", {
-            user,
-            error: notifyError instanceof Error ? notifyError.message : String(notifyError),
-          });
-        }
-      }
+      // Confirmation is durably enqueued in the registration transaction.
+      // The pg_cron worker sends it asynchronously; Telegram latency/failure
+      // cannot delay or undo ticket issuance.
       return NextResponse.json({
         ticket: { ...data, qr: data.status === "ok" ? ticketQr(data.id, data.version) : null },
       });
