@@ -47,6 +47,7 @@ const notificationWorker = read("app/api/cron/event-ticket-notifications/route.t
 const freeOnlyMigration = read("supabase/migrations/20261225112653_event_ticket_free_only_guard.sql");
 const cronPauseMigration = read("supabase/migrations/20261225113214_event_ticket_notification_cron_pause.sql");
 const leaseMigration = read("supabase/migrations/20261225121000_event_ticket_outbox_lease_fencing.sql");
+const rateLimitMigration = read("supabase/migrations/20261225122000_event_ticket_public_layout_rate_limit.sql");
 
 describe("event ticket route security posture", () => {
   it("every write goes through the server-only RPCs (browser never touches tables)", () => {
@@ -115,6 +116,13 @@ describe("event ticket route security posture", () => {
     expect(booking).toContain("action=layout&carId=");
     expect(hardeningMigration).toContain("order by o.starts_at limit 20");
     expect(hardeningMigration).toContain("status in ('ok','checked_in')");
+    expect(route).toContain("enforcePublicLayoutRateLimit");
+    expect(route).toContain("p_max_requests: 120");
+    expect(route).toContain("p_max_requests: 30");
+    expect(route).toContain('"Retry-After"');
+    expect(rateLimitMigration).toContain("enable row level security");
+    expect(rateLimitMigration).toContain("on conflict(scope_key) do update");
+    expect(rateLimitMigration).toContain("grant execute on function public.franchize_event_consume_rate_limit(text,integer,integer) to service_role");
   });
 
   it("staff probe resolves the crew by slug before the membership checks", () => {
