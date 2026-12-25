@@ -35,7 +35,7 @@ This ledger supersedes stale TODO statements in the earlier handoff where later 
 | H17 | P2 | Waiting list missing for sold-out events | OUT OF SCOPE v1 / v2 | Documented product decision; no misleading waitlist affordance |
 | H18 | P3 | Ticket transfer missing | OUT OF SCOPE v1 / v2 | Documented product decision; transfer cannot be implied in UI |
 | H19 | P2 | Public catalogue card date, timezone consistency, immediate profile QR link, events label, staff counters, Telegram confirmation | MOSTLY CLOSED in Rounds 8–9; re-verify on merged main | Current code and tests match the worklog; do not duplicate work if already landed |
-| H20 | P2 | QR hash/token design may be redundant and confusing | OPEN (same technical question as H09; consolidate before implementation) | One documented credential model; no dead security fields |
+| H20 | P2 | QR hash/token design may be redundant and confusing | FIXED with H09 in Round 1 | One documented credential model; no dead security fields |\n| H21 | P0 (adjacent platform) | 49 tables in exposed public schema reported with RLS disabled | OPEN — separate security workstream | Table-by-table RLS and least-privilege policy audit; do not blanket-enable without policies |\n| H22 | P1 (adjacent platform) | Existing cron command text contains hardcoded authorization credential(s) | OPEN — separate secret rotation/cleanup | Rotate exposed credentials; move secrets to Vault/managed env; no plaintext in cron.job.command |
 
 ## Priority rules
 
