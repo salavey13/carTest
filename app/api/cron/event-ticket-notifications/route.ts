@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { timingSafeEqual } from "node:crypto";
 import { supabaseAdmin } from "@/lib/supabase-server";
 import { logger } from "@/lib/logger";
 
@@ -7,6 +8,7 @@ export const maxDuration = 60;
 
 type NotificationJob = {
   id: string;
+  lease_token: string;
   chat_id: string;
   title: string;
   starts_at: string;
@@ -39,7 +41,9 @@ function formatEventDate(iso: string, timezone: string): string {
 export async function POST(request: NextRequest) {
   const expectedSecret = process.env.CRON_SECRET;
   const suppliedSecret = request.headers.get("x-cron-secret");
-  if (!expectedSecret || !suppliedSecret || suppliedSecret !== expectedSecret) {
+  const expectedBytes = Buffer.from(expectedSecret || "");
+  const suppliedBytes = Buffer.from(suppliedSecret || "");
+  if (!expectedSecret || !suppliedSecret || expectedBytes.length !== suppliedBytes.length || !timingSafeEqual(expectedBytes, suppliedBytes)) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
@@ -50,7 +54,9 @@ export async function POST(request: NextRequest) {
   }
 
   const { data, error } = await supabaseAdmin.rpc("franchize_event_claim_notifications", {
-    p_limit: 25,
+    // Five sequential 10s Telegram calls plus DB acknowledgements fit the
+    // route's 60s execution budget with room for overhead.
+    p_limit: 5,
   });
   if (error) {
     logger.error("[event-ticket-outbox] claim failed", { error: error.message });
@@ -63,13 +69,18 @@ export async function POST(request: NextRequest) {
   let failed = 0;
 
   for (const job of jobs) {
-    if (!job.id || !/^\d{4,20}$/.test(String(job.chat_id)) || !job.starts_at) {
-      const { error: failError } = await supabaseAdmin.rpc("franchize_event_fail_notification", {
-        p_id: job.id,
-        p_error: "Invalid outbox payload",
-        p_retry_after: 3600,
-      });
-      if (failError) logger.warn("[event-ticket-outbox] invalid job could not be marked failed", { id: job.id, error: failError.message });
+    if (!job.id || !job.lease_token || !/^\d{4,20}$/.test(String(job.chat_id)) || !job.starts_at) {
+      if (job.id && job.lease_token) {
+        const { error: failError } = await supabaseAdmin.rpc("franchize_event_fail_notification", {
+          p_id: job.id,
+          p_lease_token: job.lease_token,
+          p_error: "Invalid outbox payload",
+          p_retry_after: 3600,
+        });
+        if (failError) logger.warn("[event-ticket-outbox] invalid job could not be marked failed", { id: job.id, error: failError.message });
+      } else {
+        logger.error("[event-ticket-outbox] claimed job is missing its lease token", { id: job.id });
+      }
       failed += 1;
       continue;
     }
@@ -95,11 +106,12 @@ export async function POST(request: NextRequest) {
       } | null;
 
       if (response.ok && result?.ok) {
-        const { error: completeError } = await supabaseAdmin.rpc("franchize_event_complete_notification", {
+        const { data: completed, error: completeError } = await supabaseAdmin.rpc("franchize_event_complete_notification", {
           p_id: job.id,
+          p_lease_token: job.lease_token,
         });
-        if (completeError) {
-          logger.error("[event-ticket-outbox] sent notification could not be acknowledged", { id: job.id, error: completeError.message });
+        if (completeError || completed !== true) {
+          logger.error("[event-ticket-outbox] sent notification could not be acknowledged by its lease", { id: job.id, error: completeError?.message || "stale lease" });
           // The lease will expire and retry. This is at-least-once delivery.
           retried += 1;
         } else {
@@ -107,21 +119,23 @@ export async function POST(request: NextRequest) {
         }
       } else {
         const retryAfter = result?.parameters?.retry_after;
-        const { error: failError } = await supabaseAdmin.rpc("franchize_event_fail_notification", {
+        const { data: failedLease, error: failError } = await supabaseAdmin.rpc("franchize_event_fail_notification", {
           p_id: job.id,
+          p_lease_token: job.lease_token,
           p_error: result?.description || `Telegram HTTP ${response.status}`,
           p_retry_after: Number.isInteger(retryAfter) ? retryAfter : null,
         });
-        if (failError) logger.error("[event-ticket-outbox] failure acknowledgement failed", { id: job.id, error: failError.message });
+        if (failError || failedLease !== true) logger.error("[event-ticket-outbox] failure acknowledgement rejected by lease", { id: job.id, error: failError?.message || "stale lease" });
         retried += 1;
       }
     } catch (sendError) {
-      const { error: failError } = await supabaseAdmin.rpc("franchize_event_fail_notification", {
+      const { data: failedLease, error: failError } = await supabaseAdmin.rpc("franchize_event_fail_notification", {
         p_id: job.id,
+        p_lease_token: job.lease_token,
         p_error: sendError instanceof Error ? sendError.message : String(sendError),
         p_retry_after: null,
       });
-      if (failError) logger.error("[event-ticket-outbox] retry scheduling failed", { id: job.id, error: failError.message });
+      if (failError || failedLease !== true) logger.error("[event-ticket-outbox] retry scheduling rejected by lease", { id: job.id, error: failError?.message || "stale lease" });
       retried += 1;
     }
   }
