@@ -251,3 +251,18 @@ Do not weaken the existing database row locks, capacity checks, integer ticket v
 - H11 clean migration replay and migration-history reconciliation.
 - H12 per-client/per-event limiter; currently bounded and edge cached.
 - H03 production worker deployment/delivery verification and cron activation.
+
+
+### Round 8 — 2026-12-25 — cron activation sequencing
+
+**Findings addressed:** H03 deployment safety.
+
+**Changes:**
+- Added an explicit cron-pause migration after the outbox migration. The outbox migration defines the schedule for clean environments, then the pause migration ensures no worker calls run until the authenticated Vercel route is deployed.
+- Applied the pause migration to production and verified the job is no longer active.
+- Added a source pin for the pause migration.
+- This is deliberate sequencing: schema and worker code can be reviewed/deployed first; the one-minute pg_cron job is activated only after the production route exists.
+
+**Remaining:**
+- After PR merge and Vercel production deployment: run the activation migration, verify HTTP 200 from pg_net, inspect one synthetic outbox delivery in a safe test chat, then confirm normal operation.
+- No live Telegram message has been sent during this review.
