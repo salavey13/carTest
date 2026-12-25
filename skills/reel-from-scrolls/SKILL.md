@@ -9,14 +9,15 @@ Turns live web pages into a subtitled vertical promo video, end to end:
 
 ```
 recipe.json ──► cards.py ──► intro.png + hook.png (интро с аватаром / хук)
-     │                              │ (zoompan → intro.mp4 / hook.mp4)
+     │                              │ (zoompan_clip.py → intro.mp4 / hook.mp4 / github.mp4)
      ├──► record.sh ──► raw .webm scroll clips (390×844, все img догружены)
      ├──► endcard.py ──► endcard.png (QR на белой плашке)
-     ├──► epic_music.py ──► music.wav (epic trailer BGM под хук/финал)
+     ├──► bpm_probe.py ──► BPM трека + сила пульса (реальный эпик-трек вместо синтеза)
+     ├──► beat_snap.py ──► grid.json: duration'ы сцен по долям такта, каждый cut — в удар
      │
      ▼
 mux.py ──► ONE mp4: 1080×1920@30, ASS pop-in subtitles (верх или НИЗ),
-            transitions (stack / xfade / blur-fill), BGM с fade-out
+            transitions (cut по биту / stack / xfade), BGM с fade-out
      ▼
 verify_subs.py ──► PASS: полоса сабов + центр + не-пустые кадры
 ```
@@ -31,11 +32,11 @@ transitions, endcard. Scripts do the rest. Edit JSON, re-run, done.
 | Fresh reel from N pages | Write recipe.json → `record.sh` → `endcard.py` → `mux.py` |
 | Reels exist, only wording/timing changed | Edit recipe.json subtitles/scenes → `mux.py` (no re-record) |
 | Subtitles must move / pop differently | Edit `SUB_STYLE` knobs in mux.py (documented below) |
-| Карточки-интро/хук («4-я стена») | Секции `intro`/`hook` в рецепте → `cards.py` → zoompan → mp4-сцены |
-| Нужна эпичная музыка | `epic_music.py --hook <t> --drive <t> --final <t>` → recipe.audio |
+| Карточки-интро/хук («4-я стена») | Секции `intro`/`hook` в рецепте → `cards.py` → `zoompan_clip.py` → mp4-сцены |
+| Нужна эпичная музыка | РЕАЛЬНЫЙ трек (CC/CC-BY) + `bpm_probe.py` + `beat_snap.py` → cut по биту; кредит в текст поста |
 | A clip came out 16:9 | Re-record it: see "Known bugs" #1 — never "fix" in post |
 | На записи видны svg-заглушки вместо фото | record.sh сам делает preload-скролл; не убирай его (bug #12) |
-| New transition ideas | Read `references/transitions.md` first |
+| New transition ideas | Read `references/transitions.md` first — для «4-й стены» дефолт = cut по биту (bug #15) |
 
 ## Quick start (the whole pipeline)
 
@@ -140,28 +141,38 @@ Tune via recipe `"sub_style": {...}` — see json-recipe.md.
    драматичная пауза + импакт BGM продают сами.
 3. **Шоу-офф (12–18с)** — 2–3 сцены уникальной фичи клиента (bike-city:
    афиша → столик → билет). Только польза, никаких «лендинг/сервер».
-4. **«Ты тоже можешь» (6с)** — скролл РЕАЛЬНОГО репозитория на GitHub;
-   сабы: «разработчик не нужен», «попроси агента открыть <owner/repo>».
+4. **«Ты тоже можешь» (6с)** — ТЁМНЫЙ СКРИНШОТ реального репо на GitHub
+   (один кадр, БЕЗ скролла README — простыня настроек пугает нетехнического
+   зрителя; ревью v3). `agent-browser set media dark` + атрибуты
+   `data-color-mode` → скриншот → `zoompan_clip.py --mode punch_drift`
+   (панч-зум = подсветка появления гитхаба). Сабы: «тут уже |посложнее|»,
+   «скорми агенту — |получишь такое же|».
 5. **«Ты всё ещё здесь?» (5с)** — эндкард: QR на личный t.me + хэндл.
    Сабов на эндкарде нет — коллизия с крупным текстом.
+
+Аватар для интро — из записи клиента в БД (`public.users.avatar_url` —
+живой TG-аватар, так «крутее» — ревью v3), не из GitHub.
 
 Полный разбор и чек-лист кастомизации под клиента: `docs/reels-cookbook.md`
 в репозитории salavey13/carTest.
 
-## Transitions: pick by meaning
+## Transitions: cut по биту — дефолт «4-й стены» (v4+)
 
-The transition is a sentence about HOW pages relate. Read
-`references/transitions.md` for the full menu and rendering notes; short version:
+xfade/stack ПЕРЕКРЫВАЮТ сцены: первые `dur` секунд следующей сцены
+растворяются в хвосте предыдущей — старт сцены зритель не видит (bug #15,
+ревью v3: «github и landing начинаются посреди кадра»). Для личных
+промо-роликов переходы = `cut`, а duration'ы сцен притягиваются к долям
+такта трека — каждый cut попадает в удар бочки, монтаж «дышит» музыкой:
 
-- **stack** — new page slides in as a card over the previous page
-  ("page on top of page": the killer for showing a catalog → modal flow).
-  The previous page stays visible UNDERNEATH — this is the "overlay
-  pages that show some other page underneath" effect.
-- **xfade circleopen** — circular reveal: "and INSIDE there is…".
-  Great for landing → deep page.
-- **xfade fade/slideleft** — neutral connective tissue between siblings.
-- **cut** (no transition) — for fast montage sections.
-- Prefer 1–2 transition TYPES per reel; variety ≠ mixing everything.
+```bash
+python3 bpm_probe.py track.mp3                 # BPM + autocorr-сила пульса
+python3 beat_snap.py track.mp3 beats.json grid.json   # точные duration'ы сцен
+# grid.json → duration'ы в recipe.json; все transitions = {"type":"cut"}
+```
+
+Полное меню переходов и их грамматика: `references/transitions.md`
+(stack/xfade оставить для продукт-демо, где следующий кадр — повтор
+предыдущего контента).
 
 ## Recording rules (record.sh)
 
@@ -230,8 +241,27 @@ The transition is a sentence about HOW pages relate. Read
     Ken Burns-клипы рендери в libx264 `-preset ultrafast` (mp4-контейнер):
     секунды вместо минуты, mux.py читает любой контейнер.
 14. **Музыка длиннее видео** — ок: mux.py делает `afade out` + `-shortest`.
-    Музыка КОРОЧЕ видео — не ок: тишина в хвосте. Генерь `--total` = план
-    mux (Σdurations − Σпереходов) + ≥0.5s запас.
+    Музыка КОРОЧЕ видео — не ок: тишина в хвосте. `--total` = план mux + ≥0.5s.
+15. **xfade/stack съедают старт следующей сцены** (ревью v3: «начало github
+    и landing не видно»). Перекрытие `dur` растворяет первые кадры новой
+    сцены в хвосте старой. Лечение для «4-й стены»: все transitions = cut,
+    duration'ы — от beat_snap.py (см. Transitions выше). xfade/stack —
+    только когда следующий кадр повторяет предыдущий контент.
+16. **zoompan `-t` режется по кадрам**: -t 5.712 даёт клип 5.700 (171 кадр),
+    а гейт mux требует offset+duration+0.3 → FAIL. Рендери карточные клипы
+    с запасом ≥ +0.6s (zoompan_clip.py --dur = duration+0.6).
+17. **Мастеринг трека на 0dBFS** — volumedetect финала: max_volume 0.0dB
+    клипует на части плееров. Гейт: max ≤ -0.5dB, иначе `audio.gain` 0.85
+    и перемотка.
+18. **Хук шире 1080px**: панч 128px влезает только на ≤8 символов
+    («ПОСЛОЖНЕЕ?» = 10 — обрезался). cards.py теперь сам ужимает шрифт до
+    max_w=980 — правило «≤8 символов» больше не критично, но короткий
+    панч всё равно бьёт сильнее.
+19. **GitHub по умолчанию светлый** — на тёмном ролике светлый скриншот
+    выглядит чужим. `agent-browser set media dark` до open + после загрузки
+    `eval` атрибутов `data-color-mode=dark`/`data-dark-theme=dark`, затем
+    ГЕЙТ: средняя яркость скриншота < 40 (PIL). Снимок — ОДИН кадр,
+    без скролла README.
 
 ## Self-verification (always, before declaring done)
 
@@ -280,6 +310,11 @@ each shows the intended scene + sub.
 - **Silence is fine**: do not add music in ffmpeg (licensing + mux
   complexity); deliver muted — owners add trending audio in the app
   (Reels/TikTok algorithm rewards native audio anyway).
+  ИСКЛЮЧЕНИЕ — «4-я стена»: эпик-трек ВШИТ в ролик (требование v2/v3).
+  Берём реальные CC/CC-BY треки с явным битом (incompetech и подобные):
+  `Rite of Passage` (Kevin MacLeod, CC-BY — проверено: autocorr-пульс 51.5,
+  129 BPM) — и ОБЯЗАТЕЛЬНО кредит в текст поста. Синтез epic_music.py —
+  фолбэк, если реальный трек недоступен.
 - **Deliver a bundle**: final mp4 + recipe.json + the .ass file. Next
   week's reel for another crew = copy recipe, swap URLs and subs,
   re-run. The recipe IS the product.

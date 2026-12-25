@@ -90,12 +90,19 @@ def render_hook(cfg, accent, bg, outdir):
     grey = (150, 150, 158)
 
     y = 800
-    if cfg.get("big"):
-        d.text((W//2, y), cfg["big"], font=font(128), fill=white, anchor="mm")
-        y += 180
-    if cfg.get("big2"):
-        d.text((W//2, y), cfg["big2"], font=font(128), fill=accent, anchor="mm")
-        y += 180
+    # авто-усадка панча: длинные слова («ПОСЛОЖНЕЕ?» = 10 знаков) должны
+    # влезать в 1080 — раньше правило было «≤8 символов», теперь шрифт
+    # сам ужимается до max_w (bug #15: обрезанный хук).
+    max_w = 980
+    for key, fill in (("big", white), ("big2", accent)):
+        if cfg.get(key):
+            size = 128
+            f = font(size)
+            while f.getlength(cfg[key]) > max_w and size > 48:
+                size -= 6
+                f = font(size)
+            d.text((W//2, y), cfg[key], font=f, fill=fill, anchor="mm")
+            y += 180
     if cfg.get("small"):
         d.text((W//2, y+80), cfg["small"], font=font(46, bold=False), fill=grey, anchor="mm")
 

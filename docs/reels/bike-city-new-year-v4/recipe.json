@@ -1,0 +1,225 @@
+{
+  "slug": "bike-city-new-year-v4",
+  "outdir": "/home/z/my-project/download/bike-city-reel-v4",
+  "width": 1080,
+  "height": 1920,
+  "fps": 30,
+  "intro": {
+    "image": "intro.png",
+    "avatar": "/home/z/my-project/work/salavey13-avatar-supabase.png",
+    "handle": "@salavey13",
+    "lines": [
+      "экс-разработчик,",
+      "огромный стаж"
+    ],
+    "accent_line": "этот сайт собрал ИИ",
+    "hint": "(листай — покажу:)"
+  },
+  "hook": {
+    "image": "hook.png",
+    "big": "ХОЧЕШЬ",
+    "big2": "ПОСЛОЖНЕЕ?",
+    "small": "смотри, что он ещё умеет ↓"
+  },
+  "scenes": [
+    {
+      "id": "intro",
+      "url": "",
+      "file": "intro.mp4",
+      "offset": 0,
+      "duration": 5.712,
+      "fit": "cover"
+    },
+    {
+      "id": "landing",
+      "url": "https://v0-car-test.vercel.app/bike-city",
+      "file": "landing.webm",
+      "offset": 2.0,
+      "duration": 5.248,
+      "scroll_steps": 14,
+      "fit": "blur-fill",
+      "settle_s": 4.0
+    },
+    {
+      "id": "hook",
+      "url": "",
+      "file": "hook.mp4",
+      "offset": 0,
+      "duration": 2.136,
+      "fit": "cover"
+    },
+    {
+      "id": "events",
+      "url": "",
+      "file": "events.webm",
+      "offset": 0.8,
+      "duration": 4.76,
+      "fit": "blur-fill"
+    },
+    {
+      "id": "booking",
+      "url": "",
+      "file": "booking.webm",
+      "offset": 0.8,
+      "duration": 6.432,
+      "fit": "blur-fill"
+    },
+    {
+      "id": "success",
+      "url": "",
+      "file": "success.webm",
+      "offset": 0.8,
+      "duration": 6.2,
+      "fit": "blur-fill"
+    },
+    {
+      "id": "github",
+      "url": "",
+      "file": "github.mp4",
+      "offset": 0,
+      "duration": 5.712,
+      "fit": "cover"
+    }
+  ],
+  "transitions": [
+    {
+      "type": "cut"
+    },
+    {
+      "type": "cut"
+    },
+    {
+      "type": "cut"
+    },
+    {
+      "type": "cut"
+    },
+    {
+      "type": "cut"
+    },
+    {
+      "type": "cut"
+    },
+    {
+      "type": "cut"
+    }
+  ],
+  "subtitles": [
+    {
+      "start": 0.7,
+      "end": 2.2,
+      "text": "я экс-разработчик"
+    },
+    {
+      "start": 2.4,
+      "end": 4.0,
+      "text": "а этот сайт собрал |ИИ|"
+    },
+    {
+      "start": 4.2,
+      "end": 5.5,
+      "text": "скажешь «лол» — |и прав|"
+    },
+    {
+      "start": 5.9,
+      "end": 7.5,
+      "text": "афиша, столики, билеты"
+    },
+    {
+      "start": 7.7,
+      "end": 9.3,
+      "text": "всё |по-настоящему|"
+    },
+    {
+      "start": 9.5,
+      "end": 10.8,
+      "text": "прямо в |Telegram|"
+    },
+    {
+      "start": 13.4,
+      "end": 15.2,
+      "text": "новый год |в афише|"
+    },
+    {
+      "start": 15.4,
+      "end": 17.5,
+      "text": "события |в Telegram|"
+    },
+    {
+      "start": 18.2,
+      "end": 20.2,
+      "text": "|столик| на плане зала"
+    },
+    {
+      "start": 20.4,
+      "end": 22.2,
+      "text": "места — |как на ладони|"
+    },
+    {
+      "start": 22.4,
+      "end": 24.0,
+      "text": "пара тапов — |и готово|"
+    },
+    {
+      "start": 24.7,
+      "end": 26.5,
+      "text": "билет с |QR| — мгновенно"
+    },
+    {
+      "start": 26.7,
+      "end": 28.5,
+      "text": "без регистраций"
+    },
+    {
+      "start": 28.7,
+      "end": 30.3,
+      "text": "|ты уже в TG|"
+    },
+    {
+      "start": 30.9,
+      "end": 32.7,
+      "text": "тут уже |посложнее|"
+    },
+    {
+      "start": 32.9,
+      "end": 34.4,
+      "text": "скорми агенту —"
+    },
+    {
+      "start": 34.7,
+      "end": 36.0,
+      "text": "|получишь такое же|"
+    }
+  ],
+  "sub_style": {
+    "fontsize": 56,
+    "alignment": 2,
+    "margin_v": 170,
+    "accent_bgr": "1673F9"
+  },
+  "endcard": {
+    "image": "endcard.png",
+    "duration": 5.48,
+    "qr_url": "https://t.me/salavey13",
+    "title": "ТЫ ВСЁ ЕЩЁ ЗДЕСЬ?",
+    "title_size": 76,
+    "tagline": "нужна помощь — просто напиши",
+    "cta": "твой агент + это репо = твой сайт",
+    "sub_cta": "github.com/salavey13/carTest",
+    "handle": "@salavey13",
+    "accent": [
+      249,
+      115,
+      22
+    ],
+    "bg": [
+      9,
+      9,
+      11
+    ]
+  },
+  "audio": {
+    "file": "music.wav",
+    "gain": 0.72
+  }
+}
