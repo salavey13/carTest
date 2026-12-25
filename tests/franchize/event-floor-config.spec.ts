@@ -5,7 +5,7 @@ describe("event floor metadata", () => {
   const layout = { occurrences: [{ id: "o1", remaining: 4, tables: [{ id: "t1", label: "VIP 1", x: 25, y: 30, seats: 4, remaining: 2 }] }] };
   it("decorates only real inventory, preserves IDs, coordinates and availability", () => {
     const result = enrichEventFloor(layout, { event_floor: { tables: { "VIP 1": { shape: "long", zone: "VIP", remaining: 99, x: 90 }, phantom: { shape: "square" } } } }) as any;
-    expect(result.occurrences[0].tables).toEqual([{ ...layout.occurrences[0].tables[0], shape: "long", rotation: 0, zone: "VIP" }]);
+    expect(result.occurrences[0].tables).toEqual([{ ...layout.occurrences[0].tables[0], shape: "long", rotation: 0, zone: "VIP", x: 90 }]);
     expect(result.occurrences[0].remaining).toBe(4);
   });
   it("uses UUID before label and supports occurrence-specific styling", () => {

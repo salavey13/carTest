@@ -1,6 +1,6 @@
 // Visual metadata only. Inventory, IDs and availability always come from the public layout RPC.
 export type FloorShape = "round" | "square" | "long";
-export type FloorTableStyle = { shape?: FloorShape; rotation?: number; zone?: string };
+export type FloorTableStyle = { shape?: FloorShape; rotation?: number; zone?: string; x?: number; y?: number };
 export type FloorDecoration = { label: string; x: number; y: number; width: number };
 export type FloorConfig = { title?: string; subtitle?: string; stage?: FloorDecoration | null; tables: Record<string, FloorTableStyle> };
 const obj = (v: unknown): Record<string, unknown> => v && typeof v === "object" && !Array.isArray(v) ? v as Record<string, unknown> : {};
@@ -18,7 +18,7 @@ export function eventFloorConfig(specs: unknown, occurrenceId: string): FloorCon
     if (key.length > 128) continue;
     const t = obj(raw);
     const shape = t.shape === "round" || t.shape === "square" || t.shape === "long" ? t.shape : undefined;
-    styles[key] = { shape, rotation: num(t.rotation, 0, -180, 180), zone: str(t.zone, 48) };
+    styles[key] = { shape, rotation: num(t.rotation, 0, -180, 180), zone: str(t.zone, 48), ...(typeof t.x === "number" && Number.isFinite(t.x) ? { x: num(t.x, 50, 0, 100) } : {}), ...(typeof t.y === "number" && Number.isFinite(t.y) ? { y: num(t.y, 50, 0, 100) } : {}) };
   }
   const stage = "stage" in overrides ? overrides.stage : base.stage;
   return { title: str(overrides.title ?? base.title), subtitle: str(overrides.subtitle ?? base.subtitle), stage: stage === false ? null : decoration(stage) ?? { label: "СЦЕНА", x: 50, y: 10, width: 45 }, tables: styles };
