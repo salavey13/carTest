@@ -33,6 +33,7 @@ const booking = read("app/franchize/components/FranchizeEventBooking.tsx");
 const profile = read("app/franchize/[slug]/profile/ProfileClient.tsx");
 const ticketsPanel = read("app/franchize/[slug]/profile/components/FranchizeEventTicketsPanel.tsx");
 const qrLib = read("app/franchize/lib/qr-code.ts");
+const eventPermissions = read("app/franchize/lib/event-ticket-permissions.ts");
 const seed = read("supabase/seeds/bike-city.sql");
 const migration = read("supabase/migrations/20261224090000_franchize_event_tickets.sql");
 const versionMigration = read("supabase/migrations/20261224110000_event_ticket_integer_version.sql");
@@ -262,7 +263,9 @@ describe("scanner staff policy (Round 7, TODO #5 — agreed with the operator)",
     expect(route).toContain('.eq("crew_id", crewId)');
     expect(route).toContain('.eq("user_id", user)');
     expect(route).toContain('m.data?.membership_status === "active"');
-    expect(route).toContain('["owner", "member", "admin"].includes(m.data.role)');
+    expect(route).toContain("isEventTicketStaffRole(m.data.role)");
+    expect(eventPermissions).toContain('["owner", "member", "admin"]');
+    expect(eventPermissions).toContain("export function isEventTicketStaffRole");
     // The RPC is the security boundary: the identical predicate runs against
     // the OCCURRENCE's crew — a member of a DIFFERENT crew is still forbidden.
     expect(migration).toContain("c.id=o.crew_id and c.owner_id=p_actor");
@@ -325,6 +328,8 @@ describe("Round 9 polish — review backlog P1s (U1/F4/F2/F1)", () => {
     // One batched lookup, ordered so the first row per car is the next date.
     expect(actionsRuntime).toContain('.in("car_id", eventCarIds)');
     expect(actionsRuntime).toContain('.order("starts_at")');
+    expect(actionsRuntime).toContain("crewEventTimezone");
+    expect(actionsRuntime).toContain("safeEventTimezone(row.timezone, crewEventTimezone)");
     expect(catalogClient).toContain("item.eventStartsAt");
     expect(catalogClient).toContain('item.eventTimezone || "Europe/Moscow"');
   });
