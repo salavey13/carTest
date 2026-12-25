@@ -15,13 +15,16 @@
 // Everything unknown/hostile is dropped; an empty payload yields undefined so
 // crews without overrides keep the classic rail bit-for-bit.
 
-export type FranchizeTabKey = "rent" | "sale" | "service" | "equipment" | "parts" | "storage";
+export type FranchizeTabKey = "rent" | "sale" | "service" | "equipment" | "events" | "parts" | "storage";
 
 export const FRANCHIZE_TAB_KEYS = [
   "rent",
   "sale",
   "service",
   "equipment",
+  // 2026-12-24 (Round 8): the events rail pill joins the contract — its
+  // caption becomes per-crew customizable like the other countable pills.
+  "events",
   "parts",
   "storage",
 ] as const satisfies readonly FranchizeTabKey[];
@@ -37,6 +40,7 @@ export const DEFAULT_TAB_LABELS: Record<FranchizeTabKey, string> = {
   sale: "Продажа",
   service: "Сервис",
   equipment: "Экипировка",
+  events: "События",
   parts: "Запчасти",
   storage: "Хранение",
 };

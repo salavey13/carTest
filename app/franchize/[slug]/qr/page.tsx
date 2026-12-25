@@ -9,12 +9,24 @@ import { getTelegramInitData } from "@/lib/telegram-webapp-init-data";
  * customer who opens the link sees a friendly refusal instead of a scanner
  * that 403s on every attempt. The server-side truth still lives in the
  * checkin RPC — this gate is UX, not the security boundary.
+ * Round 8 (UX review U3): RPC status keys are mapped to door-readable RU
+ * verdicts with haptic feedback per the Telegram Mini Apps guidelines.
  */
+
+// Door-readable verdicts per RPC status, with a color tone and the matching
+// HapticFeedback.notificationOccurred type (success/error/warning).
+const VERDICT: Record<string, { text: string; tone: string; haptic: "success" | "error" | "warning" }> = {
+  checked_in: { text: "✓ Билет принят — проход разрешён", tone: "text-green-400", haptic: "success" },
+  revoked: { text: "✗ Билет отозван или недействителен", tone: "text-red-400", haptic: "error" },
+  unknown: { text: "Билет не найден — проверьте код", tone: "text-orange-400", haptic: "warning" },
+};
+
 export default function EventScanner() {
   const params = useParams<{ slug: string }>();
   const slug = typeof params?.slug === "string" ? params.slug : "";
   const [code, setCode] = useState("");
   const [result, setResult] = useState("");
+  const [tone, setTone] = useState("");
   const [busy, setBusy] = useState(false);
   const [gate, setGate] = useState<"checking" | "ok" | "denied">("checking");
 
@@ -49,6 +61,7 @@ export default function EventScanner() {
   async function scan(value: string) {
     if (!value || busy) return;
     setBusy(true);
+    setTone("");
     try {
       const r = await fetch("/api/franchize/events/tickets", {
         method: "POST",
@@ -56,8 +69,17 @@ export default function EventScanner() {
         body: JSON.stringify({ action: "scan", code: value, initData: getTelegramInitData() }),
       });
       const d = await r.json();
-      setResult(d.result?.status || d.error || "Ошибка");
+      const v = VERDICT[d.result?.status as string];
+      if (v) {
+        (window as any).Telegram?.WebApp?.HapticFeedback?.notificationOccurred(v.haptic);
+        setTone(v.tone);
+        setResult(v.text);
+      } else {
+        setTone("text-orange-400");
+        setResult(d.error || "Билет не найден");
+      }
     } catch {
+      setTone("text-orange-400");
       setResult("Ошибка сети");
     } finally {
       setBusy(false);
@@ -100,7 +122,7 @@ export default function EventScanner() {
       <button disabled={busy} onClick={() => void scan(code)} className="rounded border p-3">
         Проверить
       </button>
-      <p role="status">{result}</p>
+      <p role="status" className={`min-h-6 font-semibold ${tone}`}>{result}</p>
     </main>
   );
 }

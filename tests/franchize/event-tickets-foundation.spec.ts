@@ -25,6 +25,7 @@ const scanner = read("app/franchize/[slug]/qr/page.tsx");
 const eventModal = read("app/franchize/modals/FranchizeEventModal.tsx");
 const itemModal = read("app/franchize/modals/Item.tsx");
 const catalogUtils = read("app/franchize/lib/catalog-utils.ts");
+const crewUi = read("app/franchize/lib/crew-ui.ts");
 const catalogClient = read("app/franchize/components/CatalogClient.tsx");
 const crewHeader = read("app/franchize/components/CrewHeader.tsx");
 const booking = read("app/franchize/components/FranchizeEventBooking.tsx");
@@ -251,6 +252,43 @@ describe("scanner staff policy (Round 7, TODO #5 — agreed with the operator)",
   it("a non-staff scan answers with an explicit rights error, not a generic failure", () => {
     expect(route).toContain("Недостаточно прав: проверка билетов доступна только команде экипажа");
     expect(route).toContain("scan rejected: not staff of this crew");
+  });
+});
+
+describe("Round 8 polish — UX review P0/P1 pins (docs/event-ticket-ux-codereview.md)", () => {
+  it("U2: layout exposes the occurrence timezone and booking formats with it", () => {
+    expect(route).toContain('.select("id,starts_at,ends_at,capacity,timezone")');
+    expect(booking).toContain('timeZone: o.timezone || "Europe/Moscow"');
+    // No hardcoded timezone left outside the tz-aware expression.
+    expect(booking).not.toContain('timeZone: "Europe/Moscow"');
+  });
+
+  it("U5: the selected date is visible without opening the dropdown", () => {
+    expect(booking).toContain("fmt(selected)");
+    expect(booking).toContain("text-lg font-bold");
+  });
+
+  it("U4: a fresh ticket is one tap away (deep link to the profile tray)", () => {
+    expect(booking).toContain("next/link");
+    expect(booking).toContain("setRegistered(true)");
+    expect(booking).toContain("Мои билеты и QR");
+  });
+
+  it("U3: the scanner answers door-readable verdicts with Telegram haptics", () => {
+    expect(scanner).toContain("Билет принят");
+    expect(scanner).toContain("Билет отозван");
+    expect(scanner).toContain("Билет не найден");
+    expect(scanner).toContain("HapticFeedback");
+    expect(scanner).toContain("notificationOccurred");
+  });
+
+  it("A1: the events pill caption joins the crew tabLabels contract", () => {
+    expect(crewUi).toContain('"events"');
+    expect(crewUi).toContain('events: "События"');
+    expect(crewHeader).toContain("label: tabLabels.events");
+    expect(crewHeader).not.toContain('label: "События"');
+    // hiddenTabs keeps working for the events pill too.
+    expect(crewHeader).toContain('!(hiddenTabs ?? []).includes("events")');
   });
 });
 

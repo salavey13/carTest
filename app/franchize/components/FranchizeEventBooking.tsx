@@ -1,9 +1,17 @@
 "use client";
 import { useEffect, useState } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { EventFloorPicker, type EventTable } from "./EventFloorPicker";
 import { getTelegramInitData } from "@/lib/telegram-webapp-init-data";
 
-type Occ = { id: string; starts_at: string; remaining: number | null; tables: EventTable[] };
+type Occ = { id: string; starts_at: string; remaining: number | null; timezone: string | null; tables: EventTable[] };
+
+// Round 8 (UX review U2): format every date with the occurrence's own
+// timezone — the landing already honors occurrence.timezone, the booking
+// select used to hardcode Europe/Moscow.
+const fmt = (o: Pick<Occ, "starts_at" | "timezone">) =>
+  new Date(o.starts_at).toLocaleString("ru-RU", { dateStyle: "long", timeStyle: "short", timeZone: o.timezone || "Europe/Moscow" });
 
 export function FranchizeEventBooking({ carId }: { carId: string }) {
   const [occ, setOcc] = useState<Occ[]>([]);
@@ -11,6 +19,8 @@ export function FranchizeEventBooking({ carId }: { carId: string }) {
   const [table, setTable] = useState<string | null>(null);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
+  const [registered, setRegistered] = useState(false);
+  const pathname = usePathname();
 
   useEffect(() => {
     let active = true;
@@ -57,7 +67,9 @@ export function FranchizeEventBooking({ carId }: { carId: string }) {
       });
       const d = await r.json();
       if (!r.ok) throw Error(d.error || "Не удалось зарегистрироваться");
-      setMessage("Билет получен! Откройте профиль, чтобы показать QR.");
+      setMessage("Билет получен!");
+      // Round 8 (UX review U4): the ticket is one tap away — no profile hunt.
+      setRegistered(true);
     } catch (e) {
       setMessage(e instanceof Error ? e.message : "Ошибка");
     } finally {
@@ -68,6 +80,9 @@ export function FranchizeEventBooking({ carId }: { carId: string }) {
   if (!selected) return <p role="status">{message || "Регистрация пока не открыта"}</p>;
   return (
     <section className="space-y-4">
+      {/* Round 8 (UX review U5): the selected date stays visible without
+          opening the dropdown — the 8-second decision rule. */}
+      <p className="text-lg font-bold leading-tight">{fmt(selected)}</p>
       <label className="block">
         Дата события
         <select
@@ -80,7 +95,7 @@ export function FranchizeEventBooking({ carId }: { carId: string }) {
         >
           {occ.map((o) => (
             <option key={o.id} value={o.id}>
-              {new Date(o.starts_at).toLocaleString("ru-RU", { dateStyle: "long", timeStyle: "short", timeZone: "Europe/Moscow" })}
+              {fmt(o)}
             </option>
           ))}
         </select>
@@ -96,6 +111,11 @@ export function FranchizeEventBooking({ carId }: { carId: string }) {
         {busy ? "Регистрируем…" : "Получить бесплатный билет"}
       </button>
       <p role="status">{message}</p>
+      {registered && (
+        <Link href={`${pathname}/profile`} className="block rounded-xl border border-orange-500/40 p-3 text-center font-bold">
+          Мои билеты и QR
+        </Link>
+      )}
     </section>
   );
 }

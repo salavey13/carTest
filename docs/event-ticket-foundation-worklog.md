@@ -429,3 +429,42 @@ feature plus scrollbar-class normalization.
 - Poster, occurrence/layout data, TODO #10 flip out of draft — unchanged:
   waiting on the operator (dates/program + go-live Telegram QA per
   `docs/franchize-event-tickets.md`).
+
+### Round 8 — 2026-12-24 (polish: UX-review P0s applied; stale round-5 todo list reconciled)
+
+Session resumed against a stale round-5-era todo list; reconciliation first:
+scanner gating (TODO #5), integer version DDL (TODO #3), cancel RPC (TODO #4)
+and the DNA benchmark review were already delivered in Rounds 5–7, so the
+only genuinely open work was the review's own polish backlog. Applied the
+P0s plus the two cheap P1s (findings U1–U5, A1 from
+`docs/event-ticket-ux-codereview.md`):
+
+- **U2 timezone (P0):** the `layout` action now selects
+  `occurrence.timezone` (`id,starts_at,ends_at,capacity,timezone`) and the
+  booking component formats every date with
+  `timeZone: o.timezone || "Europe/Moscow"` — the hardcoded Europe/Moscow
+  is gone; landing and modal can no longer disagree.
+- **U5 date visibility (P0):** a prominent date line (`text-lg font-bold`)
+  renders the selected occurrence above the booking dropdown — the visitor
+  sees *when* without opening the select (the 8-second rule).
+- **U4 deep link (P1):** register success now shows a «Мои билеты и QR»
+  link straight to `{slug}/profile` — no profile hunt (DICE parity move).
+- **U3 scanner verdicts (P0):** RPC status keys map to door-readable RU
+  verdicts with color tones and `HapticFeedback.notificationOccurred`
+  (success/error/warning per the Telegram Mini Apps guidelines):
+  checked_in → «✓ Билет принят — проход разрешён», revoked → «✗ Билет
+  отозван или недействителен», unknown → «Билет не найден — проверьте код».
+- **A1 label contract (P1):** `"events"` joined `FranchizeTabKey` /
+  `FRANCHIZE_TAB_KEYS` / `DEFAULT_TAB_LABELS` («События»); CrewHeader uses
+  `tabLabels.events` and the events pill also respects `hiddenTabs` (still
+  count-gated: no published event → no pill). The crew-ui rail↔lib sync
+  test updated with the documented addition.
+- **U1 (P0, pinned):** the date badge on the catalog card itself needs a
+  catalog-loader join (shared items VM) — deliberately not sprawled into
+  shared plumbing during a polish round; documented as the top open item.
+
+Verification: foundation spec 33/33 (5 new Round 8 pins incl. "no hardcoded
+timezone left" and "no hardcoded label left"), full suite 4279/4279, ESLint
+clean. `typecheck:franchize` reports 3 errors — proven pre-existing by
+stash-checking the clean tree (`PartsCatalogClient`, `CreateFranchizeForm`,
+untouched this round); CI's Vitest+ESLint gate unaffected.

@@ -141,6 +141,13 @@ Cancellation after the event has started is refused (RPC raises
 - Occurrence dates/layout are placeholders until the operator confirms them.
 - UX/adaptability/functionality gaps vs reference ticketing products are
   catalogued with a prioritized backlog in
-  `docs/event-ticket-ux-codereview.md` (date visibility, timezone
-  consistency, scanner verdict copy + haptics, staff counters, calendar,
-  notifications; palette threading and paid tickets pinned as v2 scope).
+  `docs/event-ticket-ux-codereview.md`. Round 8 applied the P0s: layout now
+  exposes `occurrence.timezone` and every booking date formats with it (U2),
+  the selected date is visible without opening the dropdown (U5), a fresh
+  ticket deep-links to the profile tray (U4), the scanner answers
+  door-readable RU verdicts with Telegram haptics (U3), and the events pill
+  caption joined the crew `tabLabels` contract (A1). Still open from the
+  backlog: the date badge on the catalog card itself (U1 — needs a
+  catalog-loader join), staff door counters (F4), .ics/calendar (F2), bot
+  confirmation (F1); palette threading, paid tickets and the waiting list
+  are pinned as v2 scope.

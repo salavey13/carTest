@@ -110,7 +110,7 @@ export async function POST(req: NextRequest) {
       }
       const { data: occ, error: occError } = await supabaseAdmin
         .from("franchize_event_occurrences")
-        .select("id,starts_at,ends_at,capacity")
+        .select("id,starts_at,ends_at,capacity,timezone")
         .eq("car_id", carId)
         .eq("booking_enabled", true)
         .gt("starts_at", new Date().toISOString())
