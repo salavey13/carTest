@@ -86,8 +86,9 @@ describe("event ticket route security posture", () => {
   });
 
   it("layout is published-event guarded and never masks a DB outage as «no events»", () => {
-    expect(route).toContain('event_status !== "published"');
-    expect(route).toContain('.eq("booking_enabled", true)');
+    expect(hardeningMigration).toContain("c.specs->>'event_status'='published'");
+    expect(hardeningMigration).toContain("o.booking_enabled");
+    expect(route).toContain('rpc("franchize_event_public_layout"');
     expect(route).toContain('error: "Не удалось загрузить расписание"');
   });
 
@@ -274,7 +275,7 @@ describe("scanner staff policy (Round 7, TODO #5 — agreed with the operator)",
 
 describe("Round 8 polish — UX review P0/P1 pins (docs/event-ticket-ux-codereview.md)", () => {
   it("U2: layout exposes the occurrence timezone and booking formats with it", () => {
-    expect(route).toContain('.select("id,starts_at,ends_at,capacity,timezone")');
+    expect(hardeningMigration).toContain("nullif(o.timezone,'')");
     expect(booking).toContain('timeZone: o.timezone || "Europe/Moscow"');
     // No hardcoded timezone left outside the tz-aware expression.
     expect(booking).not.toContain('timeZone: "Europe/Moscow"');
