@@ -13,7 +13,7 @@ function decoration(v: unknown): FloorDecoration | null {
 export function eventFloorConfig(specs: unknown, occurrenceId: string): FloorConfig {
   const base = obj(obj(specs).event_floor), overrides = obj(obj(base.occurrences)[occurrenceId]);
   const tables = { ...obj(base.tables), ...obj(overrides.tables) };
-  const styles: Record<string, FloorTableStyle> = {};
+  const styles: Record<string, FloorTableStyle> = Object.create(null);
   for (const [key, raw] of Object.entries(tables).slice(0, 200)) {
     if (key.length > 128) continue;
     const t = obj(raw);
@@ -31,7 +31,7 @@ export function enrichEventFloor(layout: unknown, specs: unknown) {
     if (!Array.isArray(o.tables)) return { ...o, floor: { ...config, tables: undefined } };
     return { ...o, floor: { ...config, tables: undefined }, tables: o.tables.map(rawTable => {
       const t = obj(rawTable);
-      const style = config.tables[String(t.id)] ?? config.tables[String(t.label)] ?? {};
+      const style = Object.hasOwn(config.tables, String(t.id)) ? config.tables[String(t.id)] : Object.hasOwn(config.tables, String(t.label)) ? config.tables[String(t.label)] : {};
       return { ...t, ...style };
     }) };
   }) };

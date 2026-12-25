@@ -19,6 +19,10 @@ describe("event floor metadata", () => {
     expect(c.tables.T).toEqual({ shape: undefined, rotation: 180, zone: undefined });
     expect(eventFloorConfig(null, "o").stage?.label).toBe("СЦЕНА");
   });
+  it("does not interpret inherited property names as styles", () => {
+    const result = enrichEventFloor({ occurrences: [{ id: "o", tables: [{ id: "t", label: "constructor" }] }] }, {}) as any;
+    expect(result.occurrences[0].tables[0]).toEqual({ id: "t", label: "constructor" });
+  });
   it("leaves unexpected layout payloads unchanged", () => {
     expect(enrichEventFloor(null, {})).toBeNull();
     expect(enrichEventFloor({ occurrences: null }, {})).toEqual({ occurrences: null });

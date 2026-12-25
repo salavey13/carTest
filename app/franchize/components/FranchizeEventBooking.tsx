@@ -86,6 +86,8 @@ export function FranchizeEventBooking({ carId }: { carId: string }) {
           onChange={(e) => {
             setId(e.target.value);
             setTable(null);
+            setRegistered(false);
+            setMessage("");
           }}
           className="block w-full rounded border p-3 text-[var(--franchize-text-primary,#f2f2f3)]"
           style={{ backgroundColor: "var(--franchize-bg-card,#111217)", borderColor: "var(--franchize-border-soft,#52525b)" }}
