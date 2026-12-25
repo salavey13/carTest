@@ -60,7 +60,10 @@ export function BikeCityLanding({ crew, items }: { crew: FranchizeCrewVM; items:
   return (
     <main className="min-h-screen overflow-hidden bg-[#0b0a0c] text-[#fff8f2] selection:bg-[#f04438] selection:text-white">
       <ThemeInitializer defaultTheme="dark" />
-      <header className="relative z-40 border-b border-white/10 bg-[#0b0a0c]/90 backdrop-blur-xl">
+      {/* The logo PNG ships opaque with a pure #000 background (measured: border
+          pixels are (0,0,0,255), alpha never < 250). A lighter or translucent header
+          reveals its rectangle - keep the header solid black so the logo blends in. */}
+      <header className="relative z-40 border-b border-white/10 bg-black">
         <div className="mx-auto flex max-w-[1500px] items-center justify-between gap-5 px-5 py-4 sm:px-8 lg:px-12">
           <Link href="/bike-city" aria-label="Bike City — главная" className="flex shrink-0 items-center">
             <Image src={logoUrl} alt="Bike City Rock Bar" width={190} height={66} priority className="h-12 w-auto sm:h-14" />
