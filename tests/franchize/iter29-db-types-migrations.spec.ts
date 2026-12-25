@@ -132,7 +132,10 @@ describe("iter29: migrations apply path is cloner-safe", () => {
     // 200 → 201: 20261224110000_event_ticket_integer_version.sql (PR #1430 TODO #3:
     // integer ticket version + atomic franchize_event_cancel RPC; applied to
     // production 2026-12-24, worklog Round 6).
-    expect(files.length).toBe(208);
+    // 201 → 208: seven event hardening migrations (timezone, aggregate RPCs,
+    // compatibility, indexes, outbox, free-only guard, cron pause).
+    // 208 → 210: outbox lease fencing + anonymous public-layout rate limiting.
+    expect(files.length).toBe(210);
     expect(files.every((f) => f.endsWith(".sql"))).toBe(true);
     expect(files.filter((f) => /cron/i.test(f))).toEqual(["20261225113214_event_ticket_notification_cron_pause.sql"]);
     const eventCronPause = readFileSync(join(ROOT, "supabase/migrations/20261225113214_event_ticket_notification_cron_pause.sql"), "utf8");
