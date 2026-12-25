@@ -46,6 +46,7 @@ const outboxMigration = read("supabase/migrations/20261225112415_event_ticket_no
 const notificationWorker = read("app/api/cron/event-ticket-notifications/route.ts");
 const freeOnlyMigration = read("supabase/migrations/20261225112653_event_ticket_free_only_guard.sql");
 const cronPauseMigration = read("supabase/migrations/20261225113214_event_ticket_notification_cron_pause.sql");
+const leaseMigration = read("supabase/migrations/20261225121000_event_ticket_outbox_lease_fencing.sql");
 
 describe("event ticket route security posture", () => {
   it("every write goes through the server-only RPCs (browser never touches tables)", () => {
@@ -386,6 +387,12 @@ describe("Round 9 polish — review backlog P1s (U1/F4/F2/F1)", () => {
     expect(notificationWorker).toContain('request.headers.get("x-cron-secret")');
     expect(notificationWorker).toContain('rpc("franchize_event_complete_notification"');
     expect(notificationWorker).toContain('rpc("franchize_event_fail_notification"');
+    expect(notificationWorker).toContain("p_lease_token: job.lease_token");
+    expect(notificationWorker).toContain("p_limit: 5");
+    expect(notificationWorker).toContain("timingSafeEqual");
+    expect(leaseMigration).toContain("add column if not exists lease_token uuid");
+    expect(leaseMigration).toContain("lease_token=gen_random_uuid()");
+    expect(leaseMigration).toContain("and lease_token=p_lease_token");
   });
 });
 
