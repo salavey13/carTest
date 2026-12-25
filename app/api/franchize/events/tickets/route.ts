@@ -4,6 +4,7 @@ import { computeTelegramWebAppHash, isTelegramInitDataFresh } from "@/lib/telegr
 import { supabaseAdmin } from "@/lib/supabase-server";
 import { logger } from "@/lib/logger";
 import { eventTicketQrDataUrl } from "@/app/franchize/lib/qr-code";
+import { enrichEventFloor } from "@/app/franchize/lib/event-floor-config";
 import { isEventTicketStaffRole } from "@/app/franchize/lib/event-ticket-permissions";
 
 export const runtime = "nodejs";
@@ -190,7 +191,10 @@ export async function GET(request: NextRequest) {
     logger.warn("[event-tickets] public layout rpc failed", { carId, error: error.message });
     return NextResponse.json({ error: "Не удалось загрузить расписание" }, { status: 500 });
   }
-  const response = NextResponse.json(data || { occurrences: [] });
+  // Metadata decorates only the authoritative aggregate rows; never invents seats.
+  const { data: car, error: carError } = await supabaseAdmin.from("cars").select("specs").eq("id", carId).eq("type", "event").maybeSingle();
+  if (carError) logger.warn("[event-tickets] floor metadata unavailable", { carId, error: carError.message });
+  const response = NextResponse.json(enrichEventFloor(data || { occurrences: [] }, car?.specs));
   response.headers.set("Cache-Control", "public, s-maxage=15, stale-while-revalidate=30");
   return response;
 }
@@ -217,7 +221,9 @@ export async function POST(req: NextRequest) {
         logger.warn("[event-tickets] public layout rpc failed", { carId, error: error.message });
         return NextResponse.json({ error: "Не удалось загрузить расписание" }, { status: 500 });
       }
-      return NextResponse.json(data || { occurrences: [] });
+      const { data: car, error: carError } = await supabaseAdmin.from("cars").select("specs").eq("id", carId).eq("type", "event").maybeSingle();
+      if (carError) logger.warn("[event-tickets] floor metadata unavailable", { carId, error: carError.message });
+      return NextResponse.json(enrichEventFloor(data || { occurrences: [] }, car?.specs));
     }
 
     // Every action that can reveal or mutate user/staff ticket data must be

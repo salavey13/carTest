@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { EventFloorPicker, type EventTable } from "./EventFloorPicker";
 import { getTelegramInitData } from "@/lib/telegram-webapp-init-data";
 
-type Occ = { id: string; starts_at: string; remaining: number | null; timezone: string | null; tables: EventTable[] };
+type Occ = { id: string; starts_at: string; remaining: number | null; timezone: string | null; tables: EventTable[]; floor?: { title?: string; subtitle?: string; stage?: { label: string; x: number; y: number; width: number } | null } };
 
 // Round 8 (UX review U2): format every date with the occurrence's own
 // timezone — the landing already honors occurrence.timezone, the booking
@@ -97,7 +97,7 @@ export function FranchizeEventBooking({ carId }: { carId: string }) {
           ))}
         </select>
       </label>
-      {selected.tables.length > 0 && <EventFloorPicker tables={selected.tables} value={table} onChange={setTable} />}
+      {selected.tables.length > 0 && <EventFloorPicker key={selected.id} tables={selected.tables} value={table} onChange={setTable} floor={selected.floor} />}
       <p className="text-sm text-[var(--franchize-text-secondary,#a7abb4)]">{selected.remaining === null ? "Бесплатная регистрация" : `Свободно билетов: ${selected.remaining}`}</p>
       <button
         type="button"
