@@ -67,7 +67,7 @@ describe("Bike City hospitality landing and event catalogue adapter", () => {
     expect(runtime).toContain('["ticket_price_rub"]');
     expect(landing).toContain("filter(isPublishedEvent)");
     expect(catalogUtils).toContain('item.type !== "event"');
-    expect(catalogUtils).toContain('item.rawSpecs?.event_status === "published"');
+    expect(catalogUtils).toContain('item.rawSpecs?.event_status !== "published"');
     expect(landing).toContain('Date.parse(row.starts_at) > Date.now()');
     expect(landing).toContain('occurrence.timezone || item.eventTimezone || "Europe/Moscow"');
     expect(landing).toContain("ticketPriceLabel(item, occurrence)");
