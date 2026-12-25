@@ -66,10 +66,10 @@ describe("Bike City hospitality landing and event catalogue adapter", () => {
     expect(carsApi).toContain("Event catalogue items must belong to a crew.");
     expect(runtime).toContain('["ticket_price_rub"]');
     expect(landing).toContain("filter(isPublishedEvent)");
-    expect(catalogUtils).toContain('item.type === "event"');
+    expect(catalogUtils).toContain('item.type !== "event"');
     expect(catalogUtils).toContain('item.rawSpecs?.event_status === "published"');
     expect(landing).toContain('Date.parse(row.starts_at) > Date.now()');
-    expect(landing).toContain("item.eventTimezone");
+    expect(landing).toContain('occurrence.timezone || item.eventTimezone || "Europe/Moscow"');
     expect(landing).toContain("ticketPriceLabel(item, occurrence)");
     expect(landing).toContain("Вход свободный");
     // 2026-12-25: confident empty state — the New Year evening is real
