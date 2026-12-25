@@ -1,0 +1,130 @@
+{
+  "slug": "bike-city-new-year-v3",
+  "outdir": "/home/z/my-project/download/bike-city-reel-v3",
+  "width": 1080,
+  "height": 1920,
+  "fps": 30,
+  "intro": {
+    "image": "intro.png",
+    "avatar": "/home/z/my-project/work/salavey13-avatar.png",
+    "handle": "@salavey13",
+    "lines": ["экс-разработчик,", "огромный стаж"],
+    "accent_line": "этот сайт собрал ИИ",
+    "hint": "(листай — покажу:)"
+  },
+  "hook": {
+    "image": "hook.png",
+    "big": "ХОЧЕШЬ",
+    "big2": "ЖЁСТКО?",
+    "small": "смотри, что он ещё умеет ↓"
+  },
+  "scenes": [
+    {
+      "id": "intro",
+      "url": "",
+      "file": "intro.mp4",
+      "offset": 0,
+      "duration": 5.0,
+      "fit": "cover"
+    },
+    {
+      "id": "landing",
+      "url": "https://v0-car-test.vercel.app/bike-city",
+      "file": "landing.webm",
+      "offset": 2.0,
+      "duration": 6.5,
+      "scroll_steps": 16,
+      "fit": "blur-fill",
+      "settle_s": 4.0
+    },
+    {
+      "id": "hook",
+      "url": "",
+      "file": "hook.mp4",
+      "offset": 0,
+      "duration": 2.2,
+      "fit": "cover"
+    },
+    {
+      "id": "events",
+      "url": "",
+      "file": "events.webm",
+      "offset": 0.8,
+      "duration": 5.5,
+      "fit": "blur-fill"
+    },
+    {
+      "id": "booking",
+      "url": "",
+      "file": "booking.webm",
+      "offset": 0.8,
+      "duration": 7.8,
+      "fit": "blur-fill"
+    },
+    {
+      "id": "success",
+      "url": "",
+      "file": "success.webm",
+      "offset": 0.8,
+      "duration": 7.0,
+      "fit": "blur-fill"
+    },
+    {
+      "id": "github",
+      "url": "https://github.com/salavey13/carTest",
+      "file": "github.webm",
+      "offset": 2.0,
+      "duration": 6.5,
+      "scroll_steps": 14,
+      "fit": "blur-fill",
+      "settle_s": 4.0
+    }
+  ],
+  "transitions": [
+    { "type": "stack", "from": "bottom", "dur": 0.7 },
+    { "type": "xfade", "effect": "fade", "dur": 0.4 },
+    { "type": "xfade", "effect": "circleopen", "dur": 0.6 },
+    { "type": "stack", "from": "top", "dur": 0.7 },
+    { "type": "xfade", "effect": "fade", "dur": 0.5 },
+    { "type": "xfade", "effect": "slideleft", "dur": 0.6 },
+    { "type": "xfade", "effect": "circleopen", "dur": 0.7 }
+  ],
+  "subtitles": [
+    { "start": 0.6, "end": 2.4, "text": "|Экс-разработчик| — а сайт сделал ИИ" },
+    { "start": 2.6, "end": 4.1, "text": "ты скажешь |«лол»| — и будешь прав" },
+    { "start": 4.8, "end": 6.8, "text": "теперь сайт может сделать |каждый|" },
+    { "start": 7.3, "end": 9.6, "text": "бренд, афиша, атмосфера — |всё по-настоящему|" },
+    { "start": 12.8, "end": 14.6, "text": "новый год — |уже в афише|" },
+    { "start": 15.0, "end": 17.3, "text": "событие — |прямо в Telegram|" },
+    { "start": 18.0, "end": 20.2, "text": "выбирай |столик| на плане зала" },
+    { "start": 20.7, "end": 23.0, "text": "свободные места — |как на ладони|" },
+    { "start": 23.4, "end": 24.5, "text": "пара тапов — |и готово|" },
+    { "start": 25.0, "end": 27.0, "text": "билет с |QR| — мгновенно" },
+    { "start": 27.5, "end": 29.6, "text": "без регистраций — |ты уже в TG|" },
+    { "start": 31.3, "end": 33.4, "text": "ты тоже можешь — |разработчик не нужен|" },
+    { "start": 33.9, "end": 35.9, "text": "попроси агента открыть |salavey13/cartest|" }
+  ],
+  "sub_style": {
+    "fontsize": 60,
+    "alignment": 2,
+    "margin_v": 170,
+    "accent_bgr": "1673F9"
+  },
+  "endcard": {
+    "image": "endcard.png",
+    "duration": 5.0,
+    "qr_url": "https://t.me/salavey13",
+    "title": "ТЫ ВСЁ ЕЩЁ ЗДЕСЬ?",
+    "title_size": 76,
+    "tagline": "нужна помощь — просто напиши",
+    "cta": "твой агент + это репо = твой сайт",
+    "sub_cta": "github.com/salavey13/carTest",
+    "handle": "@salavey13",
+    "accent": [249, 115, 22],
+    "bg": [9, 9, 11]
+  },
+  "audio": {
+    "file": "music.wav",
+    "gain": 1.0
+  }
+}

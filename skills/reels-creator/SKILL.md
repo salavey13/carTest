@@ -285,3 +285,38 @@ Do not publish, post, message customers or trigger campaigns unless the user exp
 - [ ] MP4 passes ffprobe and full playback QA.
 - [ ] MP4, SRT, cover, shot list, asset manifest and report are delivered.
 - [ ] No publishing or outreach without explicit permission.
+
+## 12. OneSitePls house pipeline: `skills/reel-from-scrolls`
+
+This skill is the director's doctrine. The recipe-driven production line
+that actually builds our reels lives in `skills/reel-from-scrolls/`
+(`recipe.json` -> `cards.py` / `record.sh` / `endcard.py` / `epic_music.py`
+-> `mux.py` -> `verify_subs.py`). Use it for page-scroll promo reels;
+read `docs/reels-cookbook.md` for the full playbook.
+
+Production deltas we ship on top of sections 0-11 of this file:
+
+- **5-part "4th wall" personal promo** (docs/reels-cookbook.md §1): intro
+  card (avatar + bio twist) -> punch-card hook (NO caption, music impact)
+  -> client showoff -> "you can do it too" (scroll the REAL GitHub repo)
+  -> "still here? need help? @handle" endcard with personal QR.
+- **Captions go BOTTOM-center** (`sub_style.alignment: 2`) when the top
+  half of the page is already busy (header/logo/headline); verified by
+  `verify_subs.py` against the expected band.
+- **Full-page image preload before recording**: record.sh scrolls the
+  whole page and waits until every `<img>` is `complete && naturalWidth>0`,
+  so lazy heroes never show svg placeholders on tape (bug #12).
+- **Record on PRODUCTION after the feature PR is merged**, never on
+  previews; mock scenes are allowed only while the feature is gated
+  (marked as self-play UI demos in the storyboard).
+- **Original synthesized epic-trailer BGM** (`epic_music.py`, numpy) is
+  license-safe by construction - anchors: intro booms, hook IMPACT,
+  showoff drive, endcard swell + fade-out; mux.py fades and `-shortest`s it.
+- **Cards with real avatar** (`cards.py`): GitHub avatar cropped into an
+  accent ring; hook punch lines max 8 chars/line; Ken Burns zoompan
+  rendered with libx264 ultrafast (bug #13).
+- **Self-verification gates** (docs/reels-cookbook.md §4): duration plan
+  check, caption band check, blank-frame check, 7-frame eyeball pass,
+  audio-stream presence - a successful ffmpeg exit code is not QA here either.
+
+Reference reel (recipe + storyboard): `docs/reels/bike-city-new-year-v3/`.
