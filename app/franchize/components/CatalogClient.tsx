@@ -1591,12 +1591,14 @@ export function CatalogClient({ crew, slug, items, mode = "rental", ctaPolicy }:
           <div className="flex flex-col items-center justify-center py-16 text-center">
             <Search className="mb-4 h-14 w-14 text-[var(--catalog-muted,#a7abb4)]" aria-hidden />
             <h3 className="mb-2 text-lg font-semibold text-[var(--catalog-text,#f2f2f3)]">
-              {displayMode === "service" ? "Нет услуг" : displayMode === "equipment" ? "Нет экипировки" : displayMode === "rent" ? "Нет байков в аренду" : "Нет байков для продажи"}
+              {displayMode === "service" ? "Нет услуг" : displayMode === "equipment" ? "Нет экипировки" : displayMode === "rent" ? "Нет байков в аренду" : displayMode === "events" ? "События появятся здесь" : "Нет байков для продажи"}
             </h3>
             <p className="mb-4 text-sm text-[var(--catalog-muted,#a7abb4)]">
               {searchQuery
                 ? "Попробуйте изменить поисковый запрос или сбросить фильтры"
-                : "В этом режиме пока нет доступных байков"}
+                : displayMode === "events"
+                  ? "Афиша обновляется — события и столики уже в Telegram"
+                  : "В этом режиме пока нет доступных байков"}
             </p>
             {(searchQuery || quickFilter !== "all") && (
               <button
