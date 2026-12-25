@@ -30,6 +30,7 @@ const actionsRuntime = read("app/franchize/actions-runtime.ts");
 const catalogClient = read("app/franchize/components/CatalogClient.tsx");
 const crewHeader = read("app/franchize/components/CrewHeader.tsx");
 const booking = read("app/franchize/components/FranchizeEventBooking.tsx");
+const floorPicker = read("app/franchize/components/EventFloorPicker.tsx");
 const profile = read("app/franchize/[slug]/profile/ProfileClient.tsx");
 const ticketsPanel = read("app/franchize/[slug]/profile/components/FranchizeEventTicketsPanel.tsx");
 const qrLib = read("app/franchize/lib/qr-code.ts");
@@ -192,6 +193,10 @@ describe("event modal shell", () => {
     expect(eventModal).toContain("first.focus()");
     expect(eventModal).toContain("opener.focus()");
     expect(eventModal).toContain('aria-labelledby={titleId}');
+    expect(eventModal).toContain("--franchize-bg-card");
+    expect(booking).toContain("--franchize-accent-main");
+    expect(floorPicker).toContain("--franchize-border-soft");
+    expect(floorPicker).toContain("--franchize-text-primary");
   });
 
   it("booking client surfaces server errors instead of silently empty layout", () => {
