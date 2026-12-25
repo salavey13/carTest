@@ -388,7 +388,7 @@ describe("Round 9 polish — review backlog P1s (U1/F4/F2/F1)", () => {
     expect(notificationWorker).toContain('rpc("franchize_event_complete_notification"');
     expect(notificationWorker).toContain('rpc("franchize_event_fail_notification"');
     expect(notificationWorker).toContain("p_lease_token: job.lease_token");
-    expect(notificationWorker).toContain("p_limit: 5");
+    expect(notificationWorker).toContain("p_limit: 4");
     expect(notificationWorker).toContain("timingSafeEqual");
     expect(leaseMigration).toContain("add column if not exists lease_token uuid");
     expect(leaseMigration).toContain("lease_token=gen_random_uuid()");
