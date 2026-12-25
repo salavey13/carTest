@@ -75,8 +75,8 @@ describe("event ticket route security posture", () => {
   it("authenticates every non-layout action with a fresh Telegram session", () => {
     expect(route).toContain("computeTelegramWebAppHash");
     expect(route).toContain("isTelegramInitDataFresh");
-    expect(route).toContain('error: "Откройте через Telegram"');
-    expect(route).toContain('error: "Сессия устарела"');
+    expect(route).toContain("async function authUser(raw: string): Promise<string | null>");
+    expect(route).toContain("if (!auth.isValid || !isTelegramInitDataFresh(raw)) return null;");
   });
 
   it("QR payloads stay signed and compared timing-safely", () => {
@@ -186,7 +186,7 @@ describe("event modal shell", () => {
     // (`return <FranchizeEventModal item={item} onClose={onClose} />;`)
     // without touching the big component's hook order. See
     // docs/event-ticket-foundation-worklog.md TODO #8.
-    expect(eventModal).toContain('e.key === "Escape"');
+    expect(eventModal).toContain('event.key === "Escape"');
     expect(eventModal).toContain('document.body.style.overflow = "hidden"');
     expect(eventModal).toContain("closeRef.current?.focus()");
     expect(eventModal).toContain('role="dialog"');
