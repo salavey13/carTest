@@ -42,6 +42,7 @@ const compatibilityMigration = read("supabase/migrations/20261225111725_event_ti
 const timezoneMigration = read("supabase/migrations/20261225111543_event_occurrence_timezone.sql");
 const outboxMigration = read("supabase/migrations/20261225112415_event_ticket_notification_outbox.sql");
 const notificationWorker = read("app/api/cron/event-ticket-notifications/route.ts");
+const freeOnlyMigration = read("supabase/migrations/20261225112653_event_ticket_free_only_guard.sql");
 
 describe("event ticket route security posture", () => {
   it("every write goes through the server-only RPCs (browser never touches tables)", () => {
@@ -54,6 +55,9 @@ describe("event ticket route security posture", () => {
     expect(hardeningMigration).toContain("franchize_event_staff_stats");
     expect(compatibilityMigration).toContain("Temporary compatibility");
     expect(timezoneMigration).toContain("add column if not exists timezone text");
+    expect(freeOnlyMigration).toContain("paid ticket checkout not enabled");
+    expect(freeOnlyMigration).toContain("ticket_price_rub");
+    expect(freeOnlyMigration).toContain("before insert or update of occurrence_id,table_id,user_id");
     expect(migration).toContain(
       "revoke all on public.franchize_event_occurrences,public.franchize_event_tables,public.franchize_event_tickets,public.franchize_event_ticket_audit from public,anon,authenticated",
     );
