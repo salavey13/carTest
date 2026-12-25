@@ -45,6 +45,7 @@ const timezoneMigration = read("supabase/migrations/20261225111543_event_occurre
 const outboxMigration = read("supabase/migrations/20261225112415_event_ticket_notification_outbox.sql");
 const notificationWorker = read("app/api/cron/event-ticket-notifications/route.ts");
 const freeOnlyMigration = read("supabase/migrations/20261225112653_event_ticket_free_only_guard.sql");
+const cronPauseMigration = read("supabase/migrations/20261225113214_event_ticket_notification_cron_pause.sql");
 
 describe("event ticket route security posture", () => {
   it("every write goes through the server-only RPCs (browser never touches tables)", () => {
@@ -378,6 +379,7 @@ describe("Round 9 polish — review backlog P1s (U1/F4/F2/F1)", () => {
     expect(outboxMigration).toContain("cron.schedule('event-ticket-notification-outbox'");
     expect(outboxMigration).toContain("vault.decrypted_secrets");
     expect(outboxMigration).not.toContain("Bearer ");
+    expect(cronPauseMigration).toContain("cron.unschedule(jobid)");
     expect(notificationWorker).toContain('request.headers.get("x-cron-secret")');
     expect(notificationWorker).toContain('rpc("franchize_event_complete_notification"');
     expect(notificationWorker).toContain('rpc("franchize_event_fail_notification"');
