@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowDown, ArrowUpRight, CalendarDays, MapPin, MessageCircle, Music2, Bike, Users, Ticket } from "lucide-react";
 import type { CatalogItemVM, FranchizeCrewVM } from "../../actions";
+import { isPublishedEvent } from "../../lib/catalog-utils";
 import CrewLeadModal from "../../components/CrewLeadModal";
 import { ThemeInitializer } from "../../components/ThemeInitializer";
 
@@ -52,7 +53,7 @@ export function BikeCityLanding({ crew, items }: { crew: FranchizeCrewVM; items:
   // is only the last-resort fallback — no hardcoded project URL in markup.
   const logoUrl = crew.header.logoUrl || crew.logoUrl || BIKE_CITY_LOGO;
   const events = items
-    .filter((item) => item.type === "event" && item.rawSpecs?.event_status === "published")
+    .filter(isPublishedEvent)
     .map((item) => ({ item, occurrence: publicOccurrences(item)[0] }))
     .filter((entry) => entry.occurrence);
   const accent = "#F04438";
@@ -150,7 +151,7 @@ export function BikeCityLanding({ crew, items }: { crew: FranchizeCrewVM; items:
           <div className="mt-10 grid gap-5 md:grid-cols-2">
             {events.map(({item,occurrence}) => <article key={item.id} className="grid overflow-hidden border border-white/10 bg-[#171316] sm:grid-cols-[.8fr_1fr]">
               <div className="relative min-h-[240px] bg-black">{item.imageUrl ? <Image src={item.imageUrl} alt={item.title} fill sizes="(max-width: 640px) 100vw, 35vw" className="object-cover"/> : <div className="grid h-full min-h-[240px] place-items-center text-[#f04438]"><Ticket className="h-14 w-14"/></div>}</div>
-              <div className="flex flex-col p-6"><p className="text-xs font-semibold tracking-[.06em] text-[#ff9a83]">{dateLabel(occurrence.starts_at || "", occurrence.timezone || "Europe/Moscow")} · {timeLabel(occurrence.starts_at || "", occurrence.timezone || "Europe/Moscow")}</p><h3 className="mt-4 text-2xl font-black uppercase text-[#fff8f2]">{item.title}</h3><p className="mt-3 flex-1 text-sm leading-6 text-white/60">{item.description || "Лайнап и детали вечера — в карточке события в Telegram."}</p><p className="mt-4 text-xs font-semibold text-white/70">{ticketPriceLabel(item, occurrence)}</p><a href={telegramHref} target="_blank" rel="noreferrer noopener" className="mt-6 inline-flex min-h-12 items-center justify-center gap-2 bg-[#f04438] px-5 text-sm font-bold tracking-[.03em]">Выбрать столик <ArrowUpRight className="h-4 w-4"/></a></div>
+              <div className="flex flex-col p-6"><p className="text-xs font-semibold tracking-[.06em] text-[#ff9a83]">{dateLabel(occurrence.starts_at || "", occurrence.timezone || item.eventTimezone || "Europe/Moscow")} · {timeLabel(occurrence.starts_at || "", occurrence.timezone || item.eventTimezone || "Europe/Moscow")}</p><h3 className="mt-4 text-2xl font-black uppercase text-[#fff8f2]">{item.title}</h3><p className="mt-3 flex-1 text-sm leading-6 text-white/60">{item.description || "Лайнап и детали вечера — в карточке события в Telegram."}</p><p className="mt-4 text-xs font-semibold text-white/70">{ticketPriceLabel(item, occurrence)}</p><a href={telegramHref} target="_blank" rel="noreferrer noopener" className="mt-6 inline-flex min-h-12 items-center justify-center gap-2 bg-[#f04438] px-5 text-sm font-bold tracking-[.03em]">Выбрать столик <ArrowUpRight className="h-4 w-4"/></a></div>
             </article>)}
           </div>
         ) : (
