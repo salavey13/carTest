@@ -107,6 +107,27 @@ async function authUser(raw: string): Promise<string | null> {
   }
 }
 
+/** Public, read-only and CDN-cacheable layout. The RPC returns aggregates only. */
+export async function GET(request: NextRequest) {
+  if (request.nextUrl.searchParams.get("action") !== "layout") {
+    return NextResponse.json({ error: "Method not allowed" }, { status: 405 });
+  }
+  const carId = request.nextUrl.searchParams.get("carId") || "";
+  if (!carId || carId.length > 128) {
+    return NextResponse.json({ error: "Неверное событие" }, { status: 400 });
+  }
+  const { data, error } = await supabaseAdmin.rpc("franchize_event_public_layout", {
+    p_car_id: carId,
+  });
+  if (error) {
+    logger.warn("[event-tickets] public layout rpc failed", { carId, error: error.message });
+    return NextResponse.json({ error: "Не удалось загрузить расписание" }, { status: 500 });
+  }
+  const response = NextResponse.json(data || { occurrences: [] });
+  response.headers.set("Cache-Control", "public, s-maxage=15, stale-while-revalidate=30");
+  return response;
+}
+
 export async function POST(req: NextRequest) {
   let action = "";
   try {
