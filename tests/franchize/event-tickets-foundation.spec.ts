@@ -40,6 +40,8 @@ const versionMigration = read("supabase/migrations/20261224110000_event_ticket_i
 const hardeningMigration = read("supabase/migrations/20261225111624_event_ticket_hardening_round_1.sql");
 const compatibilityMigration = read("supabase/migrations/20261225111725_event_ticket_hardening_compatibility.sql");
 const timezoneMigration = read("supabase/migrations/20261225111543_event_occurrence_timezone.sql");
+const outboxMigration = read("supabase/migrations/20261225112415_event_ticket_notification_outbox.sql");
+const notificationWorker = read("app/api/cron/event-ticket-notifications/route.ts");
 
 describe("event ticket route security posture", () => {
   it("every write goes through the server-only RPCs (browser never touches tables)", () => {
@@ -351,10 +353,17 @@ describe("Round 9 polish — review backlog P1s (U1/F4/F2/F1)", () => {
     expect(ticketsPanel).not.toContain('timeZone: "Europe/Moscow"');
   });
 
-  it("F1: register fires the bot confirmation; a notify failure never fails the ticket", () => {
-    expect(route).toContain("data.existing === false");
-    expect(route).toContain("/sendMessage");
-    expect(route).toContain("ticket confirmation notify failed");
+  it("F1: registration atomically enqueues a durable confirmation; Telegram runs out-of-band", () => {
+    expect(route).toContain("p_enqueue_notification: true");
+    expect(route).not.toContain("/sendMessage");
+    expect(outboxMigration).toContain("unique(ticket_id,ticket_version)");
+    expect(outboxMigration).toContain("franchize_event_claim_notifications");
+    expect(outboxMigration).toContain("cron.schedule('event-ticket-notification-outbox'");
+    expect(outboxMigration).toContain("vault.decrypted_secrets");
+    expect(outboxMigration).not.toContain("Bearer ");
+    expect(notificationWorker).toContain('request.headers.get("x-cron-secret")');
+    expect(notificationWorker).toContain('rpc("franchize_event_complete_notification"');
+    expect(notificationWorker).toContain('rpc("franchize_event_fail_notification"');
   });
 });
 
