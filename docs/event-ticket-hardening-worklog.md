@@ -394,3 +394,12 @@ Do not weaken the existing database row locks, capacity checks, integer ticket v
 - H21/H22 are separate critical platform-security workstreams (49 exposed public tables without RLS and existing cron command credential rotation). They were not changed in this event PR.
 
 **Merge recommendation:** keep PR #1433 open and do not merge as production-ready until H07 and H11 are closed and H03 has been deployed/verified. H21/H22 require their own tracked remediation.
+
+
+### Round 15 — 2026-12-25 — preview build completed
+
+**Verification update:**
+- Vercel Preview deployment for code commit 2a84aae is READY: https://v0-car-test-3bofif4c1-salavey13s-projects.vercel.app. Build completed successfully in approximately four minutes; static generation completed and serverless functions were created.
+- Build output explicitly says linting and TypeScript validation were skipped. This is expected from the current next.config.mjs settings (ignoreDuringBuilds=true and ignoreBuildErrors=true). GitHub Actions supplies ESLint + Vitest, but no full TypeScript check. Do not describe the preview build as a typecheck pass.
+- Preview emitted warnings for missing SUPABASE_JWT_SECRET and TEMP_BYPASS_TG_AUTH_VALIDATION being enabled; the app reports the bypass only activates for trusted preview metadata. No environment variables or secrets were changed.
+- No production deployment was made. Outbox cron remains paused.
