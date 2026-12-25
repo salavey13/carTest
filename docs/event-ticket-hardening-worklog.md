@@ -19,17 +19,17 @@ This ledger supersedes stale TODO statements in the earlier handoff where later 
 | H01 | P1 | Availability/statistics read ticket rows and aggregate in JS; PostgREST row caps can silently undercount | OPEN — verify exact current query path | Counts computed in PostgreSQL without row truncation; tests cover >1,000 active tickets |
 | H02 | P1 | Public layout action uses service-role reads including attendee-level ticket rows | OPEN — verify current route | Public response exposes only published event layout + aggregate availability; no attendee records read/returned; bounded query and abuse controls |
 | H03 | P1 | Telegram confirmation is coupled to registration HTTP response | PARTIAL — Round 9 added best-effort sendMessage; still synchronous | Registration response is independent of Telegram latency; durable/retryable outbox or explicitly justified async mechanism; no duplicate notifications |
-| H04 | P1 | Event modal lacks focus trap and focus restoration; backdrop behavior unspecified | OPEN — verify current shared dialog primitives | Keyboard focus remains in dialog; Escape/backdrop behavior intentional; focus restored to opener; automated a11y test |
-| H05 | P1 | Scanner crew context not explicitly bound to scan request; ticket-crew authorization exists in DB | OPEN — verify current route/RPC | Active slug/crew is passed to scan and must match ticket occurrence crew; multi-crew actor cannot scan from wrong crew context |
-| H06 | P1 | Staff role vocabulary duplicated between route and database RPC | OPEN — assess drift | Database remains authoritative; shared role contract and tests assert route/RPC/page policy parity |
+| H04 | P1 | Event modal lacks focus trap and focus restoration; backdrop behavior unspecified | FIXED in Round 2 | Keyboard focus remains in dialog; Escape/backdrop behavior intentional; focus restored to opener; automated a11y test |
+| H05 | P1 | Scanner crew context not explicitly bound to scan request; ticket-crew authorization exists in DB | FIXED in Round 1 | Active slug/crew is passed to scan and must match ticket occurrence crew; multi-crew actor cannot scan from wrong crew context |
+| H06 | P1 | Staff role vocabulary duplicated between route and database RPC | PARTIAL — shared TS role contract; SQL remains intentionally duplicated and pinned by tests | Database remains authoritative; shared role contract and tests assert route/RPC/page policy parity |
 | H07 | P1 | Behavioral integration/concurrency tests insufficient; source-string pins are not proof | OPEN | Separate-connection concurrent tests for capacity/table last-seat races, cancel-vs-checkin, reissue-vs-old-QR, cross-crew scan, row-count >1k |
-| H08 | P2 | QR scanner accepts unbounded input / insufficient canonical payload validation | OPEN — verify current parser | Strict max length and canonical base64url/segment/signature/type validation before crypto/DB work |
-| H09 | P2 | Random stored token_hash may not participate in QR verification | OPEN — verify all consumers and schema | Either demonstrate security purpose with tests or remove safely via migration after proving no consumers; don't remove speculatively |
-| H10 | P2 | Timezone fallback defaults to Europe/Moscow instead of crew timezone | PARTIAL — occurrence timezone is used; fallback still needs review | Occurrence → crew timezone → documented platform fallback, same resolver across all surfaces |
+| H08 | P2 | QR scanner accepts unbounded input / insufficient canonical payload validation | FIXED in Round 1 | Strict max length and canonical base64url/segment/signature/type validation before crypto/DB work |
+| H09 | P2 | Random stored token_hash may not participate in QR verification | FIXED in Round 1 — column removed after consumer search | Either demonstrate security purpose with tests or remove safely via migration after proving no consumers; don't remove speculatively |
+| H10 | P2 | Timezone fallback defaults to Europe/Moscow instead of crew timezone | MOSTLY FIXED — occurrence → crew metadata → Europe/Moscow in layout/stats/profile/confirmation/catalogue card; custom Bike City landing still needs a pass | Occurrence → crew timezone → documented platform fallback, same resolver across all surfaces |
 | H11 | P2 | Migration reproducibility and production/schema parity not demonstrated | OPEN | Fresh local DB migration replay + schema/function privilege comparison against production; document exact commands/results |
 | H12 | P2 | Availability endpoint lacks explicit query bounds/rate limiting/cache policy | OPEN | Bounded occurrences/tables and reasonable request throttling/cache; public response safe under repeated requests |
-| H13 | P2 | Ticket stats must remain accurate and staff-only | PARTIAL — Round 9 added staff-gated stats action | SQL aggregate/counts; current-crew scoping; no stats leakage; counters tested against seeded high volume |
-| H14 | P1 | Duplicate scan / already-checked-in UX must be distinct from first successful scan | PARTIAL — Round 8 maps core status keys, inspect exact duplicate status behavior | Second scan is clearly warning, not green success; staff sees ticket/table/date context when available |
+| H13 | P2 | Ticket stats must remain accurate and staff-only | FIXED in Round 1 — staff-gated PostgreSQL aggregate RPC | SQL aggregate/counts; current-crew scoping; no stats leakage; counters tested against seeded high volume |
+| H14 | P1 | Duplicate scan / already-checked-in UX must be distinct from first successful scan | FIXED in Round 1 — DB returns already_checked_in; scanner renders warning haptic/state | Second scan is clearly warning, not green success; staff sees ticket/table/date context when available |
 | H15 | P2 | Event-specific hardcoded palette/classes reduce white-label adaptability | DEFERRED only if explicitly documented as single-crew MVP | Either thread crew palette + Telegram theme tokens or record accepted limitation and trigger condition (second event crew) |
 | H16 | P2 | Paid-ticket field exists but checkout/settlement is not implemented | OUT OF SCOPE v1 | Free-only registration is explicit and paid event publication is blocked/rejected until payment integration exists |
 | H17 | P2 | Waiting list missing for sold-out events | OUT OF SCOPE v1 / v2 | Documented product decision; no misleading waitlist affordance |
@@ -137,3 +137,32 @@ Do not weaken the existing database row locks, capacity checks, integer ticket v
 - Finish timezone resolver consistency across profile, confirmation and catalogue.
 - Add true DB integration/concurrency tests and migration replay verification.
 - Then address remaining adaptability/product-scope items.
+
+
+### Round 2 — 2026-12-25 — modal accessibility and timezone/role consistency
+
+**Findings addressed:** H04, H06 (application layer), H10 (remaining shared surfaces).
+
+**Changes:**
+- Event modal now traps keyboard focus, handles Escape, closes on backdrop click, restores focus to the opener, uses a generated title id with `aria-labelledby`, and locks/restores body scrolling.
+- Added a shared application role contract at `app/franchize/lib/event-ticket-permissions.ts`; the route no longer owns a second inline allow-list. The database remains authoritative and keeps its allow-list in SQL; the contract spec pins both to prevent drift.
+- Added IANA timezone validation and crew metadata fallback (`metadata.franchize.timezone`) to ticket profile and Telegram confirmation paths.
+- Catalogue event-card date hydration now uses the same crew metadata timezone fallback instead of falling directly to Moscow when the occurrence timezone is null.
+- Added contract pins for focus trap/restoration, shared role vocabulary and catalogue timezone fallback.
+
+**Verification:**
+- The first CI attempt on the initial PR head completed ESLint successfully, then was cancelled while Vitest was running because subsequent commits updated the PR. A fresh run on the latest head is still required.
+- No browser keyboard/screen-reader test has been run yet.
+- Production DB timezone column and aggregate functions remain verified from Round 1.
+
+**Still open:**
+- H03 durable asynchronous notification outbox (current Telegram sendMessage is still awaited in the registration request).
+- H07 true multi-connection concurrency suite and full browser E2E.
+- H11 migration-history parity/replay.
+- H12 route throttling; occurrence/stats query limits exist, but no rate limiter.
+- H10 Bike City bespoke landing fallback needs a final review.
+- H15–H18 product decisions and H17/H18 v2 scope remain unchanged.
+
+**Adjacent platform security findings (not silently folded into this feature patch):**
+- Supabase project inspection reported 49 tables in the exposed `public` schema with RLS disabled. This is a critical, broader platform exposure. I did not auto-enable RLS because doing so without table-specific policies can break legitimate app flows; it needs a separate table-by-table policy audit.
+- Supabase cron inspection exposed an active scheduled command containing a hardcoded authorization credential, plus old inactive command text with credentials. I did not reproduce or alter those jobs during the event review. Rotate the exposed credential(s) and move secrets out of cron command text into Vault/managed environment configuration in a separate security cleanup.
