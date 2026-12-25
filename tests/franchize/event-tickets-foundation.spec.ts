@@ -35,6 +35,7 @@ const profile = read("app/franchize/[slug]/profile/ProfileClient.tsx");
 const ticketsPanel = read("app/franchize/[slug]/profile/components/FranchizeEventTicketsPanel.tsx");
 const qrLib = read("app/franchize/lib/qr-code.ts");
 const eventPermissions = read("app/franchize/lib/event-ticket-permissions.ts");
+const bikeCityLanding = read("app/franchize/[slug]/landing/BikeCityLanding.tsx");
 const seed = read("supabase/seeds/bike-city.sql");
 const migration = read("supabase/migrations/20261224090000_franchize_event_tickets.sql");
 const versionMigration = read("supabase/migrations/20261224110000_event_ticket_integer_version.sql");
@@ -346,6 +347,8 @@ describe("Round 9 polish — review backlog P1s (U1/F4/F2/F1)", () => {
     expect(actionsRuntime).toContain('.order("starts_at")');
     expect(actionsRuntime).toContain("crewEventTimezone");
     expect(actionsRuntime).toContain("safeEventTimezone(row.timezone, crewEventTimezone)");
+    expect(bikeCityLanding).toContain(".filter(isPublishedEvent)");
+    expect(bikeCityLanding).toContain("item.eventTimezone || \"Europe/Moscow\"");
     expect(catalogClient).toContain("item.eventStartsAt");
     expect(catalogClient).toContain('item.eventTimezone || "Europe/Moscow"');
   });
