@@ -46,8 +46,8 @@ const outboxMigration = read("supabase/migrations/20261225112415_event_ticket_no
 const notificationWorker = read("app/api/cron/event-ticket-notifications/route.ts");
 const freeOnlyMigration = read("supabase/migrations/20261225112653_event_ticket_free_only_guard.sql");
 const cronPauseMigration = read("supabase/migrations/20261225113214_event_ticket_notification_cron_pause.sql");
-const leaseMigration = read("supabase/migrations/20261225121000_event_ticket_outbox_lease_fencing.sql");
-const rateLimitMigration = read("supabase/migrations/20261225122000_event_ticket_public_layout_rate_limit.sql");
+const leaseMigration = read("supabase/migrations/20261225120620_event_ticket_outbox_lease_fencing.sql");
+const rateLimitMigration = read("supabase/migrations/20261225120818_event_ticket_public_layout_rate_limit.sql");
 
 describe("event ticket route security posture", () => {
   it("every write goes through the server-only RPCs (browser never touches tables)", () => {
