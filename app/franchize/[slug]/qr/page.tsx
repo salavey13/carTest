@@ -21,6 +21,10 @@ const VERDICT: Record<string, { text: string; tone: string; haptic: "success" | 
   unknown: { text: "Билет не найден — проверьте код", tone: "text-orange-400", haptic: "warning" },
 };
 
+// Round 9 (UX review F4): door dashboard rows — issued vs checked-in per
+// upcoming/recent occurrence of THIS crew (server-side staff-gated stats).
+type Stat = { occurrenceId: string; title: string; starts_at: string; timezone: string | null; issued: number; checkedIn: number };
+
 export default function EventScanner() {
   const params = useParams<{ slug: string }>();
   const slug = typeof params?.slug === "string" ? params.slug : "";
@@ -29,6 +33,7 @@ export default function EventScanner() {
   const [tone, setTone] = useState("");
   const [busy, setBusy] = useState(false);
   const [gate, setGate] = useState<"checking" | "ok" | "denied">("checking");
+  const [stats, setStats] = useState<Stat[]>([]);
 
   useEffect(() => {
     let active = true;
@@ -48,7 +53,26 @@ export default function EventScanner() {
         return d;
       })
       .then((d) => {
-        if (active) setGate(d.staff ? "ok" : "denied");
+        if (!active) return;
+        setGate(d.staff ? "ok" : "denied");
+        // F4: staff passes the gate → load the door counters. A stats outage
+        // never blocks scanning — the section just stays hidden.
+        if (d.staff) {
+          fetch("/api/franchize/events/tickets", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ action: "stats", slug, initData }),
+          })
+            .then(async (r) => {
+              const s = await r.json();
+              if (!r.ok) throw Error(s.error || "Ошибка");
+              return s;
+            })
+            .then((s) => {
+              if (active) setStats(Array.isArray(s.stats) ? s.stats : []);
+            })
+            .catch(() => {});
+        }
       })
       .catch(() => {
         if (active) setGate("denied");
@@ -115,6 +139,16 @@ export default function EventScanner() {
   return (
     <main className="mx-auto max-w-lg space-y-4 p-6">
       <h1 className="text-2xl font-bold">Проверка билетов</h1>
+      {stats.length > 0 && (
+        <section aria-label="Счётчик входов" className="space-y-1 rounded border p-3 text-sm">
+          {stats.map((s) => (
+            <p key={s.occurrenceId}>
+              {new Date(s.starts_at).toLocaleString("ru-RU", { dateStyle: "short", timeStyle: "short", timeZone: s.timezone || "Europe/Moscow" })}
+              {s.title ? ` · ${s.title}` : ""}: <b>{s.checkedIn}</b> прошли / {s.issued} билетов
+            </p>
+          ))}
+        </section>
+      )}
       <button onClick={camera} className="w-full rounded bg-orange-500 p-4 text-black">
         Сканировать QR
       </button>

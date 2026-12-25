@@ -12,8 +12,24 @@ type Ticket = {
   table_id: string | null;
   title: string;
   starts_at: string;
+  ends_at: string | null;
+  timezone: string | null;
   table_label: string | null;
 };
+
+// Round 9 (UX review F2): one-tap add-to-calendar. A Google Calendar template
+// deep-link — no download dialogs inside Telegram's WebView, works everywhere.
+function gcalUrl(t: Ticket): string {
+  const gFmt = (iso: string) => new Date(iso).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+  const start = t.starts_at ? gFmt(t.starts_at) : "";
+  const end = t.ends_at
+    ? gFmt(t.ends_at)
+    : t.starts_at
+      ? gFmt(new Date(new Date(t.starts_at).getTime() + 2 * 3600 * 1000).toISOString())
+      : "";
+  const details = `Билет на событие «${t.title}»${t.table_label ? " · " + t.table_label : ""}`;
+  return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(t.title)}&dates=${start}/${end}&details=${encodeURIComponent(details)}`;
+}
 
 export function FranchizeEventTicketsPanel({ crewId }: { crewId: string }) {
   const [tickets, setTickets] = useState<Ticket[]>([]);
@@ -83,9 +99,18 @@ export function FranchizeEventTicketsPanel({ crewId }: { crewId: string }) {
         <article key={t.id} className="space-y-2 rounded-xl border p-3">
           <h3 className="font-semibold">{t.title}</h3>
           <p>
-            {t.starts_at ? new Date(t.starts_at).toLocaleString("ru-RU", { dateStyle: "long", timeStyle: "short", timeZone: "Europe/Moscow" }) : ""}
+            {t.starts_at
+              ? new Date(t.starts_at).toLocaleString("ru-RU", { dateStyle: "long", timeStyle: "short", timeZone: t.timezone || "Europe/Moscow" })
+              : ""}
             {t.table_label ? " · " + t.table_label : ""}
           </p>
+          {/* Round 9 (F2): the hardcoded Europe/Moscow is gone — every date
+              label follows the occurrence's own timezone. */}
+          {t.status !== "revoked" && t.starts_at && (
+            <a href={gcalUrl(t)} target="_blank" rel="noreferrer" className="inline-block rounded border px-3 py-2 text-sm">
+              Добавить в календарь
+            </a>
+          )}
           <p>{t.status === "ok" ? "Билет активен" : t.status === "checked_in" ? "Вход подтверждён" : "Билет отменён"}</p>
           {t.status === "ok" && t.qr && (
             <>

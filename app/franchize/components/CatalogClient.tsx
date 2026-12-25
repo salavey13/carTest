@@ -1818,6 +1818,13 @@ export function CatalogClient({ crew, slug, items, mode = "rental", ctaPolicy }:
                           {/* task 149: title reserves a 2-line box — price row (and everything
                               below it) stops shifting between 1-line and 2-line titles. */}
                           <h3 className="min-h-[2.5rem] text-sm font-bold leading-5 text-[var(--catalog-text,#f2f2f3)] transition-colors duration-300 group-hover:text-[var(--catalog-accent-contrast,#16130a)]">{item.title}</h3>
+                          {/* Round 9 (UX review U1): the event date is visible
+                              before the click — no dropdown needed to decide. */}
+                          {item.type === "event" && item.eventStartsAt && (
+                            <p className="mt-1 text-[11px] font-bold uppercase tracking-[0.06em] text-[var(--catalog-accent,#d99a00)]">
+                              📅 {new Date(item.eventStartsAt).toLocaleString("ru-RU", { dateStyle: "medium", timeStyle: "short", timeZone: item.eventTimezone || "Europe/Moscow" })}
+                            </p>
+                          )}
 
                           {/* Price — conditional on displayMode */}
                           <div className="mt-1.5">
@@ -2011,6 +2018,13 @@ export function CatalogClient({ crew, slug, items, mode = "rental", ctaPolicy }:
                           {/* task 149: title reserves a 2-line box — price row (and everything
                               below it) stops shifting between 1-line and 2-line titles. */}
                           <h3 className="min-h-[2.5rem] text-sm font-bold leading-5 text-[var(--catalog-text,#f2f2f3)] transition-colors duration-300 group-hover:text-[var(--catalog-accent-contrast,#16130a)]">{item.title}</h3>
+                          {/* Round 9 (UX review U1): the event date is visible
+                              before the click — no dropdown needed to decide. */}
+                          {item.type === "event" && item.eventStartsAt && (
+                            <p className="mt-1 text-[11px] font-bold uppercase tracking-[0.06em] text-[var(--catalog-accent,#d99a00)]">
+                              📅 {new Date(item.eventStartsAt).toLocaleString("ru-RU", { dateStyle: "medium", timeStyle: "short", timeZone: item.eventTimezone || "Europe/Moscow" })}
+                            </p>
+                          )}
 
                           {/* Price — conditional on displayMode */}
                           <div className="mt-1.5">

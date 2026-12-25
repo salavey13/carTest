@@ -204,6 +204,11 @@ export interface CatalogItemVM {
   salePrice: number | null;
   specs: Array<{ label: string; value: string }>;
   rawSpecs?: Record<string, unknown>;
+  /** Round 9 (UX review U1): next upcoming occurrence of a published event
+   * item — stamped by getFranchizeBySlug, rendered as the card date badge so
+   * the visitor sees *when* before clicking (the 8-second rule). */
+  eventStartsAt?: string | null;
+  eventTimezone?: string | null;
   reviewSummary: RentalReviewSummaryVM;
   type?: string;
 }
@@ -833,6 +838,32 @@ export async function getFranchizeBySlug(slug: string): Promise<FranchizeBySlugR
       logger.warn("[franchize] failed to load rentals availability", { safeSlug, rentalsError: rentalsError.message });
     }
 
+    // Round 9 (UX review U1): batched next-occurrence lookup for the event
+    // cards' date badges. One query per page load; a lookup failure only
+    // means no badges — never an empty catalog.
+    const eventCarIds = (cars ?? []).filter((car) => car.type === "event").map((car) => car.id).filter(Boolean);
+    const nextOcc = eventCarIds.length
+      ? await supabaseAdmin
+          .from("franchize_event_occurrences")
+          .select("car_id,starts_at,timezone")
+          .in("car_id", eventCarIds)
+          .eq("booking_enabled", true)
+          .gt("starts_at", new Date().toISOString())
+          .order("starts_at")
+      : { data: [], error: null };
+    if (nextOcc.error) {
+      logger.warn("[franchize] failed to load next event occurrences", { safeSlug, error: nextOcc.error.message });
+    }
+    const nextStartByCar = new Map<string, string>();
+    const nextTzByCar = new Map<string, string>();
+    for (const row of (nextOcc.data ?? []) as Array<{ car_id: string; starts_at: string; timezone: string | null }>) {
+      // Rows arrive ordered by starts_at — the first per car is the next one.
+      if (!nextStartByCar.has(row.car_id)) {
+        nextStartByCar.set(row.car_id, row.starts_at);
+        if (row.timezone) nextTzByCar.set(row.car_id, row.timezone);
+      }
+    }
+
     const availabilityByVehicle = new Map<string, { status: "available" | "busy"; label: string }>();
     const nowTs = Date.now();
     for (const rental of (activeRentals ?? []) as RentalAvailabilityRow[]) {
@@ -1398,6 +1429,15 @@ export async function getFranchizeBySlug(slug: string): Promise<FranchizeBySlugR
         })(),
       };
       });
+
+    // Round 9 (UX review U1): stamp published event items with their next
+    // occurrence — the card badge makes the date visible pre-click.
+    for (const item of items) {
+      if (item.type === "event" && item.rawSpecs?.event_status === "published") {
+        item.eventStartsAt = nextStartByCar.get(item.id) ?? null;
+        item.eventTimezone = nextTzByCar.get(item.id) ?? null;
+      }
+    }
 
     return {
       crew: {

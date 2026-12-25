@@ -468,3 +468,40 @@ timezone left" and "no hardcoded label left"), full suite 4279/4279, ESLint
 clean. `typecheck:franchize` reports 3 errors — proven pre-existing by
 stash-checking the clean tree (`PartsCatalogClient`, `CreateFranchizeForm`,
 untouched this round); CI's Vitest+ESLint gate unaffected.
+
+### Round 9 — 2026-12-25 (review backlog P1s applied: U1/F4/F2/F1)
+
+Continued straight into the remaining open items from
+`docs/event-ticket-ux-codereview.md` — the review's P0s landed in Round 8,
+this round closes the top of the P1 list plus the pinned U1:
+
+- **U1 date badge on the card (P0, unpinned):** `getFranchizeBySlug` now
+  batch-loads the next upcoming occurrence per published event car (ONE
+  ordered query, first row per car wins) and stamps `CatalogItemVM` with
+  `eventStartsAt`/`eventTimezone` before the memoized return; both card
+  variants in `CatalogClient` render a 📅 badge under the title. A lookup
+  failure degrades to "no badge", never an empty catalog.
+- **F4 door counters (P1):** new `stats` route action — staff-gated with the
+  same `isStaff` boundary as scan, read-only via the service role (no new
+  RPC): per occurrence of THIS crew within the last 24h onward (limit 20),
+  issued (= ok + checked_in) vs checked-in counts. The scanner page fetches
+  it after the staff gate passes and renders «N прошли / M билетов» per
+  occurrence; a stats outage never blocks scanning.
+- **F2 add-to-calendar (P1):** `mine` now also returns `ends_at` +
+  `timezone`; the profile panel renders a Google Calendar template
+  deep-link per active ticket (no download dialogs inside Telegram's
+  WebView) and formats its date labels with the occurrence timezone — the
+  panel's hardcoded Europe/Moscow is gone (same rule as the R8 booking fix).
+- **F1 bot confirmation (P1):** after a NEW ticket issues (`existing ===
+  false`), the register action sends a RU confirmation (event title, local
+  date, QR hint) to the visitor's own Telegram id via `sendMessage`. Safe by
+  construction: the auth gate above already requires TELEGRAM_BOT_TOKEN,
+  only the ticket owner's chat is used, and every notify failure is logged
+  and swallowed — registration never depends on it.
+
+Verification: foundation spec 37/37 (+4 Round 9 pins incl. "no hardcoded
+timezone left in the panel" and the staff-gate reuse), full suite 4283/4283,
+ESLint clean, `typecheck:franchize` shows exactly the 3 pre-existing
+errors (clean-tree diff, untouched files). Review backlog now open only on
+v2 scope: palette threading (A2), paid tickets (A3), waiting list (F3),
+ticket transfer (F5).

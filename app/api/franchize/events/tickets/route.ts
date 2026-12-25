@@ -190,6 +190,70 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ staff: await isStaff(crew.id, user) });
     }
 
+    if (action === "stats") {
+      // Round 9 (UX review F4): door counters for the scanner page — issued
+      // vs checked-in per upcoming/recent occurrence of THIS crew. Staff-gated
+      // exactly like scan; read-only via the service role, no new RPC needed.
+      const slug = typeof b.slug === "string" ? b.slug.trim().toLowerCase() : "";
+      if (!/^[a-z0-9-]{1,64}$/.test(slug)) {
+        return NextResponse.json({ error: "Неверный экипаж" }, { status: 400 });
+      }
+      const { data: crew, error: crewError } = await supabaseAdmin
+        .from("crews")
+        .select("id")
+        .eq("slug", slug)
+        .maybeSingle();
+      if (crewError || !crew) {
+        logger.warn("[event-tickets] stats crew lookup failed", { slug, error: crewError?.message });
+        return NextResponse.json({ error: "Неверный экипаж" }, { status: 400 });
+      }
+      if (!(await isStaff(crew.id, user))) {
+        return NextResponse.json({ error: "Недостаточно прав" }, { status: 403 });
+      }
+      // Today's and upcoming doors: everything from the last 24h onward,
+      // capped so the door dashboard stays one screen.
+      const since = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
+      const { data: occ, error: occError } = await supabaseAdmin
+        .from("franchize_event_occurrences")
+        .select("id,car_id,starts_at,timezone")
+        .eq("crew_id", crew.id)
+        .gte("starts_at", since)
+        .order("starts_at")
+        .limit(20);
+      if (occError) {
+        logger.warn("[event-tickets] stats occurrences lookup failed", { slug, error: occError.message });
+        return NextResponse.json({ error: "Не удалось загрузить статистику" }, { status: 500 });
+      }
+      const ids = (occ || []).map((o) => o.id);
+      if (!ids.length) return NextResponse.json({ stats: [] });
+      const [carRes, ticketRes] = await Promise.all([
+        supabaseAdmin.from("cars").select("id,specs,model").in("id", Array.from(new Set((occ || []).map((o) => o.car_id)))),
+        supabaseAdmin.from("franchize_event_tickets").select("occurrence_id,status").in("occurrence_id", ids).in("status", ["ok", "checked_in"]),
+      ]);
+      if (carRes.error || ticketRes.error) {
+        logger.warn("[event-tickets] stats enrichment failed", {
+          slug,
+          carError: carRes.error?.message,
+          ticketError: ticketRes.error?.message,
+        });
+        return NextResponse.json({ error: "Не удалось загрузить статистику" }, { status: 500 });
+      }
+      return NextResponse.json({
+        stats: (occ || []).map((o) => {
+          const car = carRes.data?.find((c) => c.id === o.car_id);
+          const rows = (ticketRes.data || []).filter((t) => t.occurrence_id === o.id);
+          return {
+            occurrenceId: o.id,
+            title: car?.specs?.title || car?.model || "",
+            starts_at: o.starts_at,
+            timezone: o.timezone,
+            issued: rows.length,
+            checkedIn: rows.filter((t) => t.status === "checked_in").length,
+          };
+        }),
+      });
+    }
+
     if (action === "register") {
       if (!UUID_RE.test(b.occurrenceId) || (b.tableId && !UUID_RE.test(b.tableId))) {
         return NextResponse.json({ error: "Неверные данные" }, { status: 400 });
@@ -204,6 +268,51 @@ export async function POST(req: NextRequest) {
       if (error) {
         logger.warn("[event-tickets] register rpc failed", { user, occurrence: b.occurrenceId, error: error.message });
         return NextResponse.json({ error: "Регистрация недоступна или место занято" }, { status: 409 });
+      }
+      // Round 9 (UX review F1): bot confirmation right after a NEW ticket is
+      // issued. The auth gate above guarantees TELEGRAM_BOT_TOKEN, and the
+      // chat is the visitor's own Telegram id from initData — a silent
+      // degradation on notify failure, never a failed registration.
+      if (data.status === "ok" && data.existing === false) {
+        try {
+          const chatId = Number(user);
+          if (Number.isFinite(chatId)) {
+            const { data: oc } = await supabaseAdmin
+              .from("franchize_event_occurrences")
+              .select("starts_at,timezone,car_id")
+              .eq("id", b.occurrenceId)
+              .maybeSingle();
+            let title = "";
+            if (oc?.car_id) {
+              const { data: car } = await supabaseAdmin.from("cars").select("model,specs").eq("id", oc.car_id).maybeSingle();
+              title = (car?.specs as { title?: string } | null)?.title || car?.model || "";
+            }
+            const when = oc?.starts_at
+              ? new Date(oc.starts_at).toLocaleString("ru-RU", { dateStyle: "long", timeStyle: "short", timeZone: (oc.timezone as string | null) || "Europe/Moscow" })
+              : "";
+            const text = [
+              "🎟 Билет получен!",
+              title ? `Событие: ${title}` : "",
+              when ? `Дата: ${when}` : "",
+              "Покажите QR-код в профиле бота — раздел «Мои билеты».",
+            ]
+              .filter(Boolean)
+              .join("\n");
+            const tg = await fetch(`https://api.telegram.org/bot${process.env.TELEGRAM_BOT_TOKEN}/sendMessage`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ chat_id: chatId, text }),
+            });
+            if (!tg.ok) {
+              logger.warn("[event-tickets] ticket confirmation sendMessage failed", { user, http: tg.status });
+            }
+          }
+        } catch (notifyError) {
+          logger.warn("[event-tickets] ticket confirmation notify failed", {
+            user,
+            error: notifyError instanceof Error ? notifyError.message : String(notifyError),
+          });
+        }
       }
       return NextResponse.json({
         ticket: { ...data, qr: data.status === "ok" ? ticketQr(data.id, data.version) : null },
@@ -260,7 +369,9 @@ export async function POST(req: NextRequest) {
       }
       const { data: occ, error: occError } = await supabaseAdmin
         .from("franchize_event_occurrences")
-        .select("id,car_id,starts_at")
+        // Round 9 (UX review F2): + ends_at/timezone — the profile panel builds
+        // a calendar deep-link and tz-correct date labels from them.
+        .select("id,car_id,starts_at,ends_at,timezone")
         .eq("crew_id", b.crewId);
       if (occError) {
         logger.warn("[event-tickets] mine occurrences lookup failed", { user, crewId: b.crewId, error: occError.message });
@@ -305,6 +416,8 @@ export async function POST(req: NextRequest) {
               ...t,
               title: car?.specs?.title || car?.model,
               starts_at: o?.starts_at,
+              ends_at: o?.ends_at ?? null,
+              timezone: o?.timezone ?? null,
               table_label: tr.data?.find((x) => x.id === t.table_id)?.label || null,
               qr,
               // Scannable image rendered server-side (worklog TODO #2, Round 3):

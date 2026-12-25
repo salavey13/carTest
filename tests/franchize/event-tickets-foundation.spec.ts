@@ -26,6 +26,7 @@ const eventModal = read("app/franchize/modals/FranchizeEventModal.tsx");
 const itemModal = read("app/franchize/modals/Item.tsx");
 const catalogUtils = read("app/franchize/lib/catalog-utils.ts");
 const crewUi = read("app/franchize/lib/crew-ui.ts");
+const actionsRuntime = read("app/franchize/actions-runtime.ts");
 const catalogClient = read("app/franchize/components/CatalogClient.tsx");
 const crewHeader = read("app/franchize/components/CrewHeader.tsx");
 const booking = read("app/franchize/components/FranchizeEventBooking.tsx");
@@ -289,6 +290,40 @@ describe("Round 8 polish — UX review P0/P1 pins (docs/event-ticket-ux-coderevi
     expect(crewHeader).not.toContain('label: "События"');
     // hiddenTabs keeps working for the events pill too.
     expect(crewHeader).toContain('!(hiddenTabs ?? []).includes("events")');
+  });
+});
+
+describe("Round 9 polish — review backlog P1s (U1/F4/F2/F1)", () => {
+  it("U1: loader stamps published events; the card shows the date pre-click", () => {
+    expect(actionsRuntime).toContain("eventStartsAt?: string | null;");
+    expect(actionsRuntime).toContain("nextStartByCar.get(item.id) ?? null");
+    // One batched lookup, ordered so the first row per car is the next date.
+    expect(actionsRuntime).toContain('.in("car_id", eventCarIds)');
+    expect(actionsRuntime).toContain('.order("starts_at")');
+    expect(catalogClient).toContain("item.eventStartsAt");
+    expect(catalogClient).toContain('item.eventTimezone || "Europe/Moscow"');
+  });
+
+  it("F4: door counters are staff-gated and render on the scanner page", () => {
+    expect(route).toContain('action === "stats"');
+    expect(route).toContain("if (!(await isStaff(crew.id, user)))");
+    expect(route).toContain('.gte("starts_at", since)');
+    expect(scanner).toContain("Счётчик входов");
+    expect(scanner).toContain("прошли /");
+  });
+
+  it("F2: tickets offer add-to-calendar with tz-correct labels", () => {
+    expect(route).toContain('.select("id,car_id,starts_at,ends_at,timezone")');
+    expect(ticketsPanel).toContain("calendar.google.com/calendar/render?action=TEMPLATE");
+    expect(ticketsPanel).toContain('t.timezone || "Europe/Moscow"');
+    // No hardcoded timezone left in the panel (same rule as the R8 booking fix).
+    expect(ticketsPanel).not.toContain('timeZone: "Europe/Moscow"');
+  });
+
+  it("F1: register fires the bot confirmation; a notify failure never fails the ticket", () => {
+    expect(route).toContain("data.existing === false");
+    expect(route).toContain("/sendMessage");
+    expect(route).toContain("ticket confirmation notify failed");
   });
 });
 
