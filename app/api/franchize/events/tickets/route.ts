@@ -113,7 +113,7 @@ async function enforcePublicLayoutRateLimit(request: NextRequest, carId: string)
   const forwardedIp = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
   const clientIp = (request.headers.get("x-real-ip")?.trim() || forwardedIp || "unknown").slice(0, 128);
   const clientDigest = createHash("sha256").update(clientIp).digest("hex");
-  const eventDigest = createHash("sha256").update(clientIp).update("\\0").update(carId).digest("hex");
+  const eventDigest = createHash("sha256").update(clientIp).update("|").update(carId).digest("hex");
 
   const clientResult = await supabaseAdmin.rpc("franchize_event_consume_rate_limit", {
     p_scope_key: `client:${clientDigest}`,
