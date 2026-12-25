@@ -134,7 +134,11 @@ describe("iter29: migrations apply path is cloner-safe", () => {
     // production 2026-12-24, worklog Round 6).
     expect(files.length).toBe(208);
     expect(files.every((f) => f.endsWith(".sql"))).toBe(true);
-    expect(files.some((f) => /cron/i.test(f))).toBe(false);
+    expect(files.filter((f) => /cron/i.test(f))).toEqual(["20261225113214_event_ticket_notification_cron_pause.sql"]);
+    const eventCronPause = readFileSync(join(ROOT, "supabase/migrations/20261225113214_event_ticket_notification_cron_pause.sql"), "utf8");
+    expect(eventCronPause).toContain("cron.unschedule(jobid)");
+    expect(eventCronPause).toContain("event-ticket-notification-outbox");
+    expect(eventCronPause).not.toContain("cron.schedule(");
     expect(files.some((f) => /NOTAPPLIED/i.test(f))).toBe(false);
   });
 
