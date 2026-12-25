@@ -36,11 +36,21 @@ const qrLib = read("app/franchize/lib/qr-code.ts");
 const seed = read("supabase/seeds/bike-city.sql");
 const migration = read("supabase/migrations/20261224090000_franchize_event_tickets.sql");
 const versionMigration = read("supabase/migrations/20261224110000_event_ticket_integer_version.sql");
+const hardeningMigration = read("supabase/migrations/20261225111624_event_ticket_hardening_round_1.sql");
+const compatibilityMigration = read("supabase/migrations/20261225111725_event_ticket_hardening_compatibility.sql");
+const timezoneMigration = read("supabase/migrations/20261225111543_event_occurrence_timezone.sql");
 
 describe("event ticket route security posture", () => {
   it("every write goes through the server-only RPCs (browser never touches tables)", () => {
     expect(route).toContain('rpc("franchize_event_register"');
     expect(route).toContain('rpc("franchize_event_checkin"');
+    expect(route).toContain("p_expected_crew: crew.id");
+    expect(route).not.toContain("p_hash");
+    expect(hardeningMigration).toContain("drop column if exists token_hash");
+    expect(hardeningMigration).toContain("franchize_event_public_layout(p_car_id text)");
+    expect(hardeningMigration).toContain("franchize_event_staff_stats");
+    expect(compatibilityMigration).toContain("Temporary compatibility");
+    expect(timezoneMigration).toContain("add column if not exists timezone text");
     expect(migration).toContain(
       "revoke all on public.franchize_event_occurrences,public.franchize_event_tables,public.franchize_event_tickets,public.franchize_event_ticket_audit from public,anon,authenticated",
     );
@@ -63,6 +73,9 @@ describe("event ticket route security posture", () => {
     expect(route).toContain('createHmac("sha256", secret())');
     expect(route).toContain("timingSafeEqual");
     expect(route).toContain("startsWith(TICKET_PREFIX)");
+    expect(route).toContain("rawCode.length > 512");
+    expect(route).toContain('decodedBytes.toString("base64url") !== payload');
+    expect(route).toContain("Number.isSafeInteger(decoded.v)");
   });
 
   it("failures are logged, not swallowed (the old silent `catch {}` is gone)", () => {
@@ -78,9 +91,11 @@ describe("event ticket route security posture", () => {
     expect(route).toContain('error: "Не удалось загрузить расписание"');
   });
 
-  it("layout batches the floor fan-out (two queries, not 2 per occurrence)", () => {
-    expect(route).toContain('.in("occurrence_id", ids)');
-    expect(route).not.toContain("Promise.all((occ || []).map");
+  it("layout uses a bounded public aggregate RPC and never reads ticket rows in the route", () => {
+    expect(route).toContain('rpc("franchize_event_public_layout"');
+    expect(route).not.toContain('.from("franchize_event_tickets")');
+    expect(hardeningMigration).toContain("order by o.starts_at limit 20");
+    expect(hardeningMigration).toContain("status in ('ok','checked_in')");
   });
 
   it("staff probe resolves the crew by slug before the membership checks", () => {
@@ -279,6 +294,9 @@ describe("Round 8 polish — UX review P0/P1 pins (docs/event-ticket-ux-coderevi
     expect(scanner).toContain("Билет принят");
     expect(scanner).toContain("Билет отозван");
     expect(scanner).toContain("Билет не найден");
+    expect(scanner).toContain("Этот билет уже использован");
+    expect(scanner).toContain("Билет другого экипажа");
+    expect(scanner).toContain("slug, initData");
     expect(scanner).toContain("HapticFeedback");
     expect(scanner).toContain("notificationOccurred");
   });
@@ -307,7 +325,8 @@ describe("Round 9 polish — review backlog P1s (U1/F4/F2/F1)", () => {
   it("F4: door counters are staff-gated and render on the scanner page", () => {
     expect(route).toContain('action === "stats"');
     expect(route).toContain("if (!(await isStaff(crew.id, user)))");
-    expect(route).toContain('.gte("starts_at", since)');
+    expect(route).toContain('rpc("franchize_event_staff_stats"');
+    expect(hardeningMigration).toContain("count(t.id) filter(where t.status='checked_in')");
     expect(scanner).toContain("Счётчик входов");
     expect(scanner).toContain("прошли /");
   });
