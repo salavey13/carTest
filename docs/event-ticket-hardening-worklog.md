@@ -332,7 +332,7 @@ Do not weaken the existing database row locks, capacity checks, integer ticket v
 - The worker carries the lease token through every acknowledgement. A stale worker can no longer mark a reclaimed job sent or return it to pending.
 - Reduced the sequential worker batch from 25 to 4. With a 10-second Telegram timeout per send and a 60-second route budget, this leaves time for DB acknowledgements and request overhead.
 - Compared CRON_SECRET using timingSafeEqual after validating equal buffer lengths.
-- Applied migration 20261225121000_event_ticket_outbox_lease_fencing to production. The worker cron remains inactive.
+- Applied the lease-fencing migration to production (Supabase version 20261225120620; the repository filename was aligned in Round 13). The worker cron remains inactive.
 
 **Verification actually performed:**
 - Production schema query confirms the lease column and fenced RPC signatures exist; old unfenced complete/fail signatures are absent.
@@ -374,3 +374,23 @@ Do not weaken the existing database row locks, capacity checks, integer ticket v
 - H11: clean replay of all migrations and reconcile the two original foundation migration version/name mismatches. Do not rewrite schema_migrations manually.
 - H03: deploy worker, verify a safe test-chat delivery, then activate cron. At-least-once delivery can still duplicate if Telegram accepts a send but the worker dies before acknowledgement.
 - H21/H22 remain separate platform security workstreams.
+
+
+### Round 14 — 2026-12-25 — final CI pass and auth input bound
+
+**Findings addressed:** H23 hardening; verification closure for the Round 11–13 test corrections.
+
+**Changes:**
+- Added an 8 KiB upper bound to Telegram initData before HMAC parsing/verification. Missing token, missing initData, oversized initData, invalid signature and stale sessions all fail closed.
+- The source-contract test now pins the bound and the configured bot token requirement.
+- Final current-head GitHub Actions run 51783420706 passed: ESLint passed; 244 test files passed, 1 skipped; 4,283 tests passed, 23 skipped.
+- Vercel Preview deployment for commit 2a84aae is still BUILDING at the time of this log update. It has not been declared successful. No production deployment was made.
+
+**Current disposition:**
+- H01, H02, H04, H05, H06, H08, H09, H10, H12, H13–H16, H19, H20 and H23 are fixed/closed or covered by the completed verification rounds above.
+- H03 is implemented with durable outbox, lease fencing and bounded worker batch, but remains operationally open until the route is deployed, a safe test-chat delivery is verified, and the paused cron is activated.
+- H07 is partial: a real two-request cancel-vs-check-in race passed; last-seat/table-seat contention, QR reissue races and browser/Telegram E2E remain.
+- H11 is partial: latest two migration files match production history; original event foundation migrations still mismatch production versions, and a clean replay has not been demonstrated.
+- H21/H22 are separate critical platform-security workstreams (49 exposed public tables without RLS and existing cron command credential rotation). They were not changed in this event PR.
+
+**Merge recommendation:** keep PR #1433 open and do not merge as production-ready until H07 and H11 are closed and H03 has been deployed/verified. H21/H22 require their own tracked remediation.
