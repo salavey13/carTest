@@ -279,3 +279,15 @@ Do not weaken the existing database row locks, capacity checks, integer ticket v
 **Verification:**
 - Previous run: ESLint failed at `FranchizeEventBooking.tsx:90` with `Parsing error: Invalid character`; Vitest was skipped.
 - A fresh CI run on the corrected head is required. Do not treat the previous ESLint pass on older heads as current verification.
+
+
+### Round 10 — 2026-12-25 — second JSX parse issue corrected
+
+**Finding:** The next CI run found two additional literal escaped-newline sequences in the same booking component (button style and profile link style), which the first targeted correction had not removed.
+
+**Correction:**
+- Replaced all remaining literal `\\n` sequences in `FranchizeEventBooking.tsx` with real line breaks.
+- Verified the file contains zero remaining literal backslash-n sequences.
+
+**Verification:**
+- The latest run failed at ESLint line 106 before Vitest; this correction is on the current head. Another clean CI run is required.
