@@ -1,0 +1,23 @@
+{
+  "skill_name": "reel-from-scrolls",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "сделай промо-реел 9:16 для витрины https://v0-car-test.vercel.app/franchize/renta-car — запиши каталог и модалку машины (клик по Весте), сабтитры-хайлайты сверху, на конце QR на t.me/salavey13. Ролик около 30 секунд",
+      "expected_output": "recipe.json + записанные клипы 390×844 + финальный mp4 1080×1920 с сабами в верхней половине и QR-эндкардом; verify_subs.py PASS",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "у меня есть готовые записи скроллов (вебмки 390×844 в download/sly13-script-shots/: m916-renta-flat-landing.webm, m916-flat-catalog-full.webm, m916-flat-modal-config.webm). склей их в один ролик с переходами «страница поверх страницы» и поп-сабами: 0-7с лендинг «Заявки в чатах?», потом каталог «ОДИН движок», модалка «выбрал → даты → бронь». Эндкард с QR t.me/salavey13",
+      "expected_output": "recipe.json без re-record (файлы уже есть), mux с stack-переходами, сабы по таймингу, verify PASS;Duration ≈ 25-30s",
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "сабтитры в моём ролике внизу и мешают смотреть каталог, а ещё какой-то переход выглядит как глюк — мигает. Почини: сабы в верхнюю половину, мигающий переход замени на circleopen",
+      "expected_output": "Правка recipe.json/sub_style (margin_v, Alignment уже top в скилле) и transitions (замена xfade-глитча), пересборка mux.py, verify PASS с сабами в верхней половине",
+      "files": []
+    }
+  ]
+}
