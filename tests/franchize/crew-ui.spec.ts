@@ -143,7 +143,10 @@ describe('crew-ui wiring', () => {
   it('rail keys and lib keys stay in sync', () => {
     // 2026-09-27: + "storage" — the «Зимнее хранение» route pill (CrewHeader
     // additionally gates its visibility on crew.storage.enabled).
-    const keys: FranchizeTabKey[] = ['rent', 'sale', 'service', 'equipment', 'parts', 'storage'];
+    // 2026-12-24 (Round 8): + "events" — the events pill joined the contract
+    // (crew-customizable caption via tabLabels, hideable via hiddenTabs; the
+    // pill itself stays count-gated: no published event → no pill).
+    const keys: FranchizeTabKey[] = ['rent', 'sale', 'service', 'equipment', 'events', 'parts', 'storage'];
     expect(FRANCHIZE_TAB_KEYS).toEqual(keys);
   });
 

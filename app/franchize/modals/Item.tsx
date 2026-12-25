@@ -35,6 +35,7 @@ import {
   isSameCatalogPropulsion,
 } from "@/app/franchize/lib/catalog-propulsion";
 import { ItemGallery } from "../components/ItemGallery";
+import { FranchizeEventModal } from "./FranchizeEventModal";
 import { buildCatalogRentalStrip } from "../lib/catalog-rental-strip";
 import { readableTextOnColor, withAlpha } from "../lib/theme";
 import { FRANCHIZE_MODAL_CLOSE_SAFE_AREA_STYLE } from "../lib/route-cta-policy";
@@ -143,7 +144,7 @@ interface ItemModalProps {
   /** Shows "С возвращением!" badge for returning users */
   isReturningUser?: boolean;
   /** Display mode from catalog filter — overrides flowType for content visibility */
-  displayMode?: "rent" | "sale" | "service" | "equipment";
+  displayMode?: "rent" | "sale" | "service" | "equipment" | "events";
   /** Restricts rental counter goals to the canonical VIP BIKE rental flow. */
   vipBikeRentalTrackingEnabled?: boolean;
 }
@@ -1950,6 +1951,13 @@ export function ItemModal({
   );
 
   if (!item) return null;
+  if (item.type === "event") {
+    // 2026-12-24 (worklog TODO #8): events are delegated to the extracted
+    // a11y shell — Escape close, body scroll lock and focus handling live in
+    // FranchizeEventModal; the booking flow renders inside it. This branch
+    // still fires BEFORE any bike-specific logic below.
+    return <FranchizeEventModal item={item} onClose={onClose} />;
+  }
 
   // Generalized fallback specs — rental vs order
   // Use dynamic pricing when dates are selected, otherwise fallback to rentPriceLabel

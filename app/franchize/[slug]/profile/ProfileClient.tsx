@@ -79,6 +79,7 @@ import {
   type OwnerCashFormValues,
 } from "./components/profile-shared";
 import { ProfileHeaderPanel } from "./components/ProfileHeaderPanel";
+import { FranchizeEventTicketsPanel } from "./components/FranchizeEventTicketsPanel";
 import { RentalsPurchasesPanel } from "./components/RentalsPurchasesPanel";
 import { SubrenterMyBikesPanel } from "./components/SubrenterMyBikesPanel";
 import { SubrentersOverviewPanel } from "./components/SubrentersOverviewPanel";
@@ -412,7 +413,7 @@ export function FranchizeProfileClient({
     [catalog, unlockedSet],
   );
 
-  // ── Task 79 (2026-10-07) boss-review refactor: TABS ──────────────────────
+  // ── Task 79 (2026-10-07) boss-review refactor: TABS ────────────────────
   // Boss-review verdict 4/10: the page stacked up to 10 panels vertically
   // (~15 phone screens for the owner) mixing four different user intents.
   // The composition is now tabbed; the panels themselves are UNTOUCHED.
@@ -575,6 +576,11 @@ export function FranchizeProfileClient({
         totalHoursWorked={profile?.counters?.totalHoursWorked || 0}
         T={T}
       />
+
+      {/* Event tickets (PR #1430): this Telegram user's Bike City tickets.
+          Renders nothing until the user actually holds a ticket, so every
+          role keeps the familiar identity-card-first profile. */}
+      <FranchizeEventTicketsPanel crewId={crew.id} />
 
       {/* Task 79: tab rail — composition/visibility per role, panels untouched */}
       <ProfileTabBar tabs={visibleTabs} activeTab={activeTab} onSelect={selectTab} T={T} />

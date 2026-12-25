@@ -1,0 +1,121 @@
+"use client";
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { EventFloorPicker, type EventTable } from "./EventFloorPicker";
+import { getTelegramInitData } from "@/lib/telegram-webapp-init-data";
+
+type Occ = { id: string; starts_at: string; remaining: number | null; timezone: string | null; tables: EventTable[] };
+
+// Round 8 (UX review U2): format every date with the occurrence's own
+// timezone — the landing already honors occurrence.timezone, the booking
+// select used to hardcode Europe/Moscow.
+const fmt = (o: Pick<Occ, "starts_at" | "timezone">) =>
+  new Date(o.starts_at).toLocaleString("ru-RU", { dateStyle: "long", timeStyle: "short", timeZone: o.timezone || "Europe/Moscow" });
+
+export function FranchizeEventBooking({ carId }: { carId: string }) {
+  const [occ, setOcc] = useState<Occ[]>([]);
+  const [id, setId] = useState("");
+  const [table, setTable] = useState<string | null>(null);
+  const [message, setMessage] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [registered, setRegistered] = useState(false);
+  const pathname = usePathname();
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/franchize/events/tickets", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "layout", carId }),
+    })
+      // r.ok check: a 5xx outage must surface as a message, not silently
+      // render an empty «Регистрация пока не открыта» state.
+      .then(async (r) => {
+        const d = await r.json();
+        if (!r.ok) throw Error(d.error || "Не удалось загрузить места");
+        return d;
+      })
+      .then((d) => {
+        if (active) {
+          setOcc(d.occurrences || []);
+          setId(d.occurrences?.[0]?.id || "");
+        }
+      })
+      .catch(() => {
+        if (active) setMessage("Не удалось загрузить места");
+      });
+    return () => {
+      active = false;
+    };
+  }, [carId]);
+
+  const selected = occ.find((o) => o.id === id);
+
+  async function register() {
+    const initData = getTelegramInitData();
+    if (!initData) {
+      setMessage("Откройте событие через Telegram, чтобы получить билет");
+      return;
+    }
+    setBusy(true);
+    try {
+      const r = await fetch("/api/franchize/events/tickets", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "register", occurrenceId: id, tableId: table, initData }),
+      });
+      const d = await r.json();
+      if (!r.ok) throw Error(d.error || "Не удалось зарегистрироваться");
+      setMessage("Билет получен!");
+      // Round 8 (UX review U4): the ticket is one tap away — no profile hunt.
+      setRegistered(true);
+    } catch (e) {
+      setMessage(e instanceof Error ? e.message : "Ошибка");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (!selected) return <p role="status">{message || "Регистрация пока не открыта"}</p>;
+  return (
+    <section className="space-y-4">
+      {/* Round 8 (UX review U5): the selected date stays visible without
+          opening the dropdown — the 8-second decision rule. */}
+      <p className="text-lg font-bold leading-tight">{fmt(selected)}</p>
+      <label className="block">
+        Дата события
+        <select
+          value={id}
+          onChange={(e) => {
+            setId(e.target.value);
+            setTable(null);
+          }}
+          className="block w-full rounded border p-3"
+        >
+          {occ.map((o) => (
+            <option key={o.id} value={o.id}>
+              {fmt(o)}
+            </option>
+          ))}
+        </select>
+      </label>
+      {selected.tables.length > 0 && <EventFloorPicker tables={selected.tables} value={table} onChange={setTable} />}
+      <p>{selected.remaining === null ? "Бесплатная регистрация" : `Свободно билетов: ${selected.remaining}`}</p>
+      <button
+        type="button"
+        disabled={busy || selected.remaining === 0}
+        onClick={() => void register()}
+        className="w-full rounded-xl bg-orange-500 p-3 font-bold text-black disabled:opacity-50"
+      >
+        {busy ? "Регистрируем…" : "Получить бесплатный билет"}
+      </button>
+      <p role="status">{message}</p>
+      {registered && (
+        <Link href={`${pathname}/profile`} className="block rounded-xl border border-orange-500/40 p-3 text-center font-bold">
+          Мои билеты и QR
+        </Link>
+      )}
+    </section>
+  );
+}

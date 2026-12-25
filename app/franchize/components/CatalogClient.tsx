@@ -12,7 +12,7 @@ import { shouldShowFloatingCart } from "../lib/route-cta-policy";
 import { catalogCardVariantStyles, crewPaletteForSurface, interactionCardFocusStyle, interactionRingStyle, readableTextOnColor, withAlpha } from "../lib/theme";
 import type { CatalogItemVM, FranchizeCrewVM } from "../actions";
 import { upsertFranchizeIntent } from "../actions";
-import { hasRentPrice, hasSalePrice, hasServicePrice, hasEquipmentPrice } from "../lib/catalog-utils";
+import { hasRentPrice, hasSalePrice, hasServicePrice, hasEquipmentPrice, isPublishedEvent } from "../lib/catalog-utils";
 import { FloatingCartIconLinkBySlug } from "./FloatingCartIconLinkBySlug";
 import { CartAddedFlash } from "./CartAddedFlash";
 import { WinterStorageModal } from "./WinterStorageModal";
@@ -683,10 +683,12 @@ export function CatalogClient({ crew, slug, items, mode = "rental", ctaPolicy }:
     isVipBikeRental && (requestedMode === null || requestedMode === "rent");
   const displayItems = useMemo(
     () =>
-      isVipBikeRental
-        ? buildVipBikeRentalCatalog(items, paidRentalSegment)
-        : items,
-    [isVipBikeRental, items, paidRentalSegment],
+      displayMode === "events"
+        ? items.filter(isPublishedEvent)
+        : isVipBikeRental
+          ? buildVipBikeRentalCatalog(items, paidRentalSegment)
+          : items,
+    [displayMode, isVipBikeRental, items, paidRentalSegment],
   );
   const showFloatingCart = SHOW_CART && (ctaPolicy ? shouldShowFloatingCart(ctaPolicy, { cartRelevant: true }) : true);
   const carouselRefs = useRef<Record<string, HTMLDivElement | null>>({});
@@ -847,7 +849,7 @@ export function CatalogClient({ crew, slug, items, mode = "rental", ctaPolicy }:
     return displayItems.filter((item) => {
       const matchesSearch = !query || [item.title, item.subtitle, item.description, item.category].join(" ").toLowerCase().includes(query);
       if (!matchesSearch) return false;
-      return matchesQuickFilter(item, displayMode === "service" ? "all" : quickFilter);
+      return displayMode === "events" || matchesQuickFilter(item, displayMode === "service" ? "all" : quickFilter);
     });
   }, [displayItems, quickFilter, searchQuery, displayMode]);
 
@@ -1451,7 +1453,7 @@ export function CatalogClient({ crew, slug, items, mode = "rental", ctaPolicy }:
           // pt-2.5/-mt-2.5 and pb-2.5/mb-3.5 keep the visual gaps identical
           // (20px above, 24px below) while giving focus rings room inside
           // the overflow clip; sm:mb-5 restores the desktop 20px gap.
-          <div className="-mt-2.5 mb-3.5 flex min-w-0 max-w-full gap-2 overflow-x-auto [overflow-y:clip] [touch-action:pan-y_pan-x] overscroll-behavior-x-contain pb-2.5 pt-2.5 [&::-webkit-scrollbar]:h-1.5 [&::-webkit-scrollbar-track]:rounded-full [&::-webkit-scrollbar-track:bg-transparent] [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-current/20 [&::-webkit-scrollbar-thumb:hover]:bg-current/30 sm:grid sm:grid-cols-3 sm:overflow-visible sm:mb-5 sm:pb-0 sm:[&::-webkit-scrollbar]:hidden sm:[scrollbar-width:none]">
+          <div className="-mt-2.5 mb-3.5 flex min-w-0 max-w-full gap-2 overflow-x-auto [overflow-y:clip] [touch-action:pan-y_pan-x] overscroll-behavior-x-contain pb-2.5 pt-2.5 [&::-webkit-scrollbar]:h-1.5 [&::-webkit-scrollbar-track]:rounded-full [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-current/20 [&::-webkit-scrollbar-thumb:hover]:bg-current/30 sm:grid sm:grid-cols-3 sm:overflow-visible sm:mb-5 sm:pb-0 sm:[&::-webkit-scrollbar]:hidden sm:[scrollbar-width:none]">
             {visiblePromoModules.map((module, index) => {
               const isExternal = /^(https?:|mailto:|tel:)/.test(module.href);
               return (
@@ -1499,7 +1501,7 @@ export function CatalogClient({ crew, slug, items, mode = "rental", ctaPolicy }:
             12px of scrollport room on both sides; the parent's px-4 absorbs the
             negative margins, so the pills' visual position is unchanged. */}
         {displayMode !== "service" && (
-        <div className="-mx-3 -mt-2.5 mb-3.5 flex gap-2 overflow-x-auto px-3 [overflow-y:clip] [touch-action:pan-y_pan-x] overscroll-behavior-x-contain pb-2.5 pt-2.5 [&::-webkit-scrollbar]:h-1.5 [&::-webkit-scrollbar-track]:rounded-full [&::-webkit-scrollbar-track:bg-transparent] [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-current/20 [&::-webkit-scrollbar-thumb:hover]:bg-current/30" role="group" aria-label="Быстрые фильтры каталога">
+        <div className="-mx-3 -mt-2.5 mb-3.5 flex gap-2 overflow-x-auto px-3 [overflow-y:clip] [touch-action:pan-y_pan-x] overscroll-behavior-x-contain pb-2.5 pt-2.5 [&::-webkit-scrollbar]:h-1.5 [&::-webkit-scrollbar-track]:rounded-full [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-current/20 [&::-webkit-scrollbar-thumb:hover]:bg-current/30" role="group" aria-label="Быстрые фильтры каталога">
           {QUICK_FILTERS.filter(f => {
             // In equipment mode, show equipment filters + "all"
             // In bike modes, show bike filters + "all"
@@ -1589,12 +1591,14 @@ export function CatalogClient({ crew, slug, items, mode = "rental", ctaPolicy }:
           <div className="flex flex-col items-center justify-center py-16 text-center">
             <Search className="mb-4 h-14 w-14 text-[var(--catalog-muted,#a7abb4)]" aria-hidden />
             <h3 className="mb-2 text-lg font-semibold text-[var(--catalog-text,#f2f2f3)]">
-              {displayMode === "service" ? "Нет услуг" : displayMode === "equipment" ? "Нет экипировки" : displayMode === "rent" ? "Нет байков в аренду" : "Нет байков для продажи"}
+              {displayMode === "service" ? "Нет услуг" : displayMode === "equipment" ? "Нет экипировки" : displayMode === "rent" ? "Нет байков в аренду" : displayMode === "events" ? "События появятся здесь" : "Нет байков для продажи"}
             </h3>
             <p className="mb-4 text-sm text-[var(--catalog-muted,#a7abb4)]">
               {searchQuery
                 ? "Попробуйте изменить поисковый запрос или сбросить фильтры"
-                : "В этом режиме пока нет доступных байков"}
+                : displayMode === "events"
+                  ? "Афиша обновляется — события и столики уже в Telegram"
+                  : "В этом режиме пока нет доступных байков"}
             </p>
             {(searchQuery || quickFilter !== "all") && (
               <button
@@ -1655,7 +1659,7 @@ export function CatalogClient({ crew, slug, items, mode = "rental", ctaPolicy }:
                       ref={(node) => {
                         carouselRefs.current[group.category || group.title || "section"] = node;
                       }}
-                      className={`flex snap-x snap-mandatory gap-3 overflow-x-auto [overflow-y:clip] pt-1 pb-2 [touch-action:pan-y_pan-x] overscroll-behavior-x-contain [&::-webkit-scrollbar]:h-2 [&::-webkit-scrollbar-track]:rounded-full [&::-webkit-scrollbar-track:bg-transparent] [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb:bg-current/20] [&::-webkit-scrollbar-thumb:hover:bg-current/30] sm:[&::-webkit-scrollbar]:h-2 sm:[&::-webkit-scrollbar-track]:rounded-full sm:[&::-webkit-scrollbar-track]:bg-transparent sm:[&::-webkit-scrollbar-thumb]:rounded-full sm:[&::-webkit-scrollbar-thumb:bg-current/20] sm:[&::-webkit-scrollbar-thumb:hover:bg-current/30] ${regularItems.length <= 5 ? "xl:justify-center" : ""}`}
+                      className={`flex snap-x snap-mandatory gap-3 overflow-x-auto [overflow-y:clip] pt-1 pb-2 [touch-action:pan-y_pan-x] overscroll-behavior-x-contain [&::-webkit-scrollbar]:h-2 [&::-webkit-scrollbar-track]:rounded-full [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-current/20 [&::-webkit-scrollbar-thumb:hover]:bg-current/30 sm:[&::-webkit-scrollbar]:h-2 sm:[&::-webkit-scrollbar-track]:rounded-full sm:[&::-webkit-scrollbar-track]:bg-transparent sm:[&::-webkit-scrollbar-thumb]:rounded-full sm:[&::-webkit-scrollbar-thumb]:bg-current/20 sm:[&::-webkit-scrollbar-thumb:hover]:bg-current/30 ${regularItems.length <= 5 ? "xl:justify-center" : ""}`}
                       style={{ scrollbarWidth: "auto" }}
                       tabIndex={0}
                       role="region"
@@ -1816,6 +1820,13 @@ export function CatalogClient({ crew, slug, items, mode = "rental", ctaPolicy }:
                           {/* task 149: title reserves a 2-line box — price row (and everything
                               below it) stops shifting between 1-line and 2-line titles. */}
                           <h3 className="min-h-[2.5rem] text-sm font-bold leading-5 text-[var(--catalog-text,#f2f2f3)] transition-colors duration-300 group-hover:text-[var(--catalog-accent-contrast,#16130a)]">{item.title}</h3>
+                          {/* Round 9 (UX review U1): the event date is visible
+                              before the click — no dropdown needed to decide. */}
+                          {item.type === "event" && item.eventStartsAt && (
+                            <p className="mt-1 text-[11px] font-bold uppercase tracking-[0.06em] text-[var(--catalog-accent,#d99a00)]">
+                              📅 {new Date(item.eventStartsAt).toLocaleString("ru-RU", { dateStyle: "medium", timeStyle: "short", timeZone: item.eventTimezone || "Europe/Moscow" })}
+                            </p>
+                          )}
 
                           {/* Price — conditional on displayMode */}
                           <div className="mt-1.5">
@@ -2009,6 +2020,13 @@ export function CatalogClient({ crew, slug, items, mode = "rental", ctaPolicy }:
                           {/* task 149: title reserves a 2-line box — price row (and everything
                               below it) stops shifting between 1-line and 2-line titles. */}
                           <h3 className="min-h-[2.5rem] text-sm font-bold leading-5 text-[var(--catalog-text,#f2f2f3)] transition-colors duration-300 group-hover:text-[var(--catalog-accent-contrast,#16130a)]">{item.title}</h3>
+                          {/* Round 9 (UX review U1): the event date is visible
+                              before the click — no dropdown needed to decide. */}
+                          {item.type === "event" && item.eventStartsAt && (
+                            <p className="mt-1 text-[11px] font-bold uppercase tracking-[0.06em] text-[var(--catalog-accent,#d99a00)]">
+                              📅 {new Date(item.eventStartsAt).toLocaleString("ru-RU", { dateStyle: "medium", timeStyle: "short", timeZone: item.eventTimezone || "Europe/Moscow" })}
+                            </p>
+                          )}
 
                           {/* Price — conditional on displayMode */}
                           <div className="mt-1.5">
