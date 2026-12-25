@@ -164,3 +164,64 @@ Sources: core.telegram.org/bots/webapps (Telegram Mini Apps design
 guidelines) · apps.apple.com/us/app/dice-live-shows/id898358948 (DICE
 product DNA) · gevme.com best-practices for high-converting event websites
 (Eventbrite-cited conversion stats).
+
+## Addendum — 2026-12-25: the Wildberries benchmark (operator's requested lens)
+
+The main review benchmarks ticketing-native references. The operator also
+asked for the DNA of the biggest RU mass-market app — Wildberries — as the
+"what does a top RU consumer app feel like" yardstick. WB is a marketplace,
+not a ticketing product, so only transferable patterns are mapped;
+marketplace mechanics (search-by-photo, cart, wishlists, recommendations)
+are out of scope by construction.
+
+### WB DNA (sourced)
+
+- **A four-tab spine (home / catalog / cart / profile) with search on top.**
+  The screen inventory reads as exactly this shape: the main screen is a
+  search bar + banners + product grid, and catalog, profile, order history,
+  order details and delivery screens all exist as first-class destinations.
+  Every destination is one thumb-reach from anywhere; nothing important
+  hides behind a nested menu.
+- **The order card IS the ticket.** The «Доставки» section shows a personal
+  QR per order, with the digital code printed directly under the QR as the
+  fallback when the camera won't scan, and the guidance to raise screen
+  brightness to maximum — the credential moment gets dedicated screen
+  real estate and a physical fallback.
+- **Status lives as badges on dedicated screens.** Order lifecycle is
+  visible in order history / order details / delivery screens with badge
+  components — state is always checkable without contacting support.
+- **Empty states are designed screens** («пустой экран» is a first-class
+  screen type in the inventory), not blank areas.
+- **Scale signals from the official listing:** search by photo/screenshot,
+  filters everywhere, wishlists, 90,000+ pickup points across 8 countries —
+  discovery is search+catalog-first, not feed-first.
+
+### Mapping to the event-ticket flow
+
+| WB DNA pattern | Ours (verified on this branch) | Verdict |
+|---|---|---|
+| Pickup QR in-app in «Доставки», one tap from the tab bar | ticket QR in the profile tray (server-rendered, Round 3) + «Мои билеты и QR» deep link straight after registration (Round 8) | parity |
+| Digital fallback code under the QR | signed payload as `<code>` + copy button under the QR image in the tray | parity |
+| Brightness-raise guidance at the credential moment | white QR tray on dark theme for scanner contrast; no brightness hint | micro-gap — Telegram's WebView exposes no brightness control, so the white tray is the practical equivalent; a "turn brightness up / code below" hint is a v2 polish next to A2 |
+| Status as badges on dedicated screens | door scanner answers door-readable RU verdicts with haptics (Round 8); ticket states visible in the panel; staff see per-occurrence counters on the scanner (Round 9) | parity |
+| Four-tab spine, everything one tap away | Mini App genus: crew rail + profile tab; tickets one tap from profile, events pill count-gated | adapted — different navigation platform idiom (Telegram), same "no destination is far" property |
+| Search-first discovery | crew catalog is a single-digit inventory with rail-mode navigation | N/A by scale — a crew catalog is not a marketplace; rail modes already beat search at this size |
+| Empty states as designed screens | honest empty states throughout: rent mode «пока нет», Афиша «Следующее событие появится здесь», polite scanner refusal for non-staff | parity — the same honesty WB ships |
+
+### What the WB lens changes in the backlog
+
+Nothing structural: every transferable WB pattern is already at parity after
+Rounds 3–9, or deliberately N/A for a crew-sized catalog. The comparison
+contributes one micro-note — a brightness/fallback hint belongs to the QR
+tray — which is folded into v2 polish alongside A2 (palette threading), and
+one naming note: panel and scanner status strings should eventually share a
+single string source so the badge language stays identical across surfaces.
+
+WB sources: apps.apple.com/cg/app/wildberries/id597880187 (official listing:
+search by photo, filters, wishlist, 90,000+ pickup points, pickup-point
+delivery) · screenbook.ru/app/wildberries-ios (screen inventory: home =
+search bar + banners + product grid; catalog/profile/order-history/order-
+details/delivery screens; badge and empty-screen components) ·
+forum.baby.ru/blogs/kak-polucit-zakaz-v-wildberries-esli-qr-kod-ne-skaniruetsa-26371287462
+(QR lives in «Доставки», digital code printed under the QR, maximum-screen-
+brightness advice for scanning).
