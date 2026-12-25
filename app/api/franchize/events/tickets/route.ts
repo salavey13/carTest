@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
+import { createHmac, timingSafeEqual } from "node:crypto";
 import { computeTelegramWebAppHash, isTelegramInitDataFresh } from "@/lib/telegram-webapp-auth";
 import { supabaseAdmin } from "@/lib/supabase-server";
 import { logger } from "@/lib/logger";
@@ -87,88 +87,21 @@ export async function POST(req: NextRequest) {
     const b = await req.json();
     action = typeof b.action === "string" ? b.action : "";
 
-    // Public floor layout — pre-auth browsing of a PUBLISHED event only.
+    // Public layout is a narrow aggregate RPC: no ticket-level rows or user
+    // identifiers are read by this unauthenticated action.
     if (action === "layout") {
       const carId = typeof b.carId === "string" ? b.carId : "";
       if (!carId || carId.length > 128) {
         return NextResponse.json({ error: "Неверное событие" }, { status: 400 });
       }
-      const { data: car, error: carError } = await supabaseAdmin
-        .from("cars")
-        .select("id,specs")
-        .eq("id", carId)
-        .eq("type", "event")
-        .maybeSingle();
-      if (carError) {
-        // A DB outage must not masquerade as "no events" (the old behavior
-        // returned an empty 200 on lookup errors) — answer 5xx and log it.
-        logger.warn("[event-tickets] layout car lookup failed", { carId, error: carError.message });
+      const { data, error } = await supabaseAdmin.rpc("franchize_event_public_layout", {
+        p_car_id: carId,
+      });
+      if (error) {
+        logger.warn("[event-tickets] public layout rpc failed", { carId, error: error.message });
         return NextResponse.json({ error: "Не удалось загрузить расписание" }, { status: 500 });
       }
-      if (!car || car.specs?.event_status !== "published") {
-        return NextResponse.json({ occurrences: [] });
-      }
-      const { data: occ, error: occError } = await supabaseAdmin
-        .from("franchize_event_occurrences")
-        .select("id,starts_at,ends_at,capacity,timezone")
-        .eq("car_id", carId)
-        .eq("booking_enabled", true)
-        .gt("starts_at", new Date().toISOString())
-        .order("starts_at");
-      if (occError) {
-        logger.warn("[event-tickets] layout occurrences lookup failed", { carId, error: occError.message });
-        return NextResponse.json({ error: "Не удалось загрузить расписание" }, { status: 500 });
-      }
-      // Batched floor fan-out: exactly TWO queries (tables + busy seats across
-      // all occurrences) instead of 2N round-trips in the old Promise.all loop.
-      const ids = (occ || []).map((o) => o.id);
-      const [tablesRes, busyRes] = await Promise.all([
-        supabaseAdmin.from("franchize_event_tables").select("id,occurrence_id,label,x,y,seats").in("occurrence_id", ids).eq("enabled", true),
-        supabaseAdmin.from("franchize_event_tickets").select("occurrence_id,table_id").in("occurrence_id", ids).in("status", ["ok", "checked_in"]),
-      ]);
-      if (tablesRes.error || busyRes.error) {
-        logger.warn("[event-tickets] layout floor lookup failed", {
-          carId,
-          tableError: tablesRes.error?.message,
-          busyError: busyRes.error?.message,
-        });
-        return NextResponse.json({ error: "Не удалось загрузить расписание" }, { status: 500 });
-      }
-      const busyByOcc = new Map<string, number>();
-      const busyByTable = new Map<string, number>();
-      for (const row of busyRes.data || []) {
-        busyByOcc.set(row.occurrence_id, (busyByOcc.get(row.occurrence_id) || 0) + 1);
-        if (row.table_id) busyByTable.set(row.table_id, (busyByTable.get(row.table_id) || 0) + 1);
-      }
-      const tablesByOcc = new Map<string, Array<{ id: string; label: string; x: unknown; y: unknown; seats: number }>>();
-      for (const t of tablesRes.data || []) {
-        const list = tablesByOcc.get(t.occurrence_id) || [];
-        list.push(t);
-        tablesByOcc.set(t.occurrence_id, list);
-      }
-      const occurrences = (occ || []).map((o) => ({
-        ...o,
-        remaining: o.capacity === null ? null : Math.max(0, o.capacity - (busyByOcc.get(o.id) || 0)),
-        tables: (tablesByOcc.get(o.id) || []).map((t) => ({
-          id: t.id,
-          label: t.label,
-          x: Number(t.x),
-          y: Number(t.y),
-          seats: t.seats,
-          remaining: Math.max(0, t.seats - (busyByTable.get(t.id) || 0)),
-        })),
-      }));
-      return NextResponse.json({ occurrences });
-    }
-
-    // Everything below requires a fresh Telegram WebApp session.
-    const raw = typeof b.initData === "string" ? b.initData : "";
-    if (!raw || !process.env.TELEGRAM_BOT_TOKEN) {
-      return NextResponse.json({ error: "Откройте через Telegram" }, { status: 401 });
-    }
-    const user = await authUser(raw);
-    if (!user) {
-      return NextResponse.json({ error: "Сессия устарела" }, { status: 401 });
+      return NextResponse.json(data || { occurrences: [] });
     }
 
     if (action === "staff") {
@@ -191,9 +124,6 @@ export async function POST(req: NextRequest) {
     }
 
     if (action === "stats") {
-      // Round 9 (UX review F4): door counters for the scanner page — issued
-      // vs checked-in per upcoming/recent occurrence of THIS crew. Staff-gated
-      // exactly like scan; read-only via the service role, no new RPC needed.
       const slug = typeof b.slug === "string" ? b.slug.trim().toLowerCase() : "";
       if (!/^[a-z0-9-]{1,64}$/.test(slug)) {
         return NextResponse.json({ error: "Неверный экипаж" }, { status: 400 });
@@ -210,60 +140,27 @@ export async function POST(req: NextRequest) {
       if (!(await isStaff(crew.id, user))) {
         return NextResponse.json({ error: "Недостаточно прав" }, { status: 403 });
       }
-      // Today's and upcoming doors: everything from the last 24h onward,
-      // capped so the door dashboard stays one screen.
       const since = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
-      const { data: occ, error: occError } = await supabaseAdmin
-        .from("franchize_event_occurrences")
-        .select("id,car_id,starts_at,timezone")
-        .eq("crew_id", crew.id)
-        .gte("starts_at", since)
-        .order("starts_at")
-        .limit(20);
-      if (occError) {
-        logger.warn("[event-tickets] stats occurrences lookup failed", { slug, error: occError.message });
-        return NextResponse.json({ error: "Не удалось загрузить статистику" }, { status: 500 });
-      }
-      const ids = (occ || []).map((o) => o.id);
-      if (!ids.length) return NextResponse.json({ stats: [] });
-      const [carRes, ticketRes] = await Promise.all([
-        supabaseAdmin.from("cars").select("id,specs,model").in("id", Array.from(new Set((occ || []).map((o) => o.car_id)))),
-        supabaseAdmin.from("franchize_event_tickets").select("occurrence_id,status").in("occurrence_id", ids).in("status", ["ok", "checked_in"]),
-      ]);
-      if (carRes.error || ticketRes.error) {
-        logger.warn("[event-tickets] stats enrichment failed", {
-          slug,
-          carError: carRes.error?.message,
-          ticketError: ticketRes.error?.message,
-        });
-        return NextResponse.json({ error: "Не удалось загрузить статистику" }, { status: 500 });
-      }
-      return NextResponse.json({
-        stats: (occ || []).map((o) => {
-          const car = carRes.data?.find((c) => c.id === o.car_id);
-          const rows = (ticketRes.data || []).filter((t) => t.occurrence_id === o.id);
-          return {
-            occurrenceId: o.id,
-            title: car?.specs?.title || car?.model || "",
-            starts_at: o.starts_at,
-            timezone: o.timezone,
-            issued: rows.length,
-            checkedIn: rows.filter((t) => t.status === "checked_in").length,
-          };
-        }),
+      const { data, error } = await supabaseAdmin.rpc("franchize_event_staff_stats", {
+        p_crew_id: crew.id,
+        p_since: since,
+        p_limit: 20,
       });
+      if (error) {
+        logger.warn("[event-tickets] staff stats rpc failed", { slug, error: error.message });
+        return NextResponse.json({ error: "Не удалось загрузить статистику" }, { status: 500 });
+      }
+      return NextResponse.json(data || { stats: [] });
     }
 
     if (action === "register") {
       if (!UUID_RE.test(b.occurrenceId) || (b.tableId && !UUID_RE.test(b.tableId))) {
         return NextResponse.json({ error: "Неверные данные" }, { status: 400 });
       }
-      const hash = createHash("sha256").update(randomBytes(32)).digest("hex");
       const { data, error } = await supabaseAdmin.rpc("franchize_event_register", {
         p_occurrence: b.occurrenceId,
         p_user: user,
         p_table: b.tableId || null,
-        p_hash: hash,
       });
       if (error) {
         logger.warn("[event-tickets] register rpc failed", { user, occurrence: b.occurrenceId, error: error.message });
@@ -320,41 +217,70 @@ export async function POST(req: NextRequest) {
     }
 
     if (action === "scan") {
-      const rawCode = String(b.code || "");
+      const rawCode = typeof b.code === "string" ? b.code : "";
+      if (rawCode.length > 512) {
+        return NextResponse.json({ error: "Неверный QR" }, { status: 400 });
+      }
       if (!rawCode.startsWith(TICKET_PREFIX)) {
         return NextResponse.json({ error: "Неизвестный QR" }, { status: 400 });
       }
-      const [payload, sig] = rawCode.slice(TICKET_PREFIX.length).split(".");
-      if (!payload || !sig) {
+      const parts = rawCode.slice(TICKET_PREFIX.length).split(".");
+      if (parts.length !== 2) {
+        return NextResponse.json({ error: "Неверный QR" }, { status: 400 });
+      }
+      const [payload, sig] = parts;
+      if (!/^[A-Za-z0-9_-]{1,256}$/.test(payload) || !/^[A-Za-z0-9_-]{43}$/.test(sig)) {
         return NextResponse.json({ error: "Неверный QR" }, { status: 400 });
       }
       const expected = sign(payload);
-      const a = Buffer.from(sig);
-      const c = Buffer.from(expected);
-      if (a.length !== c.length || !timingSafeEqual(a, c)) {
+      const actualBytes = Buffer.from(sig);
+      const expectedBytes = Buffer.from(expected);
+      if (actualBytes.length !== expectedBytes.length || !timingSafeEqual(actualBytes, expectedBytes)) {
         logger.info("[event-tickets] scan rejected: bad signature", { user });
         return NextResponse.json({ error: "Неверная подпись" }, { status: 403 });
       }
+
       let decoded: { id?: string; v?: number };
       try {
-        decoded = JSON.parse(Buffer.from(payload, "base64url").toString());
+        const decodedBytes = Buffer.from(payload, "base64url");
+        if (decodedBytes.toString("base64url") !== payload) {
+          return NextResponse.json({ error: "Неверный QR" }, { status: 400 });
+        }
+        const parsed: unknown = JSON.parse(decodedBytes.toString("utf8"));
+        if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+          return NextResponse.json({ error: "Неверный QR" }, { status: 400 });
+        }
+        decoded = parsed as { id?: string; v?: number };
       } catch {
         return NextResponse.json({ error: "Неверный QR" }, { status: 400 });
       }
-      if (!decoded?.id || !UUID_RE.test(decoded.id) || typeof decoded.v !== "number" || !Number.isInteger(decoded.v)) {
+      if (!decoded.id || !UUID_RE.test(decoded.id) || typeof decoded.v !== "number" || !Number.isSafeInteger(decoded.v) || decoded.v < 1) {
         return NextResponse.json({ error: "Неверный QR" }, { status: 400 });
       }
+
+      const slug = typeof b.slug === "string" ? b.slug.trim().toLowerCase() : "";
+      if (!/^[a-z0-9-]{1,64}$/.test(slug)) {
+        return NextResponse.json({ error: "Не указан экипаж сканера" }, { status: 400 });
+      }
+      const { data: crew, error: crewError } = await supabaseAdmin
+        .from("crews")
+        .select("id")
+        .eq("slug", slug)
+        .maybeSingle();
+      if (crewError || !crew) {
+        logger.warn("[event-tickets] scan crew lookup failed", { slug, error: crewError?.message });
+        return NextResponse.json({ error: "Экипаж сканера не найден" }, { status: 400 });
+      }
+
       const { data, error } = await supabaseAdmin.rpc("franchize_event_checkin", {
         p_ticket: decoded.id,
         p_version: decoded.v,
         p_actor: user,
+        p_expected_crew: crew.id,
       });
       if (error) {
         if (/forbidden/.test(error.message)) {
-          // Agreed scanner policy (TODO #5): only owner/admin/member of the
-          // event's crew; everyone else — including staff of OTHER crews —
-          // gets an explicit rights refusal, not a generic failure.
-          logger.info("[event-tickets] scan rejected: not staff of this crew", { user, ticket: decoded.id });
+          logger.info("[event-tickets] scan rejected: not staff of this crew", { user, ticket: decoded.id, slug });
           return NextResponse.json({ error: "Недостаточно прав: проверка билетов доступна только команде экипажа" }, { status: 403 });
         }
         logger.warn("[event-tickets] checkin rpc failed", { user, ticket: decoded.id, error: error.message });
