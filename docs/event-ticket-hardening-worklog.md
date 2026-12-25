@@ -403,3 +403,22 @@ Do not weaken the existing database row locks, capacity checks, integer ticket v
 - Build output explicitly says linting and TypeScript validation were skipped. This is expected from the current next.config.mjs settings (ignoreDuringBuilds=true and ignoreBuildErrors=true). GitHub Actions supplies ESLint + Vitest, but no full TypeScript check. Do not describe the preview build as a typecheck pass.
 - Preview emitted warnings for missing SUPABASE_JWT_SECRET and TEMP_BYPASS_TG_AUTH_VALIDATION being enabled; the app reports the bypass only activates for trusted preview metadata. No environment variables or secrets were changed.
 - No production deployment was made. Outbox cron remains paused.
+
+
+### Round 16 — 2026-12-25 — production RPC access and concurrent unavailable-registration probe
+
+**Read-only production verification:**
+- Enumerated all current register, cancel and check-in overloads from pg_proc. All six are SECURITY INVOKER, have a fixed search_path, deny EXECUTE to anon and authenticated, and allow EXECUTE to service_role. Legacy compatibility overloads are still present and must not be treated as removed.
+- Confirmed the production migration history contains the two foundation versions 20261224071120 and 20261224071239, followed by all nine hardening versions. No migration-history edits were made.
+- Confirmed the Bike City draft has zero persisted tickets. No booking was enabled for this round.
+
+**Concurrent negative-path test:**
+- Two independent database calls concurrently invoked the four-argument registration RPC with the same deliberately nonexistent occurrence UUID and a synthetic user identifier.
+- Both returned the expected event unavailable error, caught and asserted inside the test block. No fixture or ticket was created.
+- This verifies fail-closed behavior on concurrent unavailable requests only. It is not a last-seat contention test and does not close H07.
+
+**Source review:**
+- Current registration locks the occurrence row FOR UPDATE before counting active tickets and before locking/reissuing an existing ticket. Capacity and table-seat counts occur under the occurrence lock, which serializes competing registration transactions for the same occurrence.
+- This is supporting code evidence, not a substitute for a successful two-session last-seat race. Cancellation does not acquire the occurrence lock, so registration can conservatively observe capacity before a concurrent cancellation commits; no oversell conclusion is drawn from that observation alone.
+
+**Disposition:** H07 and H11 remain partial. No production schema, data, booking configuration, migration history, cron, or environment configuration was changed in this round.
