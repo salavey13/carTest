@@ -90,3 +90,50 @@ Do not weaken the existing database row locks, capacity checks, integer ticket v
 
 **Remaining:**
 - ...
+
+
+### Round 1 — 2026-12-25 — database aggregation, crew-bound scanning, parser hardening
+
+**Findings addressed:** H01, H02, H05, H08, H09/H20, H13, H14; H10 partially.
+
+**Production discovery (important):**
+- The merged route selected `franchize_event_occurrences.timezone`, but production did not have that column. Both layout and stats could fail with PostgREST column-not-found errors. Added the nullable column via migration `20261225111543_event_occurrence_timezone`; verified it exists.
+- Production migration history initially contained the event foundation/check-in versions `20261224071120` and `20261224071239`; the integer-version DDL existed in live schema but was not represented by the two original migration entries. This remains part of H11 reconciliation.
+- Production event tables had zero rows at inspection time. The New Year event remained draft and registration disabled.
+
+**Changes:**
+- Added `franchize_event_public_layout`: published-only, max 20 future occurrences, table layout plus availability counts computed inside PostgreSQL. The public route no longer reads ticket rows or attendee-level fields.
+- Added `franchize_event_staff_stats`: crew-scoped staff counters aggregated in PostgreSQL; route checks staff before calling it.
+- Replaced route-side layout/stats row scans with the aggregate RPCs.
+- Added active-ticket partial indexes for occurrence and table counts, plus occurrence lookup indexes.
+- Added required `p_expected_crew` to the new check-in RPC. The scanner sends its active slug; the RPC rejects a ticket belonging to another crew before authorizing/checking it in.
+- Duplicate scans now return `already_checked_in`; wrong-crew scans return `wrong_crew`; scanner UI displays distinct warning/error verdicts.
+- QR parser rejects payloads over 512 characters, malformed segment counts, non-canonical base64url, invalid signature alphabet/length, non-object JSON, invalid UUIDs and non-positive/non-safe integer versions before DB access.
+- Removed `token_hash` and the unused random hash from the new registration path. Confirmed no application consumer used the field; it was only written by the old RPC. The signed QR remains HMAC + ticket UUID + integer version.
+- Added temporary old-signature RPC wrappers so the currently deployed main-branch route remains compatible until this hardening branch is deployed. Remove wrappers in a later migration after deployment.
+- Added/updated source contract tests for the new route and migration contracts.
+
+**Production migrations applied and verified:**
+- `event_occurrence_timezone` → `20261225111543`
+- `event_ticket_hardening_round_1` → `20261225111624`
+- `event_ticket_hardening_compatibility` → `20261225111725`
+- `event_ticket_query_indexes` → `20261225111930`
+- Verified new and compatibility RPC signatures exist; `token_hash` is absent; timezone exists; public layout RPC is executable by `service_role` and not by `anon`.
+- Verified a draft event returns an empty public layout and a crew with no events returns empty stats.
+- Ran a rollback-only production SQL integration probe with 1,001 synthetic active tickets: public layout returned exactly 99 remaining from capacity 1,100, and staff stats returned exactly 1,001 issued. Transaction rolled back; no fixture rows retained.
+
+**Not verified / blocked:**
+- No browser/Telegram end-to-end scan was run.
+- No separate-connection concurrency race tests have run yet.
+- No CI run has been triggered yet.
+- Existing main deployment still uses compatibility wrappers until this branch is merged/deployed.
+- Timezone fallback is now occurrence → crew metadata `metadata.franchize.timezone` → `Europe/Moscow` in aggregate RPCs. The profile/notification/catalogue paths still need to share the same resolver (H10).
+- Notification still calls Telegram synchronously (best-effort) after issuance; H03 remains open.
+- Modal focus trap/restoration, staff-role contract consolidation, rate limiting, full migration-history parity and concurrency tests remain open.
+
+**Remaining next:**
+- Fix H04 focus trap/focus restoration.
+- Move Telegram confirmation to a durable asynchronous outbox.
+- Finish timezone resolver consistency across profile, confirmation and catalogue.
+- Add true DB integration/concurrency tests and migration replay verification.
+- Then address remaining adaptability/product-scope items.
