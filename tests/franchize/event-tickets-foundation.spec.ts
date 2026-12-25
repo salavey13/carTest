@@ -175,6 +175,11 @@ describe("event modal shell", () => {
     expect(eventModal).toContain('document.body.style.overflow = "hidden"');
     expect(eventModal).toContain("closeRef.current?.focus()");
     expect(eventModal).toContain('role="dialog"');
+    expect(eventModal).toContain('event.key !== "Tab"');
+    expect(eventModal).toContain("last.focus()");
+    expect(eventModal).toContain("first.focus()");
+    expect(eventModal).toContain("opener.focus()");
+    expect(eventModal).toContain('aria-labelledby={titleId}');
   });
 
   it("booking client surfaces server errors instead of silently empty layout", () => {
