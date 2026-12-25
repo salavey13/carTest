@@ -79,13 +79,13 @@ export function FranchizeEventModal({
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-3xl border border-orange-500/30 bg-zinc-950 p-5 text-white"
+        className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-3xl border border-[var(--franchize-border-soft,#24262e)] bg-[var(--franchize-bg-card,#111217)] p-5 text-[var(--franchize-text-primary,#f2f2f3)]"
       >
-        <button ref={closeRef} type="button" onClick={onClose} aria-label="Закрыть" className="float-right rounded-full border p-2">
+        <button ref={closeRef} type="button" onClick={onClose} aria-label="Закрыть" className="float-right rounded-full border border-[var(--franchize-border-soft,#52525b)] p-2 text-[var(--franchize-text-primary,#f2f2f3)]">
           <X size={20} />
         </button>
         <h2 id={titleId} className="pr-12 text-2xl font-bold">{item.title}</h2>
-        {item.description && <p className="my-4 text-zinc-300">{item.description}</p>}
+        {item.description && <p className="my-4 text-[var(--franchize-text-secondary,#a7abb4)]">{item.description}</p>}
         <FranchizeEventBooking carId={item.id} />
       </div>
     </div>
