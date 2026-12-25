@@ -27,7 +27,7 @@ This ledger supersedes stale TODO statements in the earlier handoff where later 
 | H09 | P2 | Random stored token_hash may not participate in QR verification | FIXED in Round 1 — column removed after consumer search | Either demonstrate security purpose with tests or remove safely via migration after proving no consumers; don't remove speculatively |
 | H10 | P2 | Timezone fallback defaults to Europe/Moscow instead of crew timezone | MOSTLY FIXED — occurrence → crew metadata → Europe/Moscow in layout/stats/profile/confirmation/catalogue card; custom Bike City landing still needs a pass | Occurrence → crew timezone → documented platform fallback, same resolver across all surfaces |
 | H11 | P2 | Migration reproducibility and production/schema parity not demonstrated | OPEN | Fresh local DB migration replay + schema/function privilege comparison against production; document exact commands/results |
-| H12 | P2 | Availability endpoint lacks explicit query bounds/rate limiting/cache policy | OPEN | Bounded occurrences/tables and reasonable request throttling/cache; public response safe under repeated requests |
+| H12 | P2 | Availability endpoint lacks explicit query bounds/rate limiting/cache policy | PARTIAL — bounded to 20 occurrences + 15s edge cache; no per-client rate limiter yet | Bounded occurrences/tables and reasonable request throttling/cache; public response safe under repeated requests |
 | H13 | P2 | Ticket stats must remain accurate and staff-only | FIXED in Round 1 — staff-gated PostgreSQL aggregate RPC | SQL aggregate/counts; current-crew scoping; no stats leakage; counters tested against seeded high volume |
 | H14 | P1 | Duplicate scan / already-checked-in UX must be distinct from first successful scan | FIXED in Round 1 — DB returns already_checked_in; scanner renders warning haptic/state | Second scan is clearly warning, not green success; staff sees ticket/table/date context when available |
 | H15 | P2 | Event-specific hardcoded palette/classes reduce white-label adaptability | DEFERRED only if explicitly documented as single-crew MVP | Either thread crew palette + Telegram theme tokens or record accepted limitation and trigger condition (second event crew) |
@@ -206,3 +206,18 @@ Do not weaken the existing database row locks, capacity checks, integer ticket v
 
 **Remaining:**
 - H07 concurrency suite, H11 clean migration replay/parity, H12 rate limiting, final custom landing timezone pass, H15 palette adaptation, H17/H18 v2 product scope.
+
+
+### Round 5 — 2026-12-25 — public availability caching
+
+**Findings addressed:** H12 (partial).
+
+**Changes:**
+- Added a public GET variant for event layout, using the same service-role-only aggregate RPC and returning only public event/table/availability data.
+- Added CDN cache headers: `s-maxage=15`, `stale-while-revalidate=30`.
+- Updated booking modal to use GET, allowing edge caching; POST layout remains for backwards compatibility.
+- Query remains bounded to 20 future occurrences; staff stats are bounded to 50 at the RPC boundary.
+
+**Remaining:**
+- No per-client or per-event request limiter yet. Edge caching reduces repeated identical reads but does not stop high-cardinality abuse.
+- H07 concurrency suite and H11 migration replay/parity remain open.
