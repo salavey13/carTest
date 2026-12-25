@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { createHmac, timingSafeEqual } from "node:crypto";
+import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { computeTelegramWebAppHash, isTelegramInitDataFresh } from "@/lib/telegram-webapp-auth";
 import { supabaseAdmin } from "@/lib/supabase-server";
 import { logger } from "@/lib/logger";
@@ -107,6 +107,71 @@ async function authUser(raw: string): Promise<string | null> {
   }
 }
 
+type PublicLayoutRateLimit = { allowed: true } | { allowed: false; response: NextResponse };
+
+async function enforcePublicLayoutRateLimit(request: NextRequest, carId: string): Promise<PublicLayoutRateLimit> {
+  const forwardedIp = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
+  const clientIp = (request.headers.get("x-real-ip")?.trim() || forwardedIp || "unknown").slice(0, 128);
+  const clientDigest = createHash("sha256").update(clientIp).digest("hex");
+  const eventDigest = createHash("sha256").update(clientIp).update("\\0").update(carId).digest("hex");
+
+  const clientResult = await supabaseAdmin.rpc("franchize_event_consume_rate_limit", {
+    p_scope_key: `client:${clientDigest}`,
+    p_window_seconds: 60,
+    p_max_requests: 120,
+  });
+  const clientLimit = clientResult.data as { allowed?: boolean; retry_after_seconds?: number } | null;
+  if (clientResult.error || typeof clientLimit?.allowed !== "boolean") {
+    logger.error("[event-tickets] client rate limit unavailable", { error: clientResult.error?.message });
+    return {
+      allowed: false,
+      response: NextResponse.json(
+        { error: "Сервис расписания временно недоступен" },
+        { status: 503, headers: { "Cache-Control": "no-store" } },
+      ),
+    };
+  }
+  if (!clientLimit.allowed) {
+    const retryAfter = Math.max(1, Number(clientLimit.retry_after_seconds) || 60);
+    return {
+      allowed: false,
+      response: NextResponse.json(
+        { error: "Слишком много запросов. Попробуйте позже." },
+        { status: 429, headers: { "Retry-After": String(retryAfter), "Cache-Control": "no-store" } },
+      ),
+    };
+  }
+
+  const eventResult = await supabaseAdmin.rpc("franchize_event_consume_rate_limit", {
+    p_scope_key: `event:${eventDigest}`,
+    p_window_seconds: 60,
+    p_max_requests: 30,
+  });
+  const eventLimit = eventResult.data as { allowed?: boolean; retry_after_seconds?: number } | null;
+  if (eventResult.error || typeof eventLimit?.allowed !== "boolean") {
+    logger.error("[event-tickets] event rate limit unavailable", { carId, error: eventResult.error?.message });
+    return {
+      allowed: false,
+      response: NextResponse.json(
+        { error: "Сервис расписания временно недоступен" },
+        { status: 503, headers: { "Cache-Control": "no-store" } },
+      ),
+    };
+  }
+  if (!eventLimit.allowed) {
+    const retryAfter = Math.max(1, Number(eventLimit.retry_after_seconds) || 60);
+    return {
+      allowed: false,
+      response: NextResponse.json(
+        { error: "Слишком много запросов к этому событию. Попробуйте позже." },
+        { status: 429, headers: { "Retry-After": String(retryAfter), "Cache-Control": "no-store" } },
+      ),
+    };
+  }
+
+  return { allowed: true };
+}
+
 /** Public, read-only and CDN-cacheable layout. The RPC returns aggregates only. */
 export async function GET(request: NextRequest) {
   if (request.nextUrl.searchParams.get("action") !== "layout") {
@@ -116,6 +181,8 @@ export async function GET(request: NextRequest) {
   if (!carId || carId.length > 128) {
     return NextResponse.json({ error: "Неверное событие" }, { status: 400 });
   }
+  const rateLimit = await enforcePublicLayoutRateLimit(request, carId);
+  if (!rateLimit.allowed) return rateLimit.response;
   const { data, error } = await supabaseAdmin.rpc("franchize_event_public_layout", {
     p_car_id: carId,
   });
@@ -141,6 +208,8 @@ export async function POST(req: NextRequest) {
       if (!carId || carId.length > 128) {
         return NextResponse.json({ error: "Неверное событие" }, { status: 400 });
       }
+      const rateLimit = await enforcePublicLayoutRateLimit(req, carId);
+      if (!rateLimit.allowed) return rateLimit.response;
       const { data, error } = await supabaseAdmin.rpc("franchize_event_public_layout", {
         p_car_id: carId,
       });
