@@ -1,44 +1,90 @@
 "use client";
-import { useEffect, useRef } from "react";
+import { useEffect, useId, useRef } from "react";
 import { X } from "lucide-react";
 import { FranchizeEventBooking } from "../components/FranchizeEventBooking";
 
-/**
- * Bike City event modal (PR #1430). Extracted from the inline block in
- * Item.tsx so it can carry the a11y basics the big ItemModal gives regular
- * items without touching that component's hook order: Escape closes, body
- * scroll locks, focus moves to the close button on open.
- */
+type EventModalItem = { id: string; title: string; description?: string | null };
+
 export function FranchizeEventModal({
   item,
   onClose,
 }: {
-  item: { id: string; title: string; description?: string | null };
+  item: EventModalItem;
   onClose: () => void;
 }) {
   const closeRef = useRef<HTMLButtonElement | null>(null);
+  const dialogRef = useRef<HTMLDivElement | null>(null);
+  const onCloseRef = useRef(onClose);
+  const titleId = useId();
+  onCloseRef.current = onClose;
 
   useEffect(() => {
-    closeRef.current?.focus();
-    const prevOverflow = document.body.style.overflow;
+    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+    closeRef.current?.focus();
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        onCloseRef.current();
+        return;
+      }
+      if (event.key !== "Tab") return;
+
+      const dialog = dialogRef.current;
+      if (!dialog) return;
+      const focusable = Array.from(
+        dialog.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        ),
+      ).filter((element) => !element.hasAttribute("hidden") && element.getAttribute("aria-hidden") !== "true");
+      if (focusable.length === 0) {
+        event.preventDefault();
+        dialog.focus();
+        return;
+      }
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      const active = document.activeElement;
+      if (event.shiftKey && (active === first || !dialog.contains(active))) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && (active === last || !dialog.contains(active))) {
+        event.preventDefault();
+        first.focus();
+      }
     };
-    window.addEventListener("keydown", onKey);
+
+    window.addEventListener("keydown", onKeyDown);
     return () => {
-      document.body.style.overflow = prevOverflow;
-      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("keydown", onKeyDown);
+      document.body.style.overflow = previousOverflow;
+      if (opener?.isConnected) opener.focus();
     };
-  }, [onClose]);
+  }, []);
 
   return (
-    <div role="dialog" aria-modal="true" aria-label={item.title} className="fixed inset-0 z-[100] flex items-end justify-center bg-black/70 p-2 sm:items-center">
-      <div className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-3xl border border-orange-500/30 bg-zinc-950 p-5 text-white">
+    <div
+      role="presentation"
+      className="fixed inset-0 z-[100] flex items-end justify-center bg-black/70 p-2 sm:items-center"
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget) onCloseRef.current();
+      }}
+    >
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        tabIndex={-1}
+        className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-3xl border border-orange-500/30 bg-zinc-950 p-5 text-white"
+      >
         <button ref={closeRef} type="button" onClick={onClose} aria-label="Закрыть" className="float-right rounded-full border p-2">
           <X size={20} />
         </button>
-        <h2 className="pr-12 text-2xl font-bold">{item.title}</h2>
+        <h2 id={titleId} className="pr-12 text-2xl font-bold">{item.title}</h2>
         {item.description && <p className="my-4 text-zinc-300">{item.description}</p>}
         <FranchizeEventBooking carId={item.id} />
       </div>
