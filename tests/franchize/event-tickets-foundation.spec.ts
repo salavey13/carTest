@@ -153,6 +153,8 @@ describe("scanner page staff gate", () => {
 describe("published-event predicate single source of truth", () => {
   it("catalog-utils exports isPublishedEvent and the default-mode picker uses it", () => {
     expect(catalogUtils).toContain("export const isPublishedEvent");
+    expect(catalogUtils).toContain("ticket_price_rub");
+    expect(catalogUtils).toContain("Number.isFinite(price) && price === 0");
     expect(catalogUtils).toContain('if (items.some(isPublishedEvent)) return "events";');
   });
 
