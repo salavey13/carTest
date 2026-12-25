@@ -24,11 +24,7 @@ export function FranchizeEventBooking({ carId }: { carId: string }) {
 
   useEffect(() => {
     let active = true;
-    fetch("/api/franchize/events/tickets", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ action: "layout", carId }),
-    })
+    fetch(`/api/franchize/events/tickets?action=layout&carId=${encodeURIComponent(carId)}`)
       // r.ok check: a 5xx outage must surface as a message, not silently
       // render an empty «Регистрация пока не открыта» state.
       .then(async (r) => {
