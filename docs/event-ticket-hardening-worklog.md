@@ -18,7 +18,7 @@ This ledger supersedes stale TODO statements in the earlier handoff where later 
 |---|---|---|---|---|
 | H01 | P1 | Availability/statistics read ticket rows and aggregate in JS; PostgREST row caps can silently undercount | OPEN — verify exact current query path | Counts computed in PostgreSQL without row truncation; tests cover >1,000 active tickets |
 | H02 | P1 | Public layout action uses service-role reads including attendee-level ticket rows | OPEN — verify current route | Public response exposes only published event layout + aggregate availability; no attendee records read/returned; bounded query and abuse controls |
-| H03 | P1 | Telegram confirmation is coupled to registration HTTP response | PARTIAL — Round 9 added best-effort sendMessage; still synchronous | Registration response is independent of Telegram latency; durable/retryable outbox or explicitly justified async mechanism; no duplicate notifications |
+| H03 | P1 | Telegram confirmation is coupled to registration HTTP response | IMPLEMENTED — transactional outbox + pg_cron worker; production schedule paused until worker deploy | Registration response is independent of Telegram latency; durable/retryable outbox or explicitly justified async mechanism; no duplicate notifications |
 | H04 | P1 | Event modal lacks focus trap and focus restoration; backdrop behavior unspecified | FIXED in Round 2 | Keyboard focus remains in dialog; Escape/backdrop behavior intentional; focus restored to opener; automated a11y test |
 | H05 | P1 | Scanner crew context not explicitly bound to scan request; ticket-crew authorization exists in DB | FIXED in Round 1 | Active slug/crew is passed to scan and must match ticket occurrence crew; multi-crew actor cannot scan from wrong crew context |
 | H06 | P1 | Staff role vocabulary duplicated between route and database RPC | PARTIAL — shared TS role contract; SQL remains intentionally duplicated and pinned by tests | Database remains authoritative; shared role contract and tests assert route/RPC/page policy parity |
@@ -166,3 +166,29 @@ Do not weaken the existing database row locks, capacity checks, integer ticket v
 **Adjacent platform security findings (not silently folded into this feature patch):**
 - Supabase project inspection reported 49 tables in the exposed `public` schema with RLS disabled. This is a critical, broader platform exposure. I did not auto-enable RLS because doing so without table-specific policies can break legitimate app flows; it needs a separate table-by-table policy audit.
 - Supabase cron inspection exposed an active scheduled command containing a hardcoded authorization credential, plus old inactive command text with credentials. I did not reproduce or alter those jobs during the event review. Rotate the exposed credential(s) and move secrets out of cron command text into Vault/managed environment configuration in a separate security cleanup.
+
+
+### Round 3 — 2026-12-25 — durable asynchronous Telegram confirmation
+
+**Findings addressed:** H03.
+
+**Changes:**
+- Added `franchize_event_ticket_notification_outbox` with ticket-version idempotency, retry state, lease expiry and terminal `failed/discarded` states.
+- New registration RPC signature accepts `p_enqueue_notification`; the new API route enqueues in the same transaction as ticket issuance. Existing active-ticket replays do not enqueue duplicates; reissues create a new version/job.
+- Added service-role-only claim/complete/fail RPCs. Claim uses `FOR UPDATE SKIP LOCKED`, recovers expired processing leases, discards jobs for revoked/stale ticket versions, and returns only the fields needed for delivery.
+- Added a server-only Vercel worker at `/api/cron/event-ticket-notifications`, authenticated by `CRON_SECRET`. It sends Telegram confirmations outside the booking request and applies bounded exponential retries (honoring Telegram retry_after).
+- Added Supabase pg_cron + pg_net schedule using the secret from Vault at execution time; the stored cron command contains a Vault reference, not the credential.
+- Removed synchronous Telegram `sendMessage` from the registration request. Registration now returns independently of Telegram latency.
+- Retained legacy RPC compatibility: the old deployed route uses the legacy wrapper and its existing best-effort message until the new route is deployed; it does not enqueue a duplicate outbox notification.
+- Verified service_role can access outbox table/RPCs and anon cannot execute the claim RPC.
+- Ran rollback-only registration → enqueue → claim SQL probe; it returned one job for the synthetic Telegram recipient with event title. Transaction rolled back; no ticket/outbox fixture persisted.
+
+**Production state:**
+- Outbox schema and RPCs are applied.
+- The pg_cron schedule was created and then deliberately unscheduled until the new worker route is deployed. This prevents minute-by-minute 404 requests against production while the PR remains unmerged. After merge/deploy, schedule activation is a separate explicit step.
+
+**Not verified / blocked:**
+- No live Telegram delivery was attempted; no test message was sent to any user.
+- Outbox retry/lease behavior was tested at SQL function level only; no worker HTTP integration test yet.
+- Delivery is at-least-once: a process crash after Telegram accepts a message but before the DB ack can produce a duplicate on retry. Telegram sendMessage has no idempotency key.
+- H07 concurrency suite and full browser/Telegram E2E remain open.
