@@ -31,7 +31,7 @@ This ledger supersedes stale TODO statements in the earlier handoff where later 
 | H13 | P2 | Ticket stats must remain accurate and staff-only | FIXED in Round 1 — staff-gated PostgreSQL aggregate RPC | SQL aggregate/counts; current-crew scoping; no stats leakage; counters tested against seeded high volume |
 | H14 | P1 | Duplicate scan / already-checked-in UX must be distinct from first successful scan | FIXED in Round 1 — DB returns already_checked_in; scanner renders warning haptic/state | Second scan is clearly warning, not green success; staff sees ticket/table/date context when available |
 | H15 | P2 | Event-specific hardcoded palette/classes reduce white-label adaptability | DEFERRED only if explicitly documented as single-crew MVP | Either thread crew palette + Telegram theme tokens or record accepted limitation and trigger condition (second event crew) |
-| H16 | P2 | Paid-ticket field exists but checkout/settlement is not implemented | OUT OF SCOPE v1 | Free-only registration is explicit and paid event publication is blocked/rejected until payment integration exists |
+| H16 | P2 | Paid-ticket field exists but checkout/settlement is not implemented | FIXED as a guard — paid events are not bookable until payment integration exists | Free-only registration is explicit and paid event publication is blocked/rejected until payment integration exists |
 | H17 | P2 | Waiting list missing for sold-out events | OUT OF SCOPE v1 / v2 | Documented product decision; no misleading waitlist affordance |
 | H18 | P3 | Ticket transfer missing | OUT OF SCOPE v1 / v2 | Documented product decision; transfer cannot be implied in UI |
 | H19 | P2 | Public catalogue card date, timezone consistency, immediate profile QR link, events label, staff counters, Telegram confirmation | MOSTLY CLOSED in Rounds 8–9; re-verify on merged main | Current code and tests match the worklog; do not duplicate work if already landed |
@@ -192,3 +192,17 @@ Do not weaken the existing database row locks, capacity checks, integer ticket v
 - Outbox retry/lease behavior was tested at SQL function level only; no worker HTTP integration test yet.
 - Delivery is at-least-once: a process crash after Telegram accepts a message but before the DB ack can produce a duplicate on retry. Telegram sendMessage has no idempotency key.
 - H07 concurrency suite and full browser/Telegram E2E remain open.
+
+
+### Round 4 — 2026-12-25 — enforce free-only ticket issuance
+
+**Findings addressed:** H16.
+
+**Changes:**
+- Added a database trigger that rejects ticket insert/reissue/table reassignment when `cars.specs.ticket_price_rub` is non-zero. Malformed numeric values fail closed.
+- Public layout now excludes paid events from the free registration flow.
+- This is intentionally a guard, not paid checkout: payment settlement, refunds and paid ticket issuance remain out of scope until a real payment integration exists.
+- Verified with a rollback-only production SQL probe: a published event with `ticket_price_rub=100` returned no public layout and registration failed with `paid ticket checkout not enabled`. Transaction rolled back.
+
+**Remaining:**
+- H07 concurrency suite, H11 clean migration replay/parity, H12 rate limiting, final custom landing timezone pass, H15 palette adaptation, H17/H18 v2 product scope.
