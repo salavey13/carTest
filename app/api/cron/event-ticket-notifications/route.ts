@@ -54,9 +54,9 @@ export async function POST(request: NextRequest) {
   }
 
   const { data, error } = await supabaseAdmin.rpc("franchize_event_claim_notifications", {
-    // Five sequential 10s Telegram calls plus DB acknowledgements fit the
+    // Four sequential 10s Telegram calls plus DB acknowledgements fit the
     // route's 60s execution budget with room for overhead.
-    p_limit: 5,
+    p_limit: 4,
   });
   if (error) {
     logger.error("[event-ticket-outbox] claim failed", { error: error.message });
