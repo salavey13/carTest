@@ -18,7 +18,7 @@ This ledger supersedes stale TODO statements in the earlier handoff where later 
 |---|---|---|---|---|
 | H01 | P1 | Availability/statistics read ticket rows and aggregate in JS; PostgREST row caps can silently undercount | FIXED in Round 1 — bounded PostgreSQL aggregate RPCs; rollback probe with 1,001 tickets | Counts computed in PostgreSQL without row truncation; tests cover >1,000 active tickets |
 | H02 | P1 | Public layout action uses service-role reads including attendee-level ticket rows | FIXED in Round 1 — public aggregate RPC returns no attendee-level rows or identifiers | Public response exposes only published event layout + aggregate availability; no attendee records read/returned; bounded query and abuse controls |
-| H03 | P1 | Telegram confirmation is coupled to registration HTTP response | IMPLEMENTED — transactional outbox + pg_cron worker; production schedule paused until worker deploy | Registration response is independent of Telegram latency; durable/retryable outbox or explicitly justified async mechanism; no duplicate notifications |
+| H03 | P1 | Telegram confirmation is coupled to registration HTTP response | IMPLEMENTED — transactional outbox + lease-fenced worker; production schedule paused until worker deploy | Registration response is independent of Telegram latency; durable/retryable outbox or explicitly justified async mechanism; no duplicate notifications |
 | H04 | P1 | Event modal lacks focus trap and focus restoration; backdrop behavior unspecified | FIXED in Round 2 | Keyboard focus remains in dialog; Escape/backdrop behavior intentional; focus restored to opener; automated a11y test |
 | H05 | P1 | Scanner crew context not explicitly bound to scan request; ticket-crew authorization exists in DB | FIXED in Round 1 | Active slug/crew is passed to scan and must match ticket occurrence crew; multi-crew actor cannot scan from wrong crew context |
 | H06 | P1 | Staff role vocabulary duplicated between route and database RPC | PARTIAL — shared TS role contract; SQL remains intentionally duplicated and pinned by tests | Database remains authoritative; shared role contract and tests assert route/RPC/page policy parity |
@@ -321,3 +321,32 @@ Do not weaken the existing database row locks, capacity checks, integer ticket v
 - Worker lease acknowledgements currently identify a job by id without a lease token; stale workers could acknowledge a job after another worker has reclaimed it. Harden lease fencing before enabling the cron.
 
 **Remaining:** H03 deployment + lease fencing, H07 concurrency/E2E, H11 clean replay/history reconciliation, H12 request throttling, H21/H22 separate platform security workstream.
+
+
+### Round 12 — 2026-12-25 — notification lease fencing and bounded worker execution
+
+**Findings addressed:** H03 (worker correctness and deployment safety).
+
+**Changes:**
+- Added lease_token uuid to the notification outbox. Every claim/reclaim rotates the token; complete_notification and fail_notification now require the exact current token. The previous unfenced RPC signatures were removed.
+- The worker carries the lease token through every acknowledgement. A stale worker can no longer mark a reclaimed job sent or return it to pending.
+- Reduced the sequential worker batch from 25 to 4. With a 10-second Telegram timeout per send and a 60-second route budget, this leaves time for DB acknowledgements and request overhead.
+- Compared CRON_SECRET using timingSafeEqual after validating equal buffer lengths.
+- Applied migration 20261225121000_event_ticket_outbox_lease_fencing to production. The worker cron remains inactive.
+
+**Verification actually performed:**
+- Production schema query confirms the lease column and fenced RPC signatures exist; old unfenced complete/fail signatures are absent.
+- Privilege probe: anon cannot execute fenced completion; service_role can.
+- Rollback-only production SQL race simulation: claimed a job with token A, expired/reclaimed it with token B, verified token A could neither complete nor fail the job, then verified token B could complete it. Transaction rolled back.
+- Follow-up count confirms zero synthetic tickets/outbox rows remain and the notification cron job count remains zero.
+- No live Telegram message was sent.
+
+**Not verified / blocked:**
+- No live worker HTTP invocation or Telegram delivery; production route is not deployed.
+- At-least-once delivery remains: if Telegram accepts a message and the worker dies before acknowledgement, a later retry can send a duplicate. Telegram sendMessage has no idempotency key.
+- Full CI for the current head is running; ESLint/Vitest result pending.
+- H07 true separate-connection concurrency suite and browser/Telegram E2E remain open.
+- H11 migration replay/history parity remains open.
+- H12 per-client/per-event rate limiting remains open.
+
+**Remaining:** H03 production deploy + safe delivery verification + cron activation; H07 concurrency/E2E; H11 migration replay; H12 rate limiting; H21/H22 separate platform security workstream.
