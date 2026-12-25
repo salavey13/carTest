@@ -22,12 +22,12 @@ This ledger supersedes stale TODO statements in the earlier handoff where later 
 | H04 | P1 | Event modal lacks focus trap and focus restoration; backdrop behavior unspecified | FIXED in Round 2 | Keyboard focus remains in dialog; Escape/backdrop behavior intentional; focus restored to opener; automated a11y test |
 | H05 | P1 | Scanner crew context not explicitly bound to scan request; ticket-crew authorization exists in DB | FIXED in Round 1 | Active slug/crew is passed to scan and must match ticket occurrence crew; multi-crew actor cannot scan from wrong crew context |
 | H06 | P1 | Staff role vocabulary duplicated between route and database RPC | PARTIAL — shared TS role contract; SQL remains intentionally duplicated and pinned by tests | Database remains authoritative; shared role contract and tests assert route/RPC/page policy parity |
-| H07 | P1 | Behavioral integration/concurrency tests insufficient; source-string pins are not proof | OPEN | Separate-connection concurrent tests for capacity/table last-seat races, cancel-vs-checkin, reissue-vs-old-QR, cross-crew scan, row-count >1k |
+| H07 | P1 | Behavioral integration/concurrency tests insufficient; source-string pins are not proof | PARTIAL — production two-request cancel-vs-check-in race passed; last-seat/table and QR-reissue races remain | Separate-connection concurrent tests for capacity/table last-seat races, cancel-vs-checkin, reissue-vs-old-QR, cross-crew scan, row-count >1k |
 | H08 | P2 | QR scanner accepts unbounded input / insufficient canonical payload validation | FIXED in Round 1 | Strict max length and canonical base64url/segment/signature/type validation before crypto/DB work |
 | H09 | P2 | Random stored token_hash may not participate in QR verification | FIXED in Round 1 — column removed after consumer search | Either demonstrate security purpose with tests or remove safely via migration after proving no consumers; don't remove speculatively |
 | H10 | P2 | Timezone fallback defaults to Europe/Moscow instead of crew timezone | FIXED in Round 7 — custom Bike City landing now consumes the resolved item timezone | Occurrence → crew timezone → documented platform fallback, same resolver across all surfaces |
-| H11 | P2 | Migration reproducibility and production/schema parity not demonstrated | OPEN | Fresh local DB migration replay + schema/function privilege comparison against production; document exact commands/results |
-| H12 | P2 | Availability endpoint lacks explicit query bounds/rate limiting/cache policy | PARTIAL — bounded to 20 occurrences + 15s edge cache; no per-client rate limiter yet | Bounded occurrences/tables and reasonable request throttling/cache; public response safe under repeated requests |
+| H11 | P2 | Migration reproducibility and production/schema parity not demonstrated | PARTIAL — latest two migration filenames now match production versions; original foundation version mismatch and clean replay remain open | Fresh local DB migration replay + schema/function privilege comparison against production; document exact commands/results |
+| H12 | P2 | Availability endpoint lacks explicit query bounds/rate limiting/cache policy | FIXED in Round 13 — bounded aggregate query, 15s edge cache, 120/min client + 30/min event DB limiter | Bounded occurrences/tables and reasonable request throttling/cache; public response safe under repeated requests |
 | H13 | P2 | Ticket stats must remain accurate and staff-only | FIXED in Round 1 — staff-gated PostgreSQL aggregate RPC | SQL aggregate/counts; current-crew scoping; no stats leakage; counters tested against seeded high volume |
 | H14 | P1 | Duplicate scan / already-checked-in UX must be distinct from first successful scan | FIXED in Round 1 — DB returns already_checked_in; scanner renders warning haptic/state | Second scan is clearly warning, not green success; staff sees ticket/table/date context when available |
 | H15 | P2 | Event-specific hardcoded palette/classes reduce white-label adaptability | FIXED in Round 6 — modal, booking controls and floor picker consume crew CSS tokens | Either thread crew palette + Telegram theme tokens or record accepted limitation and trigger condition (second event crew) |
@@ -350,3 +350,27 @@ Do not weaken the existing database row locks, capacity checks, integer ticket v
 - H12 per-client/per-event rate limiting remains open.
 
 **Remaining:** H03 production deploy + safe delivery verification + cron activation; H07 concurrency/E2E; H11 migration replay; H12 rate limiting; H21/H22 separate platform security workstream.
+
+
+### Round 13 — 2026-12-25 — public-layout throttling, real transition race, migration alignment
+
+**Findings addressed:** H07 (partial), H11 (partial), H12.
+
+**Changes:**
+- Added an atomic PostgreSQL rate limiter for anonymous event layout requests. Limits are 120 requests/minute per client and 30/minute per client/event. The route hashes IP-derived keys before persistence; raw IP addresses are not stored. The database table is RLS-enabled with no public policies, and only service_role can execute the limiter RPC.
+- Applied migration version 20261225120818 to production. GET and legacy POST layout actions both enforce the limiter; 429 responses include Retry-After, and limiter/database failure is fail-closed with 503.
+- Renamed the two newest migration files to match the exact versions recorded by Supabase production: 20261225120620 (lease fencing) and 20261225120818 (public layout rate limiting). Their SQL content is unchanged. The two older foundation migrations still have a version/name mismatch and remain open under H11.
+- Corrected the final stale Bike City contract assertion: the shared published-event predicate rejects non-events and any status other than published with !== checks.
+- Ran a real concurrent production race using a temporary ticket on the unpublished Bike City draft event. Check-in won; the concurrent cancellation observed checked_in and returned cancelled=false. The final row was checked_in with exactly one checked_in audit action. Temporary ticket, audit and occurrence rows were deleted; follow-up verified zero fixture rows remained.
+
+**Verification actually performed:**
+- Rollback-only limiter probe: first 3 requests allowed, 4th denied at a limit of 3, expired window reset to allowed. Transaction rolled back.
+- Privilege/RLS probe: anon cannot execute limiter RPC; service_role can; limiter table has RLS enabled; no synthetic rate-limit row remained.
+- The latest completed CI run passed ESLint and 4,282 tests but failed one stale Bike City published-status assertion; that assertion has now been corrected. A fresh full CI run for the final Round 13 head is required.
+- The production cancel-vs-check-in race ran as two concurrent execute_sql calls; no user ticket was involved and no fixture rows remain.
+
+**Remaining:**
+- H07: concurrent last-seat registration, table-seat contention, QR reissue vs old QR, cross-crew scanner E2E and full browser/Telegram tests.
+- H11: clean replay of all migrations and reconcile the two original foundation migration version/name mismatches. Do not rewrite schema_migrations manually.
+- H03: deploy worker, verify a safe test-chat delivery, then activate cron. At-least-once delivery can still duplicate if Telegram accepts a send but the worker dies before acknowledgement.
+- H21/H22 remain separate platform security workstreams.
