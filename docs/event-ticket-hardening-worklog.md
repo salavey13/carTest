@@ -30,7 +30,7 @@ This ledger supersedes stale TODO statements in the earlier handoff where later 
 | H12 | P2 | Availability endpoint lacks explicit query bounds/rate limiting/cache policy | PARTIAL — bounded to 20 occurrences + 15s edge cache; no per-client rate limiter yet | Bounded occurrences/tables and reasonable request throttling/cache; public response safe under repeated requests |
 | H13 | P2 | Ticket stats must remain accurate and staff-only | FIXED in Round 1 — staff-gated PostgreSQL aggregate RPC | SQL aggregate/counts; current-crew scoping; no stats leakage; counters tested against seeded high volume |
 | H14 | P1 | Duplicate scan / already-checked-in UX must be distinct from first successful scan | FIXED in Round 1 — DB returns already_checked_in; scanner renders warning haptic/state | Second scan is clearly warning, not green success; staff sees ticket/table/date context when available |
-| H15 | P2 | Event-specific hardcoded palette/classes reduce white-label adaptability | DEFERRED only if explicitly documented as single-crew MVP | Either thread crew palette + Telegram theme tokens or record accepted limitation and trigger condition (second event crew) |
+| H15 | P2 | Event-specific hardcoded palette/classes reduce white-label adaptability | FIXED in Round 6 — modal, booking controls and floor picker consume crew CSS tokens | Either thread crew palette + Telegram theme tokens or record accepted limitation and trigger condition (second event crew) |
 | H16 | P2 | Paid-ticket field exists but checkout/settlement is not implemented | FIXED as a guard — paid events are not bookable until payment integration exists | Free-only registration is explicit and paid event publication is blocked/rejected until payment integration exists |
 | H17 | P2 | Waiting list missing for sold-out events | OUT OF SCOPE v1 / v2 | Documented product decision; no misleading waitlist affordance |
 | H18 | P3 | Ticket transfer missing | OUT OF SCOPE v1 / v2 | Documented product decision; transfer cannot be implied in UI |
@@ -221,3 +221,16 @@ Do not weaken the existing database row locks, capacity checks, integer ticket v
 **Remaining:**
 - No per-client or per-event request limiter yet. Edge caching reduces repeated identical reads but does not stop high-cardinality abuse.
 - H07 concurrency suite and H11 migration replay/parity remain open.
+
+
+### Round 6 — 2026-12-25 — crew palette integration
+
+**Findings addressed:** H15.
+
+**Changes:**
+- Replaced hardcoded orange/zinc/white colors in the event modal, booking controls and floor picker with the existing `--franchize-*` theme variables.
+- Selected table text uses the crew shell contrast token; focus rings and stage treatment use the crew accent.
+- Added contract pins so event surfaces do not regress to Bike City-specific colors.
+
+**Verification:**
+- Source contract assertions added; browser screenshots in both light/dark crew palettes are still pending.
