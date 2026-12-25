@@ -36,3 +36,11 @@ Shapes: `round`, `square`, `long`; rotation -180..180; x/y percentages 0..100; s
 
 ## Gold-standard fixture
 Bike City New Year Rock (`bike-city-new-year-rock`): conceptual stage at top; two long VIP tables; three round parter tables; long bar at bottom. The event metadata can demonstrate composition, but without an occurrence and authoritative inventory the booking picker cannot render actual selectable tables. Keep concept clearly labelled, booking disabled, and verify the live route independently.
+
+
+## Product implementation notes
+- Public picker: `app/franchize/components/EventFloorPicker.tsx`. Keep the floor legible at 320–390px first; use a portrait plan on phones and a wider plan at desktop breakpoints. Keep table touch targets at least 44px and retain the selectable list alternative.
+- Reusable prompt-copy control: `app/franchize/components/RequestForLayoutCreation.tsx`. It builds the exact `requestForLayoutCreation` text from event title, description, venue and current layout, then copies it. Place it only in an authenticated event-management/editor surface, never in the public booking dialog. Pass real event context; don't expose internal agent instructions to ordinary attendees.
+- Landing copy for Bike City lives in `app/franchize/[slug]/landing/BikeCityLanding.tsx`. Keep public copy atmospheric but factual; do not promise confirmed reservations, ticket availability, live music, opening hours or event details unless backed by the event data.
+- A published catalogue event without a real future occurrence may not appear in the landing's upcoming-events section. Do not invent a date merely to force a card into view.
+- After visual changes, run the focused floor-config and event-ticket tests, then inspect the real rendered route at 320px, 375px, 390px and desktop. If browser tooling is unavailable, state that explicitly; source review is not visual QA.
