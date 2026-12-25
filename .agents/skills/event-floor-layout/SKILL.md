@@ -1,0 +1,38 @@
+---
+name: event-floor-layout
+description: Convert natural-language event seating requests into mobile-first event floor metadata and verified inventory proposals.
+---
+
+# Event floor layout
+
+Use when creating or adjusting event seating, including requests such as «сцена сверху, два VIP у сцены, столы в партере, бар внизу».
+
+## Workflow
+1. Inspect event `public.cars` (`type='event'`), existing specs, occurrence IDs and authoritative table inventory. Never guess IDs or assume labels are unique.
+2. Translate the brief into a draft: zones, stage, shapes, positions, capacities if supplied. Mark every invented detail as an assumption; do not imply confirmed inventory or availability.
+3. For visual adjustments only, merge into `cars.specs.event_floor`; preserve unrelated specs and occurrence overrides. Use existing table UUIDs first, exact unique labels second. Metadata cannot create tables or change seats. If no occurrence or inventory exists, present the plan as a concept; do not enable booking or invent bookable inventory. Ask for explicit approval before creating real inventory, especially if capacity is unknown.
+4. For approved inventory creation, inspect the existing event workflow and constraints, use its authorized creation path, then read back exact IDs, labels, capacities and coordinates. Never delete or overwrite existing inventory as a shortcut.
+5. Render mobile first (320, 375, 390 px), then desktop. Check 44px targets, overlap, long labels, full/selected contrast, keyboard focus, screen-reader names and the list fallback. Adjust positions for real geometry; do not rely on arbitrary edge clamping to solve overlap.
+6. Report assumptions, event status, booking state, changed fields, exact verification and any unverified browser behavior.
+
+## Metadata contract
+`cars.specs.event_floor`:
+```json
+{
+  "title": "Где будем?",
+  "subtitle": "Выберите столик на схеме или в списке",
+  "stage": {"label":"СЦЕНА","x":50,"y":12,"width":54},
+  "tables": {
+    "VIP 1": {"shape":"long","rotation":0,"zone":"У сцены","x":28,"y":38},
+    "T1": {"shape":"round","zone":"Партер","x":25,"y":63}
+  },
+  "occurrences": {"<real occurrence UUID>": {"stage":false,"tables":{}}}
+}
+```
+Shapes: `round`, `square`, `long`; rotation -180..180; x/y percentages 0..100; stage false hides it. Stage width 15..80. Use short labels and readable zones. Overrides replace matching table styles rather than deep-merging; repeat retained fields. `demo: true` is a documentation convention only unless the UI explicitly implements it; do not rely on it as a booking safeguard. Booking state and real inventory remain authoritative.
+
+## Copyable request template
+«Собери схему зала для [событие, дата, площадка]. Сцена: [где]. Зоны: [список]. Столы: [количество, форма, места, расположение]. Бар/вход: [где]. Что неизвестно: [список]. Сделай мобильную схему, не придумывай реальные ID или наличие мест, покажи допущения и сначала согласуй реальную вместимость».
+
+## Gold-standard fixture
+Bike City New Year Rock (`bike-city-new-year-rock`): conceptual stage at top; two long VIP tables; three round parter tables; long bar at bottom. The event metadata can demonstrate composition, but without an occurrence and authoritative inventory the booking picker cannot render actual selectable tables. Keep concept clearly labelled, booking disabled, and verify the live route independently.
