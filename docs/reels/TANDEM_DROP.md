@@ -8,7 +8,7 @@
 | # | ролик | файл | вертикаль | акцент |
 |---|-------|------|-----------|--------|
 | 1 | Bike City New Year v5 | `download/bike-city-reel-v5/bike-city-new-year-v5.mp4` | рок-бар (bike-city) | orange #f97316 |
-| 2 | VIP BIKE winter + IRBIS **v5 final** | `download/winter-irbis-reel/vipbike-winter-irbis-v5.mp4` | прокат/продажа (vip-bike) | cyan #22D3EE |
+| 2 | VIP BIKE winter + IRBIS **v6 final** | `download/winter-irbis-reel/vipbike-winter-irbis-v6.mp4` | прокат/продажа (vip-bike) | cyan #22D3EE |
 
 ## Что связывает их внутри (не только подписи)
 
