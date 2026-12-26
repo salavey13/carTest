@@ -8,15 +8,16 @@
 | # | ролик | файл | вертикаль | акцент |
 |---|-------|------|-----------|--------|
 | 1 | Bike City New Year v5 | `download/bike-city-reel-v5/bike-city-new-year-v5.mp4` | рок-бар (bike-city) | orange #f97316 |
-| 2 | VIP BIKE winter + IRBIS **v2 final** | `download/winter-irbis-reel/vipbike-winter-irbis-v2.mp4` | прокат/продажа (vip-bike) | cyan #22D3EE |
+| 2 | VIP BIKE winter + IRBIS **v3 final** | `download/winter-irbis-reel/vipbike-winter-irbis-v3.mp4` | прокат/продажа (vip-bike) | cyan #22D3EE |
 
 ## Что связывает их внутри (не только подписи)
 
-1. **Звук-система.** Оба на треках Kevin MacLeod (incompetech, CC-BY),
-   оба режутся по сетке 129.2 BPM, кат — в удар; у winter-рила дроп
-   (Curse of the Scarab) бьёт ровно в кат-раскрытие на 3.75с. Разные
-   треки — разные вертикали, но одинаковый «монтаж под бит» читается
-   как серия.
+1. **Один трек, одна сетка.** Оба собраны на Volatile Reaction
+   (Kevin MacLeod, CC-BY) — один и тот же трим 41s, сетка 161.5 BPM,
+   кат №5 у обоих = 3.74s (сильнейший удар трима). Зритель слышит
+   «тот самый» ритм и удары в одних и тех же секундах — серия читается
+   мгновенно. (Урок: «дроп» проверять bass_probe'ом по low-band, flux
+   врёт — Scarab был не дроп-треком.)
 2. **Одна механика.** Loop-cut: холодный флеш-монтаж → слоу-скролл ×3 →
    хук-карточка → **логотип ровно в середине файла** (автотхумбнейл) →
    глубина продукта → QR → луп на первый кадр.
@@ -44,8 +45,8 @@
   IRBIS уже в каталоге. Хранение — в подарок. Рок-бар-версия этой сборки
   — в прошлом рилсе (Bike City, НН). Свою версию соберёт твой агент —
   репо в профиле @salavey13»
-- Оба: credit в описании (CC-BY): bike-city — Rite of Passage,
-  winter — Curse of the Scarab, оба Kevin MacLeod / incompetech.
+- Оба: credit в описании (CC-BY): Kevin MacLeod — Volatile Reaction
+  (incompetech).
 
 ## Правила tandem
 
