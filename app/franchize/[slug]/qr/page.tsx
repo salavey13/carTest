@@ -17,6 +17,9 @@ import { getTelegramInitData } from "@/lib/telegram-webapp-init-data";
 // HapticFeedback.notificationOccurred type (success/error/warning).
 const VERDICT: Record<string, { text: string; tone: string; haptic: "success" | "error" | "warning" }> = {
   checked_in: { text: "✓ Билет принят — проход разрешён", tone: "text-green-400", haptic: "success" },
+  // 2026-12-26 audit #2: repeat scans get their own verdict (QA checklist
+  // item 4) instead of a second green — the door staff must SEE the double.
+  already_checked_in: { text: "⚠ Билет уже был отмечен ранее", tone: "text-amber-400", haptic: "warning" },
   revoked: { text: "✗ Билет отозван или недействителен", tone: "text-red-400", haptic: "error" },
   unknown: { text: "Билет не найден — проверьте код", tone: "text-orange-400", haptic: "warning" },
 };

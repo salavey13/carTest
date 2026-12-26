@@ -67,7 +67,10 @@ export function FranchizeEventBooking({ carId }: { carId: string }) {
       });
       const d = await r.json();
       if (!r.ok) throw Error(d.error || "Не удалось зарегистрироваться");
-      setMessage("Билет получен!");
+      // 2026-12-26 audit #5: say the truth on a repeat click and freeze the
+      // button — the layout is not refetched, but the stale counter can no
+      // longer lure the user into a phantom second ticket.
+      setMessage(d.ticket?.existing ? "Вы уже зарегистрированы — билет в профиле" : "Билет получен!");
       // Round 8 (UX review U4): the ticket is one tap away — no profile hunt.
       setRegistered(true);
     } catch (e) {
@@ -104,11 +107,11 @@ export function FranchizeEventBooking({ carId }: { carId: string }) {
       <p>{selected.remaining === null ? "Бесплатная регистрация" : `Свободно билетов: ${selected.remaining}`}</p>
       <button
         type="button"
-        disabled={busy || selected.remaining === 0}
+        disabled={busy || registered || selected.remaining === 0}
         onClick={() => void register()}
         className="w-full rounded-xl bg-orange-500 p-3 font-bold text-black disabled:opacity-50"
       >
-        {busy ? "Регистрируем…" : "Получить бесплатный билет"}
+        {busy ? "Регистрируем…" : registered ? "Билет получен ✓" : "Получить бесплатный билет"}
       </button>
       <p role="status">{message}</p>
       {registered && (

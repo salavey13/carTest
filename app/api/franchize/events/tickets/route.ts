@@ -302,6 +302,9 @@ export async function POST(req: NextRequest) {
               method: "POST",
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({ chat_id: chatId, text }),
+              // 2026-12-26 audit #7: the ticket is already issued at this
+              // point — a hung Telegram call must not hold the response.
+              signal: AbortSignal.timeout(5000),
             });
             if (!tg.ok) {
               logger.warn("[event-tickets] ticket confirmation sendMessage failed", { user, http: tg.status });
@@ -452,6 +455,14 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ error: "Не удалось отменить билет" }, { status: 500 });
       }
       if (!data?.cancelled) {
+        // 2026-12-26 audit #6: the RPC answers cancelled:false with a status —
+        // a checked-in ticket is NOT «не найден», it's «уже на входе».
+        if (data?.status === "checked_in") {
+          return NextResponse.json(
+            { error: "Билет уже отмечен на входе — отмена невозможна, обратитесь к команде экипажа" },
+            { status: 409 },
+          );
+        }
         return NextResponse.json({ error: "Билет не найден или уже отменён" }, { status: 404 });
       }
       return NextResponse.json({ cancelled: true });
