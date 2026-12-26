@@ -246,7 +246,9 @@ docs/reels/<vertical>-<feature>/
   аудит-фикс (кнопка-замок «Билет получен ✓») — то же. Затронутые сцены
   перезаписываются через record.sh (url-сцены перезаписываются, без-url
   — reuse); моки пересобрать из текущих компонентов.
-- Первый ИСПОЛНЕННЫЙ экземпляр шаблона: `docs/reels/vipbike-winter-irbis-v1/`
-  (гараж-сейл + IRBIS, 39.6с) — recipe + STORYBOARD + выкат-связка
-  `docs/reels/TANDEM_DROP.md`. Черновик-план прежнего варианта:
-  `docs/reels/vip-bike-winter-sale/`.
+- Первый ИСПОЛНЕННЫЙ экземпляр шаблона: `docs/reels/vipbike-winter-irbis-v2/`
+  (гараж-сейл + IRBIS, 40.6с, финал) — recipe + STORYBOARD + выкат-связка
+  `docs/reels/TANDEM_DROP.md`. История: v1 (черновик, другой трек),
+  `vip-bike-winter-sale/` (ранний план). Музыкальный урок v2: mp3-трим
+  неточен — дроп переразмерять ПО триму и якорить сетку к дропу
+  (t0 = drop − n×BEAT).

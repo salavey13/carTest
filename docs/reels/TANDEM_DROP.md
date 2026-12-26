@@ -8,13 +8,15 @@
 | # | ролик | файл | вертикаль | акцент |
 |---|-------|------|-----------|--------|
 | 1 | Bike City New Year v5 | `download/bike-city-reel-v5/bike-city-new-year-v5.mp4` | рок-бар (bike-city) | orange #f97316 |
-| 2 | VIP BIKE winter + IRBIS v1 | `download/winter-irbis-reel/vipbike-winter-irbis-v1.mp4` | прокат/продажа (vip-bike) | cyan #22D3EE |
+| 2 | VIP BIKE winter + IRBIS **v2 final** | `download/winter-irbis-reel/vipbike-winter-irbis-v2.mp4` | прокат/продажа (vip-bike) | cyan #22D3EE |
 
 ## Что связывает их внутри (не только подписи)
 
-1. **Один звук.** Оба собраны на одном треке (Kevin MacLeod — Rite of
-   Passage, CC-BY), каждый кат — в удар. Зритель, посмотревший оба,
-   слышит «тот самый» ритм → узнавание серии.
+1. **Звук-система.** Оба на треках Kevin MacLeod (incompetech, CC-BY),
+   оба режутся по сетке 129.2 BPM, кат — в удар; у winter-рила дроп
+   (Curse of the Scarab) бьёт ровно в кат-раскрытие на 3.75с. Разные
+   треки — разные вертикали, но одинаковый «монтаж под бит» читается
+   как серия.
 2. **Одна механика.** Loop-cut: холодный флеш-монтаж → слоу-скролл ×3 →
    хук-карточка → **логотип ровно в середине файла** (автотхумбнейл) →
    глубина продукта → QR → луп на первый кадр.
@@ -42,7 +44,8 @@
   IRBIS уже в каталоге. Хранение — в подарок. Рок-бар-версия этой сборки
   — в прошлом рилсе (Bike City, НН). Свою версию соберёт твой агент —
   репо в профиле @salavey13»
-- Оба: credit трека в описании (CC-BY, Kevin MacLeod — Rite of Passage).
+- Оба: credit в описании (CC-BY): bike-city — Rite of Passage,
+  winter — Curse of the Scarab, оба Kevin MacLeod / incompetech.
 
 ## Правила tandem
 
