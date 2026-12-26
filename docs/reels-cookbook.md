@@ -246,9 +246,12 @@ docs/reels/<vertical>-<feature>/
   аудит-фикс (кнопка-замок «Билет получен ✓») — то же. Затронутые сцены
   перезаписываются через record.sh (url-сцены перезаписываются, без-url
   — reuse); моки пересобрать из текущих компонентов.
-- Первый ИСПОЛНЕННЫЙ экземпляр шаблона: `docs/reels/vipbike-winter-irbis-v2/`
-  (гараж-сейл + IRBIS, 40.6с, финал) — recipe + STORYBOARD + выкат-связка
-  `docs/reels/TANDEM_DROP.md`. История: v1 (черновик, другой трек),
-  `vip-bike-winter-sale/` (ранний план). Музыкальный урок v2: mp3-трим
-  неточен — дроп переразмерять ПО триму и якорить сетку к дропу
-  (t0 = drop − n×BEAT).
+- Исполненные экземпляры шаблона: `docs/reels/vipbike-winter-irbis-v3/`
+  (winter, 40.9с) и `docs/reels/bike-city-new-year-v6/` (40.2с) — оба на
+  одном Volatile Reaction-триме и сетке 161.5 BPM, связка в
+  `docs/reels/TANDEM_DROP.md`. История winter: v1 (Rite of Passage),
+  v2 (Scarab — мимо: flux-«дроп» без low-band), v3 (финал). Уроки:
+  mp3-трим плавает на ~0.9с — удары мерять ПО триму; «дроп» ищи
+  bass_probe'ом (RMS 40–140Hz), не spectral flux'ом; якорить сетку к
+  замеренному удару (t0 = hit − n×BEAT); для motion-сцен (панорамы,
+  дрифт) у verify_subs есть акцентный фолбэк вместо frame-diff.

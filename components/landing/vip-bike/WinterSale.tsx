@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowUpRight, Bike, Snowflake, Zap } from "lucide-react";
+import { ArrowUpRight, Bike, Snowflake } from "lucide-react";
 import { FogBand } from "./FogBand";
 
 const TELEGRAM_APP = "https://t.me/oneBikePlsBot/app";
@@ -167,21 +167,18 @@ export function WinterSale() {
           <div className="absolute inset-x-0 bottom-0 p-5 sm:p-8 md:p-10">
             <p className="text-[10px] font-black uppercase tracking-[.24em] text-cyan-300">VIP BIKE · WINTER GARAGE SALE</p>
             <p className="mt-2 max-w-xl text-2xl font-black leading-tight text-white drop-shadow-lg sm:text-4xl md:text-5xl">Весна ближе, чем кажется.</p>
-            <p className="mt-2 max-w-lg text-sm font-medium text-white/85 sm:text-base">Выбери свой электрический байк заранее — шесть экземпляров ждут новых владельцев.</p>
+            <p className="mt-2 max-w-lg text-sm font-medium text-white/85 sm:text-base">Выбери свой электрический байк заранее — пять экземпляров ждут новых владельцев.</p>
           </div>
         </div>
         <div className="mb-9 flex flex-col gap-6 md:mb-12 md:flex-row md:items-end md:justify-between">
           <div className="max-w-3xl">
             <div className="mb-4 inline-flex items-center gap-2 rounded-full border px-4 py-2 text-[10px] font-black uppercase tracking-[.22em]" style={{ borderColor: "var(--vip-border-soft)", color: "var(--vip-accent-main)" }}>
-              <Snowflake className="h-3.5 w-3.5" /> Winter garage sale · 6 мотоциклов
+              <Snowflake className="h-3.5 w-3.5" /> Winter garage sale · 5 мотоциклов
             </div>
             <h2 id="winter-sale-title" className="text-4xl font-black uppercase leading-[.95] tracking-tight sm:text-6xl md:text-7xl" style={{ color: "var(--vip-text-primary)" }}>
               Забери свой байк зимой.
               <span className="block" style={{ color: "var(--vip-accent-main)" }}>К весне уже будешь готов.</span>
             </h2>
-            <p className="mt-5 max-w-2xl text-base leading-7 sm:text-lg" style={{ color: "var(--vip-text-secondary)" }}>
-              Шесть электрических мотоциклов уже в наличии в VIP BIKE. Выбирай модель, открывай её карточку прямо в Telegram и оставляй заявку на покупку.
-            </p>
           </div>
           <div className="flex shrink-0 flex-col gap-3 sm:flex-row md:flex-col">
             <Link href={SALES_HREF} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-black transition hover:brightness-110" style={{ backgroundColor: "var(--vip-accent-main)", color: "var(--vip-bg-base)" }}>
@@ -195,19 +192,6 @@ export function WinterSale() {
 
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {WINTER_STOCK.map((bike) => <WinterBikeCard key={bike.id} bike={bike} />)}
-        </div>
-
-        <div className="mt-8 flex flex-col gap-3 rounded-2xl border p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6" style={{ borderColor: "var(--vip-border-soft)", backgroundColor: "var(--vip-bg-card)" }}>
-          <div className="flex items-start gap-3">
-            <Zap className="mt-1 h-5 w-5 shrink-0" style={{ color: "var(--vip-accent-main)" }} />
-            <div>
-              <p className="font-bold" style={{ color: "var(--vip-text-primary)" }}>Выбирай сейчас — готовься к сезону заранее.</p>
-              <p className="mt-1 text-sm" style={{ color: "var(--vip-text-secondary)" }}>Наличие и комплектацию конкретного экземпляра подтвердит менеджер.</p>
-            </div>
-          </div>
-          <Link href={SALES_HREF} className="inline-flex shrink-0 items-center gap-2 text-sm font-black" style={{ color: "var(--vip-accent-main)" }}>
-            Перейти к покупке <ArrowUpRight className="h-4 w-4" />
-          </Link>
         </div>
       </div>
     </section>
