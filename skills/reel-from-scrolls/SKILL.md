@@ -262,6 +262,41 @@ python3 beat_snap.py track.mp3 beats.json grid.json   # точные duration'ы
     `eval` атрибутов `data-color-mode=dark`/`data-dark-theme=dark`, затем
     ГЕЙТ: средняя яркость скриншота < 40 (PIL). Снимок — ОДИН кадр,
     без скролла README.
+20. **Слоу-мо в посте (v5)**: `setpts=k*PTS` делает поток VFR — minterpolate
+    ставим ПОСЛЕ setpts и ДО `fps=CFR`. Но mci-интерполяция на 1080×1920
+    ест минуты и гигабайты (в песочнице — OOM-килл). Лечение: пре-рендер
+    замедленного куска ОТДЕЛЬНО на нативном разрешении клипа и быстрым
+    blend-интерполятором:
+    `ffmpeg -ss 1.5 -t 3.5 -i clip.webm -vf "setpts=PTS*3,framerate=fps=30,format=yuv420p" -an -crf 18 slow.mp4`
+    — затем в recipe это обычный клип (`landing_slow.mp4`, speed не нужен).
+    `scene.speed` в mux.py оставлен для коротких кусков (≤3s display).
+21. **Автообложка рилса = середина ФАЙЛА** (v5): платформы берут превью из
+    середины, поэтому в recipe есть `thumbnail_scene`, а в mux — ГЕЙТ:
+    середина total обязана попасть внутрь указанной сцены (±0.12s),
+    иначе FAIL. Ставь в середину бренд-карточку (`scene.image`, still),
+    а не случайный кадр скролла. Для кат-таймлайна: сумма длительностей
+    до и после thumbnail-сцены должна совпадать (± длина самой карточки).
+
+## Speed, stills and the thumbnail scene (v5 knobs in recipe.json)
+
+```jsonc
+{
+  "thumbnail_scene": "logo",                  // мид-фрейм = автообложка (гейт #21)
+  "scenes": [
+    { "id": "hero", "file": "hero.webm", "offset": 0.35, "duration": 3.0 },
+    { "id": "slow", "file": "slow.mp4", "duration": 9.3 },        // пре-рендер x3 (bug #20)
+    { "id": "logo", "image": "logo_card.png", "duration": 1.2 },  // still-кадр (-loop 1)
+    { "id": "zoom", "file": "b.webm", "duration": 1.5, "speed": 2, "smooth": false }
+  ]
+}
+```
+
+- `scene.image` — still-кадр из PNG: бренд-карточки, логотип, эндкард как
+  обычная сцена (значит ПОСЛЕ эндкарда можно поставить ещё сцену — например,
+  повтор первого флеша для луп-структуры).
+- `scene.speed` + `scene.smooth` — пост-слоу-мо прямо в mux (короткие куски;
+  длинные — пре-рендер, bug #20).
+- Гейт длины клипов учитывает speed: `offset + duration/speed + 0.3 ≤ len`.
 
 ## Self-verification (always, before declaring done)
 

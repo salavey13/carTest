@@ -6,10 +6,16 @@
   - переходы МЕЖДУ сценами: stack (карта поверх карты, подложка видна
     СНИЗУ — «page on top of page»), xfade (fade/slideleft/circleopen/…),
     cut (нет перехода)
+  - scene.speed: замедление в посте (setpts*k) + scene.smooth:
+    minterpolate (плавные слоу-мо без степпинга) — known bug #20: после
+    setpts*k стрим VFR, minterpolate ставит ДО fps, не после
+  - scene.image: still-кадр из PNG (-loop 1): логотип-карточки, эндкарды
+  - thumbnail_scene: гейт (known bug #21) — середина ФАЙЛА обязана попасть
+    в указанную сцену (автотхумбнал рилсов), иначе FAIL
   - ASS поп-ин сабтитры-хайлайты (верх-центр, scale-поп, |акцент|)
-  - QR-эндкард картой
-  - ГЕЙТЫ (fail-fast, см. Known bugs): длина клипов vs offset+duration,
-    пересечение сабов, длительность финала.
+  - QR-эндкард картой (или still-сценой — тогда можно сцена ПОСЛЕ него)
+  - ГЕЙТЫ (fail-fast, см. Known bugs): длина клипов vs offset+duration/speed,
+    пересечение сабов, длительность финала, mid-frame в thumbnail_scene.
 
 Сборка — одним filter_complex (never mpegts-concat: known bug #2).
 Таймлайн: xfade/stack перекрывают сцены на dur →
@@ -45,15 +51,23 @@ def main():
     ec_dur = float(ec.get("duration", 5.0))
     sub_style = r.get("sub_style", {})
 
-    # ── ГЕЙТ 1: клипы достаточно длинные? (known bug #3) ──────────────────
+    # ── ГЕЙТ 1: клипы достаточно длинные? (known bug #3, speed-aware) ─────
     for s in scenes:
+        if s.get("image"):          # still-кадр: гейт длины не нужен
+            p = os.path.join(outdir, s["image"])
+            if not os.path.exists(p):
+                sys.exit(f"FAIL: still не найден: {p}")
+            s["_path"] = p
+            continue
         p = os.path.join(outdir, s.get("file", s["id"] + ".webm"))
         if not os.path.exists(p):
             sys.exit(f"FAIL: клип не найден: {p} — прогони record.sh")
         d = ffprobe_duration(p)
-        need = float(s.get("offset", 0)) + float(s.get("duration", 5)) + 0.3
+        speed = float(s.get("speed", 1.0))
+        raw = float(s.get("duration", 5)) / speed
+        need = float(s.get("offset", 0)) + raw + 0.3
         if d < need:
-            sys.exit(f"FAIL: {s['id']}: клип {d:.1f}s < offset+duration+0.3 ({need:.1f}s) — перезапиши сцену")
+            sys.exit(f"FAIL: {s['id']}: клип {d:.1f}s < offset+raw/speed+0.3 ({need:.1f}s) — перезапиши сцену")
         s["_path"] = p
 
     # ── ГЕЙТ 2: сабтитры не пересекаются? (known bug #4) ──────────────────
@@ -99,8 +113,12 @@ def main():
 
     # ── нормализация сцен → [v{i}] ────────────────────────────────────────
     inputs, chains = [], []
-    for i, s in enumerate(scenes):
-        inputs += ["-ss", f"{s.get('offset', 0)}", "-i", s["_path"]]
+    for s in scenes:
+        if s.get("image"):
+            inputs += ["-loop", "1", "-framerate", str(FPS),
+                       "-t", f"{float(s.get('duration', 3)):.3f}", "-i", s["_path"]]
+        else:
+            inputs += ["-ss", f"{s.get('offset', 0)}", "-i", s["_path"]]
     if has_ec:
         inputs += ["-loop", "1", "-framerate", str(FPS), "-t", f"{ec_dur}",
                    "-i", os.path.join(outdir, ec["image"])]
@@ -116,6 +134,8 @@ def main():
 
     def fit(i):
         mode = scenes[i].get("fit", "blur-fill")
+        if scenes[i].get("image"):
+            return f"scale={W}:{H}"
         if mode == "cover":
             return f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H}"
         if mode == "crop9x16":
@@ -136,7 +156,15 @@ def main():
             src = f"[{i}:v]"
         # NB: fps ПОСЛЕ trim/setpts — xfade требует известного CFR на входе,
         # а trim сбрасывает frame rate (ffmpeg отдаёт 1/0 → xfade падает).
-        chains.append(f"{src}{f},setsar=1,trim=duration={d:.3f},setpts=PTS-STARTPTS,fps={FPS}[v{i}]")
+        # speed: замедление в посте; smooth: minterpolate гасит степпинг
+        # (known bug #20: minterpolate должен стоять ПОСЛЕ setpts*k — вход
+        # VFR — и ДО fps=CFR).
+        speed = float(scenes[i].get("speed", 1.0))
+        smooth = bool(scenes[i].get("smooth")) and speed > 1.0
+        slow = f"setpts=(PTS-STARTPTS)*{speed:.3f}" if speed != 1.0 else "setpts=PTS-STARTPTS"
+        mid = f",minterpolate=fps={FPS}:mi_mode=mci:me_mode=bidir" if smooth else ""
+        raw = d / speed if speed != 1.0 else d
+        chains.append(f"{src}{f},setsar=1,trim=duration={raw:.3f},{slow}{mid},fps={FPS}[v{i}]")
 
     # ── переходы: попарная склейка с накоплением ──────────────────────────
     acc = durs[0]
@@ -176,6 +204,27 @@ def main():
             chains.append(f"{cur}{nxt}concat=n=2:v=1:a=0{out}")
             acc = acc + durs[k]
         cur = out
+
+    # ── ГЕЙТ 4: автотхумбнал (known bug #21) ─────────────────────────────
+    # платформы берут превью рилса из СЕРЕДИНЫ файла: середина обязана
+    # попасть внутрь thumbnail_scene.
+    ts_id = r.get("thumbnail_scene")
+    if ts_id:
+        # кумулятивные начала; точно для cut-only (у нас все кат-переходы)
+        acc2 = 0.0
+        span = None
+        for k, dd in enumerate(durs):
+            sid = scenes[k]["id"] if k < n else "endcard"
+            if sid == ts_id:
+                span = (acc2, acc2 + dd)
+            acc2 += dd
+        if span is None:
+            sys.exit(f"FAIL: thumbnail_scene '{ts_id}' не найдена среди сцен")
+        mid_t = total / 2
+        if not (span[0] + 0.12 < mid_t < span[1] - 0.12):
+            sys.exit(f"FAIL: середина файла t={mid_t:.2f} вне thumbnail_scene '{ts_id}' "
+                     f"[{span[0]:.2f}..{span[1]:.2f}] — подвинь сцену/длину (bug #21)")
+        print(f"thumbnail: середина t={mid_t:.2f}s внутри '{ts_id}' [{span[0]:.2f}..{span[1]:.2f}] ✓")
 
     fc = (";".join(chains)
           + f";{cur}ass={ass_path},fade=t=in:st=0:d=0.4,"

@@ -1,0 +1,46 @@
+{
+  "slug": "vip-bike-winter-sale-v1",
+  "outdir": "/home/z/my-project/download/vip-bike-winter-sale-reel",
+  "width": 1080,
+  "height": 1920,
+  "fps": 30,
+  "hook": {
+    "big": "ЗИМОЙ",
+    "big2": "ДЕШЕВЛЕ?",
+    "small": "смотри, что уже в продаже ↓"
+  },
+  "thumbnail_scene": "logo",
+  "accent_note": "акцент — фирменный vip-bike (emerald), как на лендинге экипажа; сабы ≤24 символов",
+  "scenes": [
+    { "id": "flash_card",   "file": "sale_card.webm",   "offset": 1.2, "duration": 0.46, "fit": "blur-fill" },
+    { "id": "flash_price",  "file": "buy_page.webm",    "offset": 2.0, "duration": 0.46, "fit": "blur-fill" },
+    { "id": "flash_cart",   "file": "cart.webm",        "offset": 1.5, "duration": 0.46, "fit": "blur-fill" },
+    { "id": "flash_qr",     "file": "buy_page.webm",    "offset": 6.0, "duration": 0.46, "fit": "blur-fill" },
+    { "id": "sale_hero",    "file": "sale_landing.webm","offset": 0.35,"duration": 2.4,  "fit": "blur-fill" },
+    { "id": "sale_scroll",  "file": "sale_landing_slow.mp4", "offset": 0.0, "duration": 9.3, "fit": "blur-fill" },
+    { "id": "hook",         "file": "hook.mp4",         "offset": 0.0, "duration": 2.4,  "fit": "cover" },
+    { "id": "catalog",      "file": "catalog.webm",     "offset": 0.8, "duration": 5.5,  "fit": "blur-fill" },
+    { "id": "buy_zoom",     "file": "buy_page.webm",    "offset": 1.0, "duration": 5.0,  "fit": "blur-fill" },
+    { "id": "logo",         "image": "vip_bike_logo_card.png", "duration": 1.2 },
+    { "id": "cart_flow",    "file": "cart.webm",        "offset": 3.0, "duration": 5.5,  "fit": "blur-fill" },
+    { "id": "checkout",     "file": "checkout.webm",    "offset": 1.0, "duration": 5.0,  "fit": "blur-fill" },
+    { "id": "endcard",      "image": "endcard.png",     "duration": 2.6 },
+    { "id": "loop_flash",   "file": "sale_card.webm",   "offset": 1.2, "duration": 0.46, "fit": "blur-fill" }
+  ],
+  "transitions": [{ "type": "cut" }],
+  "subtitles": [
+    { "start": 0.2, "end": 1.75, "text": "зимой — |дешевле|" },
+    { "start": 2.15, "end": 4.4, "text": "мото |своей зимой|" },
+    { "start": 4.7, "end": 6.9, "text": "цены — |ниже летних|" },
+    { "start": 7.3, "end": 13.9, "text": "смотри |внимательно|" },
+    { "start": 14.3, "end": 16.5, "text": "весь |зимний склад|" },
+    { "start": 16.9, "end": 21.6, "text": "|карточка| — цена — панч" },
+    { "start": 22.0, "end": 24.6, "text": "всё |в Telegram|" },
+    { "start": 25.0, "end": 30.2, "text": "оформил — |и поехал|" },
+    { "start": 30.6, "end": 35.5, "text": "доставка — |сама|" }
+  ],
+  "sub_style": { "fontsize": 56, "alignment": 2, "margin_v": 170, "accent_bgr": "81B910" },
+  "endcard_still_note": "endcard.png генерит endcard.py: QR = зимний deep link из PLAYBOOK §3 (проверить ссылку до записи — guide §2.3)",
+  "audio": { "file": "music.wav", "gain": 0.72 },
+  "record_plan": "см. STORYBOARD.md: клипы sale_landing/catalog/buy_page/cart/checkout пишутся record.sh по реальным sale cards/buy pages Mini App (НЕ root landing — он устарел, guide §2.2); slow-версия лендинга — пре-рендер bug #20"
+}
