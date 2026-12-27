@@ -510,7 +510,7 @@ describe("admin/crewowner config — editor, pipeline, section links", () => {
     const src = read("app/franchize/actions-runtime.ts");
     expect(src.includes("storageEnabled: boolean;")).toBe(true);
     expect(src.includes("storageEnabled: z.preprocess(")).toBe(true);
-    expect(src.includes('readPath(franchize, ["storage", "enabled"], slug === "vip-bike")')).toBe(true);
+    expect(src.includes('readPath<unknown>(franchize, ["storage", "enabled"], slug === "vip-bike")')).toBe(true);
     expect(src.includes("enabled: payload.storageEnabled,")).toBe(true);
     expect(src.includes("address: payload.storageAddress,")).toBe(true);
     // VM hydration + empty/fallback crews
