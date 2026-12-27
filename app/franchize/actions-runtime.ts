@@ -1788,7 +1788,7 @@ async function toFranchizeConfigInput(crew: UnknownRecord, slug: string, include
     docTemplatesJson: JSON.stringify(docTemplates, null, 2),
     advancedJson: JSON.stringify(franchize, null, 2),
     storageEnabled: (() => {
-      const raw = readPath(franchize, ["storage", "enabled"], slug === "vip-bike");
+      const raw = readPath<unknown>(franchize, ["storage", "enabled"], slug === "vip-bike");
       return raw === true || raw === "true";
     })(),
     storageAddress: String(readPath(franchize, ["storage", "address"], "") ?? ""),
@@ -3543,7 +3543,7 @@ async function buildFranchizeOrderDocAndNotify(payload: FranchizeOrderNotifyPayl
           inn: crewSecrets.inn,
           legal_address: crewSecrets.legalAddress,
           return_address: crewSecrets.returnAddress || crewSecrets.legalAddress,
-          phone: crewSecrets.phone,
+          phone: crewSecrets.phone ?? "",
           email: crewSecrets.email,
           signature_timestamp: now.toLocaleString("ru-RU"),
           document_key: `testdrive-${payload.slug}-${payload.orderId}-bike${bikeIndex}`,
@@ -4214,7 +4214,7 @@ async function buildFranchizeOrderDocAndNotify(payload: FranchizeOrderNotifyPayl
       // For other flows (sale/service/mixed/testdrive), keep the existing simple message.
       let userNotification: string;
       let userButtons: Array<Array<{ text: string; url: string }>> = [];
-      if (!isServiceFlow && !isSaleFlow && !isTestdrive && flowType !== "mixed" && flowType !== "storage") {
+      if (!isServiceFlow && !isSaleFlow && !isTestdrive && flowType !== "storage") {
         // Rent flow — use template builder
         userNotification = buildCartCheckoutRenterMessage({
           orderId: payload.orderId,
@@ -7291,6 +7291,8 @@ export async function getFranchizeRentalCard(slug: string, rentalId: string): Pr
   if (error || !data) {
     return {
       found: false,
+      startPhotoCount: null,
+      endPhotoCount: null,
       rentalId: safeRentalId,
       slug: safeSlug,
       status: "pending_confirmation",
