@@ -50,10 +50,10 @@ Read `docs/agent-capability-contract.md`. Discover capabilities at GET /api/fran
 
 ## Agent-first event creation
 1. Inspect crew, catalogue and existing occurrences to avoid duplicates.
-2. Use the existing authorized event creation flow: type=event, daily_price=0, draft, crew-scoped, with supplied title/description/image.
-3. Create an occurrence from the user's explicit date and timezone. Do not invent capacity, end time or venue details.
+2. Call the authenticated agent API create_draft with a stable request UUID, crew slug, title, description and HTTPS image URL. It creates a free crew-scoped draft (type=event, daily_price=0).
+3. Call create_occurrence with explicit ISO timestamp including offset, IANA timezone and stable request UUID. Do not invent capacity, end time or venue details.
 4. Configure the floor through the agent contract. Keep conceptual layouts labelled until real inventory exists.
-5. When the user supplies table counts and capacities, create real inventory through the authorized path and verify IDs, labels, seats and coordinates.
+5. When the user supplies table counts and capacities, call create_table for each explicit table with stable request UUID, label, seats and x/y. Verify IDs, labels, seats and coordinates through read. Never infer seats from the visual plan.
 6. Read back the full event state; enable free booking only after real capacity/inventory and a successful application-level verification.
 7. Paid tickets are postponed. Never enable or imply paid checkout.
 
