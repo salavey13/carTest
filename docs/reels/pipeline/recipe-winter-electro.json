@@ -1,0 +1,161 @@
+{
+  "slug": "vipbike-winter-electro-v6",
+  "fade_seam": false,
+  "outdir": "download/winter-electro-reel",
+  "width": 1080,
+  "height": 1920,
+  "fps": 30,
+  "thumbnail_scene": "logo",
+  "scenes": [
+    {
+      "id": "intro",
+      "file": "intro_card.mp4",
+      "offset": 0.0,
+      "duration": 1.4,
+      "fit": "cover"
+    },
+    {
+      "id": "flash_banner",
+      "file": "banner_pan_ltr.mp4",
+      "offset": 0.0,
+      "duration": 2.254,
+      "fit": "cover"
+    },
+    {
+      "id": "flash_zero_hdr",
+      "file": "home.webm",
+      "offset": 1.35,
+      "duration": 0.371,
+      "fit": "blur-fill"
+    },
+    {
+      "id": "flash_cards",
+      "file": "home.webm",
+      "offset": 1.95,
+      "duration": 0.372,
+      "fit": "blur-fill"
+    },
+    {
+      "id": "flash_zero",
+      "file": "flash_zero.mp4",
+      "offset": 0.0,
+      "duration": 0.371,
+      "fit": "cover"
+    },
+    {
+      "id": "winter_hero",
+      "file": "home.webm",
+      "offset": 0.75,
+      "duration": 1.486,
+      "fit": "blur-fill"
+    },
+    {
+      "id": "winter_scroll",
+      "file": "winter_scroll_electro.mp4",
+      "offset": 0.0,
+      "duration": 11.889,
+      "fit": "blur-fill"
+    },
+    {
+      "id": "hook",
+      "file": "hook_electro.mp4",
+      "offset": 0.0,
+      "duration": 2.972,
+      "fit": "cover"
+    },
+    {
+      "id": "logo",
+      "file": "logo_card.mp4",
+      "offset": 0.0,
+      "duration": 1.639,
+      "fit": "cover"
+    },
+    {
+      "id": "cat_zero",
+      "file": "cat_sequence-zero.mp4",
+      "offset": 0.0,
+      "duration": 3.344,
+      "fit": "cover"
+    },
+    {
+      "id": "cat_yvolt",
+      "file": "cat_y-volt-surge-v.mp4",
+      "offset": 0.0,
+      "duration": 2.972,
+      "fit": "cover"
+    },
+    {
+      "id": "cat_falcongt",
+      "file": "cat_falcon-gt-2026.mp4",
+      "offset": 0.0,
+      "duration": 2.972,
+      "fit": "cover"
+    },
+    {
+      "id": "cat_falconpro",
+      "file": "cat_falcon-pro.mp4",
+      "offset": 0.0,
+      "duration": 2.972,
+      "fit": "cover"
+    },
+    {
+      "id": "endcard",
+      "file": "endcard_clip.mp4",
+      "offset": 0.0,
+      "duration": 5.573,
+      "fit": "cover"
+    },
+    {
+      "id": "loop",
+      "file": "banner_pan_rtl.mp4",
+      "offset": 0.0,
+      "duration": 0.743,
+      "fit": "cover"
+    }
+  ],
+  "transitions": [
+    { "type": "cut" },
+    { "type": "cut" },
+    { "type": "cut" },
+    { "type": "cut" },
+    { "type": "cut" },
+    { "type": "cut" },
+    { "type": "cut" },
+    { "type": "cut" },
+    { "type": "cut" },
+    { "type": "cut" },
+    { "type": "cut" },
+    { "type": "cut" }
+  ],
+  "subtitles": [
+    { "start": 1.58, "end": 4.62, "text": "гараж-сейл |VIP BIKE|" },
+    { "start": 4.92, "end": 6.1, "text": "|5 электро| в наличии" },
+    { "start": 6.4, "end": 8.45, "text": "|Sequence Zero| — 800 000₽" },
+    { "start": 8.75, "end": 10.85, "text": "Y-VOLT — |495 000 ₽|" },
+    { "start": 11.15, "end": 13.25, "text": "|Falcon| — от 280 000 ₽" },
+    { "start": 13.55, "end": 15.75, "text": "к весне — |уже готовы|" }
+  ],
+  "sub_style": {
+    "fontsize": 56,
+    "alignment": 2,
+    "margin_v": 60,
+    "accent_bgr": "EED322"
+  },
+  "endcard": {},
+  "audio": {
+    "file": "music_intro.wav",
+    "gain": 0.5
+  },
+  "_endcard_cfg": {
+    "image": "endcard.png",
+    "accent": [34, 211, 238],
+    "bg": [9, 9, 11],
+    "title": "ЗИМА РЕШАЕТ",
+    "tagline": "VIP BIKE · 5 электробайков в наличии",
+    "qr_url": "https://t.me/oneBikePlsBot/app",
+    "cta": "скан — каталог VIP BIKE в Telegram",
+    "sub_cta": "аренда · продажа · тест-драйв",
+    "handle": "@oneBikePlsBot"
+  },
+  "_about": "Финальный рецепт v6 «зимний электро» (28.12.2026), с интро-карточкой. outdir поправь под своё окружение."
+}
