@@ -111,7 +111,7 @@ export async function POST(req: NextRequest) {
     const previous = specsRecord.event_floor && typeof specsRecord.event_floor === "object" && !Array.isArray(specsRecord.event_floor)
       ? specsRecord.event_floor as Record<string, unknown> : {};
     // Preserve occurrence overrides and the demo marker; this endpoint cannot promote a concept to inventory.
-    const specs = { ...specsRecord, event_floor: { ...previous, ...normalized, occurrences: previous.occurrences, demo: previous.demo === true } };
+    const specs = { ...specsRecord, event_floor: { ...previous, ...normalized, stage: input.stage === false ? false : normalized.stage, occurrences: previous.occurrences, demo: previous.demo === true } };
     const { error: updateError } = await supabaseAdmin.from("cars").update({ specs }).eq("id", car.id).eq("crew_id", car.crew_id);
     if (updateError) return NextResponse.json({ error: "Floor update failed" }, { status: 503 });
     logger.info("[event-agent] floor configured", { carId: car.id, crewId: car.crew_id, actor: user, action: "configure_floor" });
