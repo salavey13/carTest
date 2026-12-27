@@ -863,20 +863,24 @@ export async function getFranchizeBySlug(slug: string): Promise<FranchizeBySlugR
     const nextOcc = eventCarIds.length
       ? await supabaseAdmin
           .from("franchize_event_occurrences")
-          .select("car_id,starts_at,timezone")
+          .select("car_id,starts_at,timezone,booking_enabled")
           .in("car_id", eventCarIds)
-          .eq("booking_enabled", true)
           .gt("starts_at", new Date().toISOString())
           .order("starts_at")
       : { data: [], error: null };
     if (nextOcc.error) {
       logger.warn("[franchize] failed to load next event occurrences", { safeSlug, error: nextOcc.error.message });
     }
+    const publicEventOccurrences = new Map<string, Array<{ starts_at: string; timezone: string; booking_enabled: boolean }>>();
     const nextStartByCar = new Map<string, string>();
     const nextTzByCar = new Map<string, string>();
-    for (const row of (nextOcc.data ?? []) as Array<{ car_id: string; starts_at: string; timezone: string | null }>) {
-      // Rows arrive ordered by starts_at — the first per car is the next one.
-      if (!nextStartByCar.has(row.car_id)) {
+    for (const row of (nextOcc.data ?? []) as Array<{ car_id: string; starts_at: string; timezone: string | null; booking_enabled: boolean }>) {
+      // Published event presentation can show a real date before booking opens.
+      const list = publicEventOccurrences.get(row.car_id) ?? [];
+      list.push({ starts_at: row.starts_at, timezone: safeEventTimezone(row.timezone, crewEventTimezone), booking_enabled: row.booking_enabled });
+      publicEventOccurrences.set(row.car_id, list);
+      // Availability badges still require booking to be enabled.
+      if (row.booking_enabled && !nextStartByCar.has(row.car_id)) {
         nextStartByCar.set(row.car_id, row.starts_at);
         nextTzByCar.set(row.car_id, safeEventTimezone(row.timezone, crewEventTimezone));
       }
@@ -1381,7 +1385,7 @@ export async function getFranchizeBySlug(slug: string): Promise<FranchizeBySlugR
         // Strip them server-side; clients only read public display keys
         // (accessories/badge/category/dailyPrice/deposit_rub/features/
         // materials/sale/sizes/spec_labels/video*).
-        rawSpecs: sanitizePublicRawSpecs(specs),
+        rawSpecs: { ...sanitizePublicRawSpecs(specs), ...(car.type === "event" ? { occurrences: publicEventOccurrences.get(car.id) ?? [] } : {}) },
         type: car.type,
         reviewSummary: buildReviewSummary(reviewsByBike.get(car.id) ?? []),
         specs: (() => {
