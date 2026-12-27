@@ -76,7 +76,7 @@ describe("Bike City hospitality landing and event catalogue adapter", () => {
     // (event row + occurrence in production DB, booking flow E2E-proven in
     // Rounds 6-7), only the operator's date/program input is pending, so the
     // copy promises the event without inventing a date.
-    expect(landing).toContain("Первый вечер уже в работе.");
+    expect(landing).toContain("Скоро встретимся под громкий звук.");
   });
 
   it("does not invent an event or claim that a lead is a ticket reservation", () => {
@@ -84,7 +84,7 @@ describe("Bike City hospitality landing and event catalogue adapter", () => {
     // 2026-12-25: the published-event CTA deep-links the real Telegram
     // web app (where table booking actually runs) instead of pretending to
     // check out on the landing itself.
-    expect(landing).toContain("Выбрать столик");
+    expect(landing).toContain("Уточнить участие");
     expect(landing).toContain("t.me/oneBikePlsBot/bikecity");
     expect(landing).not.toMatch(/28 декабря|20:00|купить билет|билет забронирован/i);
     // 2026-12-24 (PR #1430 codereview): real photography landed in
