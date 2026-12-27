@@ -25,8 +25,6 @@ def main():
     subs = sorted(r.get("subtitles", []), key=lambda x: x["start"])
     if not subs:
         sys.exit("нет сабтитров для проверки")
-    # где должны лежать сабы — по alignment из sub_style (см. mux.py)
-    align = int(r.get("sub_style", {}).get("alignment", 8))
 
     dur = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries",
         "format=duration", "-of", "csv=p=0", final],
@@ -87,45 +85,20 @@ def main():
             sys.exit("FAIL: сабтитры не видны в кадре (0 diff-пикселей)")
         bx = (min(xs) + max(xs)) / 2
         y_lo, y_hi = min(ys), max(ys)
-        if y_hi - y_lo > h * 0.4:
-            # motion scenes (pan/drift): фон «плавает» между кадрами и
-            # загрязняет diff; белый текст неотличим от снега в кадре.
-            # Фолбэк: АКЦЕНТНЫЙ цвет сабов из recipe (accent_bgr, BGR-порядок)
-            # в нижней полосе ФИНАЛЬНОГО кадра — его в фоне нет.
-            acc = r.get("sub_style", {}).get("accent_bgr", "")
-            ar, ag, ab = (int(acc[4:6], 16), int(acc[2:4], 16),
-                          int(acc[0:2], 16)) if len(acc) == 6 else (255, 255, 0)
-            tol = 60
-            strip = Image.open(a).convert("RGB").crop((0, int(h * 0.7), w, h))
-            sp = strip.load()
-            pts = [(x, y) for y in range(strip.size[1])
-                   for x in range(strip.size[0])
-                   if abs(sp[x, y][0] - ar) < tol and abs(sp[x, y][1] - ag) < tol
-                   and abs(sp[x, y][2] - ab) < tol]
-            if len(pts) < 20:
-                sys.exit("FAIL: сабтитры не видны (motion-фолбэк: нет акцента)")
-            # акцент — часть саба (не центр): проверяем, что блок саба
-            # не прижат к краю полосы (центрирует сам mux, alignment=2)
-            min_x = min(p[0] for p in pts); max_x = max(p[0] for p in pts)
-            ok_pos = True          # полоса и есть низ кадра
-            ok_center = min_x > w * 0.12 and max_x < w * 0.88
-            print(f"sub-diff: BOTTOM(motion-accent:{len(pts)}px) "
-                  f"span-x=[{min_x}..{max_x}]/{w} "
-                  f"{'CENTER✓' if ok_center else 'OFF-CENTER✗'}")
-            if not ok_center:
-                sys.exit("FAIL: сабтитры не по центру (motion-фолбэк)")
+        # позиция из рецепта: 8 = top (старая сетка), 2 = bottom (низ,
+        # у градиента — правка босса). Раньше был захардкожен top-чек.
+        aln = ((r.get("sub_style") or {}).get("alignment", 2))
+        if aln == 8:
+            ok_pos = y_hi < h * 0.5
+            pos_lbl = "TOP✓" if ok_pos else "NOT-TOP✗"
         else:
-            if align == 2:   # низ-центр: нижняя половина кадра
-                ok_pos = y_lo > h * 0.5
-                pos_name = "BOTTOM"
-            else:            # верх-центр (дефолт): верхняя половина
-                ok_pos = y_hi < h * 0.5
-                pos_name = "TOP"
-            ok_center = abs(bx - w / 2) < w * 0.1
-            print(f"sub-diff: {n}px bbox-y=[{y_lo}..{y_hi}]/{h} center-x={bx:.0f}/{w//2} "
-                  f"{pos_name}{'✓' if ok_pos else '✗'} {'CENTER✓' if ok_center else 'OFF-CENTER✗'}")
-            if not (ok_pos and ok_center):
-                sys.exit(f"FAIL: сабтитры не в ожидаемой полосе ({pos_name})/не по центру")
+            ok_pos = y_lo > h * 0.6
+            pos_lbl = "BOTTOM✓" if ok_pos else "NOT-BOTTOM✗"
+        ok_center = abs(bx - w / 2) < w * 0.1
+        print(f"sub-diff: {n}px bbox-y=[{y_lo}..{y_hi}]/{h} center-x={bx:.0f}/{w//2} "
+              f"{pos_lbl} {'CENTER✓' if ok_center else 'OFF-CENTER✗'}")
+        if not (ok_pos and ok_center):
+            sys.exit("FAIL: сабы не на ожиданной позиции (alignment из рецепта)")
 
         # пустые кадры вдоль таймлайна
         blanks = []

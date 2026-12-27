@@ -6,16 +6,10 @@
   - переходы МЕЖДУ сценами: stack (карта поверх карты, подложка видна
     СНИЗУ — «page on top of page»), xfade (fade/slideleft/circleopen/…),
     cut (нет перехода)
-  - scene.speed: замедление в посте (setpts*k) + scene.smooth:
-    minterpolate (плавные слоу-мо без степпинга) — known bug #20: после
-    setpts*k стрим VFR, minterpolate ставит ДО fps, не после
-  - scene.image: still-кадр из PNG (-loop 1): логотип-карточки, эндкарды
-  - thumbnail_scene: гейт (known bug #21) — середина ФАЙЛА обязана попасть
-    в указанную сцену (автотхумбнал рилсов), иначе FAIL
   - ASS поп-ин сабтитры-хайлайты (верх-центр, scale-поп, |акцент|)
-  - QR-эндкард картой (или still-сценой — тогда можно сцена ПОСЛЕ него)
-  - ГЕЙТЫ (fail-fast, см. Known bugs): длина клипов vs offset+duration/speed,
-    пересечение сабов, длительность финала, mid-frame в thumbnail_scene.
+  - QR-эндкард картой
+  - ГЕЙТЫ (fail-fast, см. Known bugs): длина клипов vs offset+duration,
+    пересечение сабов, длительность финала.
 
 Сборка — одним filter_complex (never mpegts-concat: known bug #2).
 Таймлайн: xfade/stack перекрывают сцены на dur →
@@ -51,23 +45,15 @@ def main():
     ec_dur = float(ec.get("duration", 5.0))
     sub_style = r.get("sub_style", {})
 
-    # ── ГЕЙТ 1: клипы достаточно длинные? (known bug #3, speed-aware) ─────
+    # ── ГЕЙТ 1: клипы достаточно длинные? (known bug #3) ──────────────────
     for s in scenes:
-        if s.get("image"):          # still-кадр: гейт длины не нужен
-            p = os.path.join(outdir, s["image"])
-            if not os.path.exists(p):
-                sys.exit(f"FAIL: still не найден: {p}")
-            s["_path"] = p
-            continue
         p = os.path.join(outdir, s.get("file", s["id"] + ".webm"))
         if not os.path.exists(p):
             sys.exit(f"FAIL: клип не найден: {p} — прогони record.sh")
         d = ffprobe_duration(p)
-        speed = float(s.get("speed", 1.0))
-        raw = float(s.get("duration", 5)) / speed
-        need = float(s.get("offset", 0)) + raw + 0.3
+        need = float(s.get("offset", 0)) + float(s.get("duration", 5)) + 0.3
         if d < need:
-            sys.exit(f"FAIL: {s['id']}: клип {d:.1f}s < offset+raw/speed+0.3 ({need:.1f}s) — перезапиши сцену")
+            sys.exit(f"FAIL: {s['id']}: клип {d:.1f}s < offset+duration+0.3 ({need:.1f}s) — перезапиши сцену")
         s["_path"] = p
 
     # ── ГЕЙТ 2: сабтитры не пересекаются? (known bug #4) ──────────────────
@@ -87,10 +73,6 @@ def main():
     print(f"plan: {n} сцен{' + эндкард' if has_ec else ''}, total={total:.1f}s")
 
     # ── ASS сабтитры ───────────────────────────────────────────────────────
-    # alignment: 8 = верх-центр (дефолт), 2 = НИЗ-центр (когда верх кадра
-    # сам по себе информационно тяжёлый — правило «4-й стены»). 
-    align = int(sub_style.get("alignment", 8))
-    default_mv = 320 if align == 8 else 170
     ass_path = os.path.join(outdir, r.get("slug", "reel") + "-subs.ass")
     accent_hex = sub_style.get("accent_bgr", "81B910")  # emerald BGR
     pop = (r"{\fad(90,110)\fscx76\fscy76\t(0,130,\fscx108\fscy108)"
@@ -101,7 +83,7 @@ def main():
         "WrapStyle: 2", "ScaledBorderAndShadow: yes",
         "[V4+ Styles]",
         "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding",
-        f"Style: Pop,DejaVu Sans,{sub_style.get('fontsize', 62)},&H00FFFFFF,&H000000FF,&H00101010,&H90000000,-1,0,0,0,100,100,0,0,1,5,1.5,{align},60,60,{sub_style.get('margin_v', default_mv)},1",
+        f"Style: Pop,DejaVu Sans,{sub_style.get('fontsize', 62)},&H00FFFFFF,&H000000FF,&H00101010,&H90000000,-1,0,0,0,100,100,0,0,1,5,1.5,{sub_style.get('alignment', 2)},60,60,{sub_style.get('margin_v', 320)},1",
         "[Events]",
         "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text",
     ]
@@ -113,29 +95,14 @@ def main():
 
     # ── нормализация сцен → [v{i}] ────────────────────────────────────────
     inputs, chains = [], []
-    for s in scenes:
-        if s.get("image"):
-            inputs += ["-loop", "1", "-framerate", str(FPS),
-                       "-t", f"{float(s.get('duration', 3)):.3f}", "-i", s["_path"]]
-        else:
-            inputs += ["-ss", f"{s.get('offset', 0)}", "-i", s["_path"]]
+    for i, s in enumerate(scenes):
+        inputs += ["-ss", f"{s.get('offset', 0)}", "-i", s["_path"]]
     if has_ec:
         inputs += ["-loop", "1", "-framerate", str(FPS), "-t", f"{ec_dur}",
                    "-i", os.path.join(outdir, ec["image"])]
 
-    # ── BGM (epic_music.py / любой wav): afade-out + -shortest ───────────
-    audio = r.get("audio") or {}
-    has_audio = bool(audio.get("file"))
-    if has_audio:
-        inputs += ["-i", os.path.join(outdir, audio["file"])]
-        a_idx = total_labels  # индекс аудио-входа = после всех видео-входов
-        audio_chain = (f";[{a_idx}:a]volume={float(audio.get('gain', 1.0))},"
-                       f"afade=t=out:st={max(total-1.3, 0):.2f}:d=1.2[aout]")
-
     def fit(i):
         mode = scenes[i].get("fit", "blur-fill")
-        if scenes[i].get("image"):
-            return f"scale={W}:{H}"
         if mode == "cover":
             return f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H}"
         if mode == "crop9x16":
@@ -156,15 +123,7 @@ def main():
             src = f"[{i}:v]"
         # NB: fps ПОСЛЕ trim/setpts — xfade требует известного CFR на входе,
         # а trim сбрасывает frame rate (ffmpeg отдаёт 1/0 → xfade падает).
-        # speed: замедление в посте; smooth: minterpolate гасит степпинг
-        # (known bug #20: minterpolate должен стоять ПОСЛЕ setpts*k — вход
-        # VFR — и ДО fps=CFR).
-        speed = float(scenes[i].get("speed", 1.0))
-        smooth = bool(scenes[i].get("smooth")) and speed > 1.0
-        slow = f"setpts=(PTS-STARTPTS)*{speed:.3f}" if speed != 1.0 else "setpts=PTS-STARTPTS"
-        mid = f",minterpolate=fps={FPS}:mi_mode=mci:me_mode=bidir" if smooth else ""
-        raw = d / speed if speed != 1.0 else d
-        chains.append(f"{src}{f},setsar=1,trim=duration={raw:.3f},{slow}{mid},fps={FPS}[v{i}]")
+        chains.append(f"{src}{f},setsar=1,trim=duration={d:.3f},setpts=PTS-STARTPTS,fps={FPS}[v{i}]")
 
     # ── переходы: попарная склейка с накоплением ──────────────────────────
     acc = durs[0]
@@ -205,40 +164,15 @@ def main():
             acc = acc + durs[k]
         cur = out
 
-    # ── ГЕЙТ 4: автотхумбнал (known bug #21) ─────────────────────────────
-    # платформы берут превью рилса из СЕРЕДИНЫ файла: середина обязана
-    # попасть внутрь thumbnail_scene.
-    ts_id = r.get("thumbnail_scene")
-    if ts_id:
-        # кумулятивные начала; точно для cut-only (у нас все кат-переходы)
-        acc2 = 0.0
-        span = None
-        for k, dd in enumerate(durs):
-            sid = scenes[k]["id"] if k < n else "endcard"
-            if sid == ts_id:
-                span = (acc2, acc2 + dd)
-            acc2 += dd
-        if span is None:
-            sys.exit(f"FAIL: thumbnail_scene '{ts_id}' не найдена среди сцен")
-        mid_t = total / 2
-        if not (span[0] + 0.12 < mid_t < span[1] - 0.12):
-            sys.exit(f"FAIL: середина файла t={mid_t:.2f} вне thumbnail_scene '{ts_id}' "
-                     f"[{span[0]:.2f}..{span[1]:.2f}] — подвинь сцену/длину (bug #21)")
-        print(f"thumbnail: середина t={mid_t:.2f}s внутри '{ts_id}' [{span[0]:.2f}..{span[1]:.2f}] ✓")
-
     fc = (";".join(chains)
           + f";{cur}ass={ass_path},fade=t=in:st=0:d=0.4,"
           + f"fade=t=out:st={total-0.7:.2f}:d=0.7[vout]")
-    if has_audio:
-        fc += audio_chain
 
     final = os.path.join(outdir, f"{r.get('slug', 'reel')}.mp4")
     cmd = ["ffmpeg", "-y", "-v", "error", *inputs,
-           "-filter_complex", fc, "-map", "[vout]"]
-    if has_audio:
-        cmd += ["-map", "[aout]", "-c:a", "aac", "-b:a", "160k", "-shortest"]
-    cmd += ["-c:v", "libx264", "-preset", "veryfast", "-crf", "22",
-            "-pix_fmt", "yuv420p", "-movflags", "+faststart", final]
+           "-filter_complex", fc, "-map", "[vout]",
+           "-c:v", "libx264", "-preset", "veryfast", "-crf", "22",
+           "-pix_fmt", "yuv420p", "-movflags", "+faststart", final]
     subprocess.run(cmd, check=True)
 
     got = ffprobe_duration(final)

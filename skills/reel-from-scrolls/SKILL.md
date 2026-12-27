@@ -8,18 +8,13 @@ description: Production pipeline for creating viral 9:16 promo reels (MP4 with t
 Turns live web pages into a subtitled vertical promo video, end to end:
 
 ```
-recipe.json ──► cards.py ──► intro.png + hook.png (интро с аватаром / хук)
-     │                              │ (zoompan_clip.py → intro.mp4 / hook.mp4 / github.mp4)
-     ├──► record.sh ──► raw .webm scroll clips (390×844, все img догружены)
-     ├──► endcard.py ──► endcard.png (QR на белой плашке)
-     ├──► bpm_probe.py ──► BPM трека + сила пульса (реальный эпик-трек вместо синтеза)
-     ├──► beat_snap.py ──► grid.json: duration'ы сцен по долям такта, каждый cut — в удар
-     │
-     ▼
-mux.py ──► ONE mp4: 1080×1920@30, ASS pop-in subtitles (верх или НИЗ),
-            transitions (cut по биту / stack / xfade), BGM с fade-out
-     ▼
-verify_subs.py ──► PASS: полоса сабов + центр + не-пустые кадры
+recipe.json ──► record.sh ──► raw .webm scroll clips (390×844 asserted)
+                                   │
+                                   ▼
+                              mux.py ──► ONE mp4: 1080×1920@30, ASS pop-in
+                                   │       subtitles (top half), transitions
+                                   ▼                                   │
+                              endcard.py (QR 1080×1920) ───────────────┘
 ```
 
 Everything is **data-driven**: one JSON recipe describes scenes, subtitles,
@@ -32,11 +27,8 @@ transitions, endcard. Scripts do the rest. Edit JSON, re-run, done.
 | Fresh reel from N pages | Write recipe.json → `record.sh` → `endcard.py` → `mux.py` |
 | Reels exist, only wording/timing changed | Edit recipe.json subtitles/scenes → `mux.py` (no re-record) |
 | Subtitles must move / pop differently | Edit `SUB_STYLE` knobs in mux.py (documented below) |
-| Карточки-интро/хук («4-я стена») | Секции `intro`/`hook` в рецепте → `cards.py` → `zoompan_clip.py` → mp4-сцены |
-| Нужна эпичная музыка | РЕАЛЬНЫЙ трек (CC/CC-BY) + `bpm_probe.py` + `beat_snap.py` → cut по биту; кредит в текст поста |
 | A clip came out 16:9 | Re-record it: see "Known bugs" #1 — never "fix" in post |
-| На записи видны svg-заглушки вместо фото | record.sh сам делает preload-скролл; не убирай его (bug #12) |
-| New transition ideas | Read `references/transitions.md` first — для «4-й стены» дефолт = cut по биту (bug #15) |
+| New transition ideas | Read `references/transitions.md` first |
 
 ## Quick start (the whole pipeline)
 
@@ -120,75 +112,34 @@ The subtitle track is the voice of the reel. Rules that made real reels work:
 
 ### Sub style knobs (defaults in mux.py `SUB_STYLE`)
 
-**Alignment — главный выбор перед сборкой.** Два режима:
-- `"alignment": 8` (дефолт) — верх-центр, MarginV ≈ 320: нижняя половина
-  остаётся чистой под UI.
-- `"alignment": 2` — НИЗ-центр, MarginV ≈ 170: когда верх кадра сам по
-  себе информационно тяжёлый (лендинги с хедером, GitHub, карточки).
-  Правило «4-й стены»: если в верхней половине есть и логотип, и текст
-  страницы — сабы ВНИЗ. verify_subs.py сам проверяет нужную полосу.
-
-Pop-in = `\fscx76→108→100` scale bounce + `\fad`.
+Top-center placement (Alignment 8, MarginV ≈ 320 on 1080×1920) keeps the
+lower half clean for UI. Pop-in = `\fscx76→108→100` scale bounce + `\fad`.
 Tune via recipe `"sub_style": {...}` — see json-recipe.md.
 
-## Формула «4-й стены» (личный промо-ролик, 5 частей)
+## Transitions: pick by meaning
 
-Проверенная структура личного бренд-ролика (всё в RU, субы ≤6 слов):
-1. **Интро (4–5с)** — карточка из `cards.py`: аватар-круг + хэндл + био с
-   твистом («экс-разработчик, а сайт собрал ИИ») + показ лендинга +
-   «скажешь „лол“ — и будешь прав: теперь каждый может сделать сайт».
-2. **Хук (2–2.5с)** — панч-карточка («ХОЧЕШЬ ЖЁСТКО?»), БЕЗ саба:
-   драматичная пауза + импакт BGM продают сами.
-3. **Шоу-офф (12–18с)** — 2–3 сцены уникальной фичи клиента (bike-city:
-   афиша → столик → билет). Только польза, никаких «лендинг/сервер».
-4. **«Ты тоже можешь» (6с)** — ТЁМНЫЙ СКРИНШОТ реального репо на GitHub
-   (один кадр, БЕЗ скролла README — простыня настроек пугает нетехнического
-   зрителя; ревью v3). `agent-browser set media dark` + атрибуты
-   `data-color-mode` → скриншот → `zoompan_clip.py --mode punch_drift`
-   (панч-зум = подсветка появления гитхаба). Сабы: «тут уже |посложнее|»,
-   «скорми агенту — |получишь такое же|».
-5. **«Ты всё ещё здесь?» (5с)** — эндкард: QR на личный t.me + хэндл.
-   Сабов на эндкарде нет — коллизия с крупным текстом.
+The transition is a sentence about HOW pages relate. Read
+`references/transitions.md` for the full menu and rendering notes; short version:
 
-Аватар для интро — из записи клиента в БД (`public.users.avatar_url` —
-живой TG-аватар, так «крутее» — ревью v3), не из GitHub.
-
-Полный разбор и чек-лист кастомизации под клиента: `docs/reels-cookbook.md`
-в репозитории salavey13/carTest.
-
-## Transitions: cut по биту — дефолт «4-й стены» (v4+)
-
-xfade/stack ПЕРЕКРЫВАЮТ сцены: первые `dur` секунд следующей сцены
-растворяются в хвосте предыдущей — старт сцены зритель не видит (bug #15,
-ревью v3: «github и landing начинаются посреди кадра»). Для личных
-промо-роликов переходы = `cut`, а duration'ы сцен притягиваются к долям
-такта трека — каждый cut попадает в удар бочки, монтаж «дышит» музыкой:
-
-```bash
-python3 bpm_probe.py track.mp3                 # BPM + autocorr-сила пульса
-python3 beat_snap.py track.mp3 beats.json grid.json   # точные duration'ы сцен
-# grid.json → duration'ы в recipe.json; все transitions = {"type":"cut"}
-```
-
-Полное меню переходов и их грамматика: `references/transitions.md`
-(stack/xfade оставить для продукт-демо, где следующий кадр — повтор
-предыдущего контента).
+- **stack** — new page slides in as a card over the previous page
+  ("page on top of page": the killer for showing a catalog → modal flow).
+  The previous page stays visible UNDERNEATH — this is the "overlay
+  pages that show some other page underneath" effect.
+- **xfade circleopen** — circular reveal: "and INSIDE there is…".
+  Great for landing → deep page.
+- **xfade fade/slideleft** — neutral connective tissue between siblings.
+- **cut** (no transition) — for fast montage sections.
+- Prefer 1–2 transition TYPES per reel; variety ≠ mixing everything.
 
 ## Recording rules (record.sh)
 
 - Viewport **390×844** asserted before EVERY clip (`innerWidth×innerHeight`
   must match exactly — see Known bugs #1 for why this is fatal if skipped).
-- `networkidle` wait + settle (per-scene `settle_s`, default 3.5), затем
-  **preload-скролл**: полная прокрутка вниз-вверх с ожиданием пока все
-  `<img>` станут `complete && naturalWidth>0` — иначе на записи вылезают
-  svg-заглушки (bug #12). Только потом клик/скрипт/запись.
-- Сцена с пустым `url` + существующим файлом = переиспользование клипа
-  (моки, старые записи) — record.sh печатает `reuse` и пропускает.
+- `networkidle` wait + 3.5s settle, then 1.2s hold, then smooth scroll:
+  ~4% of page height per step, 0.7s per step (no jerks, readers can follow).
 - Modal scenes: optional `click_text` (element whose text matches), then
   optional raw `script` for form filling (dates, gear selectors).
 - Clip must be ≥ offset+duration+1s — record generously, trim in mux.
-  Внимание: slow_scroll стартует с шага 6 (`seq 6 N`) — реальных движений
-  на 5 меньше, чем `scroll_steps`; для клипа ≥9.8с бери ≥16 шагов.
 
 ## Known bugs (each one shipped a broken reel — do not re-learn them)
 
@@ -232,71 +183,6 @@ python3 beat_snap.py track.mp3 beats.json grid.json   # точные duration'ы
 11. **Label pass-through is not a filter.** `[x1][old2];` is invalid
     graph syntax (exit 8). To reuse a chain's output label, reference it
     directly in the next filter's inputs — never "rename" it.
-12. **SVG-заглушки вместо фото на записи.** Hero/галереи на ленивой
-    загрузке НЕ успевают догрузиться к концу networkidle + settle — в кадре
-    серые svg-плейсхолдеры (поймано на проде bike-city: hero догружался
-    секунды спустя, вторая картинка ждала скролла). record.sh делает
-    preload-скролл всей страницы и ждёт `img===0`; не отключать.
-13. **zoompan+libvpx-vp9 на 1080×1920 — минута на клип.** Карточные
-    Ken Burns-клипы рендери в libx264 `-preset ultrafast` (mp4-контейнер):
-    секунды вместо минуты, mux.py читает любой контейнер.
-14. **Музыка длиннее видео** — ок: mux.py делает `afade out` + `-shortest`.
-    Музыка КОРОЧЕ видео — не ок: тишина в хвосте. `--total` = план mux + ≥0.5s.
-15. **xfade/stack съедают старт следующей сцены** (ревью v3: «начало github
-    и landing не видно»). Перекрытие `dur` растворяет первые кадры новой
-    сцены в хвосте старой. Лечение для «4-й стены»: все transitions = cut,
-    duration'ы — от beat_snap.py (см. Transitions выше). xfade/stack —
-    только когда следующий кадр повторяет предыдущий контент.
-16. **zoompan `-t` режется по кадрам**: -t 5.712 даёт клип 5.700 (171 кадр),
-    а гейт mux требует offset+duration+0.3 → FAIL. Рендери карточные клипы
-    с запасом ≥ +0.6s (zoompan_clip.py --dur = duration+0.6).
-17. **Мастеринг трека на 0dBFS** — volumedetect финала: max_volume 0.0dB
-    клипует на части плееров. Гейт: max ≤ -0.5dB, иначе `audio.gain` 0.85
-    и перемотка.
-18. **Хук шире 1080px**: панч 128px влезает только на ≤8 символов
-    («ПОСЛОЖНЕЕ?» = 10 — обрезался). cards.py теперь сам ужимает шрифт до
-    max_w=980 — правило «≤8 символов» больше не критично, но короткий
-    панч всё равно бьёт сильнее.
-19. **GitHub по умолчанию светлый** — на тёмном ролике светлый скриншот
-    выглядит чужим. `agent-browser set media dark` до open + после загрузки
-    `eval` атрибутов `data-color-mode=dark`/`data-dark-theme=dark`, затем
-    ГЕЙТ: средняя яркость скриншота < 40 (PIL). Снимок — ОДИН кадр,
-    без скролла README.
-20. **Слоу-мо в посте (v5)**: `setpts=k*PTS` делает поток VFR — minterpolate
-    ставим ПОСЛЕ setpts и ДО `fps=CFR`. Но mci-интерполяция на 1080×1920
-    ест минуты и гигабайты (в песочнице — OOM-килл). Лечение: пре-рендер
-    замедленного куска ОТДЕЛЬНО на нативном разрешении клипа и быстрым
-    blend-интерполятором:
-    `ffmpeg -ss 1.5 -t 3.5 -i clip.webm -vf "setpts=PTS*3,framerate=fps=30,format=yuv420p" -an -crf 18 slow.mp4`
-    — затем в recipe это обычный клип (`landing_slow.mp4`, speed не нужен).
-    `scene.speed` в mux.py оставлен для коротких кусков (≤3s display).
-21. **Автообложка рилса = середина ФАЙЛА** (v5): платформы берут превью из
-    середины, поэтому в recipe есть `thumbnail_scene`, а в mux — ГЕЙТ:
-    середина total обязана попасть внутрь указанной сцены (±0.12s),
-    иначе FAIL. Ставь в середину бренд-карточку (`scene.image`, still),
-    а не случайный кадр скролла. Для кат-таймлайна: сумма длительностей
-    до и после thumbnail-сцены должна совпадать (± длина самой карточки).
-
-## Speed, stills and the thumbnail scene (v5 knobs in recipe.json)
-
-```jsonc
-{
-  "thumbnail_scene": "logo",                  // мид-фрейм = автообложка (гейт #21)
-  "scenes": [
-    { "id": "hero", "file": "hero.webm", "offset": 0.35, "duration": 3.0 },
-    { "id": "slow", "file": "slow.mp4", "duration": 9.3 },        // пре-рендер x3 (bug #20)
-    { "id": "logo", "image": "logo_card.png", "duration": 1.2 },  // still-кадр (-loop 1)
-    { "id": "zoom", "file": "b.webm", "duration": 1.5, "speed": 2, "smooth": false }
-  ]
-}
-```
-
-- `scene.image` — still-кадр из PNG: бренд-карточки, логотип, эндкард как
-  обычная сцена (значит ПОСЛЕ эндкарда можно поставить ещё сцену — например,
-  повтор первого флеша для луп-структуры).
-- `scene.speed` + `scene.smooth` — пост-слоу-мо прямо в mux (короткие куски;
-  длинные — пре-рендер, bug #20).
-- Гейт длины клипов учитывает speed: `offset + duration/speed + 0.3 ≤ len`.
 
 ## Self-verification (always, before declaring done)
 
@@ -345,11 +231,36 @@ each shows the intended scene + sub.
 - **Silence is fine**: do not add music in ffmpeg (licensing + mux
   complexity); deliver muted — owners add trending audio in the app
   (Reels/TikTok algorithm rewards native audio anyway).
-  ИСКЛЮЧЕНИЕ — «4-я стена»: эпик-трек ВШИТ в ролик (требование v2/v3).
-  Берём реальные CC/CC-BY треки с явным битом (incompetech и подобные):
-  `Rite of Passage` (Kevin MacLeod, CC-BY — проверено: autocorr-пульс 51.5,
-  129 BPM) — и ОБЯЗАТЕЛЬНО кредит в текст поста. Синтез epic_music.py —
-  фолбэк, если реальный трек недоступен.
 - **Deliver a bundle**: final mp4 + recipe.json + the .ass file. Next
   week's reel for another crew = copy recipe, swap URLs and subs,
   re-run. The recipe IS the product.
+
+## Уроки зимней кампании 2026-12 (v9/v3) — читай перед следующим рилом
+
+1. **ASS Alignment был жёстко = 8 (TOP)** в mux.py — recipe `alignment`
+   игнорировался, «margin_v» считался от ВЕРХА. Теперь alignment берётся
+   из рецепта (2 = низ). Гейт: `grep '^Style:' ass | awk` → Alignment
+   поле == ожиданию; и кадровый чек: белый текст сабов — в нижней трети.
+2. **Эндкард-плашка**: тёмная база → скруглённая белая заливка → QR →
+   рамка. Квадратная белая плашка под скруглённой рамкой = белые
+   «пустоты» в углах (босс дважды возвращал). Гейт: кадр 0 endcard_clip
+   (zoompan z≈1!) → плашка по cyan-рамке (bbox ТОЛЬКО в y500–1500 —
+   заголовок тоже cyan!) → пиксели вне скругления тёмные.
+3. **Зумпан съедает края**: проверять углы/края на кадре 0 клипа, не на
+   t+30s — zoompan к тому времени кропит периферию и гейт ложно проходит.
+4. **Стейл-промежуточные**: длинная &&-цепочка оборвалась на ассерте,
+   endcard_clip не пересобрался, мукс ушёл фоном со СТАРЫМ клипом.
+   Правило: после правки ассета проверяй mtime промежуточного ≥ mtime
+   источника, или пересобирай всё в одной короткой цепочке.
+5. **Типографика = метрики, не «на глаз»**: scripts/typo_audit.py меряет
+   PIL-метриками все строки (сабы 56px+outline, карточки 92/42/34/100,
+   хук, эндкард) против safe-ширины. Генераторы: measure-fit циклы
+   (hook centered(), endcard fit_w()). Хук «К ВЕСНЕ УЖЕ ГОТОВ» был
+   1250px на кадре 1080 — босс заметил сразу.
+6. **Песок ресurrectит файлы**: удалённые старые mp4/ass ВОЗВРАЩАЮТСЯ
+   в download/, а skills/ может откатиться к старому коду. Перед муксом
+   сверяй состояние генераторов (grep маркера фикса), после финала —
+   финальная чистка папок в последнюю очередь.
+7. **Пинг-понг скролл**: электро-зона home_slow 2.2–6.4s; trim + split=N
+   (N = точное число копий!) + reverse + concat. Переиспользование
+   потока в concat раздувает клип.
