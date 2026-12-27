@@ -5,6 +5,7 @@ import type { CatalogItemVM, FranchizeCrewVM } from "../../actions";
 import { isPublishedEvent } from "../../lib/catalog-utils";
 import CrewLeadModal from "../../components/CrewLeadModal";
 import { ThemeInitializer } from "../../components/ThemeInitializer";
+import { useAppContext } from "@/contexts/AppContext";
 
 const BIKE_CITY_MEDIA = "https://inmctohsodgdohamhzag.supabase.co/storage/v1/object/public/carpix/bike-city";
 const BIKE_CITY_LOGO = `${BIKE_CITY_MEDIA}/bike-city-logo.png`;
@@ -47,6 +48,8 @@ function publicOccurrences(item: CatalogItemVM): EventOccurrence[] {
 }
 
 export function BikeCityLanding({ crew, items }: { crew: FranchizeCrewVM; items: CatalogItemVM[] }) {
+  const { dbUser } = useAppContext();
+  const isTelegramAuthenticated = Boolean(dbUser?.user_id);
   const address = crew.contacts.address || crew.hqLocation || "Большая Покровская, 20, Нижний Новгород";
   const telegramHref = "https://t.me/oneBikePlsBot/bikecity";
   // Logo is data-driven (crew metadata → crews.logo_url), the carpix constant
@@ -102,7 +105,7 @@ export function BikeCityLanding({ crew, items }: { crew: FranchizeCrewVM; items:
             <p className="mt-4 max-w-xl text-sm leading-7 text-white/65 sm:text-base">Бар для тех, кому близки живой звук, мотоциклы и люди с характером. Заходи на концерт, встречу или просто провести вечер по-своему.</p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <a href="#events" className="inline-flex min-h-14 items-center justify-center gap-3 bg-[#f04438] px-7 text-sm font-bold tracking-[.03em] text-white transition hover:bg-[#ff6553]">Афиша и события <ArrowDown className="h-4 w-4"/></a>
-              <a href={telegramHref} target="_blank" rel="noreferrer noopener" className="inline-flex min-h-14 items-center justify-center gap-3 border border-white/35 bg-black/20 px-7 text-sm font-bold text-white backdrop-blur transition hover:border-white hover:bg-white/10">Открыть в Telegram <ArrowUpRight className="h-4 w-4"/></a>
+              {!isTelegramAuthenticated && <a href={telegramHref} target="_blank" rel="noreferrer noopener" className="inline-flex min-h-14 items-center justify-center gap-3 border border-white/35 bg-black/20 px-7 text-sm font-bold text-white backdrop-blur transition hover:border-white hover:bg-white/10">Открыть в Telegram <ArrowUpRight className="h-4 w-4"/></a>}
             </div>
             
           </div>
