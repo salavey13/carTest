@@ -10,7 +10,7 @@ Use when creating or adjusting event seating, including requests such as «сц�
 ## Workflow
 1. Inspect event `public.cars` (`type='event'`), existing specs, occurrence IDs and authoritative table inventory. Never guess IDs or assume labels are unique.
 2. Translate the brief into a draft: zones, stage, shapes, positions, capacities if supplied. Mark every invented detail as an assumption; do not imply confirmed inventory or availability.
-3. For visual adjustments only, merge into `cars.specs.event_floor`; preserve unrelated specs and occurrence overrides. Use existing table UUIDs first, exact unique labels second. Metadata cannot create tables or change seats. If no occurrence or inventory exists, present the plan as a concept; do not enable booking or invent bookable inventory. Ask for explicit approval before creating real inventory, especially if capacity is unknown.
+3. For visual adjustments only, merge into `cars.specs.event_floor`; preserve unrelated specs and occurrence overrides. Use existing table UUIDs first, exact unique labels second. Metadata cannot create tables or change seats. If no occurrence or inventory exists, present the plan as a concept; do not enable booking or invent bookable inventory. When the user has supplied real capacity and table details, use the authorized workflow to create inventory and read it back; do not require manual creation from scratch. If capacity is unknown, keep booking disabled and request only the missing operational fact.
 4. For approved inventory creation, inspect the existing event workflow and constraints, use its authorized creation path, then read back exact IDs, labels, capacities and coordinates. Never delete or overwrite existing inventory as a shortcut.
 5. Render mobile first (320, 375, 390 px), then desktop. Check 44px targets, overlap, long labels, full/selected contrast, keyboard focus, screen-reader names and the list fallback. Adjust positions for real geometry; do not rely on arbitrary edge clamping to solve overlap.
 6. Report assumptions, event status, booking state, changed fields, exact verification and any unverified browser behavior.
@@ -42,5 +42,19 @@ Bike City New Year Rock (`bike-city-new-year-rock`): conceptual stage at top; tw
 - Public picker: `app/franchize/components/EventFloorPicker.tsx`. Keep the floor legible at 320–390px first; use a portrait plan on phones and a wider plan at desktop breakpoints. Keep table touch targets at least 44px and retain the selectable list alternative.
 - Reusable prompt-copy control: `app/franchize/components/RequestForLayoutCreation.tsx`. It builds the exact `requestForLayoutCreation` text from event title, description, venue and current layout, then copies it. Place it only in an authenticated event-management/editor surface, never in the public booking dialog. Pass real event context; don't expose internal agent instructions to ordinary attendees.
 - Landing copy for Bike City lives in `app/franchize/[slug]/landing/BikeCityLanding.tsx`. Keep public copy atmospheric but factual; do not promise confirmed reservations, ticket availability, live music, opening hours or event details unless backed by the event data.
-- A published catalogue event without a real future occurrence may not appear in the landing's upcoming-events section. Do not invent a date merely to force a card into view.
+- A published catalogue event without a real future occurrence may not appear in the landing's upcoming-events section. Use an explicitly supplied date immediately; never invent one merely to force a card into view.
 - After visual changes, run the focused floor-config and event-ticket tests, then inspect the real rendered route at 320px, 375px, 390px and desktop. If browser tooling is unavailable, state that explicitly; source review is not visual QA.
+
+## Agent capability contract v1
+Read `docs/agent-capability-contract.md`. Discover capabilities at GET /api/franchize/events/agent. For authorized event inspection/configuration use fresh Telegram initData and the authenticated agent endpoint. Visual floor configuration must preserve unrelated specs, occurrence overrides and demo state. The endpoint does not create inventory, enable booking or publish events.
+
+## Agent-first event creation
+1. Inspect crew, catalogue and existing occurrences to avoid duplicates.
+2. Use the existing authorized event creation flow: type=event, daily_price=0, draft, crew-scoped, with supplied title/description/image.
+3. Create an occurrence from the user's explicit date and timezone. Do not invent capacity, end time or venue details.
+4. Configure the floor through the agent contract. Keep conceptual layouts labelled until real inventory exists.
+5. When the user supplies table counts and capacities, create real inventory through the authorized path and verify IDs, labels, seats and coordinates.
+6. Read back the full event state; enable free booking only after real capacity/inventory and a successful application-level verification.
+7. Paid tickets are postponed. Never enable or imply paid checkout.
+
+Bike City New Year gold-standard reference: 1 January 2027, 00:00 Europe/Moscow, free entry, published catalogue event, conceptual floor, booking disabled until real capacity and inventory are supplied.
