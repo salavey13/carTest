@@ -228,13 +228,18 @@ each shows the intended scene + sub.
 - **Accent discipline**: one brand accent color per reel (match the
   crew's landing palette). Subs white + accent words; endcard same
   accent. A reel with two accents looks like a template.
-- **Music: build it loop-seam aware** (winter campaign v10/v4): mux.py is
-  video-only by design; the audio step is `make_loop_music.py` (track's
-  own tail fades out OVER the ducked intro) + `audio_mux.sh` (`-c:v copy`,
-  aac 192k, `-shortest`). Result: when the player loops the reel, the seam
-  reads as a DJ blend, not a hard cut. Match approved loudness by probing
-  the previous final (`volumedetect` → pick gain; winter reels: 0.62 on a
-  0 dBFS master ≈ max −3.9 dB).
+- **Music: build it loop-seam aware** (winter campaign v11/v5): mux.py is
+  video-only by design; the audio step is `make_loop_music.py` + 
+  `audio_mux.sh` (`-c:v copy`, aac 192k, `-shortest`). The crossfade must
+  live at the END of the file: outgoing outro fades down while the track's
+  own INTRO fades in, so the file ends playing the exact material it
+  starts with — on loop the seam is a musical phrase restart, not a cut.
+  v10 lesson: tail-over-intro at the START + full-energy outro at the END
+  + mux fade-to-black read as «fades at the end, reappears fading at
+  beginning». Also set `fade_seam: false` in the recipe for loop reels
+  (mux's classic fade-in/fade-out to black kills the visual loop). Gain:
+  probe the approved final; winter reels 0.50 on a clipped 0 dBFS master
+  ≈ decoded max −5 dB, seam loudness step ≤ 0.5 dB.
 - **Deliver a bundle**: final mp4 + recipe.json + the .ass file. Next
   week's reel for another crew = copy recipe, swap URLs and subs,
   re-run. The recipe IS the product.
@@ -295,3 +300,24 @@ each shows the intended scene + sub.
     cartest/public/supabase-mirror/, download/irbis_images_916/), а в
     генераторах ссылайся на них напрямую — восстановление не должно
     требовать перепрохождения всего пайплайна.
+
+## Уроки третьего раунда v11/v5 (2026-12, «revert + proper loop») — дополнение
+
+12. **Сдвиги тайминга — только по явной просьбе, и откатывать легко**
+    (босс: «revert going back one bit - it was mistake»): сдвиг reveal на
+    2.997 (v10) откатили к v9-сетке (reveal 3.368, за бит до импакта).
+    Урок: каждая правка тайминга = отдельный маленький блок в плане со
+    своим комментарием, чтобы откат был удалением блока, а не археологией.
+13. **Зумпан-флиикер градиентов**: zoompan пересемплирует ВЕСЬ
+    сплющенный кадр каждый фрейм → плавные альфа-градиенты мерцают/бандят
+    («gradients on item card flicker»). Лечение — РАЗДЕЛИТЬ слои:
+    photo_bg.jpg зумится зумпаном, text_layer.png (градиенты+чипы+текст,
+    RGBA) ложится СТАТИЧНЫМ оверлеем (scripts/card_clip.py). Гейт:
+    пиксельный диф текст-зоны двух кадров через 2s == 0.
+14. **«Proper fading through» для луп-шва**: кроссфейд живёт в КОНЦЕ
+    файла (уходящее аутро ↓, входящее интро ↑, линейные комплементарные
+    фейды — сумма громкости константа), файл ЗАКАНЧИВАЕТСЯ на том же
+    материале, с которого начинается. Плюс `fade_seam: false` в рецепте
+    (без фейдов в/из чёрное — они читались как «видео кончилось и
+    началось заново»). Гейты: громкость последних 0.6s ≈ первых 0.6s
+    (шаг ≤0.5 dB), кадр на t=total-0.2 — полный контент, не чёрный.

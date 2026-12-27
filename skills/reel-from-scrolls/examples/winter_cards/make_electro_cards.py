@@ -66,28 +66,28 @@ def cover_916(im):
     return im.crop((x, y, x + W, y + H))
 
 
-def fit_font(d, text, path, size, max_w, floor=24):
+def fit_font(od, text, path, size, max_w, floor=24):
     while size > floor:
         f = ImageFont.truetype(path, size)
-        if d.textlength(text, font=f) <= max_w:
+        if od.textlength(text, font=f) <= max_w:
             return f, size
         size -= 2
     return ImageFont.truetype(path, floor), floor
 
 
-def chip(d, x, y, text, border, tcolor, fsize=34, pad=22):
+def chip(od, x, y, text, border, tcolor, fsize=34, pad=22):
     f = ImageFont.truetype(FB, fsize)
-    tw = d.textlength(text, font=f)
+    tw = od.textlength(text, font=f)
     h = fsize + 26
-    d.rounded_rectangle([x, y, x + tw + pad * 2, y + h], radius=18,
+    od.rounded_rectangle([x, y, x + tw + pad * 2, y + h], radius=18,
                         fill=(10, 10, 12), outline=border, width=3)
-    d.text((x + pad, y + 11), text, font=f, fill=tcolor)
+    od.text((x + pad, y + 11), text, font=f, fill=tcolor)
     return x + tw + pad * 2
 
 
-def chip_w(d, text, fsize=34, pad=22):
+def chip_w(od, text, fsize=34, pad=22):
     f = ImageFont.truetype(FB, fsize)
-    return d.textlength(text, font=f) + pad * 2
+    return od.textlength(text, font=f) + pad * 2
 
 
 for it in ITEMS:
@@ -103,45 +103,43 @@ for it in ITEMS:
         t = min((y - 780) / 460, 1.0)
         a = int(250 * t ** 1.25)
         od.line([(0, y), (W, y)], fill=BG + (min(a, 252),))
-    img = Image.alpha_composite(photo.convert("RGBA"), ov).convert("RGB")
-    d = ImageDraw.Draw(img)
 
-    x = chip(d, 48, 96, it["klass"], it["accent"] + (140,), WHITE)
-    chip(d, x + 14, 96, it["stock"], it["stock_c"] + (110,), it["stock_c"])
+    x = chip(od, 48, 96, it["klass"], it["accent"] + (140,), WHITE)
+    chip(od, x + 14, 96, it["stock"], it["stock_c"] + (110,), it["stock_c"])
 
     SAFE = W - 96
-    f_big, _ = fit_font(d, it["model"], FB, 92, SAFE)
-    f_sub, _ = fit_font(d, it["subtitle"], FR, 42, SAFE)
-    f_price, _ = fit_font(d, it["price"], FB, 100, SAFE)
+    f_big, _ = fit_font(od, it["model"], FB, 92, SAFE)
+    f_sub, _ = fit_font(od, it["subtitle"], FR, 42, SAFE)
+    f_price, _ = fit_font(od, it["price"], FB, 100, SAFE)
     f_small = ImageFont.truetype(FR, 33)
     f_brand = ImageFont.truetype(FB, 30)
 
-    d.text((48, 1196), it["model"], font=f_big, fill=WHITE)
+    od.text((48, 1196), it["model"], font=f_big, fill=WHITE)
 
     # spec chips — при переполнении перенос на 2-ю строку (пресет компактнее)
     rows, cur, x = [[]], 0, 48
     for c in it["chips"]:
-        cw = chip_w(d, c)
+        cw = chip_w(od, c)
         if x + cw > W - 48:
             rows.append([]); cur += 64; x = 48
         rows[-1].append((c, x, cur))
         x += cw + 14
     wrapped = len(rows) > 1
-    d.text((52, 1296 if wrapped else 1308), it["subtitle"], font=f_sub,
+    od.text((52, 1296 if wrapped else 1308), it["subtitle"], font=f_sub,
            fill=(206, 206, 212))
     y_chips = 1368 if wrapped else 1388
     for r in rows:
         for c, cx, cy in r:
-            chip(d, cx, y_chips + cy, c, it["accent"] + (120,), (235, 235, 235))
+            chip(od, cx, y_chips + cy, c, it["accent"] + (120,), (235, 235, 235))
 
     if wrapped:
         y_price, y_note, y_brand = 1534, 1650, 1736
     else:
         y_price, y_note, y_brand = 1522, 1658, 1736
-    d.text((48, y_price), it["price"], font=f_price, fill=WHITE)
-    d.text((52, y_note), "цена витрины зимнего сейла", font=f_small,
+    od.text((48, y_price), it["price"], font=f_price, fill=WHITE)
+    od.text((52, y_note), "цена витрины зимнего сейла", font=f_small,
            fill=(148, 148, 156))
-    d.text((W // 2, y_brand), "VIP BIKE · WINTER GARAGE SALE", font=f_brand,
+    od.text((W // 2, y_brand), "VIP BIKE · WINTER GARAGE SALE", font=f_brand,
            fill=CYAN, anchor="mm")
 
     note_bottom = y_note + 40
@@ -153,7 +151,10 @@ for it in ITEMS:
         f"{it['file']}: brand too close to subs zone"
     assert y_price + 110 < y_note and y_note < y_brand, "stack order broken"
 
-    img.save(f"{OUT}/card_{it['file']}.png")
+    photo.convert("RGB").save(f"{OUT}/photo_bg_{it['file']}.jpg", quality=93)
+    ov.save(f"{OUT}/text_layer_{it['file']}.png")
+    Image.alpha_composite(photo.convert("RGBA"), ov).convert("RGB").save(
+        f"{OUT}/card_{it['file']}.png")
     print(f"card_{it['file']}.png rows={len(rows)} "
           f"gap_note_brand={brand_top - note_bottom} "
           f"gap_brand_subs={SUBS_TOP - brand_bottom}")

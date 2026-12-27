@@ -97,7 +97,9 @@ def chip_w(d, text, fsize=34, pad=22):
 for it in ITEMS:
     photo = cover_916(Image.open(f"{SRC}/{it['file']}.jpg"))
 
-    # скрим-градиенты: сверху под чипы, снизу — плотная подушка под текст
+    # ВЕСЬ арт (скрим-градиенты + чипы + текст) живёт на СТАТИЧНОМ
+    # RGBA-оверлее: флиикер градиентов лечился тем, что зумпан кропит
+    # только фото, а текст-слой рендерится один раз (boss round 2)
     ov = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     od = ImageDraw.Draw(ov)
     for y in range(0, 340, 2):
@@ -107,43 +109,41 @@ for it in ITEMS:
         t = min((y - 780) / 460, 1.0)
         a = int(250 * t ** 1.25)
         od.line([(0, y), (W, y)], fill=BG + (min(a, 252),))
-    img = Image.alpha_composite(photo.convert("RGBA"), ov).convert("RGB")
-    d = ImageDraw.Draw(img)
 
     # чипы класса/стока/акции поверх верхнего градиента
-    x = chip(d, 48, 96, it["klass"], it["accent"] + (140,), WHITE)
-    x = chip(d, x + 14, 96, it["stock"], it["stock_c"] + (110,), it["stock_c"])
+    x = chip(od, 48, 96, it["klass"], it["accent"] + (140,), WHITE)
+    x = chip(od, x + 14, 96, it["stock"], it["stock_c"] + (110,), it["stock_c"])
     if it.get("promo"):
         f_p = ImageFont.truetype(FB, 30)
-        pw = d.textlength(it["promo"], font=f_p)
-        d.rounded_rectangle([x + 14, 96, x + 14 + pw + 36, 96 + 56], radius=18,
-                            fill=(240, 240, 240))
-        d.text((x + 32, 107), it["promo"], font=f_p, fill=(10, 10, 12))
+        pw = od.textlength(it["promo"], font=f_p)
+        od.rounded_rectangle([x + 14, 96, x + 14 + pw + 36, 96 + 56], radius=18,
+                             fill=(240, 240, 240))
+        od.text((x + 32, 107), it["promo"], font=f_p, fill=(10, 10, 12))
 
     SAFE = W - 96
-    f_big, _ = fit_font(d, it["model"], FB, 92, SAFE)
-    f_sub, _ = fit_font(d, it["subtitle"], FR, 42, SAFE)
-    f_price, _ = fit_font(d, it["price"], FB, 100, SAFE)
+    f_big, _ = fit_font(od, it["model"], FB, 92, SAFE)
+    f_sub, _ = fit_font(od, it["subtitle"], FR, 42, SAFE)
+    f_price, _ = fit_font(od, it["price"], FB, 100, SAFE)
     f_small = ImageFont.truetype(FR, 33)
     f_brand = ImageFont.truetype(FB, 30)
 
-    d.text((48, 1196), it["model"], font=f_big, fill=WHITE)
+    od.text((48, 1196), it["model"], font=f_big, fill=WHITE)
 
     # spec chips (акцент класса) — при переполнении перенос на 2-ю строку
     rows, cur, x = [[]], 0, 48
     for c in it["chips"]:
-        cw = chip_w(d, c)
+        cw = chip_w(od, c)
         if x + cw > W - 48:
             rows.append([]); cur += 64; x = 48
         rows[-1].append((c, x, cur))
         x += cw + 14
     wrapped = len(rows) > 1
-    d.text((52, 1296 if wrapped else 1308), it["subtitle"], font=f_sub,
-           fill=(206, 206, 212))
+    od.text((52, 1296 if wrapped else 1308), it["subtitle"], font=f_sub,
+            fill=(206, 206, 212))
     y_chips = 1368 if wrapped else 1388
     for r in rows:
         for c, cx, cy in r:
-            chip(d, cx, y_chips + cy, c, it["accent"] + (120,), (235, 235, 235))
+            chip(od, cx, y_chips + cy, c, it["accent"] + (120,), (235, 235, 235))
 
     # пресет стека: в two-row всё компактнее, чтобы бренд-лайн не уехал
     # в суб-зону (гейты ниже); в single-row — свободнее
@@ -151,11 +151,11 @@ for it in ITEMS:
         y_price, y_note, y_brand = 1534, 1650, 1736
     else:
         y_price, y_note, y_brand = 1522, 1658, 1736
-    d.text((48, y_price), it["price"], font=f_price, fill=WHITE)
-    d.text((52, y_note), "розница по прайсу IRBIS", font=f_small,
-           fill=(148, 148, 156))
-    d.text((W // 2, y_brand), "VIP BIKE · WINTER GARAGE SALE", font=f_brand,
-           fill=CYAN, anchor="mm")
+    od.text((48, y_price), it["price"], font=f_price, fill=WHITE)
+    od.text((52, y_note), "розница по прайсу IRBIS", font=f_small,
+            fill=(148, 148, 156))
+    od.text((W // 2, y_brand), "VIP BIKE · WINTER GARAGE SALE", font=f_brand,
+            fill=CYAN, anchor="mm")
 
     # ── гейты: бренд-лайн не липнет к note и к суб-зоне (boss fix №7) ──
     note_bottom = y_note + 40
@@ -167,8 +167,13 @@ for it in ITEMS:
         f"{it['file']}: brand too close to subs zone"
     assert y_price + 110 < y_note and y_note < y_brand, "stack order broken"
 
-    img.save(f"{OUT}/card_{it['file']}.png")
+    # три артефакта: чистое фото (зумится), текст-слой (статичный оверлей),
+    # сплющенная превьюшка для аудитов
+    photo.convert("RGB").save(f"{OUT}/photo_bg_{it['file']}.jpg", quality=93)
+    ov.save(f"{OUT}/text_layer_{it['file']}.png")
+    Image.alpha_composite(photo.convert("RGBA"), ov).convert("RGB").save(
+        f"{OUT}/card_{it['file']}.png")
     print(f"card_{it['file']}.png rows={len(rows)} "
           f"gap_note_brand={brand_top - note_bottom} "
           f"gap_brand_subs={SUBS_TOP - brand_bottom}")
-print("ok: full-bleed 9:16 cards (boss fix №8) + brand line lower (№7)")
+print("ok: full-bleed 9:16 + static text overlay (no gradient flicker)")

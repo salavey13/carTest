@@ -164,9 +164,15 @@ def main():
             acc = acc + durs[k]
         cur = out
 
-    fc = (";".join(chains)
-          + f";{cur}ass={ass_path},fade=t=in:st=0:d=0.4,"
-          + f"fade=t=out:st={total-0.7:.2f}:d=0.7[vout]")
+    # fade_seam (default true): классический fade-in из чёрного + fade-out
+    # в чёрное. Для loop-ролов (босс: «seam is noticable» — фейд читался как
+    # «видео кончилось и началось заново») ставь false: луп-сцена течёт
+    # прямо в кадр 0, шов склеивают только аудио-кроссфейд и пан-луп.
+    if r.get("fade_seam", True):
+        seam = f",fade=t=in:st=0:d=0.4,fade=t=out:st={total-0.7:.2f}:d=0.7"
+    else:
+        seam = ""
+    fc = (";".join(chains) + f";{cur}ass={ass_path}{seam}[vout]")
 
     final = os.path.join(outdir, f"{r.get('slug', 'reel')}.mp4")
     cmd = ["ffmpeg", "-y", "-v", "error", *inputs,
