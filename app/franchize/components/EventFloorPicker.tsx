@@ -57,26 +57,28 @@ export function EventFloorPicker({ tables, value, onChange, floor }: {
       </div>
 
       <div className="relative overflow-hidden rounded-[1.35rem] border border-[#8e7047]/35 bg-[radial-gradient(ellipse_at_50%_0%,rgba(141,102,49,.16),transparent_58%),linear-gradient(155deg,#1c1916,#100f0e_72%)] p-2.5 shadow-inner sm:p-4">
-        <div className="relative aspect-[.88/1] w-full overflow-hidden rounded-[1rem] border border-dashed border-[#b69a70]/20 bg-[linear-gradient(rgba(255,255,255,.018)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.018)_1px,transparent_1px)] bg-[size:24px_24px] sm:aspect-[1.45/1]">
-          <div aria-hidden="true" className="absolute inset-x-[5%] top-[3%] h-[94%] rounded-[42%_42%_18%_18%] border border-[#b69a70]/10" />
-          {floor?.stage !== null && <div aria-hidden="true" className="absolute z-[1] -translate-x-1/2 -translate-y-1/2 rounded-t-[50%] border border-[#d6b477]/65 bg-[linear-gradient(180deg,rgba(171,126,60,.35),rgba(92,58,27,.16))] px-2 py-2 text-center shadow-[0_0_35px_rgba(181,129,57,.12)]" style={{ left: `${floor?.stage?.x ?? 50}%`, top: `${Math.max(7, floor?.stage?.y ?? 10)}%`, width: `${floor?.stage?.width ?? 45}%` }}>
+        <div className="relative w-full overflow-hidden rounded-[1rem] border border-[#b69a70]/20 bg-[#15171b] p-3 sm:p-5">
+          {floor?.stage !== null && <div aria-hidden="true" className="relative mx-auto rounded-t-[50%] border border-[#d6b477]/65 bg-[linear-gradient(180deg,rgba(171,126,60,.35),rgba(92,58,27,.16))] px-2 py-2 text-center shadow-[0_0_35px_rgba(181,129,57,.12)]" >
             <span className="block text-[9px] font-black tracking-[.28em] text-[#f0d7a8] sm:text-[11px]">{floor?.stage?.label ?? "СЦЕНА"}</span>
           </div>}
+          <div className="my-4 rounded-xl border border-dashed border-white/15 py-3 text-center text-xs tracking-widest text-white/45">ТАНЦПОЛ / СВОБОДНЫЙ ПРОХОД</div>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {tables.map(t => {
             const isSelected = value === t.id;
             const full = t.remaining <= 0;
             return <button key={t.id} type="button" disabled={full} aria-pressed={isSelected}
               aria-label={`${t.label}${t.zone ? `, ${t.zone}` : ""}, ${status(t)}`}
               onClick={() => choose(t)}
-              className="group absolute z-10 flex min-h-12 min-w-12 -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center gap-1 rounded-xl p-0.5 outline-none focus-visible:z-20 focus-visible:ring-2 focus-visible:ring-[#f2c879] focus-visible:ring-offset-2 focus-visible:ring-offset-[#17130f] disabled:cursor-not-allowed"
-              style={{ left: `${clamp(t.x)}%`, top: `${clamp(t.y)}%` }}>
+              className="group relative z-10 flex min-h-20 min-w-0 flex-col items-center justify-center gap-1 rounded-xl p-0.5 outline-none focus-visible:z-20 focus-visible:ring-2 focus-visible:ring-[#f2c879] focus-visible:ring-offset-2 focus-visible:ring-offset-[#17130f] disabled:cursor-not-allowed"
+              >
               <span style={{ transform: `rotate(${t.rotation ?? 0}deg)` }} className="transition-transform group-hover:scale-105">
                 <TableGlyph shape={t.shape} selected={isSelected} full={full} />
               </span>
               <span className={`max-w-[5.5rem] truncate rounded-md px-1.5 py-0.5 text-[10px] font-bold leading-none shadow-sm ${isSelected ? "bg-[#f0c77e] text-[#24190b]" : full ? "bg-black/40 text-white/40" : "bg-black/65 text-white/90"}`}>{t.label}</span>
             </button>;
           })}
-          <div aria-hidden="true" className="absolute bottom-[3%] left-1/2 -translate-x-1/2 text-[8px] font-semibold tracking-[.24em] text-white/25">ВХОД</div>
+          </div>
+          <div aria-hidden="true" className="mt-5 text-center text-[8px] font-semibold tracking-[.24em] text-white/40">ВХОД</div>
         </div>
         <div className="mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-[10px] text-white/55 sm:text-xs">
           <span className="inline-flex items-center gap-1.5"><i className="h-2.5 w-2.5 rounded-full border border-[#9f8153] bg-[#29241d]" /> Свободно</span>
