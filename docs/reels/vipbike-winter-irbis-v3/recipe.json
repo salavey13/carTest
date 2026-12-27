@@ -1,0 +1,191 @@
+{
+  "slug": "vipbike-winter-irbis-v3",
+  "outdir": "/home/z/my-project/download/winter-irbis-reel",
+  "width": 1080,
+  "height": 1920,
+  "fps": 30,
+  "thumbnail_scene": "logo",
+  "scenes": [
+    {
+      "id": "flash_banner",
+      "file": "banner_pan_ltr.mp4",
+      "offset": 0.0,
+      "duration": 2.254,
+      "fit": "cover"
+    },
+    {
+      "id": "flash_kicker",
+      "file": "home.webm",
+      "offset": 0.3,
+      "duration": 0.371,
+      "fit": "blur-fill"
+    },
+    {
+      "id": "flash_irbis",
+      "file": "home.webm",
+      "offset": 6.4,
+      "duration": 0.372,
+      "fit": "blur-fill"
+    },
+    {
+      "id": "flash_price",
+      "file": "home.webm",
+      "offset": 2.6,
+      "duration": 0.371,
+      "fit": "blur-fill"
+    },
+    {
+      "id": "flash_atv",
+      "image": "atv.jpg",
+      "duration": 0.372
+    },
+    {
+      "id": "winter_hero",
+      "file": "home.webm",
+      "offset": 0.25,
+      "duration": 1.486,
+      "fit": "blur-fill"
+    },
+    {
+      "id": "winter_scroll",
+      "file": "home_slow.mp4",
+      "offset": 0.0,
+      "duration": 11.888,
+      "fit": "blur-fill"
+    },
+    {
+      "id": "hook",
+      "file": "hook.mp4",
+      "offset": 0.0,
+      "duration": 2.972,
+      "fit": "cover"
+    },
+    {
+      "id": "logo",
+      "image": "logo_card.png",
+      "duration": 2.01
+    },
+    {
+      "id": "irbis_sf",
+      "file": "irbis_sf2.mp4",
+      "offset": 0.0,
+      "duration": 6.688,
+      "fit": "cover"
+    },
+    {
+      "id": "irbis_sk",
+      "file": "irbis_sk2.mp4",
+      "offset": 0.0,
+      "duration": 5.572,
+      "fit": "cover"
+    },
+    {
+      "id": "endcard",
+      "image": "endcard.png",
+      "duration": 5.573
+    },
+    {
+      "id": "loop",
+      "file": "banner_pan_rtl.mp4",
+      "offset": 0.0,
+      "duration": 0.743,
+      "fit": "cover"
+    }
+  ],
+  "transitions": [
+    {
+      "type": "cut"
+    },
+    {
+      "type": "cut"
+    },
+    {
+      "type": "cut"
+    },
+    {
+      "type": "cut"
+    },
+    {
+      "type": "cut"
+    },
+    {
+      "type": "cut"
+    },
+    {
+      "type": "cut"
+    },
+    {
+      "type": "cut"
+    },
+    {
+      "type": "cut"
+    },
+    {
+      "type": "cut"
+    },
+    {
+      "type": "cut"
+    },
+    {
+      "type": "cut"
+    }
+  ],
+  "subtitles": [
+    {
+      "start": 0.18,
+      "end": 3.59,
+      "text": "зимой |всё дешевеет|"
+    },
+    {
+      "start": 3.89,
+      "end": 5.08,
+      "text": "гараж-сейл |VIP BIKE|"
+    },
+    {
+      "start": 5.38,
+      "end": 7.33,
+      "text": "|11 байков| — цены тают"
+    },
+    {
+      "start": 7.63,
+      "end": 9.53,
+      "text": "хранение — |в подарок|"
+    },
+    {
+      "start": 9.83,
+      "end": 11.73,
+      "text": "снегоступы |и квадро|"
+    },
+    {
+      "start": 22.5,
+      "end": 24.4,
+      "text": "каталог: |SF300 PRO|"
+    },
+    {
+      "start": 24.7,
+      "end": 28.63,
+      "text": "2027 год — |уже здесь|"
+    },
+    {
+      "start": 29.18,
+      "end": 31.08,
+      "text": "снег ждёт — |SK500 EFI|"
+    },
+    {
+      "start": 31.38,
+      "end": 34.21,
+      "text": "528 565 ₽ — |в наличии|"
+    }
+  ],
+  "sub_style": {
+    "fontsize": 56,
+    "alignment": 2,
+    "margin_v": 170,
+    "accent_bgr": "EED322"
+  },
+  "endcard": {},
+  "audio": {
+    "file": "music.wav",
+    "gain": 0.55
+  }
+}

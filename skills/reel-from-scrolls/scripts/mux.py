@@ -73,10 +73,6 @@ def main():
     print(f"plan: {n} сцен{' + эндкард' if has_ec else ''}, total={total:.1f}s")
 
     # ── ASS сабтитры ───────────────────────────────────────────────────────
-    # alignment: 8 = верх-центр (дефолт), 2 = НИЗ-центр (когда верх кадра
-    # сам по себе информационно тяжёлый — правило «4-й стены»). 
-    align = int(sub_style.get("alignment", 8))
-    default_mv = 320 if align == 8 else 170
     ass_path = os.path.join(outdir, r.get("slug", "reel") + "-subs.ass")
     accent_hex = sub_style.get("accent_bgr", "81B910")  # emerald BGR
     pop = (r"{\fad(90,110)\fscx76\fscy76\t(0,130,\fscx108\fscy108)"
@@ -87,7 +83,7 @@ def main():
         "WrapStyle: 2", "ScaledBorderAndShadow: yes",
         "[V4+ Styles]",
         "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding",
-        f"Style: Pop,DejaVu Sans,{sub_style.get('fontsize', 62)},&H00FFFFFF,&H000000FF,&H00101010,&H90000000,-1,0,0,0,100,100,0,0,1,5,1.5,{align},60,60,{sub_style.get('margin_v', default_mv)},1",
+        f"Style: Pop,DejaVu Sans,{sub_style.get('fontsize', 62)},&H00FFFFFF,&H000000FF,&H00101010,&H90000000,-1,0,0,0,100,100,0,0,1,5,1.5,{sub_style.get('alignment', 2)},60,60,{sub_style.get('margin_v', 320)},1",
         "[Events]",
         "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text",
     ]
@@ -104,15 +100,6 @@ def main():
     if has_ec:
         inputs += ["-loop", "1", "-framerate", str(FPS), "-t", f"{ec_dur}",
                    "-i", os.path.join(outdir, ec["image"])]
-
-    # ── BGM (epic_music.py / любой wav): afade-out + -shortest ───────────
-    audio = r.get("audio") or {}
-    has_audio = bool(audio.get("file"))
-    if has_audio:
-        inputs += ["-i", os.path.join(outdir, audio["file"])]
-        a_idx = total_labels  # индекс аудио-входа = после всех видео-входов
-        audio_chain = (f";[{a_idx}:a]volume={float(audio.get('gain', 1.0))},"
-                       f"afade=t=out:st={max(total-1.3, 0):.2f}:d=1.2[aout]")
 
     def fit(i):
         mode = scenes[i].get("fit", "blur-fill")
@@ -177,19 +164,21 @@ def main():
             acc = acc + durs[k]
         cur = out
 
-    fc = (";".join(chains)
-          + f";{cur}ass={ass_path},fade=t=in:st=0:d=0.4,"
-          + f"fade=t=out:st={total-0.7:.2f}:d=0.7[vout]")
-    if has_audio:
-        fc += audio_chain
+    # fade_seam (default true): классический fade-in из чёрного + fade-out
+    # в чёрное. Для loop-ролов (босс: «seam is noticable» — фейд читался как
+    # «видео кончилось и началось заново») ставь false: луп-сцена течёт
+    # прямо в кадр 0, шов склеивают только аудио-кроссфейд и пан-луп.
+    if r.get("fade_seam", True):
+        seam = f",fade=t=in:st=0:d=0.4,fade=t=out:st={total-0.7:.2f}:d=0.7"
+    else:
+        seam = ""
+    fc = (";".join(chains) + f";{cur}ass={ass_path}{seam}[vout]")
 
     final = os.path.join(outdir, f"{r.get('slug', 'reel')}.mp4")
     cmd = ["ffmpeg", "-y", "-v", "error", *inputs,
-           "-filter_complex", fc, "-map", "[vout]"]
-    if has_audio:
-        cmd += ["-map", "[aout]", "-c:a", "aac", "-b:a", "160k", "-shortest"]
-    cmd += ["-c:v", "libx264", "-preset", "veryfast", "-crf", "22",
-            "-pix_fmt", "yuv420p", "-movflags", "+faststart", final]
+           "-filter_complex", fc, "-map", "[vout]",
+           "-c:v", "libx264", "-preset", "veryfast", "-crf", "22",
+           "-pix_fmt", "yuv420p", "-movflags", "+faststart", final]
     subprocess.run(cmd, check=True)
 
     got = ffprobe_duration(final)

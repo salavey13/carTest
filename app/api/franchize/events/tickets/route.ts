@@ -469,6 +469,14 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ error: "Не удалось отменить билет" }, { status: 500 });
       }
       if (!data?.cancelled) {
+        // 2026-12-26 audit #6: the RPC answers cancelled:false with a status —
+        // a checked-in ticket is NOT «не найден», it's «уже на входе».
+        if (data?.status === "checked_in") {
+          return NextResponse.json(
+            { error: "Билет уже отмечен на входе — отмена невозможна, обратитесь к команде экипажа" },
+            { status: 409 },
+          );
+        }
         return NextResponse.json({ error: "Билет не найден или уже отменён" }, { status: 404 });
       }
       return NextResponse.json({ cancelled: true });

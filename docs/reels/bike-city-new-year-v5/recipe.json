@@ -1,0 +1,238 @@
+{
+  "slug": "bike-city-new-year-v5",
+  "outdir": "/home/z/my-project/download/bike-city-reel-v5",
+  "width": 1080,
+  "height": 1920,
+  "fps": 30,
+  "hook": {
+    "big": "ХОЧЕШЬ",
+    "big2": "ПОСЛОЖНЕЕ?",
+    "small": "смотри, что он ещё умеет ↓"
+  },
+  "thumbnail_scene": "logo",
+  "scenes": [
+    {
+      "id": "flash_hero",
+      "file": "landing.webm",
+      "offset": 0.45,
+      "duration": 1.44,
+      "fit": "blur-fill"
+    },
+    {
+      "id": "flash_events",
+      "file": "events.webm",
+      "offset": 1.2,
+      "duration": 0.464,
+      "fit": "blur-fill"
+    },
+    {
+      "id": "flash_booking",
+      "file": "booking.webm",
+      "offset": 4.5,
+      "duration": 0.72,
+      "fit": "blur-fill"
+    },
+    {
+      "id": "flash_ticket",
+      "file": "success.webm",
+      "offset": 2.0,
+      "duration": 0.464,
+      "fit": "blur-fill"
+    },
+    {
+      "id": "flash_github",
+      "file": "github.mp4",
+      "offset": 2.0,
+      "duration": 0.464,
+      "fit": "cover"
+    },
+    {
+      "id": "landing_hero",
+      "file": "landing.webm",
+      "offset": 0.35,
+      "duration": 0.744,
+      "fit": "blur-fill"
+    },
+    {
+      "id": "landing_scroll",
+      "file": "landing_slow.mp4",
+      "offset": 0.0,
+      "duration": 9.288,
+      "fit": "blur-fill"
+    },
+    {
+      "id": "hook",
+      "file": "hook.mp4",
+      "offset": 0.0,
+      "duration": 2.368,
+      "fit": "cover"
+    },
+    {
+      "id": "events",
+      "file": "events.webm",
+      "offset": 0.8,
+      "duration": 4.528,
+      "fit": "blur-fill"
+    },
+    {
+      "id": "logo",
+      "image": "logo_card.png",
+      "duration": 1.206
+    },
+    {
+      "id": "booking",
+      "file": "booking.webm",
+      "offset": 0.8,
+      "duration": 6.664,
+      "fit": "blur-fill"
+    },
+    {
+      "id": "success",
+      "file": "success.webm",
+      "offset": 0.8,
+      "duration": 5.968,
+      "fit": "blur-fill"
+    },
+    {
+      "id": "github",
+      "file": "github.mp4",
+      "offset": 0.0,
+      "duration": 5.944,
+      "fit": "cover"
+    },
+    {
+      "id": "endcard",
+      "image": "endcard.png",
+      "duration": 2.146
+    },
+    {
+      "id": "loop_hero",
+      "file": "landing.webm",
+      "offset": 0.45,
+      "duration": 0.464,
+      "fit": "blur-fill"
+    }
+  ],
+  "transitions": [
+    {
+      "type": "cut"
+    },
+    {
+      "type": "cut"
+    },
+    {
+      "type": "cut"
+    },
+    {
+      "type": "cut"
+    },
+    {
+      "type": "cut"
+    },
+    {
+      "type": "cut"
+    },
+    {
+      "type": "cut"
+    },
+    {
+      "type": "cut"
+    },
+    {
+      "type": "cut"
+    },
+    {
+      "type": "cut"
+    },
+    {
+      "type": "cut"
+    },
+    {
+      "type": "cut"
+    },
+    {
+      "type": "cut"
+    },
+    {
+      "type": "cut"
+    }
+  ],
+  "subtitles": [
+    {
+      "start": 0.18,
+      "end": 3.4,
+      "text": "вечер — |за 30 секунд|"
+    },
+    {
+      "start": 3.7,
+      "end": 4.25,
+      "text": "рок-бар |на Покровке|"
+    },
+    {
+      "start": 4.45,
+      "end": 6.05,
+      "text": "сайт собрал |ИИ|"
+    },
+    {
+      "start": 6.35,
+      "end": 7.95,
+      "text": "смотри |внимательно|"
+    },
+    {
+      "start": 16.35,
+      "end": 18.15,
+      "text": "афиша — |прямо в Telegram|"
+    },
+    {
+      "start": 18.45,
+      "end": 20.33,
+      "text": "вход — |свободный|"
+    },
+    {
+      "start": 22.19,
+      "end": 24.59,
+      "text": "столик — |на плане зала|"
+    },
+    {
+      "start": 24.89,
+      "end": 26.79,
+      "text": "пара тапов — |и готово|"
+    },
+    {
+      "start": 29.35,
+      "end": 31.25,
+      "text": "билет с |QR| — мгновенно"
+    },
+    {
+      "start": 31.55,
+      "end": 33.65,
+      "text": "уведомление — |само|"
+    },
+    {
+      "start": 34.72,
+      "end": 36.22,
+      "text": "тут уже |посложнее|"
+    },
+    {
+      "start": 36.47,
+      "end": 38.12,
+      "text": "скорми |своему агенту|"
+    },
+    {
+      "start": 38.47,
+      "end": 40.11,
+      "text": "получишь |такое же|"
+    }
+  ],
+  "sub_style": {
+    "fontsize": 56,
+    "alignment": 2,
+    "margin_v": 170,
+    "accent_bgr": "1673F9"
+  },
+  "endcard": {},
+  "audio": {
+    "file": "music.wav",
+    "gain": 0.72
+  }
+}

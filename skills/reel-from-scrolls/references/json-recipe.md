@@ -146,3 +146,23 @@ mux.py сам делает `afade out` на последние 1.2s и `-shortes
 ×2 → финальная 6с → эндкард 5с. Сабов 15–20. Переходов: 1–2 stack на
 ключевых раскрытиях (сайт → каталог → модалка), xfade на остальных, cut
 в быстром хвосте.
+
+## Поля v5 (слоу-мо, still-кадры, автообложка)
+
+```jsonc
+{
+  "thumbnail_scene": "logo",
+  "scenes": [
+    // speed: пост-замедление (setpts*k); duration = ДЛИТЕЛЬНОСТЬ НА ЭКРАНЕ,
+    // из клипа берётся duration/speed. Гейт: offset + duration/speed + 0.3 ≤ len.
+    { "id": "scroll", "file": "c.webm", "offset": 1.5, "duration": 9.0, "speed": 3, "smooth": true },
+    // image: still-кадр 1080×1920 из PNG (-loop 1). Гейтов длины нет.
+    { "id": "logo", "image": "logo_card.png", "duration": 1.2 }
+  ]
+}
+```
+
+`smooth: true` включает minterpolate ПОСЛЕ setpts (bug #20). Для кусков
+длиннее ~3с экранного времени не используй — пре-рендер отдельным ffmpeg
+проходом (`framerate=fps=30` blend на нативном разрешении) и подключай
+готовый клип: быстрее на порядки и без OOM.

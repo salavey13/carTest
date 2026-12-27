@@ -21,8 +21,9 @@ type IrbisClass = "snow" | "quad" | "cross";
 type IrbisBike = {
   id: string;            // slug из public.cars.id → startapp=sale_<id>
   model: string;         // модель для заголовка (год добавлен там, где в прайсе их две)
-  subtitle: string;      // specs.subtitle — класс/объём/мощность
-  specsLine: string;     // цвет + макс. скорость (specs.color / specs.top_speed_kmh)
+  subtitle: string;      // specs.subtitle — класс/особенности
+  chips: string[];       // specs-строка карточки: объём · мощность · скорость
+  specsLine: string;     // цвет (specs.color)
   price: string;         // specs.sale_price, розница по прайсу IRBIS
   image: string;         // public.cars.image_url
   klass: IrbisClass;
@@ -49,99 +50,113 @@ const IRBIS_CLASS: Record<IrbisClass, { label: string; accent: string }> = {
 const IRBIS_STOCK_LIST: IrbisBike[] = [
   {
     id: "irbis-sk700-pro", model: "SK700 PRO",
-    subtitle: "Флагман PRO · 683 см³ · 30 л.с. · реверс-редуктор",
-    specsLine: "Чёрный · до 60 км/ч", price: "583 900 ₽",
+    subtitle: "Флагман PRO · реверс-редуктор",
+    chips: ["683 см³", "30 л.с.", "до 60 км/ч"],
+    specsLine: "Чёрный", price: "583 900 ₽",
     image: `${CARPIX}/irbis-sk700-pro/image_916.jpg`,
     klass: "snow", stock: "preorder", featured: true,
   },
   {
     id: "irbis-sk500-efi", model: "SK500 EFI",
-    subtitle: "Утилитарный EFI · 460 см³ · 21 л.с. · впрыск",
-    specsLine: "Белый и синий · до 45 км/ч", price: "528 565 ₽",
+    subtitle: "Утилитарный · впрыск EFI",
+    chips: ["460 см³", "21 л.с.", "до 45 км/ч"],
+    specsLine: "Белый и синий", price: "528 565 ₽",
     image: `${CARPIX}/irbis-sk500-efi/image_916.jpg`,
     klass: "snow", stock: "in",
   },
   {
     id: "irbis-sf200-superlong", model: "SF200 SUPERLONG",
-    subtitle: "Турист SUPERLONG · 177 см³ · удлинённая база",
-    specsLine: "Белый, синий, чёрный · до 50 км/ч", price: "382 865 ₽",
+    subtitle: "Турист SUPERLONG · удлинённая база",
+    chips: ["177 см³", "до 50 км/ч"],
+    specsLine: "Белый, синий, чёрный", price: "382 865 ₽",
     image: `${CARPIX}/irbis-sf200-superlong/image_916.jpg`,
     klass: "snow", stock: "in",
   },
   {
     id: "irbis-sk500-2024", model: "SK500 · 2024",
-    subtitle: "Утилитарный · 460 см³ · 20 л.с. · бак 9 л",
-    specsLine: "Красный · до 45 км/ч", price: "477 735 ₽",
+    subtitle: "Утилитарный · бак 9 л",
+    chips: ["460 см³", "20 л.с.", "до 45 км/ч"],
+    specsLine: "Красный", price: "477 735 ₽",
     image: `${CARPIX}/irbis-sk500-2024/image_916.jpg`,
     klass: "snow", stock: "in",
   },
   {
     id: "irbis-sk600-pro", model: "SK600 PRO",
-    subtitle: "Утилитарный PRO · 622 см³ · 22 л.с. · реверс",
-    specsLine: "Чёрный · до 60 км/ч", price: "558 900 ₽",
+    subtitle: "Утилитарный PRO · реверс",
+    chips: ["622 см³", "22 л.с.", "до 60 км/ч"],
+    specsLine: "Чёрный", price: "558 900 ₽",
     image: `${CARPIX}/irbis-sk600-pro/image_916.jpg`,
     klass: "snow", stock: "in",
   },
   {
     id: "irbis-sf300-pro-2026", model: "SF300 PRO · 2026",
-    subtitle: "Турист PRO · 290 см³ · 29 л.с. · бак 18 л",
-    specsLine: "Белый · до 70 км/ч", price: "553 985 ₽",
+    subtitle: "Турист PRO · бак 18 л",
+    chips: ["290 см³", "29 л.с.", "до 70 км/ч"],
+    specsLine: "Белый", price: "553 985 ₽",
     image: `${CARPIX}/irbis-sf300-pro-2026/image_916.jpg`,
     klass: "snow", stock: "soldout",
   },
   {
     id: "irbis-sk600-gen1", model: "SK600 GEN1",
-    subtitle: "Утилитарный GEN1 · 620 см³ · 22 л.с. · длинная база",
-    specsLine: "Белый, красный, синий · до 45 км/ч", price: "533 650 ₽",
+    subtitle: "Утилитарный GEN1 · длинная база",
+    chips: ["620 см³", "22 л.с.", "до 45 км/ч"],
+    specsLine: "Белый, красный, синий", price: "533 650 ₽",
     image: `${CARPIX}/irbis-sk600-gen1/image_916.jpg`,
     klass: "snow", stock: "in",
   },
   {
     id: "irbis-sf300-pro-2027", model: "SF300 PRO · 2027",
-    subtitle: "Турист PRO нового года · 290 см³ · 29 л.с.",
-    specsLine: "Белый · до 70 км/ч", price: "564 000 ₽",
+    subtitle: "Турист PRO нового года",
+    chips: ["290 см³", "29 л.с.", "до 70 км/ч"],
+    specsLine: "Белый", price: "564 000 ₽",
     image: `${CARPIX}/irbis-sf300-pro-2027/image_916.jpg`,
     klass: "snow", stock: "preorder",
   },
   {
     id: "irbis-sk500-gen1", model: "SK500 GEN1",
-    subtitle: "Утилитарный GEN1 · 460 см³ · 20 л.с.",
-    specsLine: "Белый и синий · до 45 км/ч", price: "503 150 ₽",
+    subtitle: "Утилитарный GEN1",
+    chips: ["460 см³", "20 л.с.", "до 45 км/ч"],
+    specsLine: "Белый и синий", price: "503 150 ₽",
     image: `${CARPIX}/irbis-sk500-gen1/image_916.jpg`,
     klass: "snow", stock: "in",
   },
   {
     id: "irbis-ta-f300-efi", model: "TA-F300 EFI",
-    subtitle: "Утилитарный EFI · 287 см³ · впрыск · вариатор",
-    specsLine: "Жёлтый и синий · до 75 км/ч", price: "559 170 ₽",
+    subtitle: "Утилитарный · вариатор",
+    chips: ["287 см³", "впрыск EFI", "до 75 км/ч"],
+    specsLine: "Жёлтый и синий", price: "559 170 ₽",
     image: `${CARPIX}/irbis-ta-f300-efi/image_916.jpg`,
     klass: "quad", stock: "in",
   },
   {
     id: "irbis-atv-250", model: "ATV 250",
-    subtitle: "Утилитарный · 250 см³ · 18 л.с.",
-    specsLine: "Синий · до 65 км/ч", price: "259 450 ₽",
+    subtitle: "Утилитарный",
+    chips: ["250 см³", "18 л.с.", "до 65 км/ч"],
+    specsLine: "Синий", price: "259 450 ₽",
     image: `${CARPIX}/irbis-atv-250/image_916.jpg`,
     klass: "quad", stock: "in",
   },
   {
     id: "irbis-atv-200", model: "ATV 200",
-    subtitle: "Утилитарный · 180 см³ · 12 л.с. · RWD",
-    specsLine: "Жёлтый · до 65 км/ч", price: "259 450 ₽",
+    subtitle: "Утилитарный · RWD",
+    chips: ["180 см³", "12 л.с.", "до 65 км/ч"],
+    specsLine: "Жёлтый", price: "259 450 ₽",
     image: `${CARPIX}/irbis-atv-200/image_916.jpg`,
     klass: "quad", stock: "in",
   },
   {
     id: "irbis-ktr250", model: "KTR250",
-    subtitle: "Эндуро · 249 см³ · 24.5 л.с. · 6-ступка",
-    specsLine: "Оранжевый · до 110 км/ч", price: "200 000 ₽",
+    subtitle: "Эндуро · 6-ступка",
+    chips: ["249 см³", "24.5 л.с.", "до 110 км/ч"],
+    specsLine: "Оранжевый", price: "200 000 ₽",
     image: `${CARPIX}/irbis-ktr250/image_916.jpg`,
     klass: "cross", stock: "in", promo: true,
   },
   {
     id: "irbis-htr250", model: "HTR250",
-    subtitle: "Эндуро · 249 см³ · 24.5 л.с. · лёгкий и цепкий",
-    specsLine: "Многоцветный белый · до 110 км/ч", price: "170 000 ₽",
+    subtitle: "Эндуро · лёгкий и цепкий",
+    chips: ["249 см³", "24.5 л.с.", "до 110 км/ч"],
+    specsLine: "Многоцветный белый", price: "170 000 ₽",
     image: `${CARPIX}/irbis-htr250/image_916.jpg`,
     klass: "cross", stock: "in", promo: true,
   },
@@ -167,7 +182,7 @@ function IrbisCard({ bike }: { bike: IrbisBike }) {
   const klass = IRBIS_CLASS[bike.klass];
   return (
     <article
-      className={`group relative isolate flex flex-col justify-end overflow-hidden rounded-[1.75rem] border transition duration-500 hover:-translate-y-1 hover:shadow-2xl ${bike.featured ? "min-h-[390px] md:col-span-2 md:min-h-[460px]" : "min-h-[330px]"}`}
+      className={`group relative isolate flex flex-col justify-end overflow-hidden rounded-[1.75rem] border transition duration-500 hover:-translate-y-1 hover:shadow-2xl ${bike.featured ? "min-h-[300px] md:col-span-2 md:min-h-[380px]" : "min-h-[236px]"}`}
       style={{
         backgroundColor: "var(--vip-bg-card)",
         borderColor: "var(--vip-border-soft)",
@@ -205,29 +220,45 @@ function IrbisCard({ bike }: { bike: IrbisBike }) {
         {klass.label}
       </span>
 
-      <div className={`w-full p-5 sm:p-6 ${bike.featured ? "md:max-w-[62%] md:p-9" : ""}`}>
-        <p className="mb-1.5 text-[10px] font-black uppercase tracking-[.24em]" style={{ color: klass.accent }}>
+      <div className={`w-full p-4 sm:p-5 ${bike.featured ? "md:max-w-[62%] md:p-8" : ""}`}>
+        <p className="mb-1 text-[10px] font-black uppercase tracking-[.24em]" style={{ color: klass.accent }}>
           IRBIS · {klass.label} · продажа
         </p>
-        <h4 className={`font-black leading-[.95] tracking-tight text-white ${bike.featured ? "text-4xl sm:text-5xl" : "text-2xl sm:text-3xl"}`}>
+        <h4 className={`font-black leading-[.95] tracking-tight text-white ${bike.featured ? "text-3xl sm:text-4xl" : "text-xl sm:text-2xl"}`}>
           {bike.model}
         </h4>
-        <p className="mt-2 max-w-md text-sm text-white/75">{bike.subtitle}</p>
-        <p className="mt-1 text-xs font-medium text-white/55">{bike.specsLine}</p>
-        <div className="mt-4 flex flex-wrap items-end justify-between gap-3">
+        <p className="mt-1.5 text-xs font-medium text-white/70">{bike.subtitle}</p>
+        <div className="mt-2 flex flex-wrap gap-1.5">
+          {bike.chips.map((chip) => (
+            <span
+              key={chip}
+              className="rounded-md border px-2 py-0.5 text-[11px] font-bold text-white/85"
+              style={{ borderColor: `${klass.accent}55`, backgroundColor: "rgba(5,5,5,.45)" }}
+            >
+              {chip}
+            </span>
+          ))}
+          <span
+            className="rounded-md border px-2 py-0.5 text-[11px] font-bold text-white/60"
+            style={{ borderColor: "rgba(255,255,255,.22)", backgroundColor: "rgba(5,5,5,.45)" }}
+          >
+            {bike.specsLine}
+          </span>
+        </div>
+        <div className="mt-3 flex flex-wrap items-end justify-between gap-2">
           <div>
-            <p className={`font-black tracking-tight text-white ${bike.featured ? "text-3xl sm:text-4xl" : "text-2xl"}`}>{bike.price}</p>
-            <p className="mt-1 text-xs font-medium text-white/60">розница по прайсу IRBIS</p>
+            <p className={`font-black tracking-tight text-white ${bike.featured ? "text-2xl sm:text-3xl" : "text-xl"}`}>{bike.price}</p>
+            <p className="mt-0.5 text-[11px] font-medium text-white/55">розница по прайсу IRBIS</p>
           </div>
           <a
             href={irbisDeepLink(bike.id)}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-black text-black transition hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4"
+            className="inline-flex min-h-9 items-center justify-center gap-1.5 rounded-full px-4 py-2 text-xs font-black text-black transition hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4"
             style={{ backgroundColor: klass.accent }}
             aria-label={`Открыть ${bike.model} для покупки в Telegram`}
           >
-            Купить <ArrowUpRight className="h-4 w-4" />
+            Купить <ArrowUpRight className="h-3.5 w-3.5" />
           </a>
         </div>
       </div>

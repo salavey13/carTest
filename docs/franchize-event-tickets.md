@@ -55,7 +55,7 @@ member (✗ forbidden), invited-but-inactive admin (✗ forbidden), owner (✓).
 
 ## Ticket lifecycle and the integer `version`
 
-QR payload = `{id, v: <integer>}`, signed HMAC-SHA256 (`EVENT_TICKET_QR_SECRET`
+QR payload = `{id, v: <integer>}`, signed HMAC-SHA256 (`FRANCHIZE_TICKET_SECRET`
 env), prefixed `EVTKT.`. The checkin RPC compares `v` against the live row
 under a row lock — any mismatch answers `revoked`, so stale printed codes
 die the moment a ticket is reissued, cancelled or re-issued.

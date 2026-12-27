@@ -40,6 +40,8 @@ def main():
                     choices=["drift", "punch_hold", "punch_drift"])
     ap.add_argument("--still", action="store_true",
                     help="raw screenshot: blur-fill compose first")
+    ap.add_argument("--zoom-max", type=float, default=0.08,
+                    help="drift zoom amplitude (0.03 = gentle, boss order)")
     a = ap.parse_args()
 
     src = blur_fill(a.png) if a.still else a.png
@@ -48,7 +50,7 @@ def main():
         im.resize((W, H), Image.LANCZOS).save(src)
     frames = int(a.dur * FPS)
     if a.mode == "drift":
-        z = f"1+0.08*on/{frames}"
+        z = f"1+{a.zoom_max}*on/{frames}"
     elif a.mode == "punch_hold":
         z = "max(1.14-0.14*on/10.5,1.0)"
     else:

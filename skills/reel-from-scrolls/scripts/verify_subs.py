@@ -25,8 +25,6 @@ def main():
     subs = sorted(r.get("subtitles", []), key=lambda x: x["start"])
     if not subs:
         sys.exit("нет сабтитров для проверки")
-    # где должны лежать сабы — по alignment из sub_style (см. mux.py)
-    align = int(r.get("sub_style", {}).get("alignment", 8))
 
     dur = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries",
         "format=duration", "-of", "csv=p=0", final],
@@ -87,17 +85,20 @@ def main():
             sys.exit("FAIL: сабтитры не видны в кадре (0 diff-пикселей)")
         bx = (min(xs) + max(xs)) / 2
         y_lo, y_hi = min(ys), max(ys)
-        if align == 2:   # низ-центр: нижняя половина кадра
-            ok_pos = y_lo > h * 0.5
-            pos_name = "BOTTOM"
-        else:            # верх-центр (дефолт): верхняя половина
+        # позиция из рецепта: 8 = top (старая сетка), 2 = bottom (низ,
+        # у градиента — правка босса). Раньше был захардкожен top-чек.
+        aln = ((r.get("sub_style") or {}).get("alignment", 2))
+        if aln == 8:
             ok_pos = y_hi < h * 0.5
-            pos_name = "TOP"
+            pos_lbl = "TOP✓" if ok_pos else "NOT-TOP✗"
+        else:
+            ok_pos = y_lo > h * 0.6
+            pos_lbl = "BOTTOM✓" if ok_pos else "NOT-BOTTOM✗"
         ok_center = abs(bx - w / 2) < w * 0.1
         print(f"sub-diff: {n}px bbox-y=[{y_lo}..{y_hi}]/{h} center-x={bx:.0f}/{w//2} "
-              f"{pos_name}{'✓' if ok_pos else '✗'} {'CENTER✓' if ok_center else 'OFF-CENTER✗'}")
+              f"{pos_lbl} {'CENTER✓' if ok_center else 'OFF-CENTER✗'}")
         if not (ok_pos and ok_center):
-            sys.exit(f"FAIL: сабтитры не в ожидаемой полосе ({pos_name})/не по центру")
+            sys.exit("FAIL: сабы не на ожиданной позиции (alignment из рецепта)")
 
         # пустые кадры вдоль таймлайна
         blanks = []

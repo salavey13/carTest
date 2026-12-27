@@ -13,10 +13,17 @@
 #   30 19 * * *                   → evening-summary.sh   (22:30 MSK daily)
 #   13 18 * * 0                   → weekly-revenue.sh    (Sun 21:13 MSK)
 #   7 6-18 * * *                  → returns-reminder.sh  (hourly 09:07–21:07 MSK)
-#   7 5,7,9,11,13,15,17,19 * * *  → overdue-alert.sh + rentals CSV sync
-#                                    + wall fanout drain
+#   7 5,7,9,11,13,15,17,19 * * *  → overdue-alert.sh + wall fanout drain
 #                                    daily seed (every 2h 08:07–22:07 MSK)
+#                                    (rentals-CSV sync REMOVED 2026-12-26 per
+#                                    boss order — the rent-status CSV is now
+#                                    generated on demand by the
+#                                    rentals-csv-exporter skill)
 #   7 21 * * *                    → catalog CSV sync     (00:07 MSK daily)
+#   17 6 * * *                    → good-morning-repo.sh (09:17 MSK daily):
+#                                    yesterday's commits + watchdog journal
+#                                    tail + a motivation line — replaces the
+#                                    CSV job with something people read:))
 #
 # Digests/notifications are silent-when-empty for the reminder jobs (same as
 # VPS). Secrets come from repo Actions secrets:
@@ -62,6 +69,7 @@ name: VIP Bike Cron (digests + CSV sync)
 on:
   schedule:
     - cron: '7 6 * * *'
+    - cron: '17 6 * * *'
     - cron: '30 19 * * *'
     - cron: '13 18 * * 0'
     - cron: '7 6-18 * * *'
@@ -76,10 +84,11 @@ on:
         type: choice
         options:
           - morning-standup
+          - good-morning-repo
           - evening-summary
           - weekly-revenue
           - returns-reminder
-          - overdue-alert-and-rentals-csv
+          - overdue-alert
           - catalog-csv
       dry_run:
         description: 'Digest scripts: print instead of sending Telegram'
@@ -128,10 +137,11 @@ jobs:
           else
             case "$EVENT_SCHEDULE" in
               '7 6 * * *')                      job='morning-standup' ;;
+              '17 6 * * *')                     job='good-morning-repo' ;;
               '30 19 * * *')                    job='evening-summary' ;;
               '13 18 * * 0')                    job='weekly-revenue' ;;
               '7 6-18 * * *')                   job='returns-reminder' ;;
-              '7 5,7,9,11,13,15,17,19 * * *')   job='overdue-alert-and-rentals-csv' ;;
+              '7 5,7,9,11,13,15,17,19 * * *')   job='overdue-alert' ;;
               '7 21 * * *')                     job='catalog-csv' ;;
               *) echo "Unknown schedule: $EVENT_SCHEDULE" >&2; exit 1 ;;
             esac
@@ -174,11 +184,8 @@ jobs:
           fi
           echo "=== VIP Bike cron: $JOB (dry_run=${DRY:-no}) $(date -u '+%F %T UTC') ==="
           case "$JOB" in
-            overdue-alert-and-rentals-csv)
+            overdue-alert)
               bash boss-commands/overdue-alert.sh $DRY
-              echo "--- rentals CSV sync ---"
-              python3 scripts/export_vip_bike_rentals.py
-              python3 scripts/push_rentals_csv.py
               echo "--- wall fanout drain (stuck notify_job ≤2h instead of ≤24h) ---"
               # Route accepts the service key as an equal credential (see
               # app/api/cron/wall-renter-notify/route.ts authorized()). One
@@ -188,6 +195,11 @@ jobs:
               curl -s -m 55 \
                 -H "Authorization: Bearer ${SUPABASE_SERVICE_ROLE_KEY}" \
                 https://v0-car-test.vercel.app/api/cron/wall-renter-notify || true
+              ;;
+            good-morning-repo)
+              # Yesterday's repo changes + watchdog journal tail + motivation.
+              # (The motivational replacement for the retired rentals-CSV job.)
+              bash boss-commands/good-morning-repo.sh $DRY
               ;;
             catalog-csv)
               python3 scripts/export_vip_bike_csv.py
