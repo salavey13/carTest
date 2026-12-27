@@ -6,9 +6,21 @@ import { eventFloorConfig } from "@/app/franchize/lib/event-floor-config";
 
 export const runtime = "nodejs";
 const roles = new Set(["owner", "admin", "co_owner"]);
+const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const bounded = (v: unknown, n: number) => typeof v === "string" && v.trim().length > 0 && v.length <= n ? v.trim() : null;
+async function canManage(crewId: string, user: string) {
+  const [crew, membership] = await Promise.all([
+    supabaseAdmin.from("crews").select("owner_id").eq("id", crewId).maybeSingle(),
+    supabaseAdmin.from("crew_members").select("role,membership_status").eq("crew_id", crewId).eq("user_id", user).maybeSingle(),
+  ]);
+  if (crew.error || membership.error) return null;
+  return crew.data?.owner_id === user || (membership.data?.membership_status === "active" && typeof membership.data.role === "string" && roles.has(membership.data.role));
+}
 const manifest = {
   version: 1,
   capabilities: {
+    create_draft: { method: "POST", action: "create_draft", auth: "fresh Telegram initData + active crew owner/admin", effects: ["creates free draft catalogue event"], excludes: ["occurrence", "inventory", "booking", "payment"] },
+    create_occurrence: { method: "POST", action: "create_occurrence", auth: "fresh Telegram initData + active crew owner/admin", effects: ["creates disabled occurrence from explicit date/time"], excludes: ["inventory", "booking", "payment"] },
     read_event: { method: "POST", action: "read", auth: "fresh Telegram initData + active crew owner/admin" },
     configure_floor: { method: "POST", action: "configure_floor", auth: "fresh Telegram initData + active crew owner/admin", effects: ["updates cars.specs.event_floor only"], excludes: ["inventory", "capacity", "booking", "publication", "payment"] },
   },
@@ -31,15 +43,42 @@ export async function POST(req: NextRequest) {
     const body = await req.json();
     const user = await actor(body.initData);
     if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    if (body.action === "create_draft") {
+      const slug = bounded(body.crewSlug, 64), title = bounded(body.title, 120), description = bounded(body.description, 4000), imageUrl = bounded(body.imageUrl, 2048);
+      if (!slug || !/^[a-z0-9-]+$/.test(slug) || !title || !description || !imageUrl || !imageUrl.startsWith("https://") || typeof body.requestId !== "string" || !uuid.test(body.requestId)) return NextResponse.json({ error: "Invalid draft input" }, { status: 400 });
+      const { data: crew, error: crewError } = await supabaseAdmin.from("crews").select("id,name").eq("slug", slug).maybeSingle();
+      if (crewError || !crew) return NextResponse.json({ error: "Crew not found" }, { status: 404 });
+      const allowed = await canManage(crew.id, user);
+      if (allowed === null) return NextResponse.json({ error: "Authorization unavailable" }, { status: 503 });
+      if (!allowed) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+      const id = "event-" + body.requestId;
+      const { data: existing, error: existingError } = await supabaseAdmin.from("cars").select("id,crew_id,type").eq("id", id).maybeSingle();
+      if (existingError) return NextResponse.json({ error: "Lookup unavailable" }, { status: 503 });
+      if (existing) return existing.crew_id === crew.id && existing.type === "event" ? NextResponse.json({ ok: true, carId: id, existing: true }) : NextResponse.json({ error: "Request ID conflict" }, { status: 409 });
+      const { error: insertError } = await supabaseAdmin.from("cars").insert({ id, crew_id: crew.id, make: crew.name, model: title, description, image_url: imageUrl, type: "event", daily_price: 0, specs: { title, event_status: "draft", booking_enabled: false, ticket_price_rub: 0 } });
+      if (insertError) return NextResponse.json({ error: "Draft creation failed" }, { status: 503 });
+      logger.info("[event-agent] draft created", { carId: id, crewId: crew.id, actor: user, action: "create_draft" });
+      return NextResponse.json({ ok: true, carId: id }, { status: 201 });
+    }
     if (typeof body.carId !== "string" || body.carId.length > 128) return NextResponse.json({ error: "Invalid event" }, { status: 400 });
     const { data: car, error } = await supabaseAdmin.from("cars").select("id,crew_id,specs").eq("id", body.carId).eq("type", "event").maybeSingle();
     if (error || !car?.crew_id) return NextResponse.json({ error: "Event not found" }, { status: 404 });
-    const [crew, membership] = await Promise.all([
-      supabaseAdmin.from("crews").select("owner_id").eq("id", car.crew_id).maybeSingle(),
-      supabaseAdmin.from("crew_members").select("role,membership_status").eq("crew_id", car.crew_id).eq("user_id", user).maybeSingle(),
-    ]);
-    if (crew.error || membership.error) return NextResponse.json({ error: "Authorization unavailable" }, { status: 503 });
-    if (crew.data?.owner_id !== user && !(membership.data?.membership_status === "active" && typeof membership.data.role === "string" && roles.has(membership.data.role))) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    const allowed = await canManage(car.crew_id, user);
+    if (allowed === null) return NextResponse.json({ error: "Authorization unavailable" }, { status: 503 });
+    if (!allowed) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    if (body.action === "create_occurrence") {
+      const startsAt = bounded(body.startsAt, 64), timezone = bounded(body.timezone, 64);
+      const capacity = body.capacity == null ? null : body.capacity;
+      if (typeof body.requestId !== "string" || !uuid.test(body.requestId) || !startsAt || !Number.isFinite(Date.parse(startsAt)) || !timezone || (capacity !== null && (!Number.isInteger(capacity) || capacity < 1 || capacity > 10000))) return NextResponse.json({ error: "Invalid occurrence" }, { status: 400 });
+      try { new Intl.DateTimeFormat("en-US", { timeZone: timezone }); } catch { return NextResponse.json({ error: "Invalid timezone" }, { status: 400 }); }
+      const { data: existing, error: lookupError } = await supabaseAdmin.from("franchize_event_occurrences").select("id,car_id").eq("id", body.requestId).maybeSingle();
+      if (lookupError) return NextResponse.json({ error: "Lookup unavailable" }, { status: 503 });
+      if (existing) return existing.car_id === car.id ? NextResponse.json({ ok: true, occurrenceId: existing.id, existing: true }) : NextResponse.json({ error: "Request ID conflict" }, { status: 409 });
+      const { error: insertError } = await supabaseAdmin.from("franchize_event_occurrences").insert({ id: body.requestId, crew_id: car.crew_id, car_id: car.id, starts_at: startsAt, timezone, capacity, booking_enabled: false });
+      if (insertError) return NextResponse.json({ error: "Occurrence creation failed" }, { status: 503 });
+      logger.info("[event-agent] occurrence created", { carId: car.id, crewId: car.crew_id, actor: user, occurrenceId: body.requestId, action: "create_occurrence" });
+      return NextResponse.json({ ok: true, occurrenceId: body.requestId }, { status: 201 });
+    }
     if (body.action === "read") {
       const { data: occurrences, error: occurrenceError } = await supabaseAdmin.from("franchize_event_occurrences").select("id,starts_at,timezone,capacity,booking_enabled,franchize_event_tables(id,label,seats,enabled)").eq("car_id", car.id).order("starts_at");
       if (occurrenceError) return NextResponse.json({ error: "Event data unavailable" }, { status: 503 });
