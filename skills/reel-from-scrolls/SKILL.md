@@ -228,9 +228,13 @@ each shows the intended scene + sub.
 - **Accent discipline**: one brand accent color per reel (match the
   crew's landing palette). Subs white + accent words; endcard same
   accent. A reel with two accents looks like a template.
-- **Silence is fine**: do not add music in ffmpeg (licensing + mux
-  complexity); deliver muted — owners add trending audio in the app
-  (Reels/TikTok algorithm rewards native audio anyway).
+- **Music: build it loop-seam aware** (winter campaign v10/v4): mux.py is
+  video-only by design; the audio step is `make_loop_music.py` (track's
+  own tail fades out OVER the ducked intro) + `audio_mux.sh` (`-c:v copy`,
+  aac 192k, `-shortest`). Result: when the player loops the reel, the seam
+  reads as a DJ blend, not a hard cut. Match approved loudness by probing
+  the previous final (`volumedetect` → pick gain; winter reels: 0.62 on a
+  0 dBFS master ≈ max −3.9 dB).
 - **Deliver a bundle**: final mp4 + recipe.json + the .ass file. Next
   week's reel for another crew = copy recipe, swap URLs and subs,
   re-run. The recipe IS the product.
@@ -264,3 +268,30 @@ each shows the intended scene + sub.
 7. **Пинг-понг скролл**: электро-зона home_slow 2.2–6.4s; trim + split=N
    (N = точное число копий!) + reverse + concat. Переиспользование
    потока в concat раздувает клип.
+
+## Уроки финального раунда v10/v4 (2026-12, «perfecter») — дополнение
+
+8. **Фото карточек = full-bleed 9:16** (правка босса №8): источники уже
+   9:16 — не кропи их в «квадратное окошко» (984×900), а заливай весь
+   кадр 1080×1920 (cover теряет <1px) и клади текст на скрим-градиент
+   снизу. Красота фото = продающий момент карточки.
+9. **Стек текста карточки = гейты-зазоры, не «на глаз»** (правка босса
+   №7): бренд-лайн «VIP BIKE · WINTER GARAGE SALE» рисовали mm-анчором
+   на y=1668, а note-строка выше (33px от y=1630) доставала до y≈1670 —
+   видимый оверлап. Теперь генератор ассертит: note→brand ≥ 30px,
+   brand→саб-зона (1790) ≥ 25px; при переносе чипов на 2-ю строку стек
+   пересчитывается пресетом (иначе бренд уезжает в сабы — ассерт ловил
+   дважды при первом прогоне). Правило: у каждой пары соседних строк
+   карточки — измеренный зазор и ассерт.
+10. **Сдвиг границы на бит по кумулятивной сетке**: чтобы перейти
+    (hero-reveal 3.368 → 2.997) на бит раньше, бит надо ВЗЯТЬ у гибкой
+    сцены ДО границы и отдать ПОСЛЕ — `durs[0]-=BEAT, durs[4]+=BEAT`
+    (баннер 6→5 бит; короткие флэши 0.37s резать нельзя — уйдут в
+    минус). Итог: импакт 3.74 на два бита внутри героя, ускоряющийся
+    флеш-монтаж сохранён.
+11. **/tmp умирает вместе с песочницей**: фото-источники карточек
+    (/tmp/irbis_photos, /tmp/electro_photos) исчезли между сессиями.
+    Переиспользуемые исходники держи в workspace/repo (carpix-mirror в
+    cartest/public/supabase-mirror/, download/irbis_images_916/), а в
+    генераторах ссылайся на них напрямую — восстановление не должно
+    требовать перепрохождения всего пайплайна.
