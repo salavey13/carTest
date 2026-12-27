@@ -7,6 +7,6 @@ export async function loadFranchizeConfigBySlug(slug: string, actorUserId?: stri
   return loadFranchizeConfigBySlugRuntime(slug, actorUserId, initData);
 }
 
-export async function saveFranchizeConfig(input: FranchizeConfigInput, actorUserId?: string): Promise<FranchizeConfigState> {
+export async function saveFranchizeConfig(input: FranchizeConfigInput, actorUserId?: string, initData?: string): Promise<FranchizeConfigState> {
   return saveFranchizeConfigRuntime(input, actorUserId, initData);
 }
