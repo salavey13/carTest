@@ -3,7 +3,7 @@ import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 
-const configPath = "tsconfig.franchize.json";
+const configPath = process.env.FRANCHIZE_TSCONFIG || "tsconfig.franchize.json";
 const config = JSON.parse(readFileSync(configPath, "utf8"));
 const strictFiles = new Set((config.include || []).filter((entry) => /\.[cm]?[tj]sx?$/.test(entry)).map((entry) => path.normalize(entry)));
 
