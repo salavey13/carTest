@@ -54,9 +54,9 @@ export async function POST(req: NextRequest) {
       if (allowed === null) return NextResponse.json({ error: "Authorization unavailable" }, { status: 503 });
       if (!allowed) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
       const id = "event-" + body.requestId;
-      const { data: existing, error: existingError } = await supabaseAdmin.from("cars").select("id,crew_id,type").eq("id", id).maybeSingle();
+      const { data: existing, error: existingError } = await supabaseAdmin.from("cars").select("id,crew_id,type,model").eq("id", id).maybeSingle();
       if (existingError) return NextResponse.json({ error: "Lookup unavailable" }, { status: 503 });
-      if (existing) return existing.crew_id === crew.id && existing.type === "event" ? NextResponse.json({ ok: true, carId: id, existing: true }) : NextResponse.json({ error: "Request ID conflict" }, { status: 409 });
+      if (existing) return existing.crew_id === crew.id && existing.type === "event" && existing.model === title ? NextResponse.json({ ok: true, carId: id, existing: true }) : NextResponse.json({ error: "Request ID conflict" }, { status: 409 });
       const { error: insertError } = await supabaseAdmin.from("cars").insert({ id, crew_id: crew.id, make: crew.name, model: title, description, image_url: imageUrl, type: "event", daily_price: 0, specs: { title, event_status: "draft", booking_enabled: false, ticket_price_rub: 0 } });
       if (insertError) return NextResponse.json({ error: "Draft creation failed" }, { status: 503 });
       logger.info("[event-agent] draft created", { carId: id, crewId: crew.id, actor: user, action: "create_draft" });
@@ -71,11 +71,11 @@ export async function POST(req: NextRequest) {
     if (body.action === "create_occurrence") {
       const startsAt = bounded(body.startsAt, 64), timezone = bounded(body.timezone, 64);
       const capacity = body.capacity == null ? null : body.capacity;
-      if (typeof body.requestId !== "string" || !uuid.test(body.requestId) || !startsAt || !Number.isFinite(Date.parse(startsAt)) || !timezone || (capacity !== null && (!Number.isInteger(capacity) || capacity < 1 || capacity > 10000))) return NextResponse.json({ error: "Invalid occurrence" }, { status: 400 });
+      if (typeof body.requestId !== "string" || !uuid.test(body.requestId) || !startsAt || !Number.isFinite(Date.parse(startsAt)) || !/(?:Z|[+-]\\d{2}:\\d{2})$/i.test(startsAt) || !timezone || (capacity !== null && (!Number.isInteger(capacity) || capacity < 1 || capacity > 10000))) return NextResponse.json({ error: "Invalid occurrence" }, { status: 400 });
       try { new Intl.DateTimeFormat("en-US", { timeZone: timezone }); } catch { return NextResponse.json({ error: "Invalid timezone" }, { status: 400 }); }
-      const { data: existing, error: lookupError } = await supabaseAdmin.from("franchize_event_occurrences").select("id,car_id").eq("id", body.requestId).maybeSingle();
+      const { data: existing, error: lookupError } = await supabaseAdmin.from("franchize_event_occurrences").select("id,car_id,starts_at,timezone,capacity").eq("id", body.requestId).maybeSingle();
       if (lookupError) return NextResponse.json({ error: "Lookup unavailable" }, { status: 503 });
-      if (existing) return existing.car_id === car.id ? NextResponse.json({ ok: true, occurrenceId: existing.id, existing: true }) : NextResponse.json({ error: "Request ID conflict" }, { status: 409 });
+      if (existing) return existing.car_id === car.id && new Date(existing.starts_at).getTime() === Date.parse(startsAt) && existing.timezone === timezone && existing.capacity === capacity ? NextResponse.json({ ok: true, occurrenceId: existing.id, existing: true }) : NextResponse.json({ error: "Request ID conflict" }, { status: 409 });
       const { error: insertError } = await supabaseAdmin.from("franchize_event_occurrences").insert({ id: body.requestId, crew_id: car.crew_id, car_id: car.id, starts_at: startsAt, timezone, capacity, booking_enabled: false });
       if (insertError) return NextResponse.json({ error: "Occurrence creation failed" }, { status: 503 });
       logger.info("[event-agent] occurrence created", { carId: car.id, crewId: car.crew_id, actor: user, occurrenceId: body.requestId, action: "create_occurrence" });
@@ -89,9 +89,9 @@ export async function POST(req: NextRequest) {
       const { data: occurrence, error: occurrenceError } = await supabaseAdmin.from("franchize_event_occurrences").select("id,booking_enabled").eq("id", occurrenceId).eq("car_id", car.id).maybeSingle();
       if (occurrenceError || !occurrence) return NextResponse.json({ error: "Occurrence not found" }, { status: 404 });
       if (occurrence.booking_enabled) return NextResponse.json({ error: "Disable booking before inventory changes" }, { status: 409 });
-      const { data: existing, error: lookupError } = await supabaseAdmin.from("franchize_event_tables").select("id,occurrence_id").eq("id", body.requestId).maybeSingle();
+      const { data: existing, error: lookupError } = await supabaseAdmin.from("franchize_event_tables").select("id,occurrence_id,label,seats,x,y").eq("id", body.requestId).maybeSingle();
       if (lookupError) return NextResponse.json({ error: "Lookup unavailable" }, { status: 503 });
-      if (existing) return existing.occurrence_id === occurrenceId ? NextResponse.json({ ok: true, tableId: existing.id, existing: true }) : NextResponse.json({ error: "Request ID conflict" }, { status: 409 });
+      if (existing) return existing.occurrence_id === occurrenceId && existing.label === label && existing.seats === seats && Number(existing.x) === x && Number(existing.y) === y ? NextResponse.json({ ok: true, tableId: existing.id, existing: true }) : NextResponse.json({ error: "Request ID conflict" }, { status: 409 });
       const { error: insertError } = await supabaseAdmin.from("franchize_event_tables").insert({ id: body.requestId, occurrence_id: occurrenceId, label, seats, x, y, enabled: true });
       if (insertError) return NextResponse.json({ error: "Table creation failed" }, { status: 503 });
       logger.info("[event-agent] table created", { carId: car.id, crewId: car.crew_id, actor: user, occurrenceId, tableId: body.requestId, action: "create_table" });
