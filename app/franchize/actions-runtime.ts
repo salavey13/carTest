@@ -4214,7 +4214,7 @@ async function buildFranchizeOrderDocAndNotify(payload: FranchizeOrderNotifyPayl
       // For other flows (sale/service/mixed/testdrive), keep the existing simple message.
       let userNotification: string;
       let userButtons: Array<Array<{ text: string; url: string }>> = [];
-      if (!isServiceFlow && !isSaleFlow && !isTestdrive && flowType !== "storage") {
+      if (flowType === "rental") {
         // Rent flow — use template builder
         userNotification = buildCartCheckoutRenterMessage({
           orderId: payload.orderId,
