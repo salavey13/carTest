@@ -18,11 +18,11 @@ export function RequestForLayoutCreation({ eventTitle, eventDescription, venue, 
     currentLayout ? `Текущая конфигурация (для анализа и корректировки, не считать инвентарём): ${JSON.stringify(currentLayout)}` : "Существующей схемы в контексте нет — предложи первоначальную концепцию.",
     "",
     "Изучи реальные occurrence и inventory. Преобразуй пожелания в cars.specs.event_floor: сцена, зоны, форма/поворот/позиции столов, понятные подписи и проходы. Сначала подготовь концепцию и покажи допущения.",
-    "Не создавай фиктивные bookable tables, UUID, места или вместимость. Визуальная metadata только оформляет существующий инвентарь. Если inventory отсутствует, покажи концепт без бронирования и перечисли, какие реальные данные нужны для запуска.",
+    "Не создавай фиктивные bookable tables, UUID, места или вместимость. Визуальная metadata только оформляет существующий инвентарь. Если inventory отсутствует, подготовь концепт и перечисли только недостающие реальные данные (вместимость и места). При наличии этих данных используй авторизованный workflow создания inventory и проверь результат.",
     "Оптимизируй для мобильного экрана 320–390 px: никаких пересечений, подписи читаемы, цели нажатия не меньше 44 px. Затем проверь desktop.",
-    "Сохрани все остальные event specs и occurrence overrides. Не включай booking_enabled и не меняй event status без отдельного подтверждения.",
+    "Сохрани все остальные event specs и occurrence overrides. Не включай booking_enabled без проверенной вместимости и инвентаря. Сохрани текущий статус события; платные билеты отложены.",
     "Верни готовый JSON event_floor, краткую схему размещения, список допущений и точные изменения."
-  ].filter(Boolean).join("\\n"), [eventTitle, eventDescription, venue, currentLayout]);
+  ].filter(Boolean).join("\n"), [eventTitle, eventDescription, venue, currentLayout]);
 
   async function copyRequest() {
     try {
