@@ -47,7 +47,7 @@ export function EventFloorPicker({ tables, value, onChange, floor }: {
   const choose = (t: EventTable) => { if (t.remaining > 0) onChange(value === t.id ? null : t.id); };
 
   return (
-    <section aria-labelledby={titleId} className="space-y-3 text-[#fff8ed]">
+    <section aria-labelledby={titleId} className="space-y-3 text-[var(--franchize-text-primary,#fff8ed)]">
       <div className="flex items-end justify-between gap-3">
         <div className="min-w-0">
           <h3 id={titleId} className="text-lg font-bold tracking-tight sm:text-xl">{floor?.title ?? "Выберите столик"}</h3>
