@@ -4,6 +4,7 @@ import { supabaseAdmin, updateUserMetadata as genericUpdateUserMetadata, fetchUs
 import type { Database } from "@/types/database.types";
 import { logger } from "@/lib/logger";
 import { format } from 'date-fns';
+import { getCyberFitnessProfile } from '@/lib/cyberFitnessShared';
 
 export const logCyberFitnessAction = async (
   userId: string,
