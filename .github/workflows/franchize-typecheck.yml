@@ -14,3 +14,6 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run typecheck:franchize
+      - run: npm run typecheck:franchize
+        env:
+          FRANCHIZE_TSCONFIG: tsconfig.event-agent.json
