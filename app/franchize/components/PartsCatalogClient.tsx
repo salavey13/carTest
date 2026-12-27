@@ -503,7 +503,7 @@ export function PartsCatalogClient({ initialParts, theme, telegramBotUsername }:
               {/* Price */}
               <div className="mb-6">
                 <h3 className="text-sm font-semibold text-[var(--parts-text)] mb-2">Цена</h3>
-                <p className="text-2xl font-bold text-[var(--parts-accent)]" style={priceGlowStyle}>
+                <p className="text-2xl font-bold text-[var(--parts-accent)]" style={{ textShadow: "0 0 18px var(--parts-accent)" }}>
                   {formatPrice(selectedPart.price)}
                 </p>
               </div>
