@@ -855,7 +855,11 @@ export async function getFranchizeBySlug(slug: string): Promise<FranchizeBySlugR
     // Round 9 (UX review U1): batched next-occurrence lookup for the event
     // cards' date badges. One query per page load; a lookup failure only
     // means no badges — never an empty catalog.
-    const eventCarIds = (cars ?? []).filter((car) => car.type === "event").map((car) => car.id).filter(Boolean);
+    const eventCarIds = (cars ?? []).filter((car) => {
+      const s = (car.specs ?? {}) as UnknownRecord;
+      const price = s.ticket_price_rub == null || s.ticket_price_rub === "" ? 0 : Number(s.ticket_price_rub);
+      return car.type === "event" && s.event_status === "published" && Number.isFinite(price) && price === 0;
+    }).map((car) => car.id).filter(Boolean);
     const crewMetadata = (crew.metadata ?? {}) as UnknownRecord;
     const crewEventTimezone = safeEventTimezone(
       readPath(crewMetadata, ["franchize", "timezone"], "Europe/Moscow"),
