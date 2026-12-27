@@ -210,7 +210,7 @@ describe("event modal shell", () => {
     expect(eventModal).toContain('aria-labelledby={titleId}');
     expect(eventModal).toContain("--franchize-bg-card");
     expect(booking).toContain("--franchize-accent-main");
-    expect(floorPicker).toContain("--franchize-border-soft");
+    expect(floorPicker).toContain("grid grid-cols-2");
     expect(floorPicker).toContain("--franchize-text-primary");
   });
 
@@ -335,7 +335,7 @@ describe("Round 8 polish — UX review P0/P1 pins (docs/event-ticket-ux-coderevi
     expect(scanner).toContain("Билет принят");
     expect(scanner).toContain("Билет отозван");
     expect(scanner).toContain("Билет не найден");
-    expect(scanner).toContain("Этот билет уже использован");
+    expect(scanner).toContain("Билет уже был отмечен ранее");
     expect(scanner).toContain("Билет другого экипажа");
     expect(scanner).toContain("slug, initData");
     expect(scanner).toContain("HapticFeedback");
