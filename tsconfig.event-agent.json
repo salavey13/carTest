@@ -1,0 +1,23 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noFallthroughCasesInSwitch": true,
+    "noImplicitOverride": true,
+    "tsBuildInfoFile": ".next/cache/tsconfig.event-agent.tsbuildinfo"
+  },
+  "include": [
+    "next-env.d.ts",
+    "app/api/franchize/events/agent/route.ts",
+    "app/api/franchize/events/tickets/route.ts",
+    "app/api/cron/event-ticket-notifications/route.ts",
+    "app/franchize/components/EventFloorPicker.tsx",
+    "app/franchize/components/FranchizeEventBooking.tsx",
+    "app/franchize/components/RequestForLayoutCreation.tsx",
+    "app/franchize/lib/event-floor-config.ts",
+    "app/franchize/lib/event-ticket-permissions.ts",
+    "app/franchize/modals/FranchizeEventModal.tsx",
+    "app/franchize/actions-runtime.ts",
+    "app/franchize/[slug]/landing/BikeCityLanding.tsx"
+  ],
+  "exclude": ["node_modules", ".next"]
+}

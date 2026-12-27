@@ -1,0 +1,19 @@
+name: Franchize Typecheck
+on:
+  pull_request:
+  push:
+    branches: [main, codex/event-ticket-hardening]
+jobs:
+  typecheck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck:franchize
+      - run: npm run typecheck:franchize
+        env:
+          FRANCHIZE_TSCONFIG: tsconfig.event-agent.json

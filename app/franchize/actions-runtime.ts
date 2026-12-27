@@ -394,6 +394,20 @@ export interface FranchizeConfigState {
 
 const defaultTheme = DEFAULT_FRANCHIZE_THEME;
 
+function safeEventTimezone(value: unknown, fallback = "Europe/Moscow"): string {
+  const candidate = typeof value === "string" ? value.trim() : "";
+  for (const timezone of [candidate, fallback]) {
+    if (!timezone || timezone.length > 64) continue;
+    try {
+      new Intl.DateTimeFormat("en-US", { timeZone: timezone });
+      return timezone;
+    } catch {
+      // Try the next known fallback.
+    }
+  }
+  return "Europe/Moscow";
+}
+
 const franchizeConfigSchema = z.object({
   slug: z.string().trim().min(2, "Slug is required"),
   brandName: z.string().trim().min(2, "Brand name is required"),
@@ -841,26 +855,38 @@ export async function getFranchizeBySlug(slug: string): Promise<FranchizeBySlugR
     // Round 9 (UX review U1): batched next-occurrence lookup for the event
     // cards' date badges. One query per page load; a lookup failure only
     // means no badges — never an empty catalog.
-    const eventCarIds = (cars ?? []).filter((car) => car.type === "event").map((car) => car.id).filter(Boolean);
+    const eventCarIds = (cars ?? []).filter((car) => {
+      const s = (car.specs ?? {}) as UnknownRecord;
+      const price = s.ticket_price_rub == null || s.ticket_price_rub === "" ? 0 : Number(s.ticket_price_rub);
+      return car.type === "event" && s.event_status === "published" && Number.isFinite(price) && price === 0;
+    }).map((car) => car.id).filter(Boolean);
+    const crewMetadata = (crew.metadata ?? {}) as UnknownRecord;
+    const crewEventTimezone = safeEventTimezone(
+      readPath(crewMetadata, ["franchize", "timezone"], "Europe/Moscow"),
+    );
     const nextOcc = eventCarIds.length
       ? await supabaseAdmin
           .from("franchize_event_occurrences")
-          .select("car_id,starts_at,timezone")
+          .select("car_id,starts_at,timezone,booking_enabled")
           .in("car_id", eventCarIds)
-          .eq("booking_enabled", true)
           .gt("starts_at", new Date().toISOString())
           .order("starts_at")
       : { data: [], error: null };
     if (nextOcc.error) {
       logger.warn("[franchize] failed to load next event occurrences", { safeSlug, error: nextOcc.error.message });
     }
+    const publicEventOccurrences = new Map<string, Array<{ starts_at: string; timezone: string; booking_enabled: boolean }>>();
     const nextStartByCar = new Map<string, string>();
     const nextTzByCar = new Map<string, string>();
-    for (const row of (nextOcc.data ?? []) as Array<{ car_id: string; starts_at: string; timezone: string | null }>) {
-      // Rows arrive ordered by starts_at — the first per car is the next one.
-      if (!nextStartByCar.has(row.car_id)) {
+    for (const row of (nextOcc.data ?? []) as Array<{ car_id: string; starts_at: string; timezone: string | null; booking_enabled: boolean }>) {
+      // Published event presentation can show a real date before booking opens.
+      const list = publicEventOccurrences.get(row.car_id) ?? [];
+      list.push({ starts_at: row.starts_at, timezone: safeEventTimezone(row.timezone, crewEventTimezone), booking_enabled: row.booking_enabled });
+      publicEventOccurrences.set(row.car_id, list);
+      // Availability badges still require booking to be enabled.
+      if (row.booking_enabled && !nextStartByCar.has(row.car_id)) {
         nextStartByCar.set(row.car_id, row.starts_at);
-        if (row.timezone) nextTzByCar.set(row.car_id, row.timezone);
+        nextTzByCar.set(row.car_id, safeEventTimezone(row.timezone, crewEventTimezone));
       }
     }
 
@@ -1363,7 +1389,7 @@ export async function getFranchizeBySlug(slug: string): Promise<FranchizeBySlugR
         // Strip them server-side; clients only read public display keys
         // (accessories/badge/category/dailyPrice/deposit_rub/features/
         // materials/sale/sizes/spec_labels/video*).
-        rawSpecs: sanitizePublicRawSpecs(specs),
+        rawSpecs: { ...sanitizePublicRawSpecs(specs), ...(car.type === "event" ? { occurrences: publicEventOccurrences.get(car.id) ?? [] } : {}) },
         type: car.type,
         reviewSummary: buildReviewSummary(reviewsByBike.get(car.id) ?? []),
         specs: (() => {
@@ -1762,7 +1788,7 @@ async function toFranchizeConfigInput(crew: UnknownRecord, slug: string, include
     docTemplatesJson: JSON.stringify(docTemplates, null, 2),
     advancedJson: JSON.stringify(franchize, null, 2),
     storageEnabled: (() => {
-      const raw = readPath(franchize, ["storage", "enabled"], slug === "vip-bike");
+      const raw = readPath<unknown>(franchize, ["storage", "enabled"], slug === "vip-bike");
       return raw === true || raw === "true";
     })(),
     storageAddress: String(readPath(franchize, ["storage", "address"], "") ?? ""),
@@ -3517,7 +3543,7 @@ async function buildFranchizeOrderDocAndNotify(payload: FranchizeOrderNotifyPayl
           inn: crewSecrets.inn,
           legal_address: crewSecrets.legalAddress,
           return_address: crewSecrets.returnAddress || crewSecrets.legalAddress,
-          phone: crewSecrets.phone,
+          phone: crewSecrets.phone ?? "",
           email: crewSecrets.email,
           signature_timestamp: now.toLocaleString("ru-RU"),
           document_key: `testdrive-${payload.slug}-${payload.orderId}-bike${bikeIndex}`,
@@ -4188,7 +4214,7 @@ async function buildFranchizeOrderDocAndNotify(payload: FranchizeOrderNotifyPayl
       // For other flows (sale/service/mixed/testdrive), keep the existing simple message.
       let userNotification: string;
       let userButtons: Array<Array<{ text: string; url: string }>> = [];
-      if (!isServiceFlow && !isSaleFlow && !isTestdrive && flowType !== "mixed" && flowType !== "storage") {
+      if (flowType === "rental") {
         // Rent flow — use template builder
         userNotification = buildCartCheckoutRenterMessage({
           orderId: payload.orderId,
@@ -7265,6 +7291,8 @@ export async function getFranchizeRentalCard(slug: string, rentalId: string): Pr
   if (error || !data) {
     return {
       found: false,
+      startPhotoCount: null,
+      endPhotoCount: null,
       rentalId: safeRentalId,
       slug: safeSlug,
       status: "pending_confirmation",

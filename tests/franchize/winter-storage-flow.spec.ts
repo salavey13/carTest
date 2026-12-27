@@ -176,7 +176,8 @@ describe("storage flow wiring (actions-runtime)", () => {
     expect(src.includes('isStorageFlow ? "❄️"')).toBe(true);
     expect(src.includes('"Новый заказ на зимнее хранение"')).toBe(true);
     expect(src.includes('"Заявка на зимнее хранение"')).toBe(true);
-    expect(src.includes('flowType !== "mixed" && flowType !== "storage"')).toBe(true);
+    expect(src.includes('if (flowType === "rental")')).toBe(true);
+    expect(src.includes("} else if (isStorageFlow) {")).toBe(true);
     // 2026-09-27 iteration: the dead-end comment is GONE — the «Хранение»
     // wall exists, so the crew notification deep-links into it instead.
     expect(src.includes("deeplinks would 404")).toBe(false);

@@ -16,6 +16,7 @@ describe("Bike City hospitality landing and event catalogue adapter", () => {
   const runtime = read("app/franchize/actions-runtime.ts");
   const submissionForm = read("components/CarSubmissionForm.tsx");
   const eventValidation = read("lib/event-catalog-validation.ts");
+  const catalogUtils = read("app/franchize/lib/catalog-utils.ts");
   const carsApi = read("app/api/cars/route.ts");
   const stageArt = read("public/images/bike-city/bike-city-stage.svg");
   const motoArt = read("public/images/bike-city/bike-city-moto.svg");
@@ -64,17 +65,18 @@ describe("Bike City hospitality landing and event catalogue adapter", () => {
     expect(carsApi).toContain("validateEventSpecs(nextSpecs)");
     expect(carsApi).toContain("Event catalogue items must belong to a crew.");
     expect(runtime).toContain('["ticket_price_rub"]');
-    expect(landing).toContain('item.type === "event"');
-    expect(landing).toContain('item.rawSpecs?.event_status === "published"');
+    expect(landing).toContain("filter(isPublishedEvent)");
+    expect(catalogUtils).toContain('item.type !== "event"');
+    expect(catalogUtils).toContain('item.rawSpecs?.event_status !== "published"');
     expect(landing).toContain('Date.parse(row.starts_at) > Date.now()');
-    expect(landing).toContain('occurrence.timezone || "Europe/Moscow"');
+    expect(landing).toContain('occurrence.timezone || item.eventTimezone || "Europe/Moscow"');
     expect(landing).toContain("ticketPriceLabel(item, occurrence)");
     expect(landing).toContain("Вход свободный");
     // 2026-12-25: confident empty state — the New Year evening is real
     // (event row + occurrence in production DB, booking flow E2E-proven in
     // Rounds 6-7), only the operator's date/program input is pending, so the
     // copy promises the event without inventing a date.
-    expect(landing).toContain("Первый вечер уже в работе.");
+    expect(landing).toContain("Скоро встретимся под громкий звук.");
   });
 
   it("does not invent an event or claim that a lead is a ticket reservation", () => {
@@ -82,7 +84,7 @@ describe("Bike City hospitality landing and event catalogue adapter", () => {
     // 2026-12-25: the published-event CTA deep-links the real Telegram
     // web app (where table booking actually runs) instead of pretending to
     // check out on the landing itself.
-    expect(landing).toContain("Выбрать столик");
+    expect(landing).toContain("Уточнить участие");
     expect(landing).toContain("t.me/oneBikePlsBot/bikecity");
     expect(landing).not.toMatch(/28 декабря|20:00|купить билет|билет забронирован/i);
     // 2026-12-24 (PR #1430 codereview): real photography landed in
