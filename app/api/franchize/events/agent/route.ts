@@ -41,10 +41,16 @@ export async function GET() { return NextResponse.json(manifest, { headers: { "C
 
 export async function POST(req: NextRequest) {
   try {
-    const body = await req.json();
+    const declaredLength = Number(req.headers.get("content-length") || 0);
+    if (declaredLength > 32768) return NextResponse.json({ error: "Payload too large" }, { status: 413 });
+    const rawBody = await req.text();
+    if (Buffer.byteLength(rawBody, "utf8") > 32768) return NextResponse.json({ error: "Payload too large" }, { status: 413 });
+    let body: Record<string, any>;
+    try { body = JSON.parse(rawBody); } catch { return NextResponse.json({ error: "Invalid JSON" }, { status: 400 }); }
+    if (!body || typeof body !== "object" || Array.isArray(body)) return NextResponse.json({ error: "Invalid body" }, { status: 400 });
     const user = await actor(body.initData);
     if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    logger.info("[event-agent] request", { actor: user, action: typeof body.action === "string" ? body.action : "invalid", carId: typeof body.carId === "string" ? body.carId : null, requestId: typeof body.requestId === "string" ? body.requestId : null });
+    logger.info("[event-agent] request", { actor: user, action: bounded(body.action, 32) ?? "invalid", carId: bounded(body.carId, 128), requestId: typeof body.requestId === "string" && uuid.test(body.requestId) ? body.requestId : null });
     if (body.action === "create_draft") {
       const slug = bounded(body.crewSlug, 64), title = bounded(body.title, 120), description = bounded(body.description, 4000), imageUrl = bounded(body.imageUrl, 2048);
       if (!slug || !/^[a-z0-9-]+$/.test(slug) || !title || !description || !imageUrl || !imageUrl.startsWith("https://") || typeof body.requestId !== "string" || !uuid.test(body.requestId)) return NextResponse.json({ error: "Invalid draft input" }, { status: 400 });
