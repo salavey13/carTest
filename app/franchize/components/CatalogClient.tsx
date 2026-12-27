@@ -1147,7 +1147,10 @@ export function CatalogClient({ crew, slug, items, mode = "rental", ctaPolicy }:
   useEffect(() => {
     const focusedVehicle = (searchParams.get("vehicle") || "").trim().toLowerCase();
     if (!focusedVehicle) return;
-    const target = displayItems.find((item) => item.id.toLowerCase() === focusedVehicle);
+    // Resolve event deep links from the full catalog, not the current mode-filtered
+    // view: the mode provider hydrates independently and can briefly still be in rent.
+    const target = items.find((item) => item.id.toLowerCase() === focusedVehicle && isPublishedEvent(item))
+      ?? displayItems.find((item) => item.id.toLowerCase() === focusedVehicle);
     if (target && lastQueryViewedVehicleRef.current !== target.id) {
       lastQueryViewedVehicleRef.current = target.id;
       setSelectedItem(target);
@@ -1168,7 +1171,7 @@ export function CatalogClient({ crew, slug, items, mode = "rental", ctaPolicy }:
       setSelectedOptions(defaultOptions);
       void recordRentIntentRef.current?.(target, "viewed", { trigger: "vehicle_query", options: defaultOptions });
     }
-  }, [auctionTickOptions, displayItems, searchParams]);
+  }, [auctionTickOptions, displayItems, items, searchParams]);
 
   /**
    * Handle deep-link from Telegram bot (startapp state payload).
