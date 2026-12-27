@@ -348,7 +348,8 @@ describe("Round 8 polish — UX review P0/P1 pins (docs/event-ticket-ux-coderevi
     expect(crewHeader).toContain("label: tabLabels.events");
     expect(crewHeader).not.toContain('label: "События"');
     // hiddenTabs keeps working for the events pill too.
-    expect(crewHeader).toContain('!(hiddenTabs ?? []).includes("events")');
+    expect(crewHeader).toContain('!hiddenTabs.has("events")');
+    expect(crewHeader).not.toContain('(hiddenTabs ?? []).includes("events")');
   });
 });
 

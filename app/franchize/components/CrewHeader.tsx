@@ -430,7 +430,7 @@ export function CrewHeader({
               // moto-selection's services-only rail must not show empty «Аренда»
               // /«Продажа» pills. Contract lives in lib/crew-rail.ts (unit-tested):
               // an UNLOADED catalog (`items === undefined`) keeps the classic rail.
-              .filter((pill) => pill.key === "events" ? pill.count > 0 && !(hiddenTabs ?? []).includes("events") : isRailPillVisible(pill, { itemsLoaded: Array.isArray(items), hiddenTabs, storageEnabled, partsAvailable }))
+              .filter((pill) => pill.key === "events" ? pill.count > 0 && !hiddenTabs.has("events") : isRailPillVisible(pill, { itemsLoaded: Array.isArray(items), hiddenTabs, storageEnabled, partsAvailable }))
               .map((pill) => {
               // Equipment/Parts/Storage use pathname-based active state (separate
               // routes); rent/sale/service use displayMode-based active state
