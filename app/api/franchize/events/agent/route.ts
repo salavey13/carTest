@@ -71,7 +71,7 @@ export async function POST(req: NextRequest) {
     if (body.action === "create_occurrence") {
       const startsAt = bounded(body.startsAt, 64), timezone = bounded(body.timezone, 64);
       const capacity = body.capacity == null ? null : body.capacity;
-      if (typeof body.requestId !== "string" || !uuid.test(body.requestId) || !startsAt || !Number.isFinite(Date.parse(startsAt)) || !/(?:Z|[+-]\\d{2}:\\d{2})$/i.test(startsAt) || !timezone || (capacity !== null && (!Number.isInteger(capacity) || capacity < 1 || capacity > 10000))) return NextResponse.json({ error: "Invalid occurrence" }, { status: 400 });
+      if (typeof body.requestId !== "string" || !uuid.test(body.requestId) || !startsAt || !Number.isFinite(Date.parse(startsAt)) || !/(?:Z|[+-]\d{2}:\d{2})$/i.test(startsAt) || !timezone || (capacity !== null && (!Number.isInteger(capacity) || capacity < 1 || capacity > 10000))) return NextResponse.json({ error: "Invalid occurrence" }, { status: 400 });
       try { new Intl.DateTimeFormat("en-US", { timeZone: timezone }); } catch { return NextResponse.json({ error: "Invalid timezone" }, { status: 400 }); }
       const { data: existing, error: lookupError } = await supabaseAdmin.from("franchize_event_occurrences").select("id,car_id,starts_at,timezone,capacity").eq("id", body.requestId).maybeSingle();
       if (lookupError) return NextResponse.json({ error: "Lookup unavailable" }, { status: 503 });
