@@ -50,9 +50,11 @@ export async function POST(req: NextRequest) {
     if (!input || typeof input !== "object" || Array.isArray(input) || JSON.stringify(input).length > 32768) return NextResponse.json({ error: "Invalid floor" }, { status: 400 });
     // Normalize only visual metadata. Never accept booking, inventory or capacity here.
     const normalized = eventFloorConfig({ event_floor: input }, "");
-    const previous = car.specs?.event_floor || {};
+    const specsRecord = (car.specs ?? {}) as Record<string, unknown>;
+    const previous = specsRecord.event_floor && typeof specsRecord.event_floor === "object" && !Array.isArray(specsRecord.event_floor)
+      ? specsRecord.event_floor as Record<string, unknown> : {};
     // Preserve occurrence overrides and the demo marker; this endpoint cannot promote a concept to inventory.
-    const specs = { ...(car.specs || {}), event_floor: { ...previous, ...normalized, occurrences: previous.occurrences, demo: previous.demo === true } };
+    const specs = { ...specsRecord, event_floor: { ...previous, ...normalized, occurrences: previous.occurrences, demo: previous.demo === true } };
     const { error: updateError } = await supabaseAdmin.from("cars").update({ specs }).eq("id", car.id).eq("crew_id", car.crew_id);
     if (updateError) return NextResponse.json({ error: "Floor update failed" }, { status: 503 });
     logger.info("[event-agent] floor configured", { carId: car.id, crewId: car.crew_id, actor: user, action: "configure_floor" });
