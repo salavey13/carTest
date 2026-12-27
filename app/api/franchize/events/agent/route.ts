@@ -21,6 +21,7 @@ const manifest = {
   capabilities: {
     create_draft: { method: "POST", action: "create_draft", auth: "fresh Telegram initData + active crew owner/admin", effects: ["creates free draft catalogue event"], excludes: ["occurrence", "inventory", "booking", "payment"] },
     create_occurrence: { method: "POST", action: "create_occurrence", auth: "fresh Telegram initData + active crew owner/admin", effects: ["creates disabled occurrence from explicit date/time"], excludes: ["inventory", "booking", "payment"] },
+    create_table: { method: "POST", action: "create_table", auth: "fresh Telegram initData + active crew owner/admin", effects: ["creates explicit occurrence table inventory"], excludes: ["booking", "payment"] },
     read_event: { method: "POST", action: "read", auth: "fresh Telegram initData + active crew owner/admin" },
     configure_floor: { method: "POST", action: "configure_floor", auth: "fresh Telegram initData + active crew owner/admin", effects: ["updates cars.specs.event_floor only"], excludes: ["inventory", "capacity", "booking", "publication", "payment"] },
   },
@@ -78,6 +79,22 @@ export async function POST(req: NextRequest) {
       if (insertError) return NextResponse.json({ error: "Occurrence creation failed" }, { status: 503 });
       logger.info("[event-agent] occurrence created", { carId: car.id, crewId: car.crew_id, actor: user, occurrenceId: body.requestId, action: "create_occurrence" });
       return NextResponse.json({ ok: true, occurrenceId: body.requestId }, { status: 201 });
+    }
+    if (body.action === "create_table") {
+      const occurrenceId = typeof body.occurrenceId === "string" ? body.occurrenceId : "";
+      const label = bounded(body.label, 64);
+      const seats = body.seats, x = body.x, y = body.y;
+      if (!uuid.test(occurrenceId) || typeof body.requestId !== "string" || !uuid.test(body.requestId) || !label || !Number.isInteger(seats) || seats < 1 || seats > 100 || typeof x !== "number" || !Number.isFinite(x) || x < 0 || x > 100 || typeof y !== "number" || !Number.isFinite(y) || y < 0 || y > 100) return NextResponse.json({ error: "Invalid table" }, { status: 400 });
+      const { data: occurrence, error: occurrenceError } = await supabaseAdmin.from("franchize_event_occurrences").select("id,booking_enabled").eq("id", occurrenceId).eq("car_id", car.id).maybeSingle();
+      if (occurrenceError || !occurrence) return NextResponse.json({ error: "Occurrence not found" }, { status: 404 });
+      if (occurrence.booking_enabled) return NextResponse.json({ error: "Disable booking before inventory changes" }, { status: 409 });
+      const { data: existing, error: lookupError } = await supabaseAdmin.from("franchize_event_tables").select("id,occurrence_id").eq("id", body.requestId).maybeSingle();
+      if (lookupError) return NextResponse.json({ error: "Lookup unavailable" }, { status: 503 });
+      if (existing) return existing.occurrence_id === occurrenceId ? NextResponse.json({ ok: true, tableId: existing.id, existing: true }) : NextResponse.json({ error: "Request ID conflict" }, { status: 409 });
+      const { error: insertError } = await supabaseAdmin.from("franchize_event_tables").insert({ id: body.requestId, occurrence_id: occurrenceId, label, seats, x, y, enabled: true });
+      if (insertError) return NextResponse.json({ error: "Table creation failed" }, { status: 503 });
+      logger.info("[event-agent] table created", { carId: car.id, crewId: car.crew_id, actor: user, occurrenceId, tableId: body.requestId, action: "create_table" });
+      return NextResponse.json({ ok: true, tableId: body.requestId }, { status: 201 });
     }
     if (body.action === "read") {
       const { data: occurrences, error: occurrenceError } = await supabaseAdmin.from("franchize_event_occurrences").select("id,starts_at,timezone,capacity,booking_enabled,franchize_event_tables(id,label,seats,enabled)").eq("car_id", car.id).order("starts_at");
