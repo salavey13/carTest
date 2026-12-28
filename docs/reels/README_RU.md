@@ -91,3 +91,27 @@
 
 *Финальные версии на 28.12.2026: `vipbike-winter-irbis-v12.mp4` и
 `vipbike-winter-electro-v6.mp4` (обе с интро-карточкой).*
+
+## PRO-версии: v13 / v7 (PRO-look, 28.12.2026)
+
+Тот же бит-синхронный монтаж (сцены/сабы/тайминги v12/v6 не тронуты), но
+рендер и звук через `pipeline/mux_pro.py` — супerset mux.py в один проход
+(аудио встроено, audio_mux.sh не нужен):
+
+- **Грейд**: unsharp 0.35, contrast 1.05, sat 1.07, холодные тени, vignette,
+  плёночное зерно — поля `look` в рецепте.
+- **Параллакс-снег** (`pipeline/snow_overlay.py`): 3 слоя глубины, blend=screen
+  ОБЯЗАТЕЛЬНО в RGB (`format=gbrp`) — в YUV screen-бленд розит хрому; рампы
+  вшиты в оверлей: вползает после интро, тает ДО QR-эндкарда (сканируемость).
+- **Сабы PRO**: glow-край (`\blur`), spacing 1.2, outline 3.2, shadow 1.6.
+- **Аудио PRO**: loudnorm −14 LUFS (стандарт Reels), afade-out 0.9 с,
+  aac 192k 48 кГц — вместо обрыва по `-shortest`.
+- **Кодек**: x264 medium CRF 18 high (было veryfast CRF 22).
+
+`verify_subs.py` ругается «NOT-TOP» на зимних рилсах — это устаревший гейт
+верхнего стиля сабов; одобренный стиль зимних — низ-центр (alignment 2),
+сигнатура совпадает с v12/v6, не регрессия.
+
+*PRO-финалы: `vipbike-winter-irbis-v13.mp4`, `vipbike-winter-electro-v7.mp4`*
+(рецепты `vipbike-winter-irbis-v13/`, `vipbike-winter-electro-v7/`, сториборды
+внутри; сравнение до/после — contact-sheet'ы в окружении рендера).
