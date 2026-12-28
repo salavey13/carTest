@@ -1,0 +1,6 @@
+# Self-review / 2026-12-29
+Reviewed legacy main commit 409afafe39245a37aafc1c6c8aca935943710320.
+P0 fixed in new mission: frame 0 now fully transparent (scrim fades with text); previous renderer did not prove entrance behavior. Explicit line breaks prevent arbitrary Cyrillic wrapping. Geometry assertions protect 96px horizontal margin and 270px bottom safe zone. Settled-frame repeat screenshot pixels match within the same Chromium process. Removed false contact-sheet claim from renderer. Output paths are mission-relative. Python renderer uses full-canvas RGBA screenshots and records hashes.
+P1 fixed: added actual executable renderer + dependency versions, local frame naming, attachment contract, timestamped canonical path, and explicit status boundary. Old mission is superseded, not deleted.
+Still open: real-footage contrast, brand-font parity, music, mux, cutdowns, actual video playback, and cross-machine reproducibility. Synthetic card preview is not a video QA result. Full-canvas scrim must be visually checked against real footage. Browser environment: Chromium 144.0.7559.96, Playwright 1.57.0, Pillow 12.3.0, DejaVu Sans system font.
+Test command: python render.py --samples --executable /usr/bin/chromium. Result: PASS, 32 PNGs, 8 cards, settled-frame pixel determinism. No video rendered.

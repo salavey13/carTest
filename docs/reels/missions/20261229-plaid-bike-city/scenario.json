@@ -1,0 +1,90 @@
+{
+  "id": "20261229-plaid-bike-city",
+  "fps": 30,
+  "width": 1080,
+  "height": 1920,
+  "durationFrames": 780,
+  "shots": [
+    {
+      "id": "hook",
+      "start": 0,
+      "end": 90,
+      "card": "hook",
+      "motion": "slow-push",
+      "copy": "НЕ СИДИ ТИХО."
+    },
+    {
+      "id": "city",
+      "start": 90,
+      "end": 210,
+      "card": "city",
+      "motion": "lateral",
+      "copy": "НИЖНИЙ НОВГОРОД."
+    },
+    {
+      "id": "poster",
+      "start": 210,
+      "end": 330,
+      "card": "soon",
+      "motion": "freeze-rupture",
+      "copy": "СКОРО."
+    },
+    {
+      "id": "portal",
+      "start": 330,
+      "end": 480,
+      "card": "brand",
+      "motion": "screen-to-world",
+      "copy": "БАЙК СИТИ."
+    },
+    {
+      "id": "people",
+      "start": 480,
+      "end": 540,
+      "card": "people",
+      "motion": "hard-cut",
+      "copy": "ЛЮДИ."
+    },
+    {
+      "id": "wheels",
+      "start": 540,
+      "end": 600,
+      "card": "wheels",
+      "motion": "whip",
+      "copy": "МОТОЦИКЛЫ."
+    },
+    {
+      "id": "rock",
+      "start": 600,
+      "end": 660,
+      "card": "rock",
+      "motion": "mask-reveal",
+      "copy": "РОК."
+    },
+    {
+      "id": "end",
+      "start": 660,
+      "end": 780,
+      "card": "end",
+      "motion": "quiet-hold",
+      "copy": "РОК ЗВУЧИТ БЛИЖЕ."
+    }
+  ],
+  "cutdowns": [
+    {
+      "id": "15s",
+      "durationFrames": 450,
+      "source": "select shots; re-time to track"
+    },
+    {
+      "id": "hook-a",
+      "durationFrames": 180,
+      "source": "hook+city"
+    },
+    {
+      "id": "hook-b",
+      "durationFrames": 180,
+      "source": "poster+rock"
+    }
+  ]
+}

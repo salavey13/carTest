@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><style>
+*{box-sizing:border-box}
+html,body{margin:0;width:1080px;height:1920px;background:transparent;overflow:hidden}
+body{font-family:"DejaVu Sans",sans-serif;color:#f7f3e8}
+#card{position:relative;width:1080px;height:1920px;overflow:hidden}
+#scrim{position:absolute;inset:0;background:linear-gradient(180deg,transparent 58%,rgba(0,0,0,.12) 68%,rgba(0,0,0,.82) 100%)}
+#text{position:absolute;left:96px;right:96px;bottom:310px;display:flex;flex-direction:column;align-items:flex-start;gap:12px}
+#kicker{font-size:27px;font-weight:700;letter-spacing:4px;color:#ffcf40;line-height:1.15}
+#headline{font-size:104px;font-weight:900;line-height:.96;letter-spacing:-3px;text-shadow:0 4px 12px #000;white-space:nowrap}
+.line{display:block}
+#rule{width:120px;height:8px;background:#ff4b37}
+#foot{position:absolute;left:96px;right:96px;bottom:270px;font-size:25px;font-weight:700;letter-spacing:3px;color:#ffcf40;line-height:1.2}
+#card[data-end="true"] #text{bottom:390px}
+#card[data-end="true"] #headline{font-size:84px;letter-spacing:-2px}
+</style></head><body><div id="card"><div id="scrim"></div><div id="text"><div id="kicker"></div><div id="headline"></div><div id="rule"></div></div><div id="foot"></div></div><script>
+const presets={
+ hook:{k:"BIKE CITY / CONCEPT",lines:["НЕ СИДИ","ТИХО."]},
+ city:{k:"ГОРОД / РОК",lines:["НИЖНИЙ","НОВГОРОД."]},
+ soon:{k:"ДАТУ УТОЧНЯЕМ",lines:["СКОРО."]},
+ brand:{k:"РОК-БАР / CONCEPT",lines:["БАЙК СИТИ."]},
+ people:{k:"",lines:["ЛЮДИ."]},
+ wheels:{k:"",lines:["МОТОЦИКЛЫ."]},
+ rock:{k:"",lines:["РОК."]},
+ end:{k:"BIKE CITY",lines:["РОК ЗВУЧИТ","БЛИЖЕ."]}
+};
+window.renderCard=(id,frame=30)=>{
+ const p=presets[id]; if(!p) throw Error("unknown card: "+id);
+ if(!Number.isInteger(frame)||frame<0) throw Error("frame must be a nonnegative integer");
+ const c=document.querySelector("#card"), h=document.querySelector("#headline"), t=document.querySelector("#text");
+ c.dataset.end=String(id==="end");
+ document.querySelector("#kicker").textContent=p.k;
+ h.replaceChildren(...p.lines.map(s=>{const el=document.createElement("span");el.className="line";el.textContent=s;return el;}));
+ document.querySelector("#foot").textContent=id==="end"?"ПОДРОБНОСТИ — В TELEGRAM":"";
+ const a=Math.max(0,Math.min(1,frame/8));
+ t.style.opacity=String(a); t.style.transform="translateY("+Math.round((1-a)*36)+"px)";
+ document.querySelector("#foot").style.opacity=String(a);
+ document.querySelector("#scrim").style.opacity=String(a);
+ document.querySelector("#rule").style.opacity=String(a);
+ return {id,frame,settled:a===1};
+};
+const q=new URLSearchParams(location.search);window.renderCard(q.get("id")||"hook",Number(q.get("frame")??30));
+</script></body></html>
