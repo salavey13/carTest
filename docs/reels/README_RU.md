@@ -9,8 +9,12 @@
 1. **Доступ к этому репозиторию** — свой GitHub-аккаунт (владелец добавляет
    тебя в Settings → Collaborators) или PAT-токен с правом
    *Contents: Read/Write* на этот репозиторий.
-2. **Supabase** — Project URL и **anon key** (только anon! `service_role`
-   ключ никому и никуда не передавать).
+2. **Supabase** — Project URL и **anon key** (чтение каталога по REST).
+   Вместо anon key владелец может передать **DB password** (пароль базы
+   Postgres; это НЕ service_role и не «server key») — его достаточно:
+   ассистент подключится к базе напрямую. `service_role` ключ не
+   используется. Любые секреты (PAT, DB password, anon key) передаются
+   только в личном чате — в репозиторий и общие чаты не класть.
 3. **Адрес витрины** (страница зимней распродажи в вебе) — уточни у владельца.
 4. **Файл музыки `music.wav`** — владелец передаёт отдельно (в репо не кладём
    из-за размера); положи его в рабочую папку рилса.
@@ -31,7 +35,8 @@
 Прочитай docs/reels/README_RU.md и docs/reels/pipeline/SKILL.md.
 Собери рилс по рецепту docs/reels/pipeline/recipe-winter-irbis.json
 (вариант без мототехники — recipe-winter-electro.json):
-каталог — из Supabase (URL: <project url>, anon key: <anon key>),
+каталог — из Supabase (URL: <project url>, anon key: <anon key>;
+если владельцем дан DB password — укажи его вместо anon key),
 скроллы витрины — с <site url>. Файл музыки music.wav приложу следующим
 сообщением — сохрани его в рабочую папку рилса.
 Готовый mp4 отдай файлом прямо в чат.
