@@ -1,0 +1,113 @@
+{
+  "slug": "bike-city-rock-poster-v1",
+  "outdir": "/home/z/my-project/download/bike-city-rock-poster",
+  "work": "/home/z/my-project/work/rock-poster",
+  "width": 1080, "height": 1920, "fps": 30, "total_s": 28.0,
+  "music_window": { "t0": 7.455, "dur": 28.0, "beat_s": 0.3715, "bpm": 161.5 },
+  "climax": { "reel_s": 17.445, "frame": 523, "method": "beat_map.py spectral flux, candidate #1" },
+
+  "sources": {
+    "plates": "/tmp/bc_assets",
+    "recordings": "/home/z/my-project/download/bike-city-reel-v5",
+    "music": "/home/z/my-project/download/bike-city-reel-v5/music.wav",
+    "logo_card": "/home/z/my-project/download/bike-city-reel-v5/logo_card.png"
+  },
+
+  "verified_content": {
+    "venue": "Рок-бар Bike City — Большая Покровская, 20, Нижний Новгород [app/bike-city page.tsx]",
+    "event": "«Новогодний вечер» — дата НЕ объявлена: «Новый год · скоро», «Ещё дату объявим» [events.webm]",
+    "entry": "«Вход свободный · столик бронируется в Telegram» [events.webm]",
+    "flow": "афиша -> выбор столика на плане зала -> бесплатный билет с QR в Telegram-боте [booking.webm, success.webm]",
+    "cta": "https://t.me/oneBikePlsBot/bikecity [BikeCityLanding.tsx telegramHref]",
+    "tagline": "«Рок звучит ближе» [footer BikeCityLanding.tsx]",
+    "imagery": "4 плейта hero/stage/bar/crowd — концепт-визуализация (OG: «не фотография реального заведения»), помечено в манифесте",
+    "music_license": "Volatile Reaction — Kevin MacLeod (incompetech), CC-BY 4.0. Атрибуция в README. В репо музыка не кладётся.",
+    "not_claimed": "конкретная дата события, бронь столиков вне Telegram-бота, платные билеты, гарантии уведомлений"
+  },
+
+  "cuts_s": [0.0, 2.229, 3.344, 4.087, 5.201, 8.916, 11.145, 13.374, 14.11, 14.481, 15.224, 15.596, 16.339, 16.71, 17.089, 17.832, 18.575, 19.318, 20.061, 20.433, 21.917, 27.12, 28.0],
+
+  "text_regions": [
+    { "id": "hook_hero",    "t": 1.0,  "box": [84, 700, 996, 1420] },
+    { "id": "world_panel",  "t": 3.6,  "box": [84, 1300, 996, 1780] },
+    { "id": "poster_takeover", "t": 6.6, "box": [84, 560, 996, 1500] },
+    { "id": "ui_tag_events",  "t": 10.0, "box": [84, 120, 996, 330] },
+    { "id": "ui_tag_booking", "t": 12.2, "box": [84, 120, 996, 330] },
+    { "id": "rhythm_left",  "t": 14.0, "box": [84, 380, 640, 620] },
+    { "id": "climax_stack", "t": 18.3, "box": [84, 330, 996, 1500] },
+    { "id": "endcard",      "t": 23.0, "box": [84, 300, 996, 1700] }
+  ],
+
+  "text_groups": [
+    {
+      "id": "g_hook", "template": "IMPACT_STACK", "start_f": 0, "n_frames": 67, "start_s": 0.0,
+      "blocks": [
+        { "text": "НОВЫЙ", "size": 205, "y": 740, "at_f": 11, "color": [255, 248, 242, 255], "tr": 6 },
+        { "text": "ГОД.", "size": 205, "y": 985, "at_f": 28, "color": [240, 68, 56, 255], "tr": 6 },
+        { "text": "БЕЗ ТИШИНЫ.", "size": 86, "y": 1290, "at_f": 45, "color": [255, 248, 242, 255], "tr": 14 }
+      ]
+    },
+    {
+      "id": "g_world", "template": "CONTRAST_LOCKUP", "start_f": 67, "n_frames": 89, "start_s": 2.229,
+      "ctx": { "treatment": "panel", "chip": { "text": "БОЛЬШАЯ ПОКРОВСКАЯ, 20", "size": 34, "x": 114, "y": 1600, "at_f": 26 } },
+      "blocks": [
+        { "text": "BIKE CITY", "size": 148, "y": 1330, "x": 84, "at_f": 6, "color": [255, 248, 242, 255], "tr": 4 },
+        { "text": "РОК-БАР · НИЖНИЙ НОВГОРОД", "size": 44, "y": 1510, "x": 84, "at_f": 14, "color": [255, 154, 131, 255], "font_path": "MONO", "tr": 6 }
+      ]
+    },
+    {
+      "id": "g_skoro", "template": "DATE_TAKEOVER", "start_f": 156, "n_frames": 111, "start_s": 5.201,
+      "ctx": { "chip": { "text": "ДАТУ ОБЪЯВИМ — В TELEGRAM", "size": 36, "y": 1460, "at_f": 62 } },
+      "blocks": [
+        { "text": "НОВОГОДНИЙ", "size": 88, "y": 640, "at_f": 22, "plain": true, "color": [255, 248, 242, 255], "tr": 10 },
+        { "text": "ВЕЧЕР", "size": 240, "y": 760, "at_f": 30, "plain": true, "color": [255, 248, 242, 255], "tr": 6 },
+        { "text": "СКОРО.", "size": 295, "y": 1040, "at_f": 40, "color": [240, 68, 56, 255], "tr": 4 }
+      ]
+    },
+    {
+      "id": "g_ui", "template": "SCREEN_TO_WORLD", "start_f": 267, "n_frames": 134, "start_s": 8.916,
+      "ctx": {},
+      "blocks": [
+        { "text": "АФИША — УЖЕ В TELEGRAM", "size": 52, "py": 150, "ph": 92, "at_f": 3, "target_y": 560, "color": [255, 248, 242, 255], "tr": 3 },
+        { "text": "СТОЛИК — НА ПЛАНЕ ЗАЛА", "size": 52, "py": 150, "ph": 92, "at_f": 70, "target_y": 780, "color": [255, 248, 242, 255], "tr": 3 }
+      ]
+    },
+    {
+      "id": "g_rhythm", "template": "SPLIT_NARRATIVE", "start_f": 401, "n_frames": 112, "start_s": 13.374,
+      "blocks": [
+        { "text": "МЕНЬШЕ ШУМА.", "size": 104, "y": 430, "at_f": 0, "side": "l", "color": [255, 248, 242, 255], "tr": 4 },
+        { "text": "БОЛЬШЕ РОКА.", "size": 104, "y": 1330, "at_f": 45, "side": "r", "color": [240, 68, 56, 255], "tr": 4 }
+      ]
+    },
+    {
+      "id": "g_climax", "template": "KINETIC_KEYWORD", "start_f": 513, "n_frames": 145, "start_s": 17.089,
+      "blocks": [
+        { "text": "ЛЮДИ.", "size": 165, "y": 380, "at_f": 10, "color": [255, 248, 242, 255], "tr": 8 },
+        { "text": "МОТОЦИКЛЫ.", "size": 118, "y": 630, "at_f": 33, "color": [255, 248, 242, 255], "tr": 8 }
+      ]
+    },
+    {
+      "id": "g_mask", "template": "OBJECT_MASK_REVEAL", "start_f": 613, "n_frames": 45, "start_s": 20.433,
+      "ctx": { "mask_png": "/home/z/my-project/work/rock-poster/poster/bike_mask.png" },
+      "blocks": [
+        { "text": "РОК.", "size": 330, "y": 800, "color": [240, 68, 56, 255], "tr": 8 }
+      ]
+    },
+    {
+      "id": "g_endcard", "template": "SILENT_ENDCARD", "start_f": 658, "n_frames": 182, "start_s": 21.917,
+      "ctx": {
+        "qr_png": "/home/z/my-project/work/rock-poster/poster/qr_plate.png",
+        "qr_y": 800, "echo_from_f": 156
+      },
+      "blocks": [
+        { "text": "BIKE CITY", "size": 96, "y": 300, "at_f": 4, "color": [255, 248, 242, 255], "tr": 16 },
+        { "text": "НОВОГОДНИЙ ВЕЧЕР", "size": 74, "y": 470, "at_f": 12, "color": [255, 248, 242, 255], "tr": 8 },
+        { "text": "СКОРО · ДАТУ ОБЪЯВИМ В TELEGRAM", "size": 38, "y": 600, "at_f": 24, "color": [255, 154, 131, 255], "font_path": "MONO", "tr": 4 },
+        { "text": "ВХОД СВОБОДНЫЙ", "size": 44, "y": 1540, "at_f": 44, "color": [74, 222, 128, 255], "font_path": "MONO", "tr": 8 },
+        { "text": "РОК ЗВУЧИТ БЛИЖЕ · НИЖНИЙ НОВГОРОД", "size": 32, "y": 1630, "at_f": 56, "color": [255, 248, 242, 255], "font_path": "MONO", "tr": 4 }
+      ]
+    }
+  ],
+
+  "font_alias": { "MONO": "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf" }
+}
