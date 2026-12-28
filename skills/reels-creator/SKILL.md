@@ -320,3 +320,14 @@ Production deltas we ship on top of sections 0-11 of this file:
   audio-stream presence - a successful ffmpeg exit code is not QA here either.
 
 Reference reel (recipe + storyboard): `docs/reels/bike-city-new-year-v3/`.
+
+
+## 13. Optional HyperFrames motion-design engine
+
+Read `skills/hyperframes-reels/SKILL.md` before using HyperFrames. This director's doctrine remains authoritative; `reel-from-scrolls` remains the default proven capture/mux engine. Use HyperFrames for editable layered compositions, typography, masks, real-screen callouts and other motion that justifies the dependency. Do not convert existing recipes by default.
+
+When attachments are supplied, read `skills/hyperframes-reels/ATTACHMENTS.md` before production. Preserve original bytes, provenance, privacy and rights. A user-provided asset is not automatically verified proof or publishing authorization. Do not send private content to external services without permission.
+
+For every job save the complete creation flow: intake, inventory, hook selection, shot plan, capture/generation, spec, rough cut, QA, fixes, delivery and reusable lessons. Keep job-specific evidence private and promote only demonstrated general lessons into the cookbook. Use timestamped P0/P1/P2 visual review; successful rendering is not QA.
+
+Do not adopt the new engine until the controlled FFmpeg vs HyperFrames benchmark is documented. Never silently enable upstream telemetry; inspect the pinned upstream skill's usage note and honor operator choice.
