@@ -1,0 +1,46 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><style>
+@font-face{font-family:Oswald;src:url('??FONTS??/Oswald-VF.ttf')}
+@font-face{font-family:Inter;src:url('??FONTS??/Inter-VF.ttf')}
+@font-face{font-family:JetBrainsMono;src:url('??FONTS??/JetBrainsMono-VF.ttf')}
+*{box-sizing:border-box;margin:0}html,body{width:1080px;height:1920px;background:transparent;overflow:hidden}
+.stage{position:relative;width:1080px;height:1920px}
+.lock{position:absolute;left:96px;right:96px;top:1210px}
+.cond{display:inline-block;font-family:JetBrainsMono;font-weight:500;font-size:28px;letter-spacing:4px;color:#0B0B0D;background:#E1FF01;padding:10px 18px;text-transform:uppercase}
+.model{font-family:Oswald;font-weight:600;font-size:76px;color:#F5F4F0;text-transform:uppercase;margin-top:24px}
+.price{font-family:Oswald;font-weight:700;font-size:190px;line-height:1;color:#FFFFFF;font-variant-numeric:tabular-nums;margin-top:10px;letter-spacing:-2px}
+.old{font-family:Oswald;font-weight:500;font-size:56px;color:#6E6A63;text-decoration:line-through;margin-top:6px}
+</style></head><body><main class="stage"><div class="lock">
+<div><span class="cond" id="c"></span></div>
+<div class="model" id="m"></div>
+<div class="price" id="p"></div>
+<div class="old" id="o" hidden></div>
+</div></main><script>
+const d = window.__DATA;
+document.getElementById('c').textContent = d.condition || 'В НАЛИЧИИ';
+document.getElementById('m').textContent = d.model;
+document.getElementById('p').textContent = d.price; // верифицированная цена, ₽ из шрифта
+const o = document.getElementById('o');
+if (d.old_price && d.discount_source) { // старая цена ТОЛЬКО с источником скидки
+  o.hidden = false; o.textContent = d.old_price;
+}
+window.__DURATION_FRAMES = d.frames || 42;
+const ease = t => 1 - Math.pow(1 - t, 3);
+window.__renderFrame = (i) => {
+  const pc = ease(Math.min(1, Math.max(0, (i - 2) / 5)));  // цена входит на транзиенте (сдвиг 2 кадра)
+  const out = Math.max(0, Math.min(1, (i - (window.__DURATION_FRAMES - 4)) / 4));
+  const pEl = document.getElementById('p');
+  pEl.style.opacity = String(pc * (1 - out));
+  pEl.style.transform = `scale(${0.92 + pc * 0.08})`;
+  pEl.style.transformOrigin = 'left bottom';
+  const rest = (ease(Math.min(1, i / 5))) * (1 - out);
+  for (const id of ['c', 'm', 'o']) {
+    const el = document.getElementById(id);
+    el.parentElement.style.opacity = String(id === 'o' ? rest : (el.id === 'c' ? rest : 1));
+  }
+  const lock = document.querySelector('.lock');
+  lock.style.opacity = String(1 - out * 0); // общий выход через элементы выше
+  document.querySelector('.cond').parentElement.style.opacity = String(rest);
+  document.getElementById('m').style.opacity = String(rest);
+  if (!o.hidden) o.style.opacity = String(rest);
+};
+</script></body></html>

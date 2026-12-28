@@ -1,0 +1,17 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><style>
+@font-face{font-family:Inter;src:url('??FONTS??/Inter-VF.ttf')}
+*{box-sizing:border-box;margin:0}html,body{width:1080px;height:1920px;background:transparent;overflow:hidden}
+.stage{position:relative;width:1080px;height:1920px}
+.cap{position:absolute;left:96px;right:96px;bottom:250px; /* над саб-полосой mux (alignment 2, margin 60) */
+  font-family:Inter;font-weight:500;font-size:44px;line-height:1.3;color:#F5F4F0;
+  text-align:center;text-wrap:balance;text-shadow:0 2px 14px rgba(0,0,0,.55)}
+</style></head><body><main class="stage"><div class="cap" id="c"></div></main><script>
+const d = window.__DATA;
+document.getElementById('c').textContent = d.text; // утверждённая формулировка, без правок
+window.__DURATION_FRAMES = d.frames || 45;
+window.__renderFrame = (i) => {
+  const IN = 3, OUT = 3; // мягкие стабильные фейды, никакого глэма
+  const a = Math.min(1, i / IN) * Math.max(0, Math.min(1, (window.__DURATION_FRAMES - i) / OUT));
+  document.getElementById('c').style.opacity = String(a);
+};
+</script></body></html>

@@ -1,0 +1,29 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><style>
+@font-face{font-family:Oswald;src:url('??FONTS??/Oswald-VF.ttf')}
+@font-face{font-family:JetBrainsMono;src:url('??FONTS??/JetBrainsMono-VF.ttf')}
+*{box-sizing:border-box;margin:0}html,body{width:1080px;height:1920px;background:transparent;overflow:hidden}
+.stage{position:relative;width:1080px;height:1920px}
+.wrap{position:absolute;left:96px;right:96px;top:820px}
+.k{font-family:JetBrainsMono;font-weight:500;font-size:28px;letter-spacing:5px;color:#A6A29A;text-transform:uppercase}
+.t{font-family:Oswald;font-weight:700;font-size:150px;line-height:.94;color:#F5F4F0;text-transform:uppercase;margin-top:24px;white-space:pre-line;
+   clip-path:inset(0 100% 0 0)} /* направленный wipe, раскрывается по кадрам */
+.acc .t{color:#E1FF01}
+</style></head><body><main class="stage"><div class="wrap">
+<div class="k" id="k"></div>
+<div class="t" id="t"></div>
+</div></main><script>
+const d = window.__DATA;
+document.getElementById('k').textContent = d.kicker || 'VIP BIKE';
+const el = document.getElementById('t');
+el.textContent = d.text;
+if (d.accent) el.classList.add('t'), el.parentElement.classList.add('acc');
+window.__DURATION_FRAMES = d.frames || 42;
+const WIPE = 10; // frames раскрытия
+window.__renderFrame = (i) => {
+  const p = Math.min(1, i / WIPE);
+  const out = Math.max(0, Math.min(1, (i - (window.__DURATION_FRAMES - 4)) / 4));
+  el.style.clipPath = `inset(0 ${(1 - p) * 100}% 0 0)`;   // L→R wipe
+  el.style.opacity = String(1 - out);
+  document.getElementById('k').style.opacity = String(Math.min(1, i / 4) * (1 - out));
+};
+</script></body></html>

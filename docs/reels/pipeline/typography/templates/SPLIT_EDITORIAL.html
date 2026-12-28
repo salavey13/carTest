@@ -1,0 +1,31 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><style>
+@font-face{font-family:Oswald;src:url('??FONTS??/Oswald-VF.ttf')}
+@font-face{font-family:JetBrainsMono;src:url('??FONTS??/JetBrainsMono-VF.ttf')}
+*{box-sizing:border-box;margin:0}html,body{width:1080px;height:1920px;background:transparent;overflow:hidden}
+.stage{position:relative;width:1080px;height:1920px}
+.top{position:absolute;left:96px;top:560px;width:560px}   /* левый верх — воздух справа */
+.bot{position:absolute;left:424px;bottom:400px;width:560px} /* правый низ, диагональ */
+.k{font-family:JetBrainsMono;font-weight:500;font-size:28px;letter-spacing:5px;color:#E1FF01;text-transform:uppercase}
+.t{font-family:Oswald;font-weight:600;font-size:88px;line-height:.98;color:#F5F4F0;text-transform:uppercase;margin-top:20px;white-space:pre-line}
+</style></head><body><main class="stage">
+<div class="top"><div class="k" id="k1"></div><div class="t" id="t1"></div></div>
+<div class="bot"><div class="k" id="k2"></div><div class="t" id="t2"></div></div>
+</main><script>
+const d = window.__DATA;
+document.getElementById('k1').textContent = d.top_kicker;
+document.getElementById('t1').textContent = d.top_text;
+document.getElementById('k2').textContent = d.bot_kicker;
+document.getElementById('t2').textContent = d.bot_text;
+window.__DURATION_FRAMES = d.frames || 54;
+const ease = t => 1 - Math.pow(1 - t, 3);
+window.__renderFrame = (i) => {
+  const p1 = ease(Math.min(1, i / 5));
+  const p2 = ease(Math.min(1, Math.max(0, (i - 8) / 6)));  // второй блок с задержкой 8 кадров
+  const out = Math.max(0, Math.min(1, (i - (window.__DURATION_FRAMES - 5)) / 5));
+  const top = document.querySelector('.top'), bot = document.querySelector('.bot');
+  top.style.opacity = String(p1 * (1 - out));
+  top.style.transform = `translateY(${(1 - p1) * 48}px)`;
+  bot.style.opacity = String(p2 * (1 - out));
+  bot.style.transform = `translateY(${(1 - p2) * -48}px)`;
+};
+</script></body></html>

@@ -1,0 +1,33 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><style>
+@font-face{font-family:Oswald;src:url('??FONTS??/Oswald-VF.ttf')}
+@font-face{font-family:Inter;src:url('??FONTS??/Inter-VF.ttf')}
+*{box-sizing:border-box;margin:0}html,body{width:1080px;height:1920px;background:transparent;overflow:hidden}
+.stage{position:relative;width:1080px;height:1920px}
+.lockup{position:absolute;left:96px;right:96px;top:300px}
+.kicker{font-family:JetBrainsMono;font-weight:500;font-size:30px;letter-spacing:6px;color:#E1FF01;text-transform:uppercase}
+.hl{font-family:Oswald;font-weight:700;font-size:170px;line-height:.92;color:#F5F4F0;text-transform:uppercase;letter-spacing:-2px;margin-top:28px;white-space:pre-line}
+.hl .acc{color:#E1FF01}
+.rule{height:6px;width:180px;background:#E1FF01;margin-top:44px}
+</style></head><body><main class="stage"><div class="lockup">
+<div class="kicker" id="k"></div>
+<h1 class="hl" id="h"></h1>
+<div class="rule" id="r"></div>
+</div></main><script>
+const d = window.__DATA;
+document.getElementById('k').textContent = d.kicker || 'VIP BIKE';
+const [l1, l2] = d.lines; // l2 = accent line
+document.getElementById('h').innerHTML =
+  l1.replace(/&/g,'&amp;').replace(/</g,'&lt;') + '<br><span class="acc">' +
+  l2.replace(/&/g,'&amp;').replace(/</g,'&lt;') + '</span>';
+window.__DURATION_FRAMES = d.frames || 48; // default 1.6 s
+const ease = t => 1 - Math.pow(1 - t, 3); // easeOutCubic
+const IN = 6; // entrance 4–8 frames (rule)
+window.__renderFrame = (i) => {
+  const p = ease(Math.min(1, i / IN));
+  const out = Math.max(0, Math.min(1, (i - (window.__DURATION_FRAMES - 5)) / 5)); // exit 5 frames
+  const L = document.querySelector('.lockup');
+  L.style.opacity = String(p * (1 - out));
+  L.style.transform = `translateY(${(1 - p) * 60}px)`;
+  document.getElementById('r').style.width = `${180 * p}px`;
+};
+</script></body></html>
