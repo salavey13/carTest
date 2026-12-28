@@ -266,3 +266,24 @@ Read `skills/hyperframes-reels/SKILL.md` and `ATTACHMENTS.md`. Preserve the exis
 The first benchmark must compare the same brief, verified facts, source assets, approximate duration and CTA across existing FFmpeg, HyperFrames and (if useful) hybrid. Record exact versions, commands, setup/render/iteration time, visual defects, mobile readability, factual integrity and maintenance cost in `docs/reels/hyperframes-evaluation.md`. No superiority claim without measured evidence.
 
 For every attempt save intake → inventory → hook selection → shot plan → capture/generation → spec → rough cut → QA → fixes → delivery → lessons. Do not commit raw private attachments. Promote only demonstrated reusable lessons; retain failed attempts and exact recovery in the job report.
+
+--- 
+
+## Typography overlay round (v16/v10, 28.12.2026)
+
+- Детерминированный типографик-движок: `pipeline/typography/` (токены,
+  7 шаблонов, RGBA-рендер, QA на детерминизм/альфу/safe-зоны/phone-превью).
+  Шрифты пинить и проверять по cmap ДО дизайна: Bebas Neue без кириллицы.
+- mux_pro: поле `typography: [{png_dir, start}]`; индекс входа для оверлея —
+  `inputs.count("-i")`, НЕ `len(inputs)` (одна сцена = 4 элемента списка).
+- Кроп-первым: 5–8 с окно рендерить ДО полного рилса. Поймано: kicker слэма
+  столкнулся с запечённой строкой hook-сцены — пересобрано без kicker.
+- Оба рилса насыщены запечённым текстом (карточки несут имя/цены/чипы):
+  типографику добавлять ТОЛЬКО в окна без сабов и без запечённого текста
+  (для зимних рилсов это hook 18.1–21.1 c, нижняя треть).
+- PRICE_LOCKUP/PRODUCT_SPEC поверх карточек = дубль; применять в будущих
+  рилсах, где карточки собираются БЕЗ текстового слоя, или на чистых плашках.
+- QR-гейт финала: pyzbar-декод последней трети рилса обязан вернуть
+  `https://t.me/oneBikePlsBot/app`.
+- Луп-гейт: mean-abs разница кадров t≈41.0 и t≈0.35 не должна превышать
+  базовую одобренную версию (v15/v9 = 17.09 при 270x480 gray).
