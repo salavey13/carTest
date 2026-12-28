@@ -16,7 +16,8 @@ const d = window.__DATA;
 document.getElementById('k').textContent = d.kicker || 'VIP BIKE';
 const el = document.getElementById('t');
 el.textContent = d.text;
-if (d.accent) el.classList.add('t'), el.parentElement.classList.add('acc');
+if (d.accent) el.parentElement.classList.add('acc');
+if (d.top) document.querySelector('.wrap').style.top = d.top + 'px';
 window.__DURATION_FRAMES = d.frames || 42;
 const WIPE = 10; // frames раскрытия
 window.__renderFrame = (i) => {

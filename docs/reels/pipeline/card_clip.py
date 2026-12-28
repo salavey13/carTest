@@ -24,20 +24,25 @@ ap.add_argument("mp4")
 ap.add_argument("--dur", type=float, default=4.6)
 ap.add_argument("--zoom-max", type=float, default=0.08,
                 help="drift zoom amplitude (0.03 = gentle)")
+ap.add_argument("--tenbit", action="store_true",
+                help="yuv420p10le intermediate: градиентные скрим-слои без "
+                     "бэндинга в 10-битном конвейере (mux_pro tenbit)")
 a = ap.parse_args()
 
 frames = int(a.dur * FPS)
 z = f"1+{a.zoom_max}*on/{frames}"
 vf_bg = (f"zoompan=z='{z}':x='iw/2-(iw/zoom)/2':y='ih/2-(ih/zoom)/2'"
          f":d=1:s={W}x{H}:fps={FPS}")
+pix = "yuv420p10le" if a.tenbit else "yuv420p"
 fc = (f"[0:v]{vf_bg}[bg];"
-      f"[bg][1:v]overlay=0:0,format=yuv420p[v]")
+      f"[bg][1:v]overlay=0:0,format={pix}[v]")
 subprocess.run(["ffmpeg", "-y", "-v", "error", "-nostdin",
                 "-loop", "1", "-framerate", str(FPS), "-i", a.photo,
                 "-loop", "1", "-framerate", str(FPS), "-i", a.layer,
                 "-filter_complex", fc, "-map", "[v]",
                 "-t", f"{a.dur:.3f}",
                 "-c:v", "libx264", "-preset", "ultrafast", "-crf", "20",
+                "-pix_fmt", pix,
                 a.mp4], check=True)
 probe = subprocess.run(["ffprobe", "-v", "error", "-show_entries",
                         "format=duration", "-of", "csv=p=0", a.mp4],

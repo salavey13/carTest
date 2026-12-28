@@ -32,6 +32,14 @@ if (!html.includes("<head>")) throw new Error("template without <head>");
 html = html.replace("<head>", `<head><script>window.__DATA = ${JSON.stringify(data)};</script>`);
 
 mkdirSync(outDir, { recursive: true });
+// ГЕЙТ: кадры прошлых рендеров (другой длительности) не должны попадать в
+// секвенцию — чистим frame_*.png перед рендером (иначе mux читает хвост).
+const fsSync = await import("node:fs");
+for (const f of fsSync.readdirSync(outDir)) {
+  if (f.startsWith("frame_") && f.endsWith(".png")) {
+    fsSync.unlinkSync(`${outDir}/${f}`);
+  }
+}
 // Кэш браузеров песочницы может отставать от версии playwright — используем
 // явный executablePath с фолбэком на штатную резолюцию.
 const CANDIDATE = `${process.env.HOME}/.cache/ms-playwright/chromium-1200/chrome-linux64/chrome`;

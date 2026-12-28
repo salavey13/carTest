@@ -120,6 +120,12 @@ def main():
         f.write("\n".join(lines) + "\n")
     print("ass ok:", ass_path)
 
+    # 10-bit конвейер (флаг рецепта tenbit): градиенты без бэндинга
+    _ten = bool(r.get("tenbit"))
+    fmt_yuv = "yuv420p10le" if _ten else "yuv420p"
+    fmt_gbrp = "gbrp10le" if _ten else "gbrp"
+    fmt_yuva = "yuva420p10le" if _ten else "yuva420p"
+
     # ── входы ──────────────────────────────────────────────────────────
     inputs, chains = [], []
     for i, s in enumerate(scenes):
@@ -138,7 +144,7 @@ def main():
     for t_cfg in r.get("typography", []):
         frames_dir = t_cfg["png_dir"]
         n = len([f for f in os.listdir(frames_dir) if f.startswith("frame_")])
-        idx = inputs.count("-i") + len(typo_inputs)  # НОМЕР ВХОДА, не длина списка!
+        idx = inputs.count("-i")  # НОМЕР ВХОДА (count уже включает прежние аппенды)
         inputs += ["-framerate", str(FPS), "-start_number", "0",
                    "-i", os.path.join(frames_dir, "frame_%04d.png")]
         typo_inputs.append((idx, float(t_cfg["start"]), n / FPS))
@@ -226,16 +232,18 @@ def main():
         op = float(snow_cfg.get("opacity", 1.0))
         # blend=screen в YUV «просеивает» и хрому-плоскости → розовый сдвиг.
         # Смешиваем в RGB (gbrp): снег серый = R=G=B, экран чисто осветляет.
-        chains.append(f"[{idx_snow}:v]fps={FPS},scale={W}:{H},format=gbrp[snowv]")
-        chains.append(f"{post}format=gbrp[mainrgb]")
+        chains.append(f"[{idx_snow}:v]fps={FPS},scale={W}:{H},format={fmt_gbrp}[snowv]")
+        chains.append(f"{post}format={fmt_gbrp}[mainrgb]")
         chains.append(f"[mainrgb][snowv]blend=all_mode=screen:all_opacity={op}:shortest=1,"
-                      f"format=yuv420p[snowed]")
+                      f"format={fmt_yuv}[snowed]")
         post = "[snowed]"
     for k, (idx, start, dur_t) in enumerate(typo_inputs):
-        # RGBA-оверлей поверх снега/грейда, до сабов (сабы в нижней полосе,
-        # типографика в safe-зонах — коллизий нет)
+        # ГЛАВНОЕ: формат yuva420p — бленд в YUV-домене, база не проходит
+        # RGB round-trip. rgba давал сдвиг ВСЕГО кадра в окне типографики
+        # (регрессия «gradient glitch»: v16 vs v15 вне текста дифф != 0,
+        # замер scripts/grad_lab_diff.py). Теперь дифф вне текста = 0.
         chains.append(
-            f"[{idx}:v]format=rgba,setpts=PTS+{start:.3f}/TB[typ{k}]")
+            f"[{idx}:v]format={fmt_yuva},setpts=PTS+{start:.3f}/TB[typ{k}]")
         out_lbl = f"[typd{k}]" if k < len(typo_inputs) - 1 else "[typed]"
         chains.append(f"{post}[typ{k}]overlay=0:0:eof_action=pass{out_lbl}")
         post = out_lbl
@@ -260,19 +268,33 @@ def main():
     final = os.path.join(outdir, f"{r.get('slug', 'reel')}.mp4")
     preset = enc.get("preset", "veryfast")
     crf = enc.get("crf", 22)
+    tenbit = bool(r.get("tenbit"))
+    # 10-bit (High10): плашки/градиенты не бандятся после перекодирования
+    # платформами (Telegram/IG ресайзят в 8-бит ИЗ 10-бит источника — без
+    # добавленных полос). Замер scripts/grad_sweep.py: ∂² p99 на плашках.
+    pixfmt = "yuv420p10le" if tenbit else "yuv420p"
+    profile = "high10" if tenbit else "high"
     cmd = ["ffmpeg", "-y", "-v", "error", "-nostdin", *inputs,
-           "-filter_complex", fc, *maps,
-           "-c:v", "libx264", "-preset", preset, "-crf", str(crf),
-           "-profile:v", "high", "-pix_fmt", "yuv420p",
-           "-movflags", "+faststart"]
+           "-filter_complex", fc, *maps]
+    if tenbit:
+        # 10-битные графы с 9+ PNG-входами: ограничить параллелизм фильтров
+        # (RAM песочницы 4ГБ; потоки не влияют на пиксели, только на память)
+        cmd += ["-filter_complex_threads", "3",
+                "-c:v", "libx264", "-preset", preset, "-crf", str(crf),
+                "-profile:v", profile, "-pix_fmt", pixfmt,
+                "-movflags", "+faststart"]
+    else:
+        cmd += ["-c:v", "libx264", "-preset", preset, "-crf", str(crf),
+                "-profile:v", profile, "-pix_fmt", pixfmt,
+                "-movflags", "+faststart"]
     if audio_path:
         cmd += ["-c:a", "aac", "-b:a", "192k", "-ar", "48000"]
     cmd += [final]
-    print("encode:", f"libx264 {preset} crf{crf} high-profile",
+    print("encode:", f"libx264 {preset} crf{crf} {profile}",
           "+ aac 192k" if audio_path else "(без звука)")
     r = subprocess.run(cmd, capture_output=True, text=True)
     if r.returncode != 0:
-        sys.exit(f"ffmpeg FAIL: {r.stderr[-800:]}")
+        sys.exit(f"ffmpeg FAIL rc={r.returncode}: {r.stderr[:900]}")
 
     got = ffprobe_duration(final)
     print(f"FINAL: {final} {os.path.getsize(final)}B {got:.2f}s (plan {total:.1f}s)")

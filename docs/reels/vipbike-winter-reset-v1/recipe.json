@@ -1,0 +1,109 @@
+{
+  "slug": "vipbike-winter-reset-v1",
+  "outdir": "/home/z/my-project/download/winter-reset-reel",
+  "tenbit": true,
+  "canvas": {
+    "width": 1080,
+    "height": 1920
+  },
+  "fps": 30,
+  "scenes": [
+    {
+      "id": "base",
+      "file": "reset-base-B_after.mp4",
+      "duration": 22.6
+    }
+  ],
+  "audio_pro": {
+    "file": "music_intro.wav"
+  },
+  "subtitles": [
+    {
+      "start": 0.5,
+      "end": 2.7,
+      "text": "гараж-сейл |VIP BIKE|"
+    },
+    {
+      "start": 4.45,
+      "end": 7.15,
+      "text": "|Sequence Zero| — 800 000 ₽"
+    },
+    {
+      "start": 7.55,
+      "end": 10.4,
+      "text": "|Y-VOLT Surge V| — 495 000 ₽"
+    },
+    {
+      "start": 10.8,
+      "end": 13.1,
+      "text": "|Falcon GT| — 372 000 ₽"
+    },
+    {
+      "start": 13.5,
+      "end": 16.15,
+      "text": "|IRBIS SF300 PRO| — 564 000 ₽"
+    },
+    {
+      "start": 16.75,
+      "end": 19.25,
+      "text": "Falcon — |от 280 000 ₽|"
+    },
+    {
+      "start": 19.8,
+      "end": 22.8,
+      "text": "5 байков — |к весне готов|"
+    }
+  ],
+  "sub_style": {
+    "fontsize": 58,
+    "alignment": 2,
+    "margin_v": 60,
+    "accent_bgr": "EED322",
+    "glow": 1.2,
+    "spacing": 1.2,
+    "outline": 3.2,
+    "shadow": 1.6
+  },
+  "typography": [
+    {
+      "png_dir": "/home/z/my-project/work/creative-reset/overlays/intro_slam",
+      "start": 1.39
+    },
+    {
+      "png_dir": "/home/z/my-project/work/creative-reset/overlays/mask",
+      "start": 3.05
+    },
+    {
+      "png_dir": "/home/z/my-project/work/creative-reset/overlays/price_seq",
+      "start": 4.4
+    },
+    {
+      "png_dir": "/home/z/my-project/work/creative-reset/overlays/price_yvolt",
+      "start": 7.53
+    },
+    {
+      "png_dir": "/home/z/my-project/work/creative-reset/overlays/price_gt",
+      "start": 10.75
+    },
+    {
+      "png_dir": "/home/z/my-project/work/creative-reset/overlays/price_sf",
+      "start": 13.44
+    },
+    {
+      "png_dir": "/home/z/my-project/work/creative-reset/overlays/climax_slam",
+      "start": 16.5
+    },
+    {
+      "png_dir": "/home/z/my-project/work/creative-reset/overlays/climax_price",
+      "start": 16.68
+    },
+    {
+      "png_dir": "/home/z/my-project/work/creative-reset/overlays/endcard",
+      "start": 19.65
+    }
+  ],
+  "encode": {
+    "preset": "medium",
+    "crf": 18
+  }
+}
