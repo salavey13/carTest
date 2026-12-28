@@ -234,3 +234,31 @@ each shows the intended scene + sub.
 - **Deliver a bundle**: final mp4 + recipe.json + the .ass file. Next
   week's reel for another crew = copy recipe, swap URLs and subs,
   re-run. The recipe IS the product.
+
+## Typography overlays (v16/v10+) — deterministic HTML → RGBA
+
+Композиции: `typography/templates/*.html` (EDITORIAL_SLAM, PRODUCT_SPEC,
+PRICE_LOCKUP, SPLIT_EDITORIAL, KINETIC_MASK, CAPTION_MINIMAL, CTA_ENDCARD).
+Контракт шаблона: `window.__DATA`, целое `__DURATION_FRAMES`, чистая функция
+`__renderFrame(i)` — без Date/random/CSS-анимаций. Токены и safe-зоны —
+`typography/tokens.json`. Рендер: `node typography/render_overlay.mjs
+<tpl.html> <data.json> <outdir>` → frame_%04d.png (RGBA) + manifest.json.
+QA: `qa_typography.py <tpl> <data> <workdir>` — детерминизм sha256, альфа,
+safe-зоны (транзит входа/выхода не проверять — движение), phone-лист.
+
+В муксе: поле рецепта `"typography": [{"png_dir": "...", "start": 18.35}]`.
+Шрифты: только запиненные OFL из `pipeline/fonts/` (кириллица+₽ по cmap).
+
+Правила: кроп-тест 5–8 с до полного рендера; не накладывать текст поверх
+запечённого (карточки/хуки уже несут текст); ≤2 гарнитуры / 3 веса;
+без глэма; entrance 4–8 кадров.
+
+Гейты финала: `snow_dir_check.py` (направление снега, консекутив-кадры,
+без seek — старый seek-метод врал), `gradient_stability.py` (шиммер std),
+`beat_analysis.py` (онсеты vs склейки), pyzbar-декод QR, луп-дифф против
+одобренного бейзлайна.
+
+Website-to-Reel workflow (процесс-контент): capture_ultra.mjs (BEFORE/AFTER
+одними вьюпортами) → record_process.mjs (реальные webm-записи скролла) →
+mk_process_reel.py (side-by-side 9:16 + hold-кадр типографики). Секреты в
+кадр не попадают; никаких выдуманных интерфейсов.
