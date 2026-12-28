@@ -234,3 +234,29 @@ each shows the intended scene + sub.
 - **Deliver a bundle**: final mp4 + recipe.json + the .ass file. Next
   week's reel for another crew = copy recipe, swap URLs and subs,
   re-run. The recipe IS the product.
+
+## Delivery gates — P0 (раунд reset-v2, 2026-12-28)
+
+> **A render is not a deliverable until it plays.** Файл может быть
+> технически валидным и всё равно неиграбельным.
+
+1. **Master ≠ delivery.** Держи 10-bit мастер отдельно; delivery — всегда
+   `libx264 / profile high / yuv420p / tv-range / bt709 / +faststart`.
+   Никогда не отдавай High10/yuv420p10le (High10 не декодируют браузеры,
+   Android и соцсети — root cause «video has error playing» v1).
+2. **Range-тег.** 10-bit/full-range источник → `scale=in_range=pc:out_range=tv`
+   + `-color_range tv -colorspace bt709 ...`, иначе x264 отдаёт yuvj420p.
+3. **Гейты после каждого рендера** (build_reset_v2.py::gates):
+   D1 duration; D2 `h264,High,1080,1920,yuv420p,30/1`; D2a aac 48k stereo;
+   D3 faststart (байтовый moov < mdat); D4 полный декод `-v error -xerror`.
+   D4 может ложно падать от песочницы (SIGKILL wrapper) — перепроверь
+   вручную ×2, прежде чем чинить файл.
+4. **Оверлей-последовательности сдвигаются на таймлайн:**
+   `setpts=PTS-STARTPTS+{start}/TB` — без сдвига PNG-sequence композитится
+   с t=0 (мусор в первых кадрах, «пропавшие» оверлеи).
+5. **Дедуп текста.** Каждое сообщение — ровно один раз: либо оверлей,
+   либо чип, либо саб. Тройное «model — price» = «your text text».
+6. **QR-гейт:** декодировать кадр из готового файла (pyzbar + cv2),
+   а не исходник.
+7. **4GB RAM:** граф >12 входов = OOM (rc -9). Двухступенчатый рендер:
+   stage1 base → stage2 типографика/аудио.
