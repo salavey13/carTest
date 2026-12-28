@@ -255,3 +255,14 @@ docs/reels/<vertical>-<feature>/
   bass_probe'ом (RMS 40–140Hz), не spectral flux'ом; якорить сетку к
   замеренному удару (t0 = hit − n×BEAT); для motion-сцен (панорамы,
   дрифт) у verify_subs есть акцентный фолбэк вместо frame-diff.
+
+
+---
+
+## HyperFrames integration — experimental, not production-approved
+
+Read `skills/hyperframes-reels/SKILL.md` and `ATTACHMENTS.md`. Preserve the existing recorder, recipe schema, beat-snap, bottom-caption, image preload, QR and audio gates. HyperFrames is an optional editable motion engine; existing recipes remain unchanged.
+
+The first benchmark must compare the same brief, verified facts, source assets, approximate duration and CTA across existing FFmpeg, HyperFrames and (if useful) hybrid. Record exact versions, commands, setup/render/iteration time, visual defects, mobile readability, factual integrity and maintenance cost in `docs/reels/hyperframes-evaluation.md`. No superiority claim without measured evidence.
+
+For every attempt save intake → inventory → hook selection → shot plan → capture/generation → spec → rough cut → QA → fixes → delivery → lessons. Do not commit raw private attachments. Promote only demonstrated reusable lessons; retain failed attempts and exact recovery in the job report.
