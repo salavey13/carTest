@@ -1,0 +1,84 @@
+{
+  "slug": "vipbike-winter-reset-v2",
+  "canvas": {
+    "width": 1080,
+    "height": 1920
+  },
+  "fps": 30,
+  "base": "reset-base-B_after.mp4 (10-bit master, climax candidate B; delivery конвертирует в 8-bit tv/bt709 на входе графа)",
+  "typography": [
+    {
+      "png_dir": "intro_slam",
+      "start": 1.39,
+      "frames": 54
+    },
+    {
+      "png_dir": "mask",
+      "start": 3.05,
+      "frames": 36
+    },
+    {
+      "png_dir": "price_seq",
+      "start": 4.4,
+      "frames": 84
+    },
+    {
+      "png_dir": "price_yvolt",
+      "start": 7.53,
+      "frames": 84
+    },
+    {
+      "png_dir": "price_gt",
+      "start": 10.75,
+      "frames": 84
+    },
+    {
+      "png_dir": "price_sf",
+      "start": 13.44,
+      "frames": 84
+    },
+    {
+      "png_dir": "climax_slam",
+      "start": 16.5,
+      "frames": 84
+    },
+    {
+      "png_dir": "climax_price",
+      "start": 16.68,
+      "frames": 84
+    },
+    {
+      "png_dir": "endcard",
+      "start": 19.65,
+      "frames": 96
+    }
+  ],
+  "subtitles": [],
+  "sub_note": "v2: сабы УДАЛЕНЫ — дедупликация текста (сообщение живёт один раз в оверлеях)",
+  "audio": {
+    "file": "music_intro.wav",
+    "loudnorm": "I=-14 TP=-1.5 LRA=11",
+    "fade_out": 0.9
+  },
+  "encode": {
+    "codec": "libx264",
+    "profile": "high",
+    "pix_fmt": "yuv420p",
+    "range": "tv",
+    "colorspace": "bt709",
+    "preset": "medium",
+    "crf": 18,
+    "movflags": "+faststart",
+    "duration": 22.6
+  },
+  "fades": {
+    "in": {
+      "st": 0,
+      "d": 0.4
+    },
+    "out": {
+      "st": 21.9,
+      "d": 0.7
+    }
+  }
+}

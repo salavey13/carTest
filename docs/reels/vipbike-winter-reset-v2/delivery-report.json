@@ -1,0 +1,24 @@
+{
+  "v1-compatible": {
+    "gates": {
+      "D1_duration_22.6": true,
+      "D2_h264_high_yuv420p_1080x1920_30": true,
+      "D2a_aac_48k_stereo": true,
+      "D3_faststart_moov_first": true,
+      "D4_full_decode_clean": true
+    },
+    "sha256": "64b67111a936d824f8bb3a5d74c2aaba02a6fd887ceb0be6533d2231fda536e0",
+    "bytes": 13223540
+  },
+  "v2": {
+    "gates": {
+      "D1_duration_22.6": true,
+      "D2_h264_high_yuv420p_1080x1920_30": true,
+      "D2a_aac_48k_stereo": true,
+      "D3_faststart_moov_first": true,
+      "D4_full_decode_clean": true
+    },
+    "sha256": "b478161c0a7205f9a62ddb1fe7ec1afed01ff054b9801136c601ca9627b67591",
+    "bytes": 13189769
+  }
+}
