@@ -114,7 +114,8 @@ def main():
         "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text",
     ]
     for s in ordered:
-        lines.append(f"Dialogue: 0,{ass_time(s['start'])},{ass_time(s['end'])},Pop,,0,0,0,,{pop}{accent(s['text'], accent_hex)}")
+        fs_tag = f"{{\\fs{int(s['fs'])}}}" if s.get("fs") else ""
+        lines.append(f"Dialogue: 0,{ass_time(s['start'])},{ass_time(s['end'])},Pop,,0,0,0,,{pop}{fs_tag}{accent(s['text'], accent_hex)}")
     with open(ass_path, "w", encoding="utf-8") as f:
         f.write("\n".join(lines) + "\n")
     print("ass ok:", ass_path)
@@ -145,11 +146,39 @@ def main():
                 f"[fg{i}]scale=-2:{H}[fgs{i}];"
                 f"[bgo{i}][fgs{i}]overlay=(W-w)/2:0")
 
+    exclude = set(look.get("exclude_scenes", []))
+    grain = look.get("grain", 0)
+
+    def scene_look(sid):
+        """Пер-сценный грейд. На графике с градиентами (карточки, интро,
+        эндкард) — БЕЗ unsharp и БЕЗ шума: per-frame случайный шум = шиммер
+        (регрессия «gradient jitter» v13), unsharp на панорамах столов = ползущие
+        края. Живые скроллы получают полный look.
+        Статичные transform'ы (eq/colorbalance/vignette) — везде, они не мерцают."""
+        if not look:
+            return ""
+        parts = []
+        clean = sid in exclude
+        if not clean and look.get("sharpen", 0.35):
+            parts.append(f"unsharp=5:5:{look['sharpen']}:5:5:0.0")
+        parts.append(f"eq=contrast={look.get('contrast', 1.05)}"
+                     f":saturation={look.get('saturation', 1.07)}"
+                     f":brightness={look.get('brightness', 0.004)}")
+        cool = look.get("cool", 0.05)
+        parts.append(f"colorbalance=rs=-{cool}:bs={cool}:rm=-{cool/2}:bm={cool/2}")
+        if look.get("vignette", "PI/4.8"):
+            parts.append(f"vignette=angle={look.get('vignette')}")
+        if not clean and grain:
+            parts.append(f"noise=alls={grain}:allf=t+u")
+        return "," + ",".join(parts)
+
     for i in range(total_labels):
         d = durs[i]
         src = f"[{i}:v]"
         f = fit(i) if i < n else f"scale={W}:{H}"
-        chains.append(f"{src}{f},setsar=1,trim=duration={d:.3f},setpts=PTS-STARTPTS,fps={FPS}[v{i}]")
+        sid = scenes[i]["id"] if i < n else "endcard"
+        lk = scene_look(sid)
+        chains.append(f"{src}{f}{lk},setsar=1,trim=duration={d:.3f},setpts=PTS-STARTPTS,fps={FPS},settb=AVTB[v{i}]")
 
     # ── переходы (механика mux.py, выверено на ffmpeg 7.x) ──────────────
     acc = durs[0]
@@ -182,24 +211,8 @@ def main():
             acc = acc + durs[k]
         cur = out
 
-    # ── PRO-стадии: грейд → снег → сабы → фейды ────────────────────────
+    # ── PRO-стадии: снег → сабы → фейды (грейд теперь пер-сценный) ─────
     post = cur
-    if look:
-        sh = look.get("sharpen", 0.35)
-        ct = look.get("contrast", 1.05)
-        sat = look.get("saturation", 1.07)
-        br = look.get("brightness", 0.004)
-        cool = look.get("cool", 0.05)
-        grade = (f"unsharp=5:5:{sh}:5:5:0.0,"
-                 f"eq=contrast={ct}:saturation={sat}:brightness={br},"
-                 f"colorbalance=rs=-{cool}:bs={cool}:rm=-{cool/2}:bm={cool/2}")
-        if look.get("vignette", "PI/4.8"):
-            grade += f",vignette=angle={look.get('vignette')}"
-        gr = look.get("grain", 0)
-        if gr:
-            grade += f",noise=alls={gr}:allf=t+u"
-        chains.append(f"{post}{grade},format=yuv420p[graded]")
-        post = "[graded]"
     if snow_path:
         op = float(snow_cfg.get("opacity", 1.0))
         # blend=screen в YUV «просеивает» и хрома-плоскости → розовый сдвиг.
