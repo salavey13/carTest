@@ -1,0 +1,92 @@
+{
+  "high10-unplayable": {
+    "fixture": "bad_high10.mp4",
+    "detector_result": false,
+    "expected": false,
+    "ok": true
+  },
+  "compat-8bit-delivery": {
+    "fixture": "good_8bit.mp4",
+    "detector_result": true,
+    "expected": true,
+    "ok": true
+  },
+  "white-on-white": {
+    "fixture": "bad_white_on_white.png",
+    "detector_result": false,
+    "expected": false,
+    "ok": true
+  },
+  "contrast-dark-bg": {
+    "fixture": "good_dark_bg_text.png",
+    "detector_result": true,
+    "expected": true,
+    "ok": true
+  },
+  "gradient-shimmer": {
+    "fixture": "bad_gradient_noisy.mp4",
+    "detector_result": false,
+    "expected": false,
+    "ok": true
+  },
+  "gradient-clean": {
+    "fixture": "good_gradient_clean.mp4",
+    "detector_result": true,
+    "expected": true,
+    "ok": true
+  },
+  "upward-snow": {
+    "fixture": "bad_snow_up.mp4",
+    "detector_result": false,
+    "expected": false,
+    "ok": true
+  },
+  "downward-snow": {
+    "fixture": "good_snow_down.mp4",
+    "detector_result": true,
+    "expected": true,
+    "ok": true
+  },
+  "qr-obscured": {
+    "fixture": "bad_qr_dim.png",
+    "detector_result": false,
+    "expected": false,
+    "ok": true
+  },
+  "qr-readable": {
+    "fixture": "good_qr.png",
+    "detector_result": true,
+    "expected": true,
+    "ok": true
+  },
+  "dup-subtitles": {
+    "fixture": "in-memory",
+    "detector_result": false,
+    "expected": false,
+    "ok": true
+  },
+  "dedup-ok": {
+    "fixture": "in-memory",
+    "detector_result": true,
+    "expected": true,
+    "ok": true
+  },
+  "sar-mismatch-concat": {
+    "fixture": "bad_sar_concat.mp4",
+    "detector_result": false,
+    "expected": false,
+    "ok": true
+  },
+  "zoompan-trim-lastframe-loss": {
+    "fixture": "bad_single_frame_trim.mp4",
+    "detector_result": false,
+    "expected": false,
+    "ok": true
+  },
+  "zoompan-duplication": {
+    "fixture": "good_zoompan_dup.mp4",
+    "detector_result": true,
+    "expected": true,
+    "ok": true
+  }
+}
