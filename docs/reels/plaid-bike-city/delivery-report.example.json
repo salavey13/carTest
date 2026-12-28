@@ -1,0 +1,23 @@
+{
+  "status": "NOT_RUN",
+  "prepared_by": "braincook",
+  "master": null,
+  "cutdowns": [],
+  "music": {
+    "source": null,
+    "license": null,
+    "bpm": null,
+    "climax_frame": null
+  },
+  "qa": {
+    "decode": null,
+    "format": null,
+    "contrast": null,
+    "qr": null,
+    "phone_review": null
+  },
+  "limitations": [
+    "Card engine not run by preparation environment",
+    "Asset inventory and track selection delegated to executor"
+  ]
+}
