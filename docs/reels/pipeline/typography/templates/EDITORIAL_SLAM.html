@@ -14,11 +14,17 @@
 <div class="rule" id="r"></div>
 </div></main><script>
 const d = window.__DATA;
-document.getElementById('k').textContent = d.kicker || 'VIP BIKE';
+const kEl = document.getElementById('k');
+kEl.textContent = d.kicker || '';
+if (!d.kicker) kEl.style.display = 'none'; // пустой kicker не занимает строку
 const [l1, l2] = d.lines; // l2 = accent line
 document.getElementById('h').innerHTML =
   l1.replace(/&/g,'&amp;').replace(/</g,'&lt;') + '<br><span class="acc">' +
   l2.replace(/&/g,'&amp;').replace(/</g,'&lt;') + '</span>';
+// опциональные геометрия/размер (нижнее размещение поверх «занятых» сцен)
+if (d.top) document.querySelector('.lockup').style.top = d.top + 'px';
+if (d.size) document.getElementById('h').style.fontSize = d.size + 'px';
+if (d.size) document.getElementById('h').style.marginTop = Math.round(d.size * 0.16) + 'px';
 window.__DURATION_FRAMES = d.frames || 48; // default 1.6 s
 const ease = t => 1 - Math.pow(1 - t, 3); // easeOutCubic
 const IN = 6; // entrance 4–8 frames (rule)

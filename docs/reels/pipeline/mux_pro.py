@@ -133,6 +133,15 @@ def main():
     if has_ec:
         inputs += ["-loop", "1", "-framerate", str(FPS), "-t", f"{ec_dur}",
                    "-i", os.path.join(outdir, ec["image"])]
+    # ── типографика: RGBA PNG-секвенции, overlay в [start .. start+dur] ──
+    typo_inputs = []
+    for t_cfg in r.get("typography", []):
+        frames_dir = t_cfg["png_dir"]
+        n = len([f for f in os.listdir(frames_dir) if f.startswith("frame_")])
+        idx = inputs.count("-i") + len(typo_inputs)  # НОМЕР ВХОДА, не длина списка!
+        inputs += ["-framerate", str(FPS), "-start_number", "0",
+                   "-i", os.path.join(frames_dir, "frame_%04d.png")]
+        typo_inputs.append((idx, float(t_cfg["start"]), n / FPS))
 
     def fit(i):
         mode = scenes[i].get("fit", "blur-fill")
@@ -215,13 +224,21 @@ def main():
     post = cur
     if snow_path:
         op = float(snow_cfg.get("opacity", 1.0))
-        # blend=screen в YUV «просеивает» и хрома-плоскости → розовый сдвиг.
+        # blend=screen в YUV «просеивает» и хрому-плоскости → розовый сдвиг.
         # Смешиваем в RGB (gbrp): снег серый = R=G=B, экран чисто осветляет.
         chains.append(f"[{idx_snow}:v]fps={FPS},scale={W}:{H},format=gbrp[snowv]")
         chains.append(f"{post}format=gbrp[mainrgb]")
         chains.append(f"[mainrgb][snowv]blend=all_mode=screen:all_opacity={op}:shortest=1,"
                       f"format=yuv420p[snowed]")
         post = "[snowed]"
+    for k, (idx, start, dur_t) in enumerate(typo_inputs):
+        # RGBA-оверлей поверх снега/грейда, до сабов (сабы в нижней полосе,
+        # типографика в safe-зонах — коллизий нет)
+        chains.append(
+            f"[{idx}:v]format=rgba,setpts=PTS+{start:.3f}/TB[typ{k}]")
+        out_lbl = f"[typd{k}]" if k < len(typo_inputs) - 1 else "[typed]"
+        chains.append(f"{post}[typ{k}]overlay=0:0:eof_action=pass{out_lbl}")
+        post = out_lbl
     chains.append(f"{post}ass={ass_path},"
                   f"fade=t=in:st=0:d=0.4,"
                   f"fade=t=out:st={total-0.7:.2f}:d=0.7[vout]")
@@ -253,7 +270,9 @@ def main():
     cmd += [final]
     print("encode:", f"libx264 {preset} crf{crf} high-profile",
           "+ aac 192k" if audio_path else "(без звука)")
-    subprocess.run(cmd, check=True)
+    r = subprocess.run(cmd, capture_output=True, text=True)
+    if r.returncode != 0:
+        sys.exit(f"ffmpeg FAIL: {r.stderr[-800:]}")
 
     got = ffprobe_duration(final)
     print(f"FINAL: {final} {os.path.getsize(final)}B {got:.2f}s (plan {total:.1f}s)")
