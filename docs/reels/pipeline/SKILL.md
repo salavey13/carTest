@@ -324,3 +324,40 @@ each shows the intended scene + sub.
   `[n:v]` (= снеговой файл при включённом снеге) — эндкард рендерился чёрным.
   Раньше не проявлялся: все финалы до этого шли эндкардом-сценой-клипом.
   Теперь `idx_ec` считается от фактического числа входов.
+
+## Mission-first workflow (2026-12-29)
+
+Use for every promo reel, not only scroll recordings. The old scroll recipe is
+one execution mode; product/event cinematic reels use mission-first preproduction.
+
+### Master → Executive contract
+1. Master creates `docs/reels/missions/<date>-<slug>/` on main: README,
+   HANDOFF, scenario, facts/source snapshot, assets manifest, audio identity,
+   focus plan, QA delta. Executive reads this folder first.
+2. Lock subject, exclusions, source revision, real media and CTA before render.
+   No invented event dates, prices, capacity, programme or endorsements.
+3. Ship pre-cooked intro and MID-VIDEO THUMBNAIL: separate clean backgrounds
+   and deterministic text layout coordinates, hierarchy, fonts, color, safe
+   margins, timing and animation. Thumbnail is a 0.8–1.5s narrative punctuation,
+   not a duplicate endcard. Generate backgrounds without text/logo/QR.
+4. Lock audio SHA256, rights, one continuous source window, measured
+   beat/phrase anchors. User-approved reuse is allowed when explicitly asked;
+   no unlicensed publication. Human listening at transitions is distinct from
+   beat-grid alignment. Cache analysis by audio hash + window.
+5. Executive renders from manifest only. No product/source selection,
+   no silent substitutions, no production secrets. Missing inputs → STOP.
+6. Delivery: final MP4 private archive, checksums, one phone contact sheet,
+   one beat plot, final QR decode, full decode, source compliance, audio
+   continuity, honest device-review status. Record only NEW regressions.
+7. Optimize by input hashes: cache plates, crops, beat analysis, typography
+   overlays, base scenes; rebuild only changed scene + final mux. Conditional
+   regression tests when relevant engine/template hashes change. Never delete
+   historical fixtures. Reuse unchanged evidence by hash. No redundant
+   re-recording, duplicate contact sheets, or full rerenders for copy changes.
+8. QR contact resolution: explicit mission contact overrides owner fallback.
+   VIP BIKE default owner may remain fallback, but explicit `@djorudjov`
+   wins for endcard. Validate resolved URL and display handle together,
+   decode QR from final. Other crews use verified crew contact.
+9. Preserve real venue/event claims. Generated plates are illustrative;
+   use approved crew media for actual venue representation. Label demo/concept
+   when required. Never imply confirmed participation or public availability.
