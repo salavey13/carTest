@@ -2698,11 +2698,11 @@ export default function Sly13LandingClient({ palette: p }: { palette: Palette })
               <p className="mt-8 text-center text-sm" style={{ color: p.textSecondary }}>
                 Не нашёл свой вопрос? Один разговор на 15 минут закроет остальные —{" "}
                 <Link
-                  href="/franchize/sly13"
+                  href="#qualification"
                   className="underline decoration-dotted underline-offset-4"
                   style={{ color: p.accentMain }}
                 >
-                  Подключить экипаж
+                  Проверить задачу
                 </Link>
               </p>
             </Reveal>
@@ -2711,11 +2711,13 @@ export default function Sly13LandingClient({ palette: p }: { palette: Palette })
           {/* task241: GATE 03 — квалификация (эволюция task240, теперь инлайн,
               а не оверлей). Успешная заявка → gateLevel 3 → открыт финальный CTA
               и контакты. Автор/кейс/FAQ выше открыты всем — не тотальный блокер. */}
-          <GateQualificationBand
-            palette={p}
-            problems={gateProblems}
-            onPass={() => setGateLevel((l) => (l < 3 ? 3 : l))}
-          />
+          <div id="qualification" className="scroll-mt-24">
+            <GateQualificationBand
+              palette={p}
+              problems={gateProblems}
+              onPass={() => setGateLevel((l) => (l < 3 ? 3 : l))}
+            />
+          </div>
 
           {gateLevel >= 3 && (<>
           {/* ── ФИНАЛЬНЫЙ CTA (picture background) ────────────────────────── */}
