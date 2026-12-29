@@ -1,0 +1,20 @@
+{
+ "irbis": {
+  "profile": "High",
+  "pix_fmt": "yuvj420p",
+  "duration": "45.066667",
+  "decode_rc": 0,
+  "decode_err": "",
+  "qr": "https://t.me/oneBikePlsBot/app",
+  "sha256": "feb4a5b2c3e3a8f45dfb5e5805f8e2f287a29436151f4a057c31b4b3506fd41f"
+ },
+ "electro": {
+  "profile": "High",
+  "pix_fmt": "yuvj420p",
+  "duration": "45.066667",
+  "decode_rc": 0,
+  "decode_err": "",
+  "qr": "https://t.me/oneBikePlsBot/app",
+  "sha256": "9890b9e05bf8ee4b2a75e56a93f25d9f9dd0c3903c95a3438f7acbc37eb5acf1"
+ }
+}

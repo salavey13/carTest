@@ -1,0 +1,30 @@
+{
+ "comment": "Facts manifest for vipbike-bigdawgs-focus. Every number below is copied from source data (Supabase public.cars via server key, 2026-12-29; IRBIS: scripts/irbis_items.json price list checked 2026-12-15). No invented specs, no invented discounts.",
+ "source": "supabase inmctahsodgdohamhzag /rest/v1/cars + IRBIS price list",
+ "heroes": [
+  {"id": "falcon-gt-2026", "make": "79BIKE", "model": "Falcon GT 2026", "price_rub": 372000,
+   "chips": ["17 кВт", "100 км/ч", "120 км хода"],
+   "facts": {"power_kw": "17", "top_speed_kmh": "100", "range_km": "120", "battery": "72V 40Ah", "weight_kg": "69", "charge_time_h": "3.5–4"},
+   "image": "public/supabase-mirror/carpix/falcon-gt-2026/image_1.jpg"},
+  {"id": "livewire-one", "make": "LiveWire", "model": "ONE 2025", "price_rub": 1897500,
+   "chips": ["75 кВт", "177 км/ч", "15,4 кВт·ч"],
+   "facts": {"power_kw": "75", "top_speed_kmh": "177", "battery": "15.4 kWh"},
+   "image": "public/supabase-mirror/carpix/livewire-one/image_1.jpg"},
+  {"id": "ducati-panigale-s-electro-black-aero", "make": "Ducati", "model": "Panigale S Electro Black Aero 2025", "price_rub": 530000,
+   "chips": ["130 км/ч", "150 км хода", "72V 120 Ач"],
+   "facts": {"top_speed_kmh": "130", "range_km": "150", "battery": "72V 120Ah (Li-Ion)", "power_kw": "5"},
+   "image": "public/supabase-mirror/carpix/ducati-panigale-s-electro-black-aero/image_1.jpg"},
+  {"id": "irbis-sf300-pro-2026", "make": "IRBIS", "model": "SF300 PRO 2026 (снегоход)", "price_rub": 553985,
+   "chips": ["снегоход", "70 км/ч", "2026"],
+   "facts": {"top_speed_kmh": "70", "type": "снегоход"},
+   "image": "download/irbis_images_916/irbis-sf300-pro-2026.jpg (9:16 padded, vehicle pixel-identical)"}
+ ],
+ "quick_pairs": [
+  ["79BIKE Falcon GT 2025", "IRBIS SK500 EFI"],
+  ["Y-VOLT Surge V", "Rerode R1+"],
+  ["Regulmoto Nibbler 300 4V", "IRBIS KTR250"],
+  ["Wenbox U2 Pro", "IRBIS ATV 250"]
+ ],
+ "sale_models_total": "25 sale:true rows (11 db bike/car + 14 IRBIS) — on-screen claim kept conservative: «20+ моделей»",
+ "qr": "https://t.me/oneBikePlsBot/app"
+}

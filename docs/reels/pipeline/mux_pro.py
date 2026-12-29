@@ -115,7 +115,10 @@ def main():
     ]
     for s in ordered:
         fs_tag = f"{{\\fs{int(s['fs'])}}}" if s.get("fs") else ""
-        lines.append(f"Dialogue: 0,{ass_time(s['start'])},{ass_time(s['end'])},Pop,,0,0,0,,{pop}{fs_tag}{accent(s['text'], accent_hex)}")
+        # per-sub anim override: full ASS tag string (partial reveal, \move, \clip…);
+        # default stays the proven pop (v12+). Positioning via \an/\pos inside anim.
+        tag = s.get("anim") or pop
+        lines.append(f"Dialogue: 0,{ass_time(s['start'])},{ass_time(s['end'])},Pop,,0,0,0,,{tag}{fs_tag}{accent(s['text'], accent_hex)}")
     with open(ass_path, "w", encoding="utf-8") as f:
         f.write("\n".join(lines) + "\n")
     print("ass ok:", ass_path)
@@ -133,6 +136,10 @@ def main():
     if has_ec:
         inputs += ["-loop", "1", "-framerate", str(FPS), "-t", f"{ec_dur}",
                    "-i", os.path.join(outdir, ec["image"])]
+    # END image input index: scenes [0..n-1], snow, audio, endcard last.
+    # (latent-bug fix: chains below previously labeled the endcard slot [n:v],
+    # which is the SNOW file when snow is on — endcard rendered black)
+    idx_ec = len(scenes) + (1 if snow_path else 0) + (1 if audio_path else 0)
 
     def fit(i):
         mode = scenes[i].get("fit", "blur-fill")
@@ -174,7 +181,7 @@ def main():
 
     for i in range(total_labels):
         d = durs[i]
-        src = f"[{i}:v]"
+        src = f"[{i}:v]" if i < n else f"[{idx_ec}:v]"
         f = fit(i) if i < n else f"scale={W}:{H}"
         sid = scenes[i]["id"] if i < n else "endcard"
         lk = scene_look(sid)
@@ -224,7 +231,10 @@ def main():
         post = "[snowed]"
     chains.append(f"{post}ass={ass_path},"
                   f"fade=t=in:st=0:d=0.4,"
-                  f"fade=t=out:st={total-0.7:.2f}:d=0.7[vout]")
+                  f"fade=t=out:st={total-0.7:.2f}:d=0.7,"
+                  # pc->tv range normalization (reset-v2 lesson): PNG-цепки дают
+                  # yuvj420p full-range тег — контрактом строго yuv420p/tv
+                  f"scale=out_range=tv,format=yuv420p[vout]")
 
     # ── аудио PRO: loudnorm → мягкий конец ─────────────────────────────
     maps = ["-map", "[vout]"]
@@ -247,6 +257,8 @@ def main():
            "-filter_complex", fc, *maps,
            "-c:v", "libx264", "-preset", preset, "-crf", str(crf),
            "-profile:v", "high", "-pix_fmt", "yuv420p",
+           "-color_range", "tv", "-colorspace", "bt709",
+           "-color_primaries", "bt709", "-color_trc", "bt709",
            "-movflags", "+faststart"]
     if audio_path:
         cmd += ["-c:a", "aac", "-b:a", "192k", "-ar", "48000"]

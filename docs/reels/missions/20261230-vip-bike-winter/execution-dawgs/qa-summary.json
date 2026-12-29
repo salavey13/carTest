@@ -1,0 +1,19 @@
+{
+ "container": {
+  "video": "h264 High yuv420p 1080x1920@30/1",
+  "audio": "aac ?",
+  "fmt": "mov,mp4,m4a,3gp,3g2,mj2",
+  "dur": "24.366667"
+ },
+ "container_ok": true,
+ "decode_ok": true,
+ "decode_err": "",
+ "qr": "https://t.me/oneBikePlsBot/app@21.2s",
+ "lufs": "-13.94",
+ "source_corr_3probes": [
+  0.9984,
+  0.996,
+  0.9975
+ ],
+ "single_audio_stream": true
+}
