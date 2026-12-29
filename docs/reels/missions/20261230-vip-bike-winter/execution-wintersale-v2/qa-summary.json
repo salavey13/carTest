@@ -1,0 +1,12 @@
+{
+ "container": "h264 High yuv420p",
+ "duration": "25.412000",
+ "decode_ok": true,
+ "qr": "https://t.me/oneBikePlsBot/app@22.2s",
+ "lufs": "-14.06",
+ "corr_3probes": [
+  0.9984,
+  0.9953,
+  0.993
+ ]
+}

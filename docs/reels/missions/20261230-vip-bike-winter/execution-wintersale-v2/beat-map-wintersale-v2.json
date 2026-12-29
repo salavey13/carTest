@@ -1,0 +1,51 @@
+{
+ "cut_map": {
+  "S": 29.97,
+  "kick": 32.66,
+  "vocal": 32.79,
+  "B": 0.5168,
+  "entrances_video": [
+   2.7,
+   6.0,
+   9.466666666666667,
+   12.833333333333334,
+   16.133333333333333,
+   19.333333333333332,
+   21.4
+  ],
+  "total": 25.4,
+  "ec_hold": 4.0
+ },
+ "window": [
+  29.97,
+  55.37
+ ],
+ "anchors": {
+  "kick": 32.66,
+  "vocal": 32.79,
+  "beat": 0.5168,
+  "pairs_beat": 0.5168
+ },
+ "mains": [
+  "sequence-zero",
+  "y-volt-surge-v",
+  "falcon-gt-2026",
+  "falcon-pro-2026",
+  "falcon-lite-2026"
+ ],
+ "pairs": [
+  [
+   "KAWASAKI NINJA 650",
+   "/home/z/my-project/cartest/public/supabase-mirror/carpix/kawasaki-ex650k/image_1.jpg",
+   "SUZUKI GSX-S1000F",
+   "/home/z/my-project/cartest/public/supabase-mirror/carpix/suzuki-gsx-s1000f/image_1.jpg"
+  ],
+  [
+   "NIBBLER 300 4V",
+   "/home/z/my-project/cartest/public/supabase-mirror/carpix/nibbler-regumoto-4v/image_1.jpg",
+   "MOTOLAND BREAKOUT",
+   "/home/z/my-project/cartest/public/supabase-mirror/carpix/motoland-breakout/image_1.jpg"
+  ]
+ ],
+ "badge": "АРЕНДА: 8 БАЙКОВ, ОТ 6 000 ₽/ДЕНЬ"
+}

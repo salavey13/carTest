@@ -161,3 +161,67 @@ prior finals used endcard-as-scene).
   rebuild batch.
 - The «20+ моделей» on-screen claim is deliberately conservative vs the
   counted 25 sale rows (hidden/duplicate-safe).
+
+---
+
+# RUN 2 — WINTER SALE v2 (2026-12-29, boss directive)
+
+> «PLEASE recreate winter sale reels video mission — include bikes from 2
+> respective sections on main root vip-bike landing, make no mistakes — you
+> used old audio, use attached instead now»
+
+Deliverable: `download/vipbike-winter-sale-v2.mp4` — 25.41 s, h264 High /
+yuv420p / tv / bt709 / faststart, AAC stereo, −14.06 LUFS.
+Build: `execution-wintersale-v2/build_wintersale_v2.py`. Evidence:
+`execution-wintersale-v2/` (beat map, QA summary, contact sheet, beat plot).
+
+## What changed vs run 1
+
+1. **Audio**: old Volatile Reaction tandem masters replaced by the attached
+   Big Dawgs MP3 as ONE continuous window (29.97 → 55.37 s). Hash re-verified:
+   sha256 15ef1c57… = the mission source; measured anchors re-used (kick
+   32.66 → vocal 32.79 lyric landing for the first cut; beat 0.5168 s).
+2. **Items = the landing, verbatim (make no mistakes).** Mains are the
+   WINTER SALE section (`components/landing/vip-bike/WinterSale.tsx`,
+   id=winter-sale): Sequence Zero 800 000 ₽ · 2 красных (featured, red
+   accent), Y-VOLT Surge V 495 000 ₽ · 1 белый, Falcon GT 372 000 ₽, Falcon
+   Pro 310 000 ₽, Falcon Lite 280 000 ₽ — prices, quantities, subtitles and
+   per-bike accents copied 1:1 from the landing source. The fast block draws
+   from the BIKE SHOWCASE section (BikeShowcase.tsx, id=catalog): Kawasaki
+   Ninja 650 + Suzuki GSX-S1000F, Nibbler 300 4V + Motoland Breakout —
+   images only (boss call: no specs at speed).
+3. **Badge** names the second section with verified numbers:
+   «АРЕНДА: 8 БАЙКОВ, ОТ 6 000 ₽/ДЕНЬ» (8 = showcase size, 6 000 ₽ = min
+   daily price on the landing).
+4. **Endcard CTA** = landing CTA («ВЫБРАТЬ БАЙК»), subtitle
+   «WINTER GARAGE SALE • 5 МОДЕЛЕЙ» (5 = exact winter stock count).
+5. **Lower-3rd layout contract** (fix found by frame QA in run 2): kicker
+   chip top-left (landing-style) → animated title row ~1248 → subtitle 1320 →
+   price 1395 → qty chips 1572. Run 2's first render had the ASS title
+   colliding with the baked kicker/subtitle — caught on frame inspection,
+   fixed before delivery. Layout contract recorded here for future runs.
+
+## QA (boss's six, this render)
+
+1. Beat continuity: one audio input, correlation 0.9984 / 0.9953 / 0.9930
+   at 3 probes; loudnorm is the only gain stage.
+2. Cuts intentional: first cut lands on the vocal onset (kick→vocal pair,
+   measured); mains slide in on snapped strong events (entrances_video in
+   beat map); pair cuts on the 0.5168 s local beat; endcard on beat, 4.0 s hold.
+3. No static shots: every scene carries drift zoom; mains alternate
+   right/left stack slides.
+4. Typography: animated wipe+rise titles in their own row; lower-3rd stack
+   collision-free (layout contract above); no text duplication.
+5. QR decoded from final: `t.me/oneBikePlsBot/app` @22.2 s; snow fades out
+   before endcard entry.
+6. Export audio = continuous source window (correlations above).
+
+Full decode clean. Facts manifest: prices/quantities are landing-source
+verbatim; no invented discounts or availability.
+
+## Note on the «old audio» lesson (recorded for future missions)
+
+The original winter tandem reels (v12/v6/v15/v18) ran Volatile Reaction.
+From run 2 on, the winter sale reel family uses the Big Dawgs master; the
+tandem v2 rebuild (§5) inherits BOTH this audio decision and the run-2
+layout contract.
