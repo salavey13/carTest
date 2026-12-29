@@ -1033,8 +1033,8 @@ export default function Sly13LandingClient({ palette: p }: { palette: Palette })
               <p className="mx-auto mt-7 max-w-2xl text-balance text-base leading-relaxed sm:text-lg" style={{ color: p.textPrimary }}>
                 Я Павел. Создаю oneSitePlsBot — небольшую продуктовую мастерскую, где бизнес-процессы
                 превращаются в работающие сайты, каталоги, Telegram Mini Apps и внутренние инструменты.
-                SLY13 — один из главных полигонов этой работы: платформа выросла из реальных задач
-                проката и связала витрину, заявки, аренду, документы и операционную логику.
+                Начинаем с конкретного процесса: где приходит заявка, кто отвечает и что происходит дальше.
+                Из этого собираем витрину, рабочий кабинет и автоматизацию. Код и данные — не обещание «волшебного ИИ», а часть проекта, которую можно передать владельцу.
                 Я проектирую сценарии, структуру данных и интерфейсы, связываю сервисы и проверяю
                 результат на живых продуктах. ИИ ускоряет разработку, но не принимает решения вместо меня.
               </p>
@@ -1043,7 +1043,7 @@ export default function Sly13LandingClient({ palette: p }: { palette: Palette })
             <Reveal delay={0.45}>
               <div className="mt-9 flex flex-col justify-center gap-3 sm:flex-row">
                 <Link
-                  href="/franchize/sly13"
+                  href="#qualification"
                   className="group inline-flex h-12 items-center justify-center gap-2 rounded-full px-8 text-sm font-bold uppercase tracking-[0.08em] transition hover:brightness-110 active:scale-95"
                   style={{
                     background: p.accentMain,
@@ -1051,7 +1051,7 @@ export default function Sly13LandingClient({ palette: p }: { palette: Palette })
                     boxShadow: `0 0 24px ${p.accentMain}55, 0 0 64px ${p.accentMain}22`,
                   }}
                 >
-                  Выбрать формат работы
+                  Проверить задачу
                   <ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
                 </Link>
                 <a
@@ -2711,11 +2711,13 @@ export default function Sly13LandingClient({ palette: p }: { palette: Palette })
           {/* task241: GATE 03 — квалификация (эволюция task240, теперь инлайн,
               а не оверлей). Успешная заявка → gateLevel 3 → открыт финальный CTA
               и контакты. Автор/кейс/FAQ выше открыты всем — не тотальный блокер. */}
+          <div id="qualification" className="scroll-mt-24">
           <GateQualificationBand
             palette={p}
             problems={gateProblems}
             onPass={() => setGateLevel((l) => (l < 3 ? 3 : l))}
           />
+          </div>
 
           {gateLevel >= 3 && (<>
           {/* ── ФИНАЛЬНЫЙ CTA (picture background) ────────────────────────── */}
