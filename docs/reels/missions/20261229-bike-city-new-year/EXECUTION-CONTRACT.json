@@ -1,0 +1,120 @@
+{
+  "version": 1,
+  "mission": "bike-city-new-year",
+  "status": "private-review",
+  "format": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "durationTarget": [
+      22,
+      25
+    ]
+  },
+  "story": [
+    "intrigue",
+    "partial-explanation",
+    "explanation",
+    "satisfactory-reveal"
+  ],
+  "audio": {
+    "sha256": "15ef1c57f9c297345aec853fc874205cc33c67642b619f2161ffd3bd6efe07c6",
+    "continuous": true,
+    "publicRightsVerified": false
+  },
+  "cards": [
+    {
+      "id": "intro",
+      "window": [
+        0,
+        3
+      ],
+      "lines": [
+        "ЭТО БУДЕТ",
+        "ГРОМКО."
+      ],
+      "accent": "#F04438",
+      "layout": {
+        "x": 90,
+        "width": 900,
+        "baselines": [
+          1250,
+          1390
+        ],
+        "kickerY": 1510
+      }
+    },
+    {
+      "id": "mid",
+      "window": [
+        11,
+        12.2
+      ],
+      "lines": [
+        "РОК.",
+        "НОВЫЙ ГОД."
+      ],
+      "accent": "#F04438",
+      "layout": {
+        "x": 90,
+        "width": 900,
+        "baselines": [
+          1160,
+          1320
+        ],
+        "kickerY": 1480
+      },
+      "background": {
+        "file": "mid-stage-v2.webp",
+        "sha256": "7e1f56fa4d420b1e505c9c31a7d31a1359c854179eddac9c39d98c2edbc466fe",
+        "width": 1080,
+        "height": 1920,
+        "bytes": 217854,
+        "repositoryUploaded": false
+      }
+    }
+  ],
+  "sourceGate": {
+    "route": "/bike-city",
+    "eventId": "bike-city-new-year-rock",
+    "requireFreshSnapshot": true,
+    "omitUnverified": [
+      "date",
+      "time",
+      "price",
+      "programme"
+    ],
+    "publicApprovalRequired": true
+  },
+  "destination": {
+    "primary": "/franchize/bike-city?mode=events&vehicle=bike-city-new-year-rock",
+    "fallback": "/bike-city",
+    "verifyBeforeRender": true,
+    "contactOverride": null
+  },
+  "render": {
+    "reuse": [
+      "mux_pro",
+      "contrast_solver",
+      "qr_gate"
+    ],
+    "cacheBy": [
+      "audio_hash",
+      "source_hash",
+      "layout_hash"
+    ],
+    "requiredEvidence": [
+      "final_decode",
+      "audio_continuity",
+      "qr_decode",
+      "mobile_contact_sheet",
+      "source_compliance"
+    ],
+    "doNotClaimUnperformedChecks": true
+  },
+  "executiveBudget": {
+    "newCreativeDecisions": false,
+    "repeatDiagnostics": false,
+    "fullRenderOnlyAfterGate": true
+  }
+}
