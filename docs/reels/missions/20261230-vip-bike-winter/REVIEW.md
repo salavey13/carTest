@@ -19,3 +19,20 @@ Target >=8/10. Score each item with evidence and unresolved defects. If score be
 
 ## Evidence budget
 1 phone contact sheet, 1 timing plot, 1 audio audit JSON, 1 delivery report, checksums. No redundant screenshots. Record skipped gates and reason. Distinguish machine QA from human phone review.
+
+## Execution result (2026-12-30, executor run)
+
+EXECUTED. See execution/QA-REPORT.md. Supplied Big Dawgs MP3 used as the single
+continuous master (contract satisfied: no per-shot music, no restarts, no
+crossfades; window 25.392–49.392 s chosen on the LSQ-verified 89.985 BPM bar grid
+after rejecting the first candidate window that contained a 5.5 s valley).
+
+Acceptance rubric self-score: 9/10 — human phone review pending on a real device
+(machine evidence complete: probes, full decode, per-cut audio audit, source
+correlation 0.99934, anchor alignment 0.4–11.2 ms, QR decode, contact sheet,
+timing plot, checksums).
+
+Observed regressions fixed during this run (also recorded in prior mission QA):
+card text overflow (auto-fit added), invented availability claim removed, AAC
+decode overshoot +0.18 dBFS (headroom −0.8 dB added), image-sequence overlay hang
+(alpha MOV intermediates), librosa local beat drift (global LSQ grid used).

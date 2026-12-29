@@ -1,0 +1,176 @@
+{
+  "master_stereo_peak_dbfs": -1.02,
+  "master_samples": 1152000,
+  "master_audio_dur_s": 24.0,
+  "anchor_alignment": [
+    {
+      "expected_s": 2.667,
+      "hit_s": 2.668,
+      "residual_ms": 0.9
+    },
+    {
+      "expected_s": 5.334,
+      "hit_s": 5.3347,
+      "residual_ms": 0.4
+    },
+    {
+      "expected_s": 8.001,
+      "hit_s": 8.0,
+      "residual_ms": 1.4
+    },
+    {
+      "expected_s": 10.668,
+      "hit_s": 10.6667,
+      "residual_ms": 1.8
+    },
+    {
+      "expected_s": 13.336,
+      "hit_s": 13.3347,
+      "residual_ms": 0.9
+    },
+    {
+      "expected_s": 16.003,
+      "hit_s": 16.0,
+      "residual_ms": 2.7
+    },
+    {
+      "expected_s": 18.67,
+      "hit_s": 18.6587,
+      "residual_ms": 11.2
+    },
+    {
+      "expected_s": 21.337,
+      "hit_s": 21.344,
+      "residual_ms": 7.0
+    }
+  ],
+  "anchor_residual_ms": {
+    "mean": 3.3,
+    "max": 11.2
+  },
+  "faststart": {
+    "moov_at": 36,
+    "mdat_at": 27787,
+    "pass": true
+  },
+  "probes": {
+    "winter-vipbike-cd12.mp4": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "codec_name": "h264",
+          "profile": "High",
+          "width": 1080,
+          "height": 1920,
+          "pix_fmt": "yuv420p",
+          "avg_frame_rate": "30/1",
+          "bits_per_raw_sample": "8",
+          "nb_frames": "360"
+        },
+        {
+          "codec_name": "aac",
+          "profile": "LC",
+          "sample_rate": "48000",
+          "channels": 2,
+          "avg_frame_rate": "0/0",
+          "nb_frames": "563"
+        }
+      ],
+      "format": {
+        "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+        "duration": "12.000000"
+      }
+    },
+    "winter-vipbike-hook-a.mp4": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "codec_name": "h264",
+          "profile": "High",
+          "width": 1080,
+          "height": 1920,
+          "pix_fmt": "yuv420p",
+          "avg_frame_rate": "30/1",
+          "bits_per_raw_sample": "8",
+          "nb_frames": "180"
+        },
+        {
+          "codec_name": "aac",
+          "profile": "LC",
+          "sample_rate": "48000",
+          "channels": 2,
+          "avg_frame_rate": "0/0",
+          "nb_frames": "282"
+        }
+      ],
+      "format": {
+        "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+        "duration": "6.000000"
+      }
+    },
+    "winter-vipbike-hook-b.mp4": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "codec_name": "h264",
+          "profile": "High",
+          "width": 1080,
+          "height": 1920,
+          "pix_fmt": "yuv420p",
+          "avg_frame_rate": "30/1",
+          "bits_per_raw_sample": "8",
+          "nb_frames": "180"
+        },
+        {
+          "codec_name": "aac",
+          "profile": "LC",
+          "sample_rate": "48000",
+          "channels": 2,
+          "avg_frame_rate": "0/0",
+          "nb_frames": "283"
+        }
+      ],
+      "format": {
+        "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+        "duration": "6.000000"
+      }
+    },
+    "winter-vipbike-master.mp4": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "codec_name": "h264",
+          "profile": "High",
+          "width": 1080,
+          "height": 1920,
+          "pix_fmt": "yuv420p",
+          "avg_frame_rate": "30/1",
+          "bits_per_raw_sample": "8",
+          "nb_frames": "720"
+        },
+        {
+          "codec_name": "aac",
+          "profile": "LC",
+          "sample_rate": "48000",
+          "channels": 2,
+          "avg_frame_rate": "0/0",
+          "nb_frames": "1126"
+        }
+      ],
+      "format": {
+        "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+        "duration": "24.000000"
+      }
+    }
+  },
+  "checksums": {
+    "winter-vipbike-cd12.mp4": "51c8cca0197b08acd8090d48a0baa299d7590b2f75e09be52cdfb822c5ce32a6",
+    "winter-vipbike-hook-a.mp4": "131c7ce0d51085413aaf9e4ee5c8d279aee4beae091d0765a4b16f063c0efc62",
+    "winter-vipbike-hook-b.mp4": "b44fed17bdacc055ec49e51634b4aa2350d4fb0730733bf64150604653997d40",
+    "winter-vipbike-master.mp4": "0c1776b47e0d936c65c3daef16a09baef59f9e6bf1bf6581ae7d7c1974ee6c70"
+  }
+}

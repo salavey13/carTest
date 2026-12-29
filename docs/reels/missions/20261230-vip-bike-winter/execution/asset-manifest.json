@@ -1,0 +1,164 @@
+{
+  "mission": "20261230-vip-bike-winter",
+  "renderer": "winter-assets-1.0 (PIL deterministic, seeded grain rng=42, no temporal noise)",
+  "font": {
+    "path": "/home/z/my-project/cartest/public/fonts/TT Interphases Pro Trial ExtraBold.ttf",
+    "sha256": "fa2cb6c9e7c8966f105a02fe735d14331793aad27b7083e9478b1a42603f00d8"
+  },
+  "qr_url": "https://t.me/oneBikePlsBot/app",
+  "qr_provenance": "same verified deep link as accepted 2026-12 electro v2 endcard (decoded from that artifact)",
+  "plates": {
+    "garage": {
+      "src": "garage_master.png",
+      "src_sha256": "7f0caebb57b6c0abe08f06842a27240a077c5588b27e2ebac475bbeb936673c6",
+      "out": "/home/z/my-project/build-winter/vis/plates/plate_garage.png",
+      "out_sha256": "519a9fea06d97f509cd495075a76424329f75cabbe03a1a652e0894fe8e7dad8"
+    },
+    "moto": {
+      "src": "motorcycle_hook_reference.png",
+      "src_sha256": "5d6cee7b19f46e8e364b1875376edb3951b5e5431e127c428970fef46e1e1194",
+      "out": "/home/z/my-project/build-winter/vis/plates/plate_moto.png",
+      "out_sha256": "b8c058c6cc5ee95577018ed9ca35aca295c2cc13f7c582ebedbe8e24b4d1aa55"
+    },
+    "wheel": {
+      "src": "wheel_macro_reference.png",
+      "src_sha256": "32c9d71c1992bc3ba12f60f1647425be154cf7e4414abb98d7999bb3fb781af2",
+      "out": "/home/z/my-project/build-winter/vis/plates/plate_wheel.png",
+      "out_sha256": "f543e7e8c07b10498bbd86c6f3e1e83e78356359241b1de9cf98276fe78fcf8e"
+    },
+    "hazard": {
+      "src": "hazard_plate_reference.png",
+      "src_sha256": "c77a0991384530d3c260a7941c0883ee0cd0fb17a9c0e95060a7e16901bbe75b",
+      "out": "/home/z/my-project/build-winter/vis/plates/plate_hazard.png",
+      "out_sha256": "5a46e2264ac4deab8bd0d3a327e2e2f60eeebbb22fe95350512ec5c2a1338ea5"
+    },
+    "smoke_blue": {
+      "src": "smoke_blue_reference.png",
+      "src_sha256": "1ca7856712717193230ed415bf5ce0d306433db94fbdeb1a8bce919413d87be4",
+      "out": "/home/z/my-project/build-winter/vis/plates/plate_smoke_blue.png",
+      "out_sha256": "839738f4081f150701ced010cb859ff0526433d09bb370e50b42b754e578c4b3"
+    },
+    "smoke_red": {
+      "src": "smoke_red_reference.png",
+      "src_sha256": "d1da65eb700ba4984c8d541dcae2a04b638e3b85e47dbe41d06815dc2ef883bb",
+      "out": "/home/z/my-project/build-winter/vis/plates/plate_smoke_red.png",
+      "out_sha256": "952a2c4365fdd39a0ef338eae90aa98942129d0a3b1c6ad30a401b6e44e9f3a6"
+    },
+    "concert": {
+      "src": "concert_climax_reference.png",
+      "src_sha256": "0e7f1623c378dfc61ed5775c5c59a057551cee51b65a44796acce4641f826dca",
+      "out": "/home/z/my-project/build-winter/vis/plates/plate_concert.png",
+      "out_sha256": "20b28c0ad652cddf7e412945fbd1863d437809447e437d7684c767e496218fd7"
+    },
+    "guitar": {
+      "src": "guitar_macro_reference.png",
+      "src_sha256": "84b3e24d3186122538241aec42386b2a084c1ae66fe751b971242ee68db80497",
+      "out": "/home/z/my-project/build-winter/vis/plates/plate_guitar.png",
+      "out_sha256": "2e218f0c2540939e12dc6df6238081047dce8ab1e7584e8519df4c56200a9639"
+    },
+    "garage_room": {
+      "src": "garage_plate_reference.png",
+      "src_sha256": "3367b1b35f9c1f69273f0bc137e7ea80799a93d55f158c5eee8aa2a9ee7731ff",
+      "out": "/home/z/my-project/build-winter/vis/plates/plate_garage_room.png",
+      "out_sha256": "eec8bae1a9d519a67ce909b03353f5d0ed31dbb277b12c66135d3d9ab482dee6"
+    }
+  },
+  "panels": {
+    "sf300": {
+      "src": "sf300-pro-2027.jpg",
+      "src_sha256": "d2b0bd8396038c9c8d59703fedd41aa5972553438b90ceb41e9d198690d0e4be",
+      "out": "/home/z/my-project/build-winter/vis/panels/panel_sf300.png",
+      "out_sha256": "906df7c8e224a4aa46e3212008249c5bd8a7dae2809b36066011a031d1e773a8"
+    },
+    "sk500": {
+      "src": "sk500-efi.jpg",
+      "src_sha256": "2c2fa3e2241c4dc2e47c5283133e35bac9de5ff47894e5e35387202cf91b7bf9",
+      "out": "/home/z/my-project/build-winter/vis/panels/panel_sk500.png",
+      "out_sha256": "951107d1f1852d4c5314defb15ee93f9189782397bab166af3f27d62d5b88005"
+    },
+    "atv250": {
+      "src": "atv-250.jpg",
+      "src_sha256": "3d5efba2d9ff3db998eb2b76b2c4a1f02163132a30a4709624eb256f3c6397a1",
+      "out": "/home/z/my-project/build-winter/vis/panels/panel_atv250.png",
+      "out_sha256": "6c6de2b8d9e5fe7f42406ebc80811db57cb9849974130ea932c862207e786ed8"
+    },
+    "ktr250": {
+      "src": "ktr250.jpg",
+      "src_sha256": "c97187aec1f37126592337e5721a2240cacfb85499226df2a0f2cf496bbbc3b8",
+      "out": "/home/z/my-project/build-winter/vis/panels/panel_ktr250.png",
+      "out_sha256": "675c63cd247486daa7ca773f61bd05e7b91fc35fdd24a5ce1ed214a0318d15a3"
+    }
+  },
+  "cards": {
+    "zima": {
+      "dir": "/home/z/my-project/build-winter/vis/cards/zima",
+      "frames": 11,
+      "anchor": [
+        96,
+        940
+      ],
+      "bottom": 1560
+    },
+    "nepauza": {
+      "dir": "/home/z/my-project/build-winter/vis/cards/nepauza",
+      "frames": 11,
+      "anchor": [
+        96,
+        940
+      ],
+      "bottom": 1560
+    },
+    "hero": {
+      "dir": "/home/z/my-project/build-winter/vis/cards/hero",
+      "frames": 11,
+      "anchor": [
+        96,
+        940
+      ],
+      "bottom": 1560
+    },
+    "price_a": {
+      "dir": "/home/z/my-project/build-winter/vis/cards/price_a",
+      "frames": 11,
+      "anchor": [
+        96,
+        940
+      ],
+      "bottom": 1560
+    },
+    "price_b": {
+      "dir": "/home/z/my-project/build-winter/vis/cards/price_b",
+      "frames": 11,
+      "anchor": [
+        96,
+        940
+      ],
+      "bottom": 1560
+    },
+    "price_c": {
+      "dir": "/home/z/my-project/build-winter/vis/cards/price_c",
+      "frames": 11,
+      "anchor": [
+        96,
+        940
+      ],
+      "bottom": 1560
+    },
+    "offer": {
+      "dir": "/home/z/my-project/build-winter/vis/cards/offer",
+      "frames": 11,
+      "anchor": [
+        96,
+        940
+      ],
+      "bottom": 1560
+    }
+  },
+  "truth_status": {
+    "mood plates": "AI-generated atmosphere references from mission plaid_visual_sources.zip - used ONLY as atmospheric plates",
+    "product photos": "real IRBIS catalog imagery (irbis_images, DB-backed snapshot session); shown on white panels as-is",
+    "prices": "from DB snapshot irbis_catalog_result.json (sk500-efi=528565, atv-250=259450, ktr250=200000); no invented facts",
+    "qr": "verified VIP BIKE mini-app deep link; no fake urgency claims"
+  },
+  "manifest_sha256": "b84fc719fd9c45c7"
+}
