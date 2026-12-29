@@ -2711,11 +2711,13 @@ export default function Sly13LandingClient({ palette: p }: { palette: Palette })
           {/* task241: GATE 03 — квалификация (эволюция task240, теперь инлайн,
               а не оверлей). Успешная заявка → gateLevel 3 → открыт финальный CTA
               и контакты. Автор/кейс/FAQ выше открыты всем — не тотальный блокер. */}
+          <div id="qualification" className="scroll-mt-24">
           <GateQualificationBand
             palette={p}
             problems={gateProblems}
             onPass={() => setGateLevel((l) => (l < 3 ? 3 : l))}
           />
+          </div>
 
           {gateLevel >= 3 && (<>
           {/* ── ФИНАЛЬНЫЙ CTA (picture background) ────────────────────────── */}
