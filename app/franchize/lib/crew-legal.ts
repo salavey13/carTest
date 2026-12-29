@@ -32,7 +32,7 @@ export function getLegalDraftIssues(draft: LegalOperatorDraft): string[] {
   if (!clean(draft.legalName)) issues.push("legalName");
   if (!clean(draft.legalAddress)) issues.push("legalAddress");
   if (!emailPattern.test(clean(draft.privacyEmail))) issues.push("privacyEmail");
-  if (!taxPattern.test(clean(draft.taxId))) issues.push("taxId");
+  if (clean(draft.taxId) && !taxPattern.test(clean(draft.taxId))) issues.push("taxId");
   return issues;
 }
 
@@ -42,6 +42,7 @@ export function buildPublicOperator(
   publishTaxId = false,
 ): LegalPublicOperator {
   const issues = getLegalDraftIssues(draft);
+  if (publishTaxId && !clean(draft.taxId)) issues.push("taxId");
   if (issues.length) throw new Error("Incomplete legal operator: " + issues.join(", "));
   return {
     legalName: clean(draft.legalName),
@@ -57,12 +58,15 @@ export function isLegalDocumentKind(value: string): value is LegalDocumentKind {
 
 /** Unpublished/malformed snapshots fail closed. Empty content is never published. */
 export function readPublishedDocument(
-  publication: LegalPublication | null,
+  publication: unknown,
   kind: LegalDocumentKind,
 ): string | null {
-  if (!publication || !clean(publication.version) ||
-      !Number.isFinite(Date.parse(publication.publishedAt))) return null;
-  const text = clean(publication.documents[kind]);
+  if (!publication || typeof publication !== "object") return null;
+  const record = publication as Record<string, unknown>;
+  if (!clean(record.version) || typeof record.publishedAt !== "string" ||
+      !Number.isFinite(Date.parse(record.publishedAt)) || !isLegalDocumentKind(kind) ||
+      !record.documents || typeof record.documents !== "object") return null;
+  const text = clean((record.documents as Record<string, unknown>)[kind]);
   return text || null;
 }
 
