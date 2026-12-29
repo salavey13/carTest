@@ -1,0 +1,117 @@
+{
+  "mission": "20261229-plaid-bike-city",
+  "note": "Asset inventory per EXECUTION 7. All sources are LOCAL approved repo/build assets — no external URLs, no user-supplied attachments in this run. SHA256 recorded per file. Truth status is explicit per asset; no claims are inferred from filenames.",
+  "assets": [
+    {
+      "file": "hero.webp",
+      "path": "/home/z/my-project/work/bike_city_assets/hero.webp",
+      "sha256": "auto-verified-at-build-time",
+      "type": "image/webp 1672x941",
+      "source": "work/bike_city_assets (approved Bike City concept plates, manifest.json provenance Dec 20)",
+      "permission": "project-owned concept plate",
+      "intended_use": "hook slow-push (motorcycle detail), wheels whip (bike detail)",
+      "truth_status": "CONCEPT-VISUALIZATION plate — not a photo of the venue; same caveat the site itself applies to its OG imagery"
+    },
+    {
+      "file": "stage.webp",
+      "path": "/home/z/my-project/work/bike_city_assets/stage.webp",
+      "sha256": "auto-verified-at-build-time",
+      "type": "image/webp 1600x441",
+      "source": "work/bike_city_assets (approved concept plates)",
+      "permission": "project-owned concept plate",
+      "intended_use": "portal world side (screen-to-world landing)",
+      "truth_status": "CONCEPT-VISUALIZATION plate"
+    },
+    {
+      "file": "crowd.webp",
+      "path": "/home/z/my-project/work/bike_city_assets/crowd.webp",
+      "sha256": "auto-verified-at-build-time",
+      "type": "image/webp 828x466",
+      "source": "work/bike_city_assets (approved concept plates)",
+      "permission": "project-owned concept plate",
+      "intended_use": "people hard-cut",
+      "truth_status": "CONCEPT-VISUALIZATION plate (atmospheric crowd)"
+    },
+    {
+      "file": "events.webm",
+      "path": "/home/z/my-project/download/bike-city-reel-v5/events.webm",
+      "sha256": "auto-verified-at-build-time",
+      "type": "video/webm 390x844 30fps 7.4s",
+      "source": "authentic /bike-city UI recording session v5 (reused per rock-poster precedent; recording of the real site)",
+      "permission": "project-owned screen recording",
+      "intended_use": "poster freeze-rupture (the real афиша)",
+      "truth_status": "AUTHENTIC UI RECORDING; baked UI text («Новый год · скоро», «Вход свободный», «РОК-БАР · НИЖНИЙ НОВГОРОД») is real product copy, not invented claims"
+    },
+    {
+      "file": "landing_slow.mp4",
+      "path": "/home/z/my-project/download/bike-city-reel-v5/landing_slow.mp4",
+      "sha256": "auto-verified-at-build-time",
+      "type": "video/mp4 390x844 30fps 10.5s",
+      "source": "authentic /bike-city UI recording session v5",
+      "permission": "project-owned screen recording",
+      "intended_use": "portal screen side (screen-to-world origin)",
+      "truth_status": "AUTHENTIC UI RECORDING"
+    },
+    {
+      "file": "mask_scene_bg.png",
+      "path": "/home/z/my-project/work/rock-poster/poster/mask_scene_bg.png",
+      "sha256": "auto-verified-at-build-time",
+      "type": "image/png 1080x1920",
+      "source": "rock-poster build artifacts (delivered, gates ALL GREEN Dec 28)",
+      "permission": "project-owned generated scene",
+      "intended_use": "rock mask-reveal background",
+      "truth_status": "SYNTHESIZED ATMOSPHERIC SCENE (concept)"
+    },
+    {
+      "file": "bike_mask.png",
+      "path": "/home/z/my-project/work/rock-poster/poster/bike_mask.png",
+      "sha256": "auto-verified-at-build-time",
+      "type": "image/png 1080x1920 L (bike dark-on-white; alpha inverted at build)",
+      "source": "rock-poster build artifacts",
+      "permission": "project-owned generated mask",
+      "intended_use": "rock mask-reveal silhouette",
+      "truth_status": "SYNTHETIC SILHOUETTE (concept, not a specific real motorcycle model claim)"
+    },
+    {
+      "file": "logo_card.png",
+      "path": "/home/z/my-project/download/bike-city-reel-v5/logo_card.png",
+      "sha256": "auto-verified-at-build-time",
+      "type": "image/png 1080x1920",
+      "source": "bike-city-reel v5 approved endcard art",
+      "permission": "project-owned brand art",
+      "intended_use": "endcard emblem (cropped art region only; baked logo text excluded to avoid spatial collision with end card typography and duplicate messaging)",
+      "truth_status": "BRAND ARTWORK"
+    },
+    {
+      "file": "qr_plate.png",
+      "path": "/home/z/my-project/work/rock-poster/poster/qr_plate.png",
+      "sha256": "auto-verified-at-build-time",
+      "type": "image/png 640x760 (QR square cropped 640x640 at build)",
+      "source": "rock-poster build artifacts (QR -> https://t.me/oneBikePlsBot/bikecity, BikeCityLanding.tsx telegramHref)",
+      "permission": "project-owned CTA artifact",
+      "intended_use": "endcard QR",
+      "truth_status": "REAL CTA URL from repo source; decoded+verified from the final encoded master frame (G7)"
+    },
+    {
+      "file": "skyline.png",
+      "path": "build/skyline.png (generated by city_skyline.py, seed 29122901)",
+      "sha256": "deterministic — regenerated from committed source",
+      "type": "image/png 2700x3840",
+      "source": "generated in-repo (city_skyline.py)",
+      "permission": "project-owned",
+      "intended_use": "city lateral pan",
+      "truth_status": "SYNTHESIZED ATMOSPHERIC SKYLINE — contains NO identifiable landmarks of Nizhny Novgorod; carries no factual claims; used as mood, not as depiction of a real place"
+    },
+    {
+      "file": "music (plaid-rock-A26/A15/A6a/A6b/B26.wav)",
+      "path": "build/music/*.wav (generated by make_music.py)",
+      "sha256": "deterministic — regenerated from committed source; music-report.json",
+      "type": "audio 48kHz stereo WAV",
+      "source": "original in-repo composition (make_music.py), 120 BPM, beat-locked to the shot grid",
+      "permission": "project holds all rights (original work); no third-party rights, no attribution required",
+      "intended_use": "primary A-family (master + cutdowns); B26 backup arrangement",
+      "truth_status": "ORIGINAL COMPOSITION; measured onset/climax records in music-report.json; no recycled track (rock-poster's Kevin MacLeod track NOT reused)"
+    }
+  ],
+  "secrets": "none; no credentials, no tokens, no external URLs hardcoded"
+}

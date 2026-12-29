@@ -1,0 +1,34 @@
+{
+  "hook": {
+    "luma_mean": 25.9,
+    "treatment": "direct"
+  },
+  "city": {
+    "luma_mean": 13.6,
+    "treatment": "direct"
+  },
+  "poster": {
+    "luma_mean": 56.3,
+    "treatment": "direct"
+  },
+  "portal": {
+    "luma_mean": 21.8,
+    "treatment": "direct"
+  },
+  "people": {
+    "luma_mean": 6.8,
+    "treatment": "direct"
+  },
+  "wheels": {
+    "luma_mean": 33.2,
+    "treatment": "direct"
+  },
+  "rock": {
+    "luma_mean": 24.0,
+    "treatment": "direct"
+  },
+  "end": {
+    "luma_mean": 8.4,
+    "treatment": "direct"
+  }
+}

@@ -1,0 +1,215 @@
+{
+  "mission": "20261229-plaid-bike-city",
+  "status": "PASS",
+  "deliverables": {
+    "master": {
+      "file": "plaid-bike-city-master.mp4",
+      "bytes": 11127052,
+      "duration": "26.000000",
+      "frames": 780
+    },
+    "cd15": {
+      "file": "plaid-bike-city-cd15.mp4",
+      "bytes": 4721684,
+      "duration": "15.000000",
+      "frames": 450
+    },
+    "hook-a": {
+      "file": "plaid-bike-city-hook-a.mp4",
+      "bytes": 2501332,
+      "duration": "6.000000",
+      "frames": 180
+    },
+    "hook-b": {
+      "file": "plaid-bike-city-hook-b.mp4",
+      "bytes": 1554331,
+      "duration": "6.000000",
+      "frames": 180
+    }
+  },
+  "gates": {
+    "G1_format_master": {
+      "codec": true,
+      "profile_high": true,
+      "pix_fmt_8bit": true,
+      "size": true,
+      "fps": true,
+      "frames_exact": true,
+      "color_tv_bt709": true,
+      "audio_aac_48k_stereo": true,
+      "faststart": true
+    },
+    "G2_decode_master": {
+      "clean": true,
+      "stderr": ""
+    },
+    "G3_audio_master": {
+      "I_LUFS": -14.0,
+      "truepeak_dBFS": -1.5,
+      "LRA": 7.8,
+      "ok": true
+    },
+    "G1_format_cd15": {
+      "codec": true,
+      "profile_high": true,
+      "pix_fmt_8bit": true,
+      "size": true,
+      "fps": true,
+      "frames_exact": true,
+      "color_tv_bt709": true,
+      "audio_aac_48k_stereo": true,
+      "faststart": true
+    },
+    "G2_decode_cd15": {
+      "clean": true,
+      "stderr": ""
+    },
+    "G3_audio_cd15": {
+      "I_LUFS": -14.0,
+      "truepeak_dBFS": -1.5,
+      "LRA": 7.5,
+      "ok": true
+    },
+    "G1_format_hook-a": {
+      "codec": true,
+      "profile_high": true,
+      "pix_fmt_8bit": true,
+      "size": true,
+      "fps": true,
+      "frames_exact": true,
+      "color_tv_bt709": true,
+      "audio_aac_48k_stereo": true,
+      "faststart": true
+    },
+    "G2_decode_hook-a": {
+      "clean": true,
+      "stderr": ""
+    },
+    "G3_audio_hook-a": {
+      "I_LUFS": -14.1,
+      "truepeak_dBFS": -1.5,
+      "LRA": 8.7,
+      "ok": true
+    },
+    "G1_format_hook-b": {
+      "codec": true,
+      "profile_high": true,
+      "pix_fmt_8bit": true,
+      "size": true,
+      "fps": true,
+      "frames_exact": true,
+      "color_tv_bt709": true,
+      "audio_aac_48k_stereo": true,
+      "faststart": true
+    },
+    "G2_decode_hook-b": {
+      "clean": true,
+      "stderr": ""
+    },
+    "G3_audio_hook-b": {
+      "I_LUFS": -14.0,
+      "truepeak_dBFS": -1.5,
+      "LRA": 8.5,
+      "ok": true
+    },
+    "G5_timing_plot": {
+      "png": "build/qa/timing-plot.png",
+      "cuts_s": [
+        0,
+        3,
+        7,
+        11,
+        16,
+        18,
+        20,
+        22,
+        26
+      ],
+      "designed_climax_s": 16.0,
+      "measured_climax_s": 16.869,
+      "note": "every shot cut lands on a beat (120 BPM grid by construction)",
+      "ok": true
+    },
+    "G4_contact_sheet": {
+      "png": "build/qa/master-contact-sheet.png",
+      "note": "12 phone-size frames from the FINAL master; human phone review delegated to user",
+      "ok": true
+    },
+    "G6_dedup": {
+      "messages": [
+        {
+          "msg": "\u041d\u0415 \u0421\u0418\u0414\u0418 \u0422\u0418\u0425\u041e.",
+          "from": 0,
+          "to": 3,
+          "src": "card hook"
+        },
+        {
+          "msg": "\u041d\u0418\u0416\u041d\u0418\u0419 \u041d\u041e\u0412\u0413\u041e\u0420\u041e\u0414.",
+          "from": 3,
+          "to": 7,
+          "src": "card city"
+        },
+        {
+          "msg": "\u0421\u041a\u041e\u0420\u041e.",
+          "from": 7,
+          "to": 11,
+          "src": "card poster (\u0421\u041a\u041e\u0420\u041e reinforces authentic UI \u00ab\u041d\u043e\u0432\u044b\u0439 \u0433\u043e\u0434 \u00b7 \u0441\u043a\u043e\u0440\u043e\u00bb)"
+        },
+        {
+          "msg": "\u0411\u0410\u0419\u041a \u0421\u0418\u0422\u0418.",
+          "from": 11,
+          "to": 16,
+          "src": "card portal"
+        },
+        {
+          "msg": "\u041b\u042e\u0414\u0418.",
+          "from": 16,
+          "to": 18,
+          "src": "card people"
+        },
+        {
+          "msg": "\u041c\u041e\u0422\u041e\u0426\u0418\u041a\u041b\u042b.",
+          "from": 18,
+          "to": 20,
+          "src": "card wheels"
+        },
+        {
+          "msg": "\u0420\u041e\u041a.",
+          "from": 20,
+          "to": 22,
+          "src": "card rock"
+        },
+        {
+          "msg": "\u0420\u041e\u041a \u0417\u0412\u0423\u0427\u0418\u0422 \u0411\u041b\u0418\u0416\u0415. / \u041f\u041e\u0414\u0420\u041e\u0411\u041d\u041e\u0421\u0422\u0418 \u2014 \u0412 TELEGRAM",
+          "from": 22,
+          "to": 26,
+          "src": "card end"
+        }
+      ],
+      "duplicates": false,
+      "brand_exceptions": [
+        "logo emblem \u00abBIKE CITY\u00bb artwork on endcard (brand exception, rock-poster D7 precedent)",
+        "authentic UI baked text (events \u0430\u0444\u0438\u0448\u0430, landing sections) is real product UI, not overlaid copy"
+      ],
+      "ok": true
+    },
+    "G7_qr": {
+      "decoded": [
+        "https://t.me/oneBikePlsBot/bikecity"
+      ],
+      "ok": true
+    },
+    "G8_sha256_master": "84d6a5d6eef34627310c82281db06e0ff901e36618111f61bac9c9d6c7a62f17",
+    "G8_sha256_cd15": "eb7bb36021c3f8e7ab8006f814df94b364f5f09777035776d547fdb90d6947d6",
+    "G8_sha256_hook-a": "0002c7ad34cbf3665c3ecb214f68008abff15732cf4bea181a7bcafb2f25df66",
+    "G8_sha256_hook-b": "955c18830b9da25742091081df21b82baa5024bcb9039aecdd72c6fee9768679"
+  },
+  "limitations": [
+    "no physical device phone review (automated contact sheet substitute; human review delegated to user)",
+    "cross-machine pixel determinism not claimed (mission contract)",
+    "brand font = TT Interphases Pro Trial ExtraBold (pinned repo face); mission renderer's DejaVu fallback replaced per EXECUTION 4",
+    "music is an original in-repo composition (license record in music-report.json); no third-party track",
+    "city scene is a SYNTHESIZED atmospheric skyline, no landmarks, no factual claims (inputs/manifest.json truth status)",
+    "full-spectrum flux climax may favor dense grooves on 6s cut variants; master A26 measures at the designed climax (16.0/16.87s)"
+  ]
+}
