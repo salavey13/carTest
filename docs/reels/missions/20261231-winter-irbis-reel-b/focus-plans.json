@@ -1,0 +1,50 @@
+{
+ "motion_rules": "motivated motion only: rim light on silhouette, card-break on kick, alternating stack slides on beat, hard cuts in breadth, gentle xfades into payoff; no random zoom",
+ "scenes": [
+  {
+   "scene": "intro",
+   "motion": "drift zoom 0.04 + rim glow + ASS fade"
+  },
+  {
+   "scene": "s2",
+   "motion": "push 0.05 full-bleed; slide lands on kick, vocal inside slide"
+  },
+  {
+   "scene": "s3",
+   "motion": "campaign plate, static frame + text beats"
+  },
+  {
+   "scene": "h1",
+   "motion": "stack slide alternate, name partial clip-reveal 330ms, push 0.06"
+  },
+  {
+   "scene": "h2",
+   "motion": "stack slide alternate, name partial clip-reveal 330ms, push 0.06"
+  },
+  {
+   "scene": "h3",
+   "motion": "stack slide alternate, name partial clip-reveal 330ms, push 0.06"
+  },
+  {
+   "scene": "h4",
+   "motion": "stack slide alternate, name partial clip-reveal 330ms, push 0.06"
+  },
+  {
+   "scene": "pair1",
+   "motion": "hard cut on beat, 2 beats hold"
+  },
+  {
+   "scene": "pair2",
+   "motion": "hard cut on beat, 2 beats hold + badge pop"
+  },
+  {
+   "scene": "reveal",
+   "motion": "xfade 0.30 in; name+price+line reveal; push 0.05"
+  },
+  {
+   "scene": "endcard",
+   "motion": "xfade 0.24 in; QR hold >= 120 frames"
+  }
+ ],
+ "bookend": "act1 silhouette (SK700 PRO) fully answered by act4 reveal"
+}

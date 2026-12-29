@@ -1,0 +1,107 @@
+{
+ "inventory": {
+  "winter/falcon-gt-2026.jpg": {
+   "sha256": "7ea24a2109f8ced9631be9b35236121663775def5c200e09c7751f2b0a075815",
+   "width": 720,
+   "height": 1280,
+   "src_url": "https://inmctohsodgdohamhzag.supabase.co/storage/v1/object/public/carpix/falcon-gt-2026/image_1.jpg"
+  },
+  "winter/falcon-lite-2026.jpg": {
+   "sha256": "6008dcf0bdf567725b0cc1ab1693b40a20d6c9652db88d7d39ac41ee071879a7",
+   "width": 720,
+   "height": 1280,
+   "src_url": "https://inmctohsodgdohamhzag.supabase.co/storage/v1/object/public/carpix/falcon-lite-2026/image_1.jpg"
+  },
+  "winter/falcon-pro.jpg": {
+   "sha256": "1e31d67930d64dfe5e43ddc528a1f52e102b38f2af8c9d1413fe3ce0cd6e5eb6",
+   "width": 720,
+   "height": 1280,
+   "src_url": "https://inmctohsodgdohamhzag.supabase.co/storage/v1/object/public/carpix/falcon-pro/image_1.jpg"
+  },
+  "winter/sequence-zero.jpg": {
+   "sha256": "14c8905173c189a864d09b96a710b8b976daacbcd466d36f794aa0f2fdb703c0",
+   "width": 720,
+   "height": 1280,
+   "src_url": "https://inmctohsodgdohamhzag.supabase.co/storage/v1/object/public/carpix/sequence-zero/image_1.jpg"
+  },
+  "winter/y-volt-surge-v.jpg": {
+   "sha256": "0e09031dc45c864f26ec74d9095bda48942441e827dae0bab10b2e367d2a03dd",
+   "width": 720,
+   "height": 1280,
+   "src_url": "https://inmctohsodgdohamhzag.supabase.co/storage/v1/object/public/carpix/y-volt-surge-v/image_1.jpg"
+  },
+  "irbis/irbis-atv-200.jpg": {
+   "sha256": "71cd9113ff6fb845b4f4ff70a4d9bd9316bbb1e765701d7aed6a9cec8d3ca25e",
+   "width": 454,
+   "height": 807,
+   "src_url": "https://inmctohsodgdohamhzag.supabase.co/storage/v1/object/public/carpix/irbis-atv-200/image_916.jpg"
+  },
+  "irbis/irbis-atv-250.jpg": {
+   "sha256": "f5e43b6953306912e1b9337fa9433ee9c6b26d8b112bbdab56dca14b8330eef0",
+   "width": 464,
+   "height": 825,
+   "src_url": "https://inmctohsodgdohamhzag.supabase.co/storage/v1/object/public/carpix/irbis-atv-250/image_916.jpg"
+  },
+  "irbis/irbis-htr250.jpg": {
+   "sha256": "b4e7c5cc38e2f0de6c39e905ef947a03d43237cd39d8b96ff079681633d676a1",
+   "width": 455,
+   "height": 809,
+   "src_url": "https://inmctohsodgdohamhzag.supabase.co/storage/v1/object/public/carpix/irbis-htr250/image_916.jpg"
+  },
+  "irbis/irbis-ktr250.jpg": {
+   "sha256": "8582c99679edc8d2311556c55bc59758592e3a74989620bf2b9dbd3854030af0",
+   "width": 687,
+   "height": 1221,
+   "src_url": "https://inmctohsodgdohamhzag.supabase.co/storage/v1/object/public/carpix/irbis-ktr250/image_916.jpg"
+  },
+  "irbis/irbis-sf200-superlong.jpg": {
+   "sha256": "16cb65cb7ea9b9c9c453a685ef3c8b2043a01f67cd5b6c6eec8e8340a7fa3c10",
+   "width": 1050,
+   "height": 1867,
+   "src_url": "https://inmctohsodgdohamhzag.supabase.co/storage/v1/object/public/carpix/irbis-sf200-superlong/image_916.jpg"
+  },
+  "irbis/irbis-sf300-pro-2027.jpg": {
+   "sha256": "6b19e6274b2cf9b0775511b151b6cd8665ffd5d36d5989f53451157c1c148774",
+   "width": 500,
+   "height": 889,
+   "src_url": "https://inmctohsodgdohamhzag.supabase.co/storage/v1/object/public/carpix/irbis-sf300-pro-2027/image_916.jpg"
+  },
+  "irbis/irbis-sk500-efi.jpg": {
+   "sha256": "95e5ba58567daa55a288d3dbd92be2be3a33cf84070b701a1535ed57c2005d53",
+   "width": 500,
+   "height": 889,
+   "src_url": "https://inmctohsodgdohamhzag.supabase.co/storage/v1/object/public/carpix/irbis-sk500-efi/image_916.jpg"
+  },
+  "irbis/irbis-sk600-pro.jpg": {
+   "sha256": "dfef1cac8ac821261e167f610fcfed3f39a983e2c7e731f62a8431164b03ebe3",
+   "width": 474,
+   "height": 843,
+   "src_url": "https://inmctohsodgdohamhzag.supabase.co/storage/v1/object/public/carpix/irbis-sk600-pro/image_916.jpg"
+  },
+  "irbis/irbis-sk700-pro.jpg": {
+   "sha256": "7a871e7f773c572560654b903386329e4a9149cf87b28a79c4a606faa06078ee",
+   "width": 473,
+   "height": 841,
+   "src_url": "https://inmctohsodgdohamhzag.supabase.co/storage/v1/object/public/carpix/irbis-sk700-pro/image_916.jpg"
+  },
+  "irbis/irbis-ta-f300-efi.jpg": {
+   "sha256": "46a181827c8fbef81ae64f4b7e63baff69c5ed93d8dd25e109da17a4f168d68c",
+   "width": 405,
+   "height": 720,
+   "src_url": "https://inmctohsodgdohamhzag.supabase.co/storage/v1/object/public/carpix/irbis-ta-f300-efi/image_916.jpg"
+  },
+  "winter-campaign.webp": {
+   "sha256": "d32f392c7b144fdba0e84092b6a738aa7782f709b79072a5f9d73d4e0456a622",
+   "width": 1672,
+   "height": 941,
+   "src_url": "https://inmctohsodgdohamhzag.supabase.co/storage/v1/object/public/carpix/campaigns/vip-bike-winter-garage-sale.webp"
+  }
+ },
+ "policy": "product pixels authentic from crew Supabase carpix bucket; plates generated text-free; archive committed in-repo for durability",
+ "source_revision": {
+  "commit": "2c8f89b0d28d75c1393eeb5be7fc42d613c890bb",
+  "app/page.tsx": "e9ab14cd75efd80c",
+  "components/landing/vip-bike/WinterSale.tsx": "01c1936b7192a4ee",
+  "components/landing/vip-bike/IrbisDrop.tsx": "64da583c6e0b0f42"
+ }
+}

@@ -1,0 +1,21 @@
+{
+ "file": "Hanumankind_-_Big_Dawgs__Lyrics__ft._Kalmi.mp3",
+ "sha256": "15ef1c57f9c297345aec853fc874205cc33c67642b619f2161ffd3bd6efe07c6",
+ "duration_s": 201.18,
+ "source_window": [
+  24.5,
+  48.5
+ ],
+ "anchors": {
+  "window_start": 24.5,
+  "kick": 26.831,
+  "vocal": 26.796,
+  "vocal_minus_kick": -0.035,
+  "beat_s": 0.6618,
+  "bpm": 90.7,
+  "hats_eighth": 0.3309
+ },
+ "selection": "boss-supplied attachment supersedes brief audition gate (documented override); window chosen by onset-flux scan (scripts/reelb_window_scan.py, reelb_deep_dive.py): restrained RMS 0.22 opening -> vocal+kick simultaneous first cut -> sustained verse -> natural lift at +17s for act 4",
+ "rights": "commercial track (Hanumankind ft. Kalmi — Big Dawgs); rights not verified for public distribution => PRIVATE REVIEW ONLY per brief fallback",
+ "master_rules": "ONE continuous window, trimmed once, 3ms head ramp, no restarts, no splices, loudnorm -14 LUFS, 0.9s tail fade"
+}

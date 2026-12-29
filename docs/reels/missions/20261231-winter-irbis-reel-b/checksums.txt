@@ -1,0 +1,35 @@
+# checksums — 20261231-winter-irbis-reel-b
+# final MP4 (private archive, not committed):
+f85bc0a9c4b920c4a364807467be9bff3c18e1f79c2a1bad2f78b1dce8236586  /home/z/my-project/download/vipbike-winter-irbis-reel-b.mp4
+# mission deliverables:
+0bbc82c8fc1dec9bae5afa4002011ff5b08c11bea3c2be21ccc7df2db9ce3656  ./HANDOFF.html
+c07fad8322b7b76103f1e65dbd2830e82a1ee111267ef5cd15c8c1c51a67f295  ./assets.json
+71cd9113ff6fb845b4f4ff70a4d9bd9316bbb1e765701d7aed6a9cec8d3ca25e  ./assets/irbis/irbis-atv-200.jpg
+f5e43b6953306912e1b9337fa9433ee9c6b26d8b112bbdab56dca14b8330eef0  ./assets/irbis/irbis-atv-250.jpg
+b4e7c5cc38e2f0de6c39e905ef947a03d43237cd39d8b96ff079681633d676a1  ./assets/irbis/irbis-htr250.jpg
+8582c99679edc8d2311556c55bc59758592e3a74989620bf2b9dbd3854030af0  ./assets/irbis/irbis-ktr250.jpg
+16cb65cb7ea9b9c9c453a685ef3c8b2043a01f67cd5b6c6eec8e8340a7fa3c10  ./assets/irbis/irbis-sf200-superlong.jpg
+6b19e6274b2cf9b0775511b151b6cd8665ffd5d36d5989f53451157c1c148774  ./assets/irbis/irbis-sf300-pro-2027.jpg
+95e5ba58567daa55a288d3dbd92be2be3a33cf84070b701a1535ed57c2005d53  ./assets/irbis/irbis-sk500-efi.jpg
+dfef1cac8ac821261e167f610fcfed3f39a983e2c7e731f62a8431164b03ebe3  ./assets/irbis/irbis-sk600-pro.jpg
+7a871e7f773c572560654b903386329e4a9149cf87b28a79c4a606faa06078ee  ./assets/irbis/irbis-sk700-pro.jpg
+46a181827c8fbef81ae64f4b7e63baff69c5ed93d8dd25e109da17a4f168d68c  ./assets/irbis/irbis-ta-f300-efi.jpg
+d32f392c7b144fdba0e84092b6a738aa7782f709b79072a5f9d73d4e0456a622  ./assets/winter-campaign.webp
+7ea24a2109f8ced9631be9b35236121663775def5c200e09c7751f2b0a075815  ./assets/winter/falcon-gt-2026.jpg
+6008dcf0bdf567725b0cc1ab1693b40a20d6c9652db88d7d39ac41ee071879a7  ./assets/winter/falcon-lite-2026.jpg
+1e31d67930d64dfe5e43ddc528a1f52e102b38f2af8c9d1413fe3ce0cd6e5eb6  ./assets/winter/falcon-pro.jpg
+14c8905173c189a864d09b96a710b8b976daacbcd466d36f794aa0f2fdb703c0  ./assets/winter/sequence-zero.jpg
+0e09031dc45c864f26ec74d9095bda48942441e827dae0bab10b2e367d2a03dd  ./assets/winter/y-volt-surge-v.jpg
+6c52e2b68725fe97e4f6e23adab5c2209c0a0ee1d9288ca73e1af6b4cc55f4dc  ./audio.json
+3cbde42109b8da18b21ab41de3dca6376c5ff87e42022a58a53d9ff9c68fed1c  ./beat-map-reelb.json
+879f949be606e32842ba9c2e600fca6f394b2d7b7b156668603be78572caadd6  ./brief.md
+c436bea1679ef71cc375e97371af3d0212ea8e972b325ec22bff2733b730a26b  ./execution-reel-b/build_reel_b.py
+d01fff829bbbb1b7adc7c549470a1c0ecbc4fc11ddbe542ea80138ad67cacf15  ./execution-reel-b/qa_reel_b.py
+7a0e4c762af032b1649072748373111b567d27b80b905639807b5654b2e9caf9  ./execution-reel-b/reelb_facts.py
+c5da9e4887bbc7827ddf578845d5ebfe00c3c0179c94f1050a98caa0e6ccb637  ./focus-plans.json
+cc6f3f3f1882e6d69916fdd64bed7f37183ede98f9bcdfe8d0da3030012bc1dc  ./items.json
+af2814d7b425a7fe4a1e632fd0f1e2845fff7086ce641fda181561832c963d11  ./qa-beat-plot.png
+f607bc5146ef2253563d7c3119ac2cb7acae82cf33bcb5cd5ba0b9d56b6b2c89  ./qa-contact.png
+c7717ecc69601a50ad29f8ed3ac1ff9a35c184e5c3b0c66b2fe0ec5e13373f52  ./qa-summary.json
+002c8be1094caf739556aa4e6a5ad3629015efa2325db9354771f073f0760e73  ./scenario.json
+d7491b6ac754b9da4075192190a9ac5d12a42e4fd40806957209b14de0a1a7eb  ./source-compliance.md

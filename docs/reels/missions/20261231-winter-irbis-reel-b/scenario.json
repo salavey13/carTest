@@ -1,0 +1,72 @@
+{
+ "mission": "20261231-winter-irbis-reel-b",
+ "title": "REEL B — WINTER SALE × IRBIS CATALOGUE DROP",
+ "format": "1080x1920@30 H264 High yuv420p tv/bt709 faststart, AAC",
+ "target_total_s": 24.0,
+ "four_acts": [
+  {
+   "act": "INTRIGUE",
+   "plan_s": [
+    0.0,
+    "kick@2.331"
+   ],
+   "copy": "КОЕ-ЧТО ЗАЕХАЛО.",
+   "visual": "dark SK700 PRO silhouette plate + rim light, drift zoom",
+   "motion": "slow push-in 0.04, text fade-in"
+  },
+  {
+   "act": "PARTIAL EXPLANATION",
+   "plan_s": [
+    "kick@2.331",
+    7.0
+   ],
+   "copy": "И ЭТО ТОЛЬКО НАЧАЛО. / IRBIS · СНЕГОХОД",
+   "visual": "SK700 PRO full-bleed 9:16, class teaser only — no price, no model name yet",
+   "motion": "push-in 0.05; stack-right card break ON the kick; vocal enters during slide"
+  },
+  {
+   "act": "EXPLANATION",
+   "plan_s": [
+    7.0,
+    "reveal@~17.6"
+   ],
+   "copy": "WINTER GARAGE SALE / IRBIS DROP identity -> 4 hero lower-3rds -> badge",
+   "visual": "campaign identity plate + 4 heroes (2 winter + 2 irbis, prices+chips) + 2 breadth pairs",
+   "motion": "alternating stack slides on beat grid 0.6618s; pairs hard-cut on beat"
+  },
+  {
+   "act": "SATISFACTORY REVEAL",
+   "plan_s": [
+    "~17.6",
+    "end"
+   ],
+   "copy": "ЗИМА. НЕ ПАУЗА. -> endcard ВЫБРАТЬ БАЙК + QR",
+   "visual": "SK700 PRO returns fully identified (act-1 answer), endcard QR 4s hold",
+   "motion": "xfade fade 0.30 breath into reveal; xfade 0.24 into endcard; snow fades before QR"
+  }
+ ],
+ "excluded": {
+  "irbis-sf300-pro-2026": "SOLD OUT on landing (Распродан) — availability not claimable",
+  "BikeShowcase section": "rental assortment — excluded per master brief",
+  "rental prices / counts / CTA": "excluded per master brief",
+  "old Big Dawgs edit (previous reel source)": "superseded by boss-attached full master"
+ },
+ "source_revision": {
+  "commit": "2c8f89b0d28d75c1393eeb5be7fc42d613c890bb",
+  "app/page.tsx": "e9ab14cd75efd80c",
+  "components/landing/vip-bike/WinterSale.tsx": "01c1936b7192a4ee",
+  "components/landing/vip-bike/IrbisDrop.tsx": "64da583c6e0b0f42"
+ },
+ "sections": {
+  "winter-sale": {
+   "file": "components/landing/vip-bike/WinterSale.tsx",
+   "heading": "Забери свой байк зимой. К весне уже будешь готов.",
+   "count": "5 мотоциклов"
+  },
+  "irbis": {
+   "file": "components/landing/vip-bike/IrbisDrop.tsx",
+   "heading": "Зимняя техника IRBIS. Снегоходы, квадро, кросс.",
+   "count": "14 моделей"
+  }
+ }
+}

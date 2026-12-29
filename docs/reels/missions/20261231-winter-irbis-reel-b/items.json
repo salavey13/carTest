@@ -1,0 +1,149 @@
+{
+ "heroes": [
+  {
+   "id": "h1",
+   "item": "sequence-zero",
+   "name": "SEQUENCE |ZERO",
+   "price": "800 000 ₽",
+   "accent": [
+    240,
+    68,
+    68
+   ],
+   "hex": "#F04444",
+   "chips": [
+    "В НАЛИЧИИ · 2 ШТ",
+    "ЭЛЕКТРО СПОРТ"
+   ],
+   "img": "/home/z/my-project/cartest/docs/reels/missions/20261231-winter-irbis-reel-b/assets/winter/sequence-zero.jpg",
+   "studio": false,
+   "src": "https://inmctohsodgdohamhzag.supabase.co/storage/v1/object/public/carpix/sequence-zero/image_1.jpg"
+  },
+  {
+   "id": "h2",
+   "item": "irbis-sk500-efi",
+   "name": "IRBIS |SK500 EFI",
+   "price": "528 565 ₽",
+   "accent": [
+    34,
+    211,
+    238
+   ],
+   "hex": "#22D3EE",
+   "chips": [
+    "В НАЛИЧИИ",
+    "460 см³",
+    "21 л.с.",
+    "до 45 км/ч"
+   ],
+   "img": "/home/z/my-project/cartest/docs/reels/missions/20261231-winter-irbis-reel-b/assets/irbis/irbis-sk500-efi.jpg",
+   "studio": false,
+   "src": "https://inmctohsodgdohamhzag.supabase.co/storage/v1/object/public/carpix/irbis-sk500-efi/image_916.jpg"
+  },
+  {
+   "id": "h3",
+   "item": "y-volt-surge-v",
+   "name": "Y-VOLT |SURGE V",
+   "price": "495 000 ₽",
+   "accent": [
+    34,
+    211,
+    238
+   ],
+   "hex": "#22D3EE",
+   "chips": [
+    "В НАЛИЧИИ · 1 ШТ",
+    "ЭЛЕКТРО ЭНДУРО",
+    "БЕЛЫЙ"
+   ],
+   "img": "/home/z/my-project/cartest/docs/reels/missions/20261231-winter-irbis-reel-b/assets/winter/y-volt-surge-v.jpg",
+   "studio": false,
+   "src": "https://inmctohsodgdohamhzag.supabase.co/storage/v1/object/public/carpix/y-volt-surge-v/image_1.jpg"
+  },
+  {
+   "id": "h4",
+   "item": "irbis-sk600-pro",
+   "name": "IRBIS |SK600 PRO",
+   "price": "558 900 ₽",
+   "accent": [
+    34,
+    211,
+    238
+   ],
+   "hex": "#22D3EE",
+   "chips": [
+    "В НАЛИЧИИ",
+    "622 см³",
+    "22 л.с.",
+    "до 60 км/ч"
+   ],
+   "img": "/home/z/my-project/cartest/docs/reels/missions/20261231-winter-irbis-reel-b/assets/irbis/irbis-sk600-pro.jpg",
+   "studio": false,
+   "src": "https://inmctohsodgdohamhzag.supabase.co/storage/v1/object/public/carpix/irbis-sk600-pro/image_916.jpg"
+  }
+ ],
+ "reveal": {
+  "id": "reveal",
+  "item": "irbis-sk700-pro",
+  "name": "IRBIS |SK700 PRO",
+  "price": "583 900 ₽",
+  "accent": [
+   34,
+   211,
+   238
+  ],
+  "hex": "#22D3EE",
+  "chips": [
+   "ФЛАГМАН PRO",
+   "683 см³",
+   "30 л.с.",
+   "до 60 км/ч"
+  ],
+  "img": "/home/z/my-project/cartest/docs/reels/missions/20261231-winter-irbis-reel-b/assets/irbis/irbis-sk700-pro.jpg",
+  "studio": false,
+  "src": "https://inmctohsodgdohamhzag.supabase.co/storage/v1/object/public/carpix/irbis-sk700-pro/image_916.jpg",
+  "line": "ЗИМА. НЕ ПАУЗА."
+ },
+ "pairs": [
+  [
+   {
+    "name": "FALCON GT",
+    "img": "/home/z/my-project/cartest/docs/reels/missions/20261231-winter-irbis-reel-b/assets/winter/falcon-gt-2026.jpg"
+   },
+   {
+    "name": "SF300 PRO ’27",
+    "img": "/home/z/my-project/cartest/docs/reels/missions/20261231-winter-irbis-reel-b/assets/irbis/irbis-sf300-pro-2027.jpg"
+   }
+  ],
+  [
+   {
+    "name": "KTR250",
+    "img": "/home/z/my-project/cartest/docs/reels/missions/20261231-winter-irbis-reel-b/assets/irbis/irbis-ktr250.jpg"
+   },
+   {
+    "name": "ATV 250",
+    "img": "/home/z/my-project/cartest/docs/reels/missions/20261231-winter-irbis-reel-b/assets/irbis/irbis-atv-250.jpg"
+   }
+  ]
+ ],
+ "badge": "19 МОДЕЛЕЙ В ПРОДАЖЕ",
+ "facts_source": "main-root landing sale sections (retail showcase, not rental)",
+ "availability_claims": "verbatim from landing: В наличии / Под предзаказ / quantity lines",
+ "shown_ids": [
+  "irbis-sk700-pro",
+  "sequence-zero",
+  "irbis-sk500-efi",
+  "y-volt-surge-v",
+  "irbis-sk600-pro",
+  "falcon-gt-2026",
+  "irbis-sf300-pro-2027",
+  "irbis-ktr250",
+  "irbis-atv-250"
+ ],
+ "excluded": {
+  "irbis-sf300-pro-2026": "SOLD OUT on landing (Распродан) — availability not claimable",
+  "BikeShowcase section": "rental assortment — excluded per master brief",
+  "rental prices / counts / CTA": "excluded per master brief",
+  "old Big Dawgs edit (previous reel source)": "superseded by boss-attached full master"
+ }
+}

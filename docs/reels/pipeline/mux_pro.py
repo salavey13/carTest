@@ -241,9 +241,21 @@ def main():
     if audio_path:
         lufs = audio_pro.get("lufs", -14)
         fade_out = audio_pro.get("fade_out", 0.9)
+        # ЛИНЕЙНАЯ нормализация громкости (two-pass): однопроходный loudnorm —
+        # это AGC, он «качает» тихие интро и расцепляет мастер с источником
+        # (урок QA winter-irbis-reel-b: corr-проба хвоста падала до ~0).
+        meas = subprocess.run(["ffmpeg", "-nostdin", "-i", audio_path, "-af",
+                               f"loudnorm=I={lufs}:TP=-1.5:LRA=11:print_format=json",
+                               "-f", "null", "-"], capture_output=True, text=True)
+        gain = 0.0
+        try:
+            js = meas.stderr[meas.stderr.rfind("{"):meas.stderr.rfind("}") + 1]
+            gain = lufs - float(json.loads(js)["input_i"])
+        except Exception:
+            gain = 0.0
         chains.append(
             f"[{idx_audio}:a]atrim=duration={total+0.5:.3f},"
-            f"loudnorm=I={lufs}:TP=-1.5:LRA=11,"
+            f"volume={gain:.2f}dB,"
             f"aresample=48000,"
             f"afade=t=out:st={total-0.9:.2f}:d={fade_out},"
             f"atrim=duration={total:.3f}[aout]")
