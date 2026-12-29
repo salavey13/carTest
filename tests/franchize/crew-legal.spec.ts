@@ -8,8 +8,10 @@ const draft = { legalName: "Example LLC", legalAddress: "Example address", priva
 
 describe("crew legal publication", () => {
   it("blocks incomplete or invalid operator data", () => {
-    expect(getLegalDraftIssues({ ...draft, privacyEmail: "bad", taxId: "" })).toEqual(["privacyEmail", "taxId"]);
+    expect(getLegalDraftIssues({ ...draft, privacyEmail: "bad", taxId: "" })).toEqual(["privacyEmail"]);
     expect(() => buildPublicOperator({})).toThrow();
+    expect(() => buildPublicOperator({ ...draft, taxId: "" }, true)).toThrow();
+    expect(getLegalDraftIssues({ ...draft, taxId: "invalid" })).toEqual(["taxId"]);
   });
   it("publishes only allowlisted fields and optional tax ID", () => {
     const source = { ...draft, secret: "never publish" };
