@@ -413,3 +413,76 @@ authorizes one focused escalation using the generator's proven feature set.
    narrative progression, brand fit, payoff and CTA. Record scores as human
    editorial judgment, not automated QA. A first pass below 8 in hook or
    progression triggers targeted revision, not a misleading PASS.
+
+
+## Creative intent is a delivery contract, not optional inspiration (2026-12-30)
+
+Root-cause lesson: a first pass can obey literal copy, timing and assets while
+missing the intended experience. "Intro / partial explanation / midpoint /
+explanation / reveal / CTA" is not six labels; each must produce a distinct
+viewer response. Master owns intent and acceptance criteria; executive owns
+implementation and must demonstrate them. Do not assign blame without the
+actual first-pass recipe/report and revision diff.
+
+### Master mission authoring checklist (before handing off)
+- Write a one-sentence viewer transformation: what they feel at 0s, what
+  question they ask, what changes at midpoint, what they learn, why payoff
+  rewards them, what action is obvious.
+- For each beat specify PURPOSE + visible evidence + prohibited shortcut.
+  Example: intrigue = unusual visual/action or unresolved question, not simply
+  a title on a dark background; reveal = new visual treatment or information,
+  not the same card with a larger font.
+- Provide visual references or thumbnails AND explain what to borrow, what
+  to avoid. Lock creative intent separately from exact copy. Specify one
+  visual escalation mechanism and one signature moment. Identify engine
+  templates/features to try and a safe fallback.
+- Include creative acceptance criteria, anti-slideshow rules, scorecard,
+  review checkpoints and revision budget. Include source/rights/CTA gates.
+  Mark assumptions and missing assets explicitly; no invented facts.
+- Include a 6–10 frame proof plan: intro, each act, midpoint, reveal, CTA.
+  A contact sheet proves compositions only; proxy playback proves timing and
+  motion only if actually reviewed; final MP4 and QR require separate checks.
+
+### Executive acceptance gate (mandatory BEFORE full render)
+Build a low-cost storyboard/contact sheet and, when motion is essential, a
+short timing proxy. Score each 1–10 with evidence:
+hook, controlled disclosure, midpoint punctuation, explanation clarity,
+rewarding reveal, CTA clarity, visual variety, typography readability.
+Targets: every dimension >=8, hook/reveal >=8. No average can hide a weak
+dimension. Score honestly as editorial judgment; if uncertain request master
+review. Below threshold = NOT creatively accepted; fix weakest scene first.
+Hard fail if six identical layouts, repeated copy without narrative purpose,
+or the reveal adds neither new visual nor information. These are review
+heuristics, not universal aesthetic laws.
+- Executive must cite mission beat IDs and show how each is realized.
+- If first pass fails, report gap + chosen generator feature + changed
+  scene IDs + cache reuse + revised score. No silent substitution.
+- Technical PASS never overrides creative FAIL. Never call first pass final
+  merely because encoding/QR/beat checks passed.
+- Final report: initial scorecard, revision evidence, final scorecard,
+  actual playback/device status, facts and rights checks. Preserve user's
+  mid-mission feedback and distinguish it from agent-generated choices.
+
+### Signature feature experiment — MATCH-CUT PORTAL
+Goal: turn a static-photo montage into a visual transformation without
+generating new product facts. Pilot on the next appropriate mission, not
+retrofit every reel.
+1. Select two approved images with a compatible silhouette/anchor (e.g.
+   circular headlamp → stage spotlight, wheel → drum). Never imply a
+   physical connection that is false.
+2. Master marks anchor center/radius, focal crop and destination scene.
+   Executive aligns crops, masks a circular portal or silhouette, then
+   transitions over 8–12 frames on a measured accent; hold the destination
+   long enough to read. Fallback: hard match cut if masks distract.
+3. Build a 2–3 second proxy only. Compare hard cut vs portal side by side
+   at phone size; accept only if anchor readable and story advances.
+   Check no warped logos, no QR occlusion, no flash. Cache crops/masks.
+4. Report exact implementation and evidence. This is a proposed experiment,
+   not a claimed engine capability until a working recipe/render is verified.
+
+### Borrow capabilities, not entire pipelines
+Inspect existing mux_pro, tandem recipes, transition reference and regression
+museum before inventing code. Reuse typography solver, ASS animation,
+contrast-safe cards, QR gate and hash-based cache. A feature must have a
+clear story job, measurable review criterion, low-cost fallback and owner.
+Do not add dependencies or expensive effects without a pilot and review.
