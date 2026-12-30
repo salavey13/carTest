@@ -96,3 +96,41 @@ actual playback/device status, and whether aftercredits claim is true.
 5. Build only changed scenes; final mux once; final decode, QR, audio
    continuity, contact sheet and actual playback review if available.
 6. Report no PASS for unperformed checks. Keep copyrighted audio out of repo.
+
+
+## Iteration 2 — user playback review, 2026-12-30
+User reviewed final reel and QA contact/beat plot. Preserve: cutout/large text
+works, aftercredits surprised and works, noise texture is new and good.
+Replace: Nintendo-like music (user will supply new track); repetitive hero
+cutout; thin overlapping bottom subtitles; tiny LAB/slide numeration;
+wrong feature screenshots; invented git commands; legacy Vercel QR destination.
+Attached contact sheet is evidence of compositions, not final playback QA.
+
+### Exact source corrections
+- Renting must show actual rental catalog or booking flow, not isolated bike
+  photo unless explicitly hero. Catalog must show actual catalog, not
+  architecture. Requests must show actual incoming/enquiry workflow if
+  accessible, not public CTA footer. CRM must show actual CRM or omit.
+- Remove invented git clone / deploy commands. Keep «БИЗНЕС В ТВОЁМ
+  РЕПОЗИТОРИИ.» if accurate; explain visually, not with fake terminal.
+- Use «ПРОВЕРЬ САМ.» candidate CTA; resolve QR to verified canonical bot
+  deep link, candidate https://t.me/OneBikePlsBot/sly13. Verify route and
+  decode final; do not assume metadata without inspection.
+- Keep aftercredits «А ЭТОТ РИЛС?» / «СОБРАН НАШИМ AI-ПАЙПЛАЙНОМ.» only
+  if final provenance supports it. Remove lab IDs and slide numbering.
+- Dynamic subtitle placement: separate measured safe region, no overlap
+  with hero or title. Larger weight, contrast, concise copy; choose position
+  per scene, not globally bottom. If no safe area, use clean card.
+- Pre-cook distinct foregrounds with real alpha or chroma blue/green,
+  verified edges. Hero repeat only intro/reveal; new cutout per other act.
+- Preserve noise, typography occlusion and aftercredits; test noise at phone
+  size. New user-provided music required before final render.
+
+### Vertical series direction
+Do not combine unrelated verticals into one generic proof reel. Produce
+one pilot per vertical, then scale: rental, service, hospitality/event,
+etc. Each has shared oneSitePls engine story + distinct real hero, catalog,
+operational workflow and CTA. Capture actual active subpages/features with
+route provenance. No private customer data or unverified production state.
+Pilot first; batch only after viewer acceptance. This is a new creative
+decision, not a claim that existing captures or routes have been verified.
