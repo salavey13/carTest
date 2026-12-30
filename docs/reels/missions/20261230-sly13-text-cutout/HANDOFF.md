@@ -161,3 +161,25 @@ consume `assets/` instead of doing its own transparency work:
 Still blocking final render: user-supplied music (pending), real screenshot
 capture with route provenance per claimed feature, 3s FLAT/OCCLUDED proxy
 with these assets + master review, then full QA chain.
+
+---
+
+## ADDENDUM 2026-12-30 — iteration 2 overrides (master go signal, `req4sly13.txt`)
+
+The following master decisions supersede the base contract for iteration 2
+(recook) only:
+
+1. **Music**: Big Dawgs (Hanumankind ft. Kalmi), master-supplied file,
+   master-approved for THIS private-test iteration. The «do not reuse Big
+   Dawgs» default stays for future missions unless the master supplies the
+   track again. Audio files are NOT committed to the repo.
+2. **CTA**: label «ПРОВЕРЬ САМ.» (was «ПРОВЕРИТЬ ЗАДАЧУ»); destination
+   `https://t.me/OneBikePlsBot/sly13` (Telegram deep link, master-precomputed —
+   NOT the Vercel deployment).
+3. **Cutouts**: executive consumes master-pre-cooked assets in `assets/cutouts/`
+   (17 verified RGBA tiles from chroma-blue sources); no executive matting.
+4. **Retention grammar**: the five hold techniques (Gogol / Zeigarnik /
+   in medias res / Duarte / Pixar) are part of the storyboard gates — see
+   `docs/reels/RETENTION-GRAMMAR.md`.
+5. Full feedback archive: `MASTER-FEEDBACK-20261230.md`; execution report:
+   `EXECUTION-V2.md`.
