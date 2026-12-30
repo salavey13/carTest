@@ -113,3 +113,20 @@ Build a dialogue-first rough cut, then compose music around phrase boundaries. D
 Failure tests: first 2s feel like an ad = hook fail; venue unclear by midpoint = explanation fail; midnight mistaken for doors-open = date-card fail; QR points to Vercel = CTA fail.
 
 **Prepared package:** master review pack contains authentic numbered stills, six WAV snippets and manifest. These are source assets, not final transparent cutouts; executive owns proper segmentation and final alpha QA.
+
+## Executive addendum — 2026-12-30 (execution complete)
+
+- Delivered per `EXECUTION-REPORT.md`. Master + web encodes stay in local
+  `work/bikecity/` (not committed, per no-binaries rule).
+- Voice: 9 authentic replicas cut by RMS valleys; ASR corrected the HANDOFF
+  phrase map (01 = «Байк-сити приветствует вас!»; date phrase = «тридцать
+  первого числа», confirming the 31 December midnight lock).
+- Host cutouts re-matted (isnet) — supplied drafts rejected (baked
+  checkerboard + red strokes). Atlas 16/16 clean. Venue: only 4 real shots
+  exist in the bucket; motorcycles/new-year-rock-night omitted.
+- Music: synthesized 120 BPM electro-rock groove (rights-clean, analytic
+  beat grid), Big Dawgs avoided.
+- QA all PASS: decode clean, QR 4/4 → t.me/oneBikePlsBot/bikecity,
+  −14.09 LUFS / TP −1.56, beat-cut deltas 0.000 s, faststart verified.
+- Open: master review; in-app deep-link routing check; public use of
+  Djorudjov's face/voice still needs his explicit permission.

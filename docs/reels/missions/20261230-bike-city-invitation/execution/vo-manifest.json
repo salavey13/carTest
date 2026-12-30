@@ -1,0 +1,142 @@
+{
+ "source": "/home/z/my-project/upload/az_recorder_20261230_153033_edited.mp4",
+ "sr": 48000,
+ "channels": 1,
+ "full_wav": "/home/z/my-project/cartest/docs/reels/missions/20261230-bike-city-invitation/work/vo/vo_full_48k_mono.wav",
+ "snippets": [
+  {
+   "name": "01-invitation",
+   "src": "/home/z/my-project/upload/az_recorder_20261230_153033_edited.mp4",
+   "wav": "/home/z/my-project/cartest/docs/reels/missions/20261230-bike-city-invitation/work/vo/01-invitation.wav",
+   "offset_src": [
+    1.12,
+    3.36
+   ],
+   "handoff_offset": [
+    1.32,
+    3.22
+   ],
+   "dur": 2.24,
+   "text_hint": "Может, ты приедешь на Новый год к нам в Байк-Сити?",
+   "sha256": "3877c2e884ab60e51a8ce74159b78b270539de3ff59fa785dd6b5239f6c98c6a"
+  },
+  {
+   "name": "02-potusit-bar",
+   "src": "/home/z/my-project/upload/az_recorder_20261230_153033_edited.mp4",
+   "wav": "/home/z/my-project/cartest/docs/reels/missions/20261230-bike-city-invitation/work/vo/02-potusit-bar.wav",
+   "offset_src": [
+    4.06,
+    7.74
+   ],
+   "handoff_offset": [
+    4.34,
+    7.52
+   ],
+   "dur": 3.68,
+   "text_hint": "С нами потусить? В баре оторваться? Зажечь?",
+   "sha256": "82a813214eb720391a9a67f4b50d565c9af1b053f8098939fb1898f6c1598a32"
+  },
+  {
+   "name": "03-clubs-gow",
+   "src": "/home/z/my-project/upload/az_recorder_20261230_153033_edited.mp4",
+   "wav": "/home/z/my-project/cartest/docs/reels/missions/20261230-bike-city-invitation/work/vo/03-clubs-gow.wav",
+   "offset_src": [
+    8.24,
+    11.44
+   ],
+   "handoff_offset": [
+    8.47,
+    11.11
+   ],
+   "dur": 3.2,
+   "text_hint": "Вы потусили в других клубах… и гоу к нам, гоу!",
+   "sha256": "f920871aec6e145e112ff75f3cf154a6b45efb36969cbe57f66b243daeb63b6b"
+  },
+  {
+   "name": "04-come-to-us",
+   "src": "/home/z/my-project/upload/az_recorder_20261230_153033_edited.mp4",
+   "wav": "/home/z/my-project/cartest/docs/reels/missions/20261230-bike-city-invitation/work/vo/04-come-to-us.wav",
+   "offset_src": [
+    12.04,
+    14.38
+   ],
+   "handoff_offset": [
+    12.38,
+    14.16
+   ],
+   "dur": 2.34,
+   "text_hint": "(come to us / приезжай к нам)",
+   "sha256": "9c621f887d9d93b1b018ba393ad2468d23afe57e56c5ae342ed107c54ba9b2ed"
+  },
+  {
+   "name": "05-party-energy",
+   "src": "/home/z/my-project/upload/az_recorder_20261230_153033_edited.mp4",
+   "wav": "/home/z/my-project/cartest/docs/reels/missions/20261230-bike-city-invitation/work/vo/05-party-energy.wav",
+   "offset_src": [
+    15.7,
+    18.04
+   ],
+   "handoff_offset": [
+    15.81,
+    17.78
+   ],
+   "dur": 2.34,
+   "text_hint": "(party energy)",
+   "sha256": "24f6e8307345d648c448483934b829ba8e26d4f5475eb8c0d4262949c54601c9"
+  },
+  {
+   "name": "06-play-music",
+   "src": "/home/z/my-project/upload/az_recorder_20261230_153033_edited.mp4",
+   "wav": "/home/z/my-project/cartest/docs/reels/missions/20261230-bike-city-invitation/work/vo/06-play-music.wav",
+   "offset_src": [
+    18.04,
+    21.46
+   ],
+   "handoff_offset": [
+    18.21,
+    21.05
+   ],
+   "dur": 3.42,
+   "text_hint": "Я поиграю для вас отличную музыку!",
+   "sha256": "9d6b534a12d98f6e7f0ba37fb97fe71e3c36fe5f4fcb01a794a6f92cf4c1e149"
+  },
+  {
+   "name": "05b-draiv",
+   "src": "/home/z/my-project/upload/az_recorder_20261230_153033_edited.mp4",
+   "wav": "/home/z/my-project/cartest/docs/reels/missions/20261230-bike-city-invitation/work/vo/05b-draiv.wav",
+   "offset_src": [
+    14.38,
+    15.26
+   ],
+   "dur": 0.88,
+   "text_hint": "Почувствовать драйв.",
+   "sha256": "feb839200cc5eb2a7b3b4bbaf4b4d3a9012cd4a94f95b543ab88b9964d812665"
+  },
+  {
+   "name": "07a-gow",
+   "src": "/home/z/my-project/upload/az_recorder_20261230_153033_edited.mp4",
+   "wav": "/home/z/my-project/cartest/docs/reels/missions/20261230-bike-city-invitation/work/vo/07a-gow.wav",
+   "offset_src": [
+    18.16,
+    19.52
+   ],
+   "dur": 1.36,
+   "text_hint": "И гоу к нам, гоу!",
+   "sha256": "3c26ede970a4a3f9c24aaf987844fdc09260ab6e094a7a273abe85e1ac1f6f2b"
+  },
+  {
+   "name": "07b-play-music",
+   "src": "/home/z/my-project/upload/az_recorder_20261230_153033_edited.mp4",
+   "wav": "/home/z/my-project/cartest/docs/reels/missions/20261230-bike-city-invitation/work/vo/07b-play-music.wav",
+   "offset_src": [
+    19.94,
+    21.62
+   ],
+   "dur": 1.68,
+   "text_hint": "Я поиграю для вас отличную музыку!",
+   "sha256": "bdd23b1757d8197f6eac34e07107be6108694bb4d5df464b4bcc6d0b792b53e9"
+  }
+ ],
+ "method": "silence-valley refinement of HANDOFF offsets, 8ms fades",
+ "note2": "05b/07a/07b carved by RMS analysis; 07a+07b split snippet06 at 19.5-20.0 silence"
+}

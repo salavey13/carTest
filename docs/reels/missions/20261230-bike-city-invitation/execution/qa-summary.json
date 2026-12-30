@@ -1,0 +1,86 @@
+{
+ "container": {
+  "video": "h264 High yuv420p 1080x1920",
+  "fps": "30/1",
+  "nb_frames": "810",
+  "audio": "aac 48000Hz 2ch",
+  "duration": "27.000000",
+  "size_MB": 106.3,
+  "faststart": true,
+  "faststart_moov_first": true
+ },
+ "decode_errors": "NONE",
+ "qr": [
+  {
+   "t": 21.2,
+   "decoded": true,
+   "value": "https://t.me/oneBikePlsBot/bikecity"
+  },
+  {
+   "t": 21.9,
+   "decoded": true,
+   "value": "https://t.me/oneBikePlsBot/bikecity"
+  },
+  {
+   "t": 22.5,
+   "decoded": true,
+   "value": "https://t.me/oneBikePlsBot/bikecity"
+  },
+  {
+   "t": 22.9,
+   "decoded": true,
+   "value": "https://t.me/oneBikePlsBot/bikecity"
+  }
+ ],
+ "loudness": {
+  "input_i": "-14.09",
+  "input_tp": "-1.56",
+  "input_lra": "11.10"
+ },
+ "beat_cuts": {
+  "grid": "120 BPM, beat 0.5s (analytic synth)",
+  "found_scene_changes": [
+   17.0,
+   17.033,
+   20.0,
+   23.0
+  ],
+  "checked": [
+   {
+    "expected": 17.0,
+    "measured": 17.0,
+    "delta_s": 0.0
+   },
+   {
+    "expected": 20.0,
+    "measured": 20.0,
+    "delta_s": 0.0
+   },
+   {
+    "expected": 23.0,
+    "measured": 23.0,
+    "delta_s": 0.0
+   }
+  ],
+  "max_abs_delta": 0.0
+ },
+ "vo_presence": {
+  "speech_rms": [
+   0.1188,
+   0.1047,
+   0.1294,
+   0.1029,
+   0.1057,
+   0.1339,
+   0.0858
+  ],
+  "gap_rms": [
+   0.0539,
+   0.094,
+   0.1022,
+   0.0541
+  ],
+  "min_speech": 0.08577586710453033,
+  "max_gap": 0.10218683630228043
+ }
+}

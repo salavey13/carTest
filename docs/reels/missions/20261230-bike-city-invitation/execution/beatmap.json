@@ -1,0 +1,50 @@
+{
+ "bpm": 120.0,
+ "beat_s": 0.5,
+ "total_s": 26.5,
+ "grid": "analytic (synthesized): beats at k*0.5s, bars at k*2.0s",
+ "accents": [
+  0.0,
+  3.0,
+  7.0,
+  11.0,
+  14.0,
+  17.0,
+  20.0,
+  23.0
+ ],
+ "structure": {
+  "intro": [
+   0,
+   3.0
+  ],
+  "bass_in": [
+   3.0,
+   7.0
+  ],
+  "full_groove_riff": [
+   7.0,
+   11.0
+  ],
+  "energy_doublekick": [
+   11.0,
+   14.0
+  ],
+  "strip_voice": [
+   14.0,
+   17.0
+  ],
+  "lift": [
+   17.0,
+   20.0
+  ],
+  "cta": [
+   20.0,
+   23.0
+  ],
+  "outro": [
+   23.0,
+   26.5
+  ]
+ }
+}
