@@ -7,6 +7,35 @@
 
 ## 1. Primary Triggers (read THIS first — everything else is secondary)
 
+### 1.0 🎬 Reels Video Mission — BETA (explicit production trigger)
+
+**Trigger phrases (case-insensitive):** `reels video mission`, `reel video mission`,
+`reels mission`, `миссия для рилса`, `рилс-видео миссия`, `рекламный рилс`.
+If explicit intent is to plan, improve or execute a reel mission, use this route
+BEFORE broad SupaPlan defaults. Do not steal unrelated document tasks.
+
+**Read only:**
+1. `docs/reels/pipeline/SKILL.md` — primary BETA contract.
+2. Named/current mission under `docs/reels/missions/` (HANDOFF/README, latest
+   execution report, asset manifest as applicable).
+3. `docs/reels/RETENTION-GRAMMAR.md` or `SKILL-HISTORY.md` only when needed.
+
+**Routing:** Named mission → continue its latest revision; new subject → create
+dated mission folder. Explicit "render/execute/activate" → execute within authorized
+scope; "prepare/design/improve" → prepare or update mission, don't assume release.
+If ambiguous, inspect existing mission state first; ask only when the target or
+required input cannot be resolved. Master supplies/approves story, source truth,
+visuals, CTA and music; executive captures, renders, validates and reports.
+Respect explicit user corrections over stale mission instructions; record deltas.
+Private creative test is default; no public publication without rights and release
+authorization. Never claim unperformed QA, real screenshots or verified QR.
+Reuse cached assets and existing engine; proxy before full render when creative
+risk is material. Keep copyrighted audio out of Git.
+**Exception to generic screenshot prohibition:** only for explicit reels mission
+execution when an actual browser capture capability is available and authorized;
+otherwise report blocker, never fabricate a screenshot. Do not invoke broken
+generic screenshot tooling. This exception does not apply to ordinary tasks.
+
 ### 1.1 📄 Deal Document Autopilot (`создай документ` / `договор продажи`)
 
 **This is a PAID feature. If this trigger fires, drop everything else and execute it.**
