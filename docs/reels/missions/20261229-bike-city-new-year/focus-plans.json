@@ -1,46 +1,11 @@
 {
- "motion_rules": "motivated motion only: drift zoom on cards, pan sweeps on venue shots, punch-in on measured mid accent, hard cuts on eighth grid, xfade breath into QR; zero static scenes",
- "scenes": [
-  {
-   "scene": "intro",
-   "motion": "drift zoom 0.045 + title rise/wipe + kicker fade"
-  },
-  {
-   "scene": "stageB",
-   "motion": "L->R sweep pan 0.10 width"
-  },
-  {
-   "scene": "crowdB",
-   "motion": "push-in 0.07"
-  },
-  {
-   "scene": "barC",
-   "motion": "R->L pan 0.08 + stack-left entry"
-  },
-  {
-   "scene": "heroC",
-   "motion": "crop pan up 0.06"
-  },
-  {
-   "scene": "mid",
-   "motion": "punch-in 0.05 in 0.20s then drift 0.02; hard cut in/out"
-  },
-  {
-   "scene": "stageE",
-   "motion": "L->R pan 0.08 (alt crop)"
-  },
-  {
-   "scene": "barE",
-   "motion": "zoom-out 0.06"
-  },
-  {
-   "scene": "crowdE",
-   "motion": "push 0.07 reprise"
-  },
-  {
-   "scene": "endcard",
-   "motion": "xfade 0.24 in; QR hold >= 120 frames"
-  }
- ],
- "bookend": "act-1 «ЭТО БУДЕТ ГРОМКО.» answered by reveal «УЗНАТЬ ПОДРОБНОСТИ» on the loudest recurring shot (hero)"
+ "motion_rules": "motivated motion only; v2 adds macro (details) and keeps punch/pan/push/stack/xfade; zero static scenes",
+ "hype_tricks_v2": [
+  "center-screen subs (pro trick)",
+  "upper-third teasers",
+  "lower-third fact chips",
+  "poster reveal + date card punch",
+  "snow parallax with wind",
+  "macro details act"
+ ]
 }

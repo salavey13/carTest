@@ -6,7 +6,7 @@
  "eighth": 0.3309,
  "boundaries_video": {
   "kick": 2.267,
-  "intro_exit": 2.933,
+  "intro_exit": 2.267,
   "b1_exit": 4.967,
   "c1_exit": 6.967,
   "c2_exit": 8.8,
@@ -25,10 +25,10 @@
    "snapped_to_peak": true
   },
   "intro_exit": {
-   "grid_video": 3.0,
-   "snapped_video": 2.933,
+   "grid_video": 2.333,
+   "snapped_video": 2.267,
    "delta_ms": -67,
-   "peak_strength": 2.4,
+   "peak_strength": 4.3,
    "snapped_to_peak": true
   },
   "b1_exit": {
@@ -90,5 +90,6 @@
  },
  "mid_hold": 1.1,
  "ec_hold": 4.086,
- "total": 22.553
+ "total": 22.553,
+ "v2_note": "intro_exit ON kick (strongest peak) per boss review"
 }

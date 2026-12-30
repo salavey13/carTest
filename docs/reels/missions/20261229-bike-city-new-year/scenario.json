@@ -1,105 +1,112 @@
 {
  "mission": "20261229-bike-city-new-year",
- "title": "BIKE CITY — NEW YEAR ROCK NIGHT (teaser, four acts)",
+ "version": "v2 (boss review)",
+ "title": "BIKE CITY — NEW YEAR ROCK NIGHT (hook → intrigue → details → reveal)",
  "format": "1080x1920@30 H264 High yuv420p tv/bt709 faststart, AAC",
  "duration_target_s": [
   22,
   25
  ],
  "planned_total_s": 22.553,
+ "boss_notes_applied": [
+  "QR → web app deep link t.me/oneBikePlsBot/bikecity (probed 200)",
+  "center-screen subtitles + upper teasers + lower verified chips",
+  "zero duplicate photos (v1 reused stage/bar/crowd/hero)",
+  "story arc: hook → intrigue → details → reveal (official poster + date card)",
+  "first cut ON the strongest kick peak (v1 cut on weak k=2 eighth)",
+  "snow ON: medium parallax + wind, fades out before the QR endcard"
+ ],
  "story_acts": [
+  {
+   "act": "HOOK",
+   "window_s": [
+    0.0,
+    "intro_exit@=kick"
+   ],
+   "copy": "ЭТО БУДЕТ / ГРОМКО. + kicker BIKE CITY / NEW YEAR",
+   "visual": "precook intro plate",
+   "motion": "drift zoom; title rise/wipe; cut ON kick"
+  },
   {
    "act": "INTRIGUE",
    "window_s": [
-    0.0,
-    "intro_exit@~3.0"
+    "=kick",
+    "c1_exit@6.97"
    ],
-   "copy": "ЭТО БУДЕТ / ГРОМКО. (+kicker BIKE CITY / NEW YEAR)",
-   "visual": "precook intro-stage.webp (sha verified vs manifest), lower-42% scrim",
-   "motion": "drift zoom 0.045; 0.18s light-reveal + 0.30s rise/wipe title entrance"
+   "copy": "center «НЕ ПРОСТО НОЧЬ.» + top «СМОТРИ ДО КОНЦА»→«ГДЕ?» + chips",
+   "visual": "stage sweep → crowd push",
+   "motion": "pan / push on eighth grid"
   },
   {
-   "act": "PARTIAL EXPLANATION",
+   "act": "INTRIGUE (partial)",
    "window_s": [
-    "~3.0",
-    "~7.0"
+    "6.97",
+    "mid_entry@11.17"
    ],
-   "copy": "НЕ ПРОСТО НОЧЬ.",
-   "visual": "stage.webp light-sweep pan -> crowd.webp push",
-   "motion": "L->R sweep pan; stack-right break lands ON beat intro_exit"
+   "copy": "center «НОВЫЙ ГОД» / «В BIKE CITY» + top «КОГДА?»→«ЧТО ТАМ?»",
+   "visual": "bar pan → boss stage photo FULL-BLEED portrait scene",
+   "motion": "pan / push; boss photo promoted from plate-only to scene"
   },
   {
-   "act": "PARTIAL->EXPLANATION",
+   "act": "HINGE",
    "window_s": [
-    "~7.0",
-    "mid_entry@~11.27"
+    "11.17",
+    "12.27"
    ],
-   "copy": "НОВЫЙ ГОД / В BIKE CITY (accent red)",
-   "visual": "bar.webp -> hero.webp crop pan",
-   "motion": "stack-left on beat; pan on eighth-grid cuts"
+   "copy": "РОК. / НОВЫЙ ГОД. (mid plate punch)",
+   "visual": "mid-stage-v2 plate",
+   "motion": "punch on measured accent"
   },
   {
-   "act": "MID THUMBNAIL (narrative hinge)",
+   "act": "DETAILS",
    "window_s": [
-    "~11.27",
-    "~12.27"
+    "12.27",
+    "e2_exit@16.2"
    ],
-   "copy": "РОК. / НОВЫЙ ГОД. (+kicker BIKE CITY)",
-   "visual": "mid-stage-v2.webp — built from boss-attached authentic stage photo, red-black lower field",
-   "motion": "single punch-in on measured accent, hard-cut entry (no white flash), hold 1.0s"
+   "copy": "center «НОВОГОДНЯЯ» / «РОК-НОЧЬ.» + top «А ВОТ ДЕТАЛИ»→«АФИША»",
+   "visual": "hero MACRO pan (bike in neon) → official poster wide",
+   "motion": "macro 1.45→1.78 L→C; poster zoom-out"
   },
   {
-   "act": "EXPLANATION",
+   "act": "REVEAL-DATE",
    "window_s": [
-    "~12.27",
-    "~18.53"
+    "16.2",
+    "ec_entry@18.47"
    ],
-   "copy": "НОВОГОДНЯЯ / РОК-НОЧЬ.",
-   "visual": "stage.webp alt crop -> bar.webp alt crop -> crowd.webp reprise",
-   "motion": "hard cuts on eighth grid; alternate pan directions"
+   "copy": "ДАТА / 01.01.2027 / НОВОГОДНЯЯ РОК-НОЧЬ / ВХОД СВОБОДНЫЙ",
+   "visual": "designed date plate (crisp ASS typography, red glow)",
+   "motion": "punch on beat; snow fades out before endcard"
   },
   {
-   "act": "SATISFACTORY REVEAL",
+   "act": "REVEAL-QR",
    "window_s": [
-    "~18.53",
+    "18.47",
     "22.553"
    ],
-   "copy": "УЗНАТЬ ПОДРОБНОСТИ + verified deep-link QR",
-   "visual": "hero.webp endcard (strongest shot), xfade 0.24 breath entry",
-   "motion": "QR hold 4.02s (>=120 frames), facts from fresh snapshot only"
+   "copy": "УЗНАТЬ ПОДРОБНОСТИ + QR t.me/oneBikePlsBot/bikecity",
+   "visual": "official poster art headline crop + dark QR field",
+   "motion": "xfade 0.24 breath; QR hold 4.09s >= 120 frames"
   }
  ],
  "event_facts_shown": {
-  "id": "bike-city-new-year-rock",
-  "type": "event",
-  "event_status": "published",
-  "title": "НОВОГОДНИЙ РОК · BIKE CITY",
-  "location": "Большая Покровская, 20, Нижний Новгород",
-  "ticket_price_rub": 0,
-  "booking_enabled": true,
-  "occurrences": null,
-  "omit_unverified": [
-   "date",
-   "time",
-   "programme"
-  ],
   "verified_claims": [
    "ВХОД СВОБОДНЫЙ",
    "БРОНЬ СТОЛОВ ОТКРЫТА",
-   "БОЛЬШАЯ ПОКРОВСКАЯ, 20"
-  ]
+   "БОЛЬШАЯ ПОКРОВСКАЯ, 20",
+   "НИЖНИЙ НОВГОРОД"
+  ],
+  "poster_sourced": {
+   "date": "01.01.2027",
+   "provenance": "official carpix asset bike-city/image_13.jpg",
+   "master_todo": "sync Supabase occurrences (snapshot still has none)"
+  }
  },
  "excluded": {
-  "date/time/programme": "no occurrences in fresh snapshot -> omitUnverified per contract",
-  "tickets/registration CTA": "brief: do not promise tickets or registration",
-  "generated poster with invented date/time": "rejected by master — never reused",
-  "venue logo": "omitted to avoid implying confirmed venue endorsement in private review"
+  "date/time/programme beyond poster": "no occurrences in snapshot",
+  "tickets/registration CTA": "brief: no tickets promise",
+  "venue logo watermark": "private-review guard"
  },
  "source_revision": {
-  "commit": "aa1abe6047625501994ea127b49fe8800c0d1c18",
-  "docs/reels/missions/20261229-bike-city-new-year/EXECUTION-CONTRACT.json": "41887446537d7853",
-  "docs/reels/missions/20261229-bike-city-new-year/HANDOFF.md": "65acae711d64f45a",
-  "app/bike-city/page.tsx": "c5542f928eabf926",
-  "app/franchize/[slug]/landing/BikeCityLanding.tsx": "39c820672327107d"
+  "note": "see git commit; sha16 of inputs in assets.json"
  }
 }

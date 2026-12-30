@@ -38,6 +38,7 @@ res["decode_ok"] = dec.returncode == 0 and "Error" not in dec.stderr
 res["decode_err"] = dec.stderr[-200:] if dec.stderr else ""
 
 # 3 QR decode from endcard (entry 18.467; fade-out last 0.7s)
+# v2: QR must decode to EXACTLY the web app deep link (boss note #1)
 qr_seen = "NO-QR"
 for t_probe in ("19.2", "20.5", "21.8"):
     subprocess.run(["ffmpeg", "-y", "-v", "error", "-ss", t_probe, "-i", MP4,
@@ -52,7 +53,7 @@ print(r[0].data.decode() if r else 'NO-QR')"""], capture_output=True, text=True)
         qr_seen = f"{got}@{t_probe}s"
         break
 res["qr"] = qr_seen
-res["qr_matches_destination"] = qr_seen.startswith(QR_URL)
+res["qr_matches_destination"] = qr_seen.split("@")[0] == QR_URL
 
 # endcard hold >= 120 frames (visual hold from full-swap at 18.467)
 ec_entry = 18.467
@@ -60,8 +61,8 @@ res["endcard_hold_s"] = round(dur - ec_entry, 3)
 res["endcard_hold_frames"] = round((dur - ec_entry) * 30)
 res["endcard_hold_ok"] = (dur - ec_entry) * 30 >= 120
 
-# 4 mobile contact sheet: 10 frames across acts + endcard
-picks = [20, 100, 170, 225, 300, 350, 395, 465, 525, 650]
+# 4 mobile contact sheet: 10 frames across acts + endcard (v2 timeline)
+picks = [20, 80, 160, 230, 290, 345, 400, 470, 520, 650]
 sel = "+".join(f"eq(n,{n})" for n in picks)
 subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", MP4,
                 "-vf", f"select='{sel}',scale=216:384,tile=5x2",
@@ -108,13 +109,15 @@ res["source_corr_3probes"] = x
 res["source_corr_ok"] = all(c >= 0.99 for c in x)
 res["single_audio_stream"] = len(j["streams"]) == 2
 
-# 8 contrast solver on text zones (reuse rock-poster solver)
+# 8 contrast solver on text zones (v2 zones: center band / top teaser / chip)
 regions = [
     dict(id="intro_title", t=1.5, box=[80, 1120, 1000, 1330]),
     dict(id="intro_kicker", t=1.5, box=[80, 1450, 700, 1540]),
-    dict(id="bottom_sub", t=5.0, box=[140, 1430, 940, 1600]),
+    dict(id="center_sub", t=5.0, box=[100, 830, 980, 1040]),
+    dict(id="top_teaser", t=5.0, box=[100, 270, 980, 370]),
+    dict(id="fact_chip", t=5.0, box=[100, 1540, 980, 1650]),
     dict(id="mid_title", t=11.7, box=[80, 1020, 1000, 1360]),
-    dict(id="mid_kicker", t=11.7, box=[80, 1440, 600, 1520]),
+    dict(id="date_card", t=17.3, box=[80, 940, 1000, 1470]),
     dict(id="end_cta", t=20.5, box=[80, 960, 1000, 1090]),
     dict(id="end_qr_zone", t=20.5, box=[280, 1100, 800, 1590]),
 ]
@@ -124,18 +127,53 @@ cs = subprocess.run(["python3", "/home/z/my-project/cartest/docs/reels/rock-post
                     capture_output=True, text=True)
 res["contrast"] = cs.stdout.strip()[-400:] if cs.stdout else cs.stderr[-200:]
 
-# 9 typography must not cover the subject: card title zones vs stage focal zone
-# (stage focal = top 58% per contract) — verify no ASS event enters y<1020
+# 9 typography zones (v2, boss pro-trick layout):
+#   top teasers \an8 y<=430 · center subs \an5 820<=y<=1080 · chips \an2 y>=1480
+#   designed cards \an7 x=90 exempt (their plate layout is contract-defined)
 import re
 ass = open(f"{OUT}/bikecity-new-year-rock-subs.ass", encoding="utf-8").read()
-tops = [int(m) for m in re.findall(r"\\pos\(\d+,(\d+)", ass)]
-res["ass_min_top_y"] = min(tops) if tops else None
-res["typography_clear_of_subject"] = (min(tops) >= 1020) if tops else False
+events = []
+for ln in ass.splitlines():
+    if not ln.startswith("Dialogue:"):
+        continue
+    an = re.search(r"\\an(\d)", ln)
+    pm = re.search(r"\\(?:pos|move)\((\d+),(\d+)", ln)
+    events.append(dict(an=an.group(1) if an else "",
+                       x=int(pm.group(1)) if pm else None,
+                       y=int(pm.group(2)) if pm else None))
+bad = []
+for e in events:
+    if e["an"] == "7" and e["x"] == 90:
+        continue                      # designed card (plate layout)
+    y = e["y"]
+    if e["an"] == "8":
+        ok = y is not None and y <= 430
+    elif e["an"] == "5":
+        ok = y is not None and 820 <= y <= 1080
+    elif e["an"] == "2":
+        ok = y is None or y >= 1480
+    else:
+        ok = y is not None and y >= 1020   # legacy bottom subs
+    if not ok:
+        bad.append(e)
+res["typography_zones"] = "ok" if not bad else bad
+res["typography_clear_of_subject"] = not bad
+
+# 10 v2 dedupe gate: every narrative scene background must be UNIQUE
+# (boss: same pictures appeared several times in v1)
+import hashlib
+scene_bgs = sorted(g for g in os.listdir(OUT) if g.endswith("_bg.jpg"))
+h = [hashlib.md5(open(os.path.join(OUT, g), "rb").read()).hexdigest()
+     for g in scene_bgs]
+res["scene_bg_files"] = len(scene_bgs)
+res["scene_bg_unique"] = len(set(h))
+res["no_duplicate_scenes"] = len(scene_bgs) == len(set(h))
 
 ok = (res["container_ok"] and res["decode_ok"] and res["qr_matches_destination"]
       and res["endcard_hold_ok"] and res["source_corr_ok"] and res["lufs_ok"]
       and res["single_audio_stream"] and res["duration_in_target"]
-      and res["typography_clear_of_subject"] and res["beat_plot"])
+      and res["typography_clear_of_subject"] and res["beat_plot"]
+      and res["no_duplicate_scenes"])
 res["GATE_B"] = "PASS" if ok else "FAIL"
 json.dump(res, open(f"{OUT}/qa-summary.json", "w"), indent=1, ensure_ascii=False)
 print(json.dumps(res, indent=1, ensure_ascii=False))

@@ -74,15 +74,38 @@ def main():
         sys.exit(f"FAIL: музыка не найдена: {audio_path}")
 
     # ── ГЕЙТ 2: сабтитры не пересекаются? (known bug #4) ──────────────────
-    # Исключение: спроектированные карточки (multi-element, \an7 top-left с
-    # раздельными базлайнами по контракту) легитимно живут в одном окне —
-    # защита нужна нижним \an2-сабам, их пересечения по-прежнему фейлятся.
+    # Исключение 1: спроектированные карточки (\an7 top-left, раздельные
+    # базлайназы по контракту) легитимно живут в одном окне.
+    # Исключение 2 (v2, boss pro-trick layout): РАЗНЫЕ ТРЕТИ — center (\an5),
+    # top (\an8), bottom-чипы (\an2 с явным pos) — легитимно сосуществуют;
+    # пересечение В ОДНОЙ зоне по-прежнему фейл (защита от реальных багов).
     def is_card_line(s):
         return r"\an7" in (s.get("anim") or "")
+    import re as _re
+    def _zone(s):
+        a = s.get("anim") or ""
+        m = _re.search(r"\\an(\d)", a)
+        an = m.group(1) if m else ""
+        pm = _re.search(r"\\(?:pos|move)\((\d+),(\d+)", a)
+        y = int(pm.group(2)) if pm else None
+        if an == "8":
+            return "top"
+        if an == "5":
+            return "center"
+        if an == "7":
+            return "card"
+        if y is not None:
+            return "bottom"          # \an2 with explicit y (chips)
+        return "bottom-free"        # legacy \an2 margin-based subs
+    def _overlap_ok(a, b):
+        za, zb = _zone(a), _zone(b)
+        if za != zb:
+            return za == "card" or zb == "card" or ("free" not in za and "free" not in zb)
+        return za == "card"           # same zone: only designed cards may share
     ordered = sorted(subs, key=lambda x: x["start"])
     for a, b in zip(ordered, ordered[1:]):
         if b["start"] < a["end"] - 0.001:
-            if is_card_line(a) and is_card_line(b):
+            if _overlap_ok(a, b):
                 continue
             sys.exit(f"FAIL: сабы пересекаются: «{a['text']}» и «{b['text']}»")
 
@@ -117,6 +140,7 @@ def main():
         "[V4+ Styles]",
         "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding",
         f"Style: Pop,DejaVu Sans,{sub_style.get('fontsize', 62)},&H00FFFFFF,&H000000FF,&H00101010,&H90000000,-1,0,0,0,100,100,{spacing},0,1,{outline},{shadow},{align},60,60,{sub_style.get('margin_v', margin_def)},1",
+        "Style: Chip,DejaVu Sans,44,&H00FFFFFF,&H000000FF,&H001A1210&,&H00000000,-1,0,0,0,100,100,2,0,3,14,0,2,60,60,200,1",
         "[Events]",
         "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text",
     ]
@@ -125,7 +149,8 @@ def main():
         # per-sub anim override: full ASS tag string (partial reveal, \move, \clip…);
         # default stays the proven pop (v12+). Positioning via \an/\pos inside anim.
         tag = s.get("anim") or pop
-        lines.append(f"Dialogue: 0,{ass_time(s['start'])},{ass_time(s['end'])},Pop,,0,0,0,,{tag}{fs_tag}{accent(s['text'], accent_hex)}")
+        style = s.get("style", "Pop")
+        lines.append(f"Dialogue: 0,{ass_time(s['start'])},{ass_time(s['end'])},{style},,0,0,0,,{tag}{fs_tag}{accent(s['text'], accent_hex)}")
     with open(ass_path, "w", encoding="utf-8") as f:
         f.write("\n".join(lines) + "\n")
     print("ass ok:", ass_path)

@@ -8,7 +8,7 @@
       1000,
       1330
     ],
-    "mean_luma": 64.6,
+    "mean_luma": 63.8,
     "edge_density": 0.046,
     "treatment": "scrim",
     "why": "mid-luma",
@@ -23,23 +23,53 @@
       700,
       1540
     ],
-    "mean_luma": 34.9,
-    "edge_density": 0.076,
+    "mean_luma": 34.4,
+    "edge_density": 0.074,
     "treatment": "direct",
     "why": "dark-zone",
     "note": "эвристика по видео-сэмплу, не WCAG-клеймо"
   },
   {
-    "id": "bottom_sub",
+    "id": "center_sub",
     "t": 5.0,
     "box": [
-      140,
-      1430,
-      940,
-      1600
+      100,
+      830,
+      980,
+      1040
     ],
-    "mean_luma": 22.4,
-    "edge_density": 0.026,
+    "mean_luma": 31.0,
+    "edge_density": 0.042,
+    "treatment": "direct",
+    "why": "dark-zone",
+    "note": "эвристика по видео-сэмплу, не WCAG-клеймо"
+  },
+  {
+    "id": "top_teaser",
+    "t": 5.0,
+    "box": [
+      100,
+      270,
+      980,
+      370
+    ],
+    "mean_luma": 15.2,
+    "edge_density": 0.002,
+    "treatment": "direct",
+    "why": "dark-zone",
+    "note": "эвристика по видео-сэмплу, не WCAG-клеймо"
+  },
+  {
+    "id": "fact_chip",
+    "t": 5.0,
+    "box": [
+      100,
+      1540,
+      980,
+      1650
+    ],
+    "mean_luma": 0.8,
+    "edge_density": 0.001,
     "treatment": "direct",
     "why": "dark-zone",
     "note": "эвристика по видео-сэмплу, не WCAG-клеймо"
@@ -54,22 +84,22 @@
       1360
     ],
     "mean_luma": 26.2,
-    "edge_density": 0.041,
+    "edge_density": 0.042,
     "treatment": "direct",
     "why": "dark-zone",
     "note": "эвристика по видео-сэмплу, не WCAG-клеймо"
   },
   {
-    "id": "mid_kicker",
-    "t": 11.7,
+    "id": "date_card",
+    "t": 17.3,
     "box": [
       80,
-      1440,
-      600,
-      1520
+      940,
+      1000,
+      1470
     ],
-    "mean_luma": 10.4,
-    "edge_density": 0.022,
+    "mean_luma": 32.9,
+    "edge_density": 0.026,
     "treatment": "direct",
     "why": "dark-zone",
     "note": "эвристика по видео-сэмплу, не WCAG-клеймо"
@@ -83,7 +113,7 @@
       1000,
       1090
     ],
-    "mean_luma": 52.3,
+    "mean_luma": 52.1,
     "edge_density": 0.049,
     "treatment": "direct",
     "why": "dark-zone",
@@ -98,8 +128,8 @@
       800,
       1590
     ],
-    "mean_luma": 127.5,
-    "edge_density": 0.073,
+    "mean_luma": 132.1,
+    "edge_density": 0.05,
     "treatment": "panel",
     "why": "high-luma-or-busy",
     "note": "эвристика по видео-сэмплу, не WCAG-клеймо"

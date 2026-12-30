@@ -37,9 +37,21 @@ EC_HOLD = 4.020     # >= 120 frames QR hold
 TOTAL = 22.553      # inside contract durationTarget [22, 25]
 
 # ── verified destinations (probed live 200 on 2026-12-30) ──
-QR_URL = f"{SITE}/franchize/bike-city?mode=events&vehicle=bike-city-new-year-rock"
+# v2 (boss review 2026-12-30): QR must point to the WEB APP deep link,
+# not the site — probed HTTP 200.
+QR_URL = "https://t.me/oneBikePlsBot/bikecity"
 FALLBACK_URL = f"{SITE}/bike-city"
 TG_CONTACT = "https://t.me/oneBikePlsBot/bikecity"   # from BikeCityLanding.tsx source
+QR_CAPTION = "T.ME/ONEBIKEPLSBOT/BIKECITY"
+
+# ── official event poster (carpix bike-city/image_13.jpg) ──
+# Shows «НОВЫЙ ГОД РОК-НОЧЬ» + date 01.01.2027 — official business asset;
+# the ONLY source of the date (Supabase snapshot still has no occurrences —
+# master must sync; provenance documented in source-compliance.md).
+POSTER_URL = f"{CARPIX}/image_13.jpg"
+POSTER = f"{FRESH}/poster.webp"
+POSTER_1080 = f"{FRESH}/poster-1080.png"      # 1080x1917 LANCZOS+unsharp
+POSTER_DATE = "01.01.2027"                    # as printed on the official poster
 
 # ── event snapshot (fresh, 2026-12-30) ──
 EVENT = dict(
@@ -107,9 +119,10 @@ def git_revision():
 
 def input_hashes():
     h = dict(audio=sha256(SRC_MP3), boss_stage_photo=sha256(SRC_PHOTO),
-             intro_stage_webp=sha256(INTRO_BG))
+             intro_stage_webp=sha256(INTRO_BG),
+             poster_1080=sha256(POSTER_1080) if os.path.exists(POSTER_1080) else None)
     for name, p in [("hero", HERO), ("stage", STAGE), ("bar", BAR),
-                    ("crowd", CROWD), ("logo", LOGO)]:
+                    ("crowd", CROWD), ("logo", LOGO), ("poster", POSTER)]:
         h[f"carpix_{name}"] = sha256(p)
     h["mid_stage_v2_built"] = sha256(MID_BG) if os.path.exists(MID_BG) else None
     return h
