@@ -74,9 +74,16 @@ def main():
         sys.exit(f"FAIL: музыка не найдена: {audio_path}")
 
     # ── ГЕЙТ 2: сабтитры не пересекаются? (known bug #4) ──────────────────
+    # Исключение: спроектированные карточки (multi-element, \an7 top-left с
+    # раздельными базлайнами по контракту) легитимно живут в одном окне —
+    # защита нужна нижним \an2-сабам, их пересечения по-прежнему фейлятся.
+    def is_card_line(s):
+        return r"\an7" in (s.get("anim") or "")
     ordered = sorted(subs, key=lambda x: x["start"])
     for a, b in zip(ordered, ordered[1:]):
         if b["start"] < a["end"] - 0.001:
+            if is_card_line(a) and is_card_line(b):
+                continue
             sys.exit(f"FAIL: сабы пересекаются: «{a['text']}» и «{b['text']}»")
 
     # ── таймлайн ──────────────────────────────────────────────────────

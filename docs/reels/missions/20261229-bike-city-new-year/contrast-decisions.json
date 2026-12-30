@@ -1,0 +1,107 @@
+[
+  {
+    "id": "intro_title",
+    "t": 1.5,
+    "box": [
+      80,
+      1120,
+      1000,
+      1330
+    ],
+    "mean_luma": 64.6,
+    "edge_density": 0.046,
+    "treatment": "scrim",
+    "why": "mid-luma",
+    "note": "эвристика по видео-сэмплу, не WCAG-клеймо"
+  },
+  {
+    "id": "intro_kicker",
+    "t": 1.5,
+    "box": [
+      80,
+      1450,
+      700,
+      1540
+    ],
+    "mean_luma": 34.9,
+    "edge_density": 0.076,
+    "treatment": "direct",
+    "why": "dark-zone",
+    "note": "эвристика по видео-сэмплу, не WCAG-клеймо"
+  },
+  {
+    "id": "bottom_sub",
+    "t": 5.0,
+    "box": [
+      140,
+      1430,
+      940,
+      1600
+    ],
+    "mean_luma": 22.4,
+    "edge_density": 0.026,
+    "treatment": "direct",
+    "why": "dark-zone",
+    "note": "эвристика по видео-сэмплу, не WCAG-клеймо"
+  },
+  {
+    "id": "mid_title",
+    "t": 11.7,
+    "box": [
+      80,
+      1020,
+      1000,
+      1360
+    ],
+    "mean_luma": 26.2,
+    "edge_density": 0.041,
+    "treatment": "direct",
+    "why": "dark-zone",
+    "note": "эвристика по видео-сэмплу, не WCAG-клеймо"
+  },
+  {
+    "id": "mid_kicker",
+    "t": 11.7,
+    "box": [
+      80,
+      1440,
+      600,
+      1520
+    ],
+    "mean_luma": 10.4,
+    "edge_density": 0.022,
+    "treatment": "direct",
+    "why": "dark-zone",
+    "note": "эвристика по видео-сэмплу, не WCAG-клеймо"
+  },
+  {
+    "id": "end_cta",
+    "t": 20.5,
+    "box": [
+      80,
+      960,
+      1000,
+      1090
+    ],
+    "mean_luma": 52.3,
+    "edge_density": 0.049,
+    "treatment": "direct",
+    "why": "dark-zone",
+    "note": "эвристика по видео-сэмплу, не WCAG-клеймо"
+  },
+  {
+    "id": "end_qr_zone",
+    "t": 20.5,
+    "box": [
+      280,
+      1100,
+      800,
+      1590
+    ],
+    "mean_luma": 127.5,
+    "edge_density": 0.073,
+    "treatment": "panel",
+    "why": "high-luma-or-busy",
+    "note": "эвристика по видео-сэмплу, не WCAG-клеймо"
+  }
+]

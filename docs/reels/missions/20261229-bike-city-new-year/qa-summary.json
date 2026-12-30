@@ -1,0 +1,35 @@
+{
+ "mp4": "/home/z/my-project/work/bikecity-ny/bikecity-new-year-rock.mp4",
+ "container": {
+  "video": "h264 High yuv420p 1080x1920@30/1 range=tv space=bt709",
+  "audio": "aac @?",
+  "dur": 22.6
+ },
+ "container_ok": true,
+ "duration_in_target": true,
+ "decode_ok": true,
+ "decode_err": "",
+ "qr": "https://v0-car-test.vercel.app/franchize/bike-city?mode=events&vehicle=bike-city-new-year-rock@19.2s",
+ "qr_matches_destination": true,
+ "endcard_hold_s": 4.133,
+ "endcard_hold_frames": 124,
+ "endcard_hold_ok": true,
+ "beat_plot": true,
+ "lufs": -14.29,
+ "lufs_ok": true,
+ "audio_tail_fade_window": [
+  21.7,
+  22.6
+ ],
+ "source_corr_3probes": [
+  0.9997,
+  0.9993,
+  0.996
+ ],
+ "source_corr_ok": true,
+ "single_audio_stream": true,
+ "contrast": "[\n{\n\"id\": \"intro_title\",\n\"treatment\": \"scrim\"\n},\n{\n\"id\": \"intro_kicker\",\n\"treatment\": \"direct\"\n},\n{\n\"id\": \"bottom_sub\",\n\"treatment\": \"direct\"\n},\n{\n\"id\": \"mid_title\",\n\"treatment\": \"direct\"\n},\n{\n\"id\": \"mid_kicker\",\n\"treatment\": \"direct\"\n},\n{\n\"id\": \"end_cta\",\n\"treatment\": \"direct\"\n},\n{\n\"id\": \"end_qr_zone\",\n\"treatment\": \"panel\"\n}\n]",
+ "ass_min_top_y": 1030,
+ "typography_clear_of_subject": true,
+ "GATE_B": "PASS"
+}

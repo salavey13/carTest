@@ -1,0 +1,15 @@
+{
+ "inventory": {
+  "audio": "15ef1c57f9c297345aec853fc874205cc33c67642b619f2161ffd3bd6efe07c6",
+  "boss_stage_photo": "cb49e1b2d07198de3166cabf17a63507eb1e706c167ad8938df9ab634f0b5ea7",
+  "intro_stage_webp": "b51d08a4013dfa18ec8b15f2080891355ce87bae46cd22ddc657ed16ad3022cb",
+  "carpix_hero": "d33cc22acba3baa84e28510a897266e53867176398b6134939754a271a3a232e",
+  "carpix_stage": "ff8dd15ba734858bf29c8ba8ecf83ded5c2223a14835e9c939edcae6dd21b4cc",
+  "carpix_bar": "3bf0455897dffe50513d033d026d4c541c5e40e8789b0ce3f91b594054657087",
+  "carpix_crowd": "7bf3185ac0b0a5618aabba988adf7f96a88cde1548521d37cd38f35fac5a3a54",
+  "carpix_logo": "6743f9fc89feb9d775cc00f18a53a5e9228873103cd2426c79cc1d077f0168c8",
+  "mid_stage_v2_built": "47730a6f5bffcb2b29162f18360cf8f2d4169f1522a1193775884636bb0b9d4e"
+ },
+ "policy": "intro-stage.webp = precook plate, sha matches precook manifest (b51d08a0…) -> durable, committed; mid-stage-v2.webp = deterministic 1080x1920 plate built from boss-attached stage photo (941x1672, sha cb49e1b2…), committed with built-sha recorded; contract placeholder sha 7e1f56fa… refers to master's unreleased v2 — byte-exact match impossible, deviation documented in EXECUTION-REPORT.md; carpix media re-fetched fresh (requireFreshSnapshot)",
+ "carpix_source": "https://inmctohsodgdohamhzag.supabase.co/storage/v1/object/public/carpix/bike-city"
+}

@@ -1,0 +1,105 @@
+{
+ "mission": "20261229-bike-city-new-year",
+ "title": "BIKE CITY — NEW YEAR ROCK NIGHT (teaser, four acts)",
+ "format": "1080x1920@30 H264 High yuv420p tv/bt709 faststart, AAC",
+ "duration_target_s": [
+  22,
+  25
+ ],
+ "planned_total_s": 22.553,
+ "story_acts": [
+  {
+   "act": "INTRIGUE",
+   "window_s": [
+    0.0,
+    "intro_exit@~3.0"
+   ],
+   "copy": "ЭТО БУДЕТ / ГРОМКО. (+kicker BIKE CITY / NEW YEAR)",
+   "visual": "precook intro-stage.webp (sha verified vs manifest), lower-42% scrim",
+   "motion": "drift zoom 0.045; 0.18s light-reveal + 0.30s rise/wipe title entrance"
+  },
+  {
+   "act": "PARTIAL EXPLANATION",
+   "window_s": [
+    "~3.0",
+    "~7.0"
+   ],
+   "copy": "НЕ ПРОСТО НОЧЬ.",
+   "visual": "stage.webp light-sweep pan -> crowd.webp push",
+   "motion": "L->R sweep pan; stack-right break lands ON beat intro_exit"
+  },
+  {
+   "act": "PARTIAL->EXPLANATION",
+   "window_s": [
+    "~7.0",
+    "mid_entry@~11.27"
+   ],
+   "copy": "НОВЫЙ ГОД / В BIKE CITY (accent red)",
+   "visual": "bar.webp -> hero.webp crop pan",
+   "motion": "stack-left on beat; pan on eighth-grid cuts"
+  },
+  {
+   "act": "MID THUMBNAIL (narrative hinge)",
+   "window_s": [
+    "~11.27",
+    "~12.27"
+   ],
+   "copy": "РОК. / НОВЫЙ ГОД. (+kicker BIKE CITY)",
+   "visual": "mid-stage-v2.webp — built from boss-attached authentic stage photo, red-black lower field",
+   "motion": "single punch-in on measured accent, hard-cut entry (no white flash), hold 1.0s"
+  },
+  {
+   "act": "EXPLANATION",
+   "window_s": [
+    "~12.27",
+    "~18.53"
+   ],
+   "copy": "НОВОГОДНЯЯ / РОК-НОЧЬ.",
+   "visual": "stage.webp alt crop -> bar.webp alt crop -> crowd.webp reprise",
+   "motion": "hard cuts on eighth grid; alternate pan directions"
+  },
+  {
+   "act": "SATISFACTORY REVEAL",
+   "window_s": [
+    "~18.53",
+    "22.553"
+   ],
+   "copy": "УЗНАТЬ ПОДРОБНОСТИ + verified deep-link QR",
+   "visual": "hero.webp endcard (strongest shot), xfade 0.24 breath entry",
+   "motion": "QR hold 4.02s (>=120 frames), facts from fresh snapshot only"
+  }
+ ],
+ "event_facts_shown": {
+  "id": "bike-city-new-year-rock",
+  "type": "event",
+  "event_status": "published",
+  "title": "НОВОГОДНИЙ РОК · BIKE CITY",
+  "location": "Большая Покровская, 20, Нижний Новгород",
+  "ticket_price_rub": 0,
+  "booking_enabled": true,
+  "occurrences": null,
+  "omit_unverified": [
+   "date",
+   "time",
+   "programme"
+  ],
+  "verified_claims": [
+   "ВХОД СВОБОДНЫЙ",
+   "БРОНЬ СТОЛОВ ОТКРЫТА",
+   "БОЛЬШАЯ ПОКРОВСКАЯ, 20"
+  ]
+ },
+ "excluded": {
+  "date/time/programme": "no occurrences in fresh snapshot -> omitUnverified per contract",
+  "tickets/registration CTA": "brief: do not promise tickets or registration",
+  "generated poster with invented date/time": "rejected by master — never reused",
+  "venue logo": "omitted to avoid implying confirmed venue endorsement in private review"
+ },
+ "source_revision": {
+  "commit": "aa1abe6047625501994ea127b49fe8800c0d1c18",
+  "docs/reels/missions/20261229-bike-city-new-year/EXECUTION-CONTRACT.json": "41887446537d7853",
+  "docs/reels/missions/20261229-bike-city-new-year/HANDOFF.md": "65acae711d64f45a",
+  "app/bike-city/page.tsx": "c5542f928eabf926",
+  "app/franchize/[slug]/landing/BikeCityLanding.tsx": "39c820672327107d"
+ }
+}
