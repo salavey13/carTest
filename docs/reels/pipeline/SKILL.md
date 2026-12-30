@@ -282,3 +282,81 @@ customer data in captures. No destructive submissions during capture.
   [SKILL-HISTORY.md](./SKILL-HISTORY.md). Read only relevant sections.
 - Do not retire a regression check merely because it passed once; retain cheap
   invariant checks and rerun historical fixtures when related engine code changes.
+
+
+## Character motion and creative inheritance — mandatory BETA gate
+
+A foreground cutout is a **character layer**, not a PNG that slides onto the screen.
+The accepted Bike City invitation experiment demonstrated successful real-voice editing,
+distinct host expressions and source-frame matting. The user's subsequent feedback:
+simple sliding entrances underused the creative potential. Do not equate clean
+alpha, distinct portraits or technical PASS with expressive animation.
+
+### Motion direction belongs in master pre-cook
+
+For each important cutout, specify:
+- **Narrative function:** why this character appears at this moment.
+- **Entrance:** trigger (spoken word / beat / visual reveal), direction, duration,
+  easing, initial and settled position/scale/rotation.
+- **Secondary action:** parallax, overshoot, head/body reaction, shadow, light sweep,
+  typography occlusion or background response. Static photographs may move as
+  graphic layers; never imply authentic facial or lip movement unless actually tracked.
+- **Hold:** readable duration and visual breathing room.
+- **Exit:** transition and destination; no accidental disappearance.
+- **Continuity:** shared lighting, scale logic, safe bounds and source identity.
+
+Provide a keyframe table or executable scene recipe in the mission, not prose alone.
+Suggested creative vocabulary (choose to serve the story):
+- Speaking / interruption: headline break-through, short overshoot and settle.
+- Warm reveal: typography depth split, subtle parallax, face-light reveal.
+- Musical accent: rotational snap, beat impact, graphic burst with restrained recoil.
+- Emotional payoff: gentle scale-up, breathing hold, deliberate CTA transition.
+These are examples, not mandatory presets. Avoid repeating one entrance preset
+across a sequence. Avoid random wobble, perpetual bouncing, unmotivated zoom,
+uncanny fake lip sync, aggressive motion during dialogue, and hidden faces.
+
+### Executive proxy gate — motion, not just composition
+
+Before expensive final rendering, produce a low-resolution motion proxy containing
+the actual character animation and audio timing. Inspect playback, not only stills:
+- Each major cutout has a distinct, motivated motion role.
+- Face, glasses, hands and alpha edges remain legible on a phone-sized frame.
+- Typography and subtitles never collide with moving subjects.
+- Motion settles before the viewer must read or understand a spoken phrase.
+- Repeated poses are intentional callbacks, not asset scarcity disguised as animation.
+- Dialogue stays intelligible; music ducks where required; visual impacts align
+  with the chosen beat or speech cue.
+- Verify at normal speed and half speed. Capture keyframes before/impact/settle.
+If a proxy is generic, fix the scene recipe and rerender only affected acts.
+Do not declare creative Gate A PASS solely because a contact sheet looks good.
+
+### Creative inheritance — full package, not random effect soup
+
+At mission start, read the current skill, relevant mission report, and latest
+master feedback. Build a short **inherited feature matrix** in the handoff:
+
+| Layer | Reuse by default | Override when |
+|---|---|---|
+| Narrative | four acts, retention mechanism, explicit payoff | a different story structure is justified |
+| Typography | deterministic layout, safe subtitle zones, readable weight | brand or content needs a different treatment |
+| Foregrounds | real alpha, verified source identity, expressive motion | no foreground serves the scene |
+| Proof | authentic route-specific screenshots, source provenance | real interface cannot be safely shown |
+| Audio | rights gate, beat/speech map, continuity, dialogue ducking | spoken-word or silence is the deliberate primary device |
+| Visual texture | approved brand palette, restrained grain/noise, depth | another visual language better serves the crew |
+| CTA | explicit/verified destination, QR decode from final | alternate CTA approved by master |
+| Aftercredits | optional truthful reward, never fake provenance | no meaningful extra payoff |
+| QA | proxy playback, contact sheet, final decode, audio, QR, device check | never waive factual or technical safety |
+
+For every mission, classify each inherited feature: **APPLY / ADAPT / OMIT + reason**.
+The full package means deliberate reuse of proven techniques, not forcing every
+trick into every reel. Select one new creative experiment with a falsifiable review
+question. Record the result in the mission report: what worked, what failed, what
+should become a permanent invariant, and what remains optional.
+
+Creative scoring (0–10 each, no averaging away failures): hook, narrative,
+source truth, visual variety, character motion, readability, audio, payoff and CTA.
+Target >=8/10 per applicable dimension. Any score below 8 requires explicit
+revision or documented master acceptance; technical safety failures block delivery.
+Record evidence links and distinguish executor claims from independently reviewed
+results. A successful mission updates the relevant rule here or in the linked
+history, and the next mission must reference that lesson.
