@@ -496,3 +496,66 @@ Do not add dependencies or expensive effects without a pilot and review.
 - CTA resolver: canonical public bot deep link from verified crew metadata or explicit mission override, never legacy deployment hostname by default. SLY13 candidate t.me/OneBikePlsBot/sly13; verify actual bot/app route and final QR decode. Copy candidate «Проверь сам»; human review against destination. No production claim until checked.
 - Master pre-cook: supply multiple clean cutouts with genuine alpha or solid contrasting chroma plates, distinct angle/subject per beat, edge QA on dark/light/lime. Reject baked checkerboard, invented UI, accidental logos, broken hands and alpha halos. Executive must not waste quota rematting master-supplied assets.
 - Preserve successful aftercredits surprise, cutout typography and noise texture; noise subtle, no readability damage. Track per-scene frame value and audience feedback separately from technical pass. Fresh music supplied by user; no substitution without approval.
+
+
+## Narrative retention engine — five reusable story mechanisms (2026-12-30)
+
+Source: user-supplied Russian retention transcript. These are editorial
+heuristics, not guarantees of watch time or platform distribution. Choose
+one primary mechanism and optionally one supporting mechanism; do not cram
+all five into a 20-second commercial. Technical PASS remains independent.
+
+| Mechanism | Viewer question | Execution |
+|---|---|---|
+| PROBLEM_FIRST | What just went wrong? | Start with a concrete consequence, not brand exposition. |
+| OPEN_LOOP | What is the missing answer? | Plant a specific question early; pay it off explicitly before/at reveal. |
+| COLD_OPEN | How did we get here? | Start in the middle of a truthful action; then give context. |
+| NOW_VS_COULD_BE | Is this my problem? | Contrast recognizable current friction with a demonstrable better state. |
+| STRUGGLE_TO_PAYOFF | Did the attempt work? | Show a real obstacle/attempt, then evidence of progress; never invent failure. |
+
+### Master mission contract
+Add a narrative-retention block to every mission before asset capture:
+- primary + optional secondary mechanism and why they fit this audience;
+- exact opening line/action (first 0–2 seconds, target not mandatory duration);
+- viewer question, clue schedule, explicit payoff beat and answer;
+- truthful evidence/source for problem, attempt and resolution;
+- NOW/COULD-BE pair where applicable; no unsupported performance promises;
+- aftercredits is bonus, NOT the only answer to the main loop;
+- anti-patterns: generic brand intro, vague curiosity bait, delayed answer with
+  no payoff, fake testimonials/failure, manipulative fear, unrelated reveal.
+- Storyboard each beat as QUESTION → CHANGE → PROOF. If removing a scene
+  does not alter understanding or emotional progression, cut or combine it.
+
+### Executive acceptance
+1. At contact-sheet/proxy review, identify opening question without reading the
+   brief. If reviewer cannot infer it, revise hook.
+2. Mark question_open and payoff on timeline; check payoff actually answers it.
+3. Score hook clarity, curiosity progression, payoff satisfaction and truth
+   separately (1–10 editorial judgment). Target >=8 each; weakest first.
+4. Preserve narrative when adapting to beats. Beat accents support story, never
+   replace it. Verify the payoff remains legible in actual playback.
+5. Report selected mechanism, question, payoff timestamp, evidence and before/
+   after if revised. No claim that these techniques guarantee retention.
+
+### SLY13 Lab 002 — optional live application (do not disrupt active render)
+- Primary: NOW_VS_COULD_BE. NOW: real fragmented intake/unclear next step
+  only if documented. COULD BE: real catalog → verified workflow. Do not use
+  a landing CTA as CRM or claim unsupported automation.
+- Secondary: OPEN_LOOP. Candidate opening: «САЙТ ЕСТЬ. А ДАЛЬШЕ?»;
+  payoff: demonstrate the actual next step, then «НЕ ПРОСТО САЙТ.
+  РАБОЧАЯ СИСТЕМА.» only where evidence supports it.
+- Optional cold-open variant: start with an actual catalog interaction, then
+  rewind visually to the question; use only if proxy reads better than direct.
+- Preserve approved cutout typography, real UI variety, intelligent captions,
+  verified bot CTA and truthful aftercredits. Do not add a fake failure story.
+- Executive may incorporate during recook if cheap; otherwise log as next
+  iteration, not as a reason to invalidate already approved work.
+
+### Fast preflight (before full render)
+Can the reviewer answer all five without the brief?
+1. What happened / what is the problem?
+2. What question makes me want the next scene?
+3. What changed at midpoint?
+4. What evidence answers the question?
+5. Does the payoff feel earned and remain readable?
+If not, repair narrative before adding transitions, particles or more assets.
