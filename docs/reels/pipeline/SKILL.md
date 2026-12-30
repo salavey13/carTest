@@ -361,3 +361,55 @@ one execution mode; product/event cinematic reels use mission-first preproductio
 9. Preserve real venue/event claims. Generated plates are illustrative;
    use approved crew media for actual venue representation. Label demo/concept
    when required. Never imply confirmed participation or public availability.
+
+
+## Creative escalation — from correct to compelling (Bike City contact sheet v2)
+
+A technically correct first render is NOT the creative ceiling. If it feels
+flat, repetitive or like a slideshow, master reviews the visual evidence and
+authorizes one focused escalation using the generator's proven feature set.
+
+### What the Bike City v2 contact sheet demonstrates
+- Distinct stage, crowd, bar and instrument imagery; warm coherent palette.
+- Rock-specific illustrated headline treatment for the event reveal, contrasted
+  with clean, legible sans-serif supporting copy. This is hierarchy, not a
+  license to put distressed fonts everywhere.
+- Intro hook, question/kicker, partial clues, explanation, designed reveal,
+  final CTA. A recognizable visual journey instead of repeated title cards.
+- Snow/particle atmosphere can add depth when it belongs to the concept; use
+  sparingly and preserve faces, copy and QR readability.
+- Strong finale with event artwork and clear QR plate; QR destination and facts
+  must still be independently verified. Contact sheet alone cannot prove
+  animation, beat sync, final decode or phone playback.
+
+### Mandatory creative escalation protocol
+1. Compare first pass against storyboard on phone-sized frames. Ask: is
+   the opening immediately arresting? Do scenes feel distinct? Is there a
+   clear visual escalation and rewarding payoff? Can key words be read?
+2. If flat, identify the ONE dominant weakness (e.g. repetitive stage shots,
+   generic typography, no reveal). Do not regenerate the whole reel blindly.
+3. Pull the generator's relevant proven features: scene-specific motion,
+   depth/parallax, lighting, controlled particles, contrast solver, custom
+   typography templates, beat-anchored reveals, layered title cards and
+   deterministic QR endcard. Use only supported engine features; inspect
+   existing recipes/templates first.
+4. Escalate visual hierarchy: cinematic intro → varied clue shots → distinct
+   midpoint punctuation → hero reveal → clean CTA. Avoid repeating a
+   background/copy treatment unless deliberate continuity is stronger.
+5. Master may provide a reference contact sheet or direct improvement.
+   Executive must reflect that feedback in the final report: before/after,
+   what changed, features used, evidence, remaining issues. Do not silently
+   treat an initial test as final. User refinements override stale brief
+   wording only after factual/source checks.
+6. Budget: one targeted creative revision by default. Cache unchanged plates,
+   audio, overlays and scenes. Rebuild changed inputs and final mux only.
+   No duplicate full pipeline runs for copy-only changes. Ask master before
+   additional expensive creative rounds unless explicitly authorized.
+7. Guardrails: do not infer verified event facts from a design preview.
+   Validate date, address, admission, booking and QR separately before release.
+   No fake venue imagery presented as documentary evidence. No particles or
+   animation over QR; final-frame decode remains mandatory.
+8. Creative scorecard (1–10): hook, visual variety, hierarchy/readability,
+   narrative progression, brand fit, payoff and CTA. Record scores as human
+   editorial judgment, not automated QA. A first pass below 8 in hook or
+   progression triggers targeted revision, not a misleading PASS.
