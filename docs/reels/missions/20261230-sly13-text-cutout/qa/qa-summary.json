@@ -1,0 +1,40 @@
+{
+  "mission": "SLY13 TEXT CUTOUT / AFTER-CREDITS LAB 002",
+  "handoff_commit": "254fd47",
+  "final": "sly13-text-cutout-lab002.mp4",
+  "container": {"width": 1080, "height": 1920, "fps": 30, "pix_fmt": "yuv420p",
+                "color_range": "tv", "colorspace": "bt709",
+                "video": "h264 high", "audio": "aac 192k 48k"},
+  "duration_s": 26.0, "plan_s": 26.0,
+  "gates": {
+    "alpha_verified": {"baked_checkerboard": true, "repaired": true,
+                       "subject_coverage": 0.235, "pocket_px_removed": 2009},
+    "occlusion_metric": {"covered_px": 12545, "type_px": 128080, "pct": 9.8,
+                         "corridor_pct": [6, 40], "pass": true},
+    "proxy_ab": "qa/proxy_ab_sheet.png",
+    "qr": {"url": "https://v0-car-test.vercel.app/salavey13",
+           "decode_times_s": [21.0, 21.5, 22.0, 22.9], "http_status": 200, "pass": true},
+    "beat": {"bpm": 120, "beat_s": 0.5,
+             "cuts": {"3.00": 0.01, "6.00": 0.01, "10.02": "grid(10.0)", "13.00": 0.01,
+                      "14.50": 0.01, "16.03": 0.04, "18.03": "inner swap grid(18.0)",
+                      "20.00": 0.01, "23.00": 0.01, "24.40": "inner swap grid(24.25/24.5)"},
+             "median_abs_delta_s": 0.01, "first_transition_on_beat": true},
+    "loudness": {"integrated_lufs": -14.0, "lra": 3.5, "true_peak_dbtp": 0.72},
+    "source_correlation": {"windows_s": [5.0, 17.0], "pearson": [0.9982, 0.9958],
+                           "threshold": 0.99, "pass": true},
+    "full_decode": "clean",
+    "music": {"original": true, "bpm": 120, "sha256": "22ae3624a81ba8bfd63b7b8f56580e1bc754750c8a5d6bb08bae91763a79ef7d",
+              "rights": "composed programmatically this session, no samples"},
+    "aftercredits_provenance_true": true,
+    "phone_playback": "not performed (environment) — evidence: decode/contact/beat-plot"
+  },
+  "creative_scorecard_final": {"hook": 9, "depth_legibility": 9, "visual_variety": 8,
+    "controlled_disclosure": 8, "midpoint": 8, "explanation": 8, "reveal": 8,
+    "cta": 9, "aftercredits": 8, "readability": 8, "min_threshold": 8, "accepted": true},
+  "revisions": [
+    "occlusion 0% (decorative laptop) -> geometry fix -> 9.8%",
+    "occlusion 49.4% swallowed copy -> scale/type fix -> 9.8%",
+    "RGB card layers wiped base -> RGBA discipline",
+    "QR overlay full-canvas alpha blacked frame at qp->1 -> bounded alpha"
+  ]
+}

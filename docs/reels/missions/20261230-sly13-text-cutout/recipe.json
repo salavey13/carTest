@@ -1,0 +1,22 @@
+{
+  "slug": "sly13-text-cutout-lab002",
+  "outdir": "/home/z/my-project/work/sly13/final",
+  "width": 1080,
+  "height": 1920,
+  "fps": 30,
+  "scenes": [
+    {"id": "a1",   "file": "a1.mp4",   "duration": 3.0, "offset": 0, "fit": "cover"},
+    {"id": "a2",   "file": "a2.mp4",   "duration": 3.0, "offset": 0, "fit": "cover"},
+    {"id": "a3",   "file": "a3.mp4",   "duration": 4.0, "offset": 0, "fit": "cover"},
+    {"id": "a4",   "file": "a4.mp4",   "duration": 6.0, "offset": 0, "fit": "cover"},
+    {"id": "a5",   "file": "a5.mp4",   "duration": 4.0, "offset": 0, "fit": "cover"},
+    {"id": "cta",  "file": "cta.mp4",  "duration": 3.0, "offset": 0, "fit": "cover"},
+    {"id": "after","file": "after.mp4","duration": 3.0, "offset": 0, "fit": "cover"}
+  ],
+  "transitions": [
+    {"type": "cut"}, {"type": "cut"}, {"type": "cut"}, {"type": "cut"},
+    {"type": "cut"}, {"type": "cut"}
+  ],
+  "audio_pro": {"file": "music_sly13.wav", "lufs": -14, "fade_out": 0.5},
+  "encode": {"preset": "medium", "crf": 18}
+}
