@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ArrowDown, ArrowUpRight, Building2, CalendarDays, CheckCircle2, ClipboardList, Home, MapPin, Phone, ShieldCheck } from "lucide-react";
+import { ArrowDown, ArrowUpRight, Building2, CalendarDays, ClipboardList, MapPin, ShieldCheck } from "lucide-react";
 
 export const metadata: Metadata = { title: "Дезинфекция в Нижнем Новгороде — концепция", description: "Понятный выбор санитарных услуг для дома и бизнеса. Демонстрационная концепция без действующей записи.", robots: { index: false, follow: false } };
 const services = [
