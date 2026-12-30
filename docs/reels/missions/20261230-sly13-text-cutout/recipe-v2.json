@@ -1,0 +1,94 @@
+{
+  "slug": "sly13-text-cutout-lab002-v2",
+  "outdir": "/home/z/my-project/cartest/docs/reels/missions/20261230-sly13-text-cutout/work/sly13/final",
+  "width": 1080,
+  "height": 1920,
+  "fps": 30,
+  "scenes": [
+    {
+      "id": "a1",
+      "file": "a1.mp4",
+      "duration": 3.296,
+      "offset": 0,
+      "fit": "cover"
+    },
+    {
+      "id": "a2",
+      "file": "a2.mp4",
+      "duration": 2.699,
+      "offset": 0,
+      "fit": "cover"
+    },
+    {
+      "id": "a3",
+      "file": "a3.mp4",
+      "duration": 3.979,
+      "offset": 0,
+      "fit": "cover"
+    },
+    {
+      "id": "a4",
+      "file": "a4.mp4",
+      "duration": 6.027,
+      "offset": 0,
+      "fit": "cover"
+    },
+    {
+      "id": "a5",
+      "file": "a5.mp4",
+      "duration": 4.011,
+      "offset": 0,
+      "fit": "cover"
+    },
+    {
+      "id": "cta",
+      "file": "cta.mp4",
+      "duration": 3.317,
+      "offset": 0,
+      "fit": "cover"
+    },
+    {
+      "id": "after",
+      "file": "after.mp4",
+      "duration": 2.672,
+      "offset": 0,
+      "fit": "cover"
+    }
+  ],
+  "transitions": [
+    {
+      "type": "cut"
+    },
+    {
+      "type": "cut"
+    },
+    {
+      "type": "cut"
+    },
+    {
+      "type": "cut"
+    },
+    {
+      "type": "cut"
+    },
+    {
+      "type": "cut"
+    }
+  ],
+  "audio_pro": {
+    "file": "music_bigdawgs_26s.wav",
+    "lufs": -14,
+    "fade_out": 0.5
+  },
+  "encode": {
+    "preset": "medium",
+    "crf": 18
+  },
+  "music": {
+    "track": "Hanumankind - Big Dawgs (ft. Kalmi)",
+    "bpm": 89.29,
+    "window_start_in_track_s": 106.837,
+    "source_sha256_32": "15ef1c57f9c297345aec853fc874205c",
+    "rights": "master-supplied track, master-approved for this private test reel; audio file NOT committed to repo"
+  }
+}

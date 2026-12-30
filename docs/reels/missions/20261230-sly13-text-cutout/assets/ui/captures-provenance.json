@@ -1,0 +1,11 @@
+{
+  "viewport": "iPhone 14 emulation, 390x844 CSS px, DPR 3 (1170x2532 px)",
+  "tool": "agent-browser 0.44.0 (headless chromium)",
+  "captured": "2026-12-30",
+  "captures": [
+    {"file": "sly13-hero.png", "url": "https://v0-car-test.vercel.app/salavey13", "what": "landing hero «ПЛАТФОРМА ПРОКАТА И СЕРВИСОВ»", "used_in": "a2 dimmed background plate"},
+    {"file": "vitrina-top.png", "url": "https://v0-car-test.vercel.app/franchize/vip-bike", "what": "live storefront top: search, community card, filter chips, cart", "used_in": "a4 ВИТРИНА segment"},
+    {"file": "vitrina-scroll1.png", "url": "https://v0-car-test.vercel.app/franchize/vip-bike", "what": "catalog grid «ЭЛЕКТРО»: real bike cards, prices, ЗАБРОНИРОВАТЬ", "used_in": "a4 КАТАЛОГ segment"},
+    {"file": "crm-leads-top.png", "url": "https://v0-car-test.vercel.app/franchize/vip-bike/leads", "what": "«Клиенты и заявки» CRM page header + status filters; auth gate below the fold cropped out (no fabricated interior)", "used_in": "a4 CRM segment"}
+  ]
+}

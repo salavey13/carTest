@@ -1,0 +1,110 @@
+{
+  "container": {
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "codec_name": "h264",
+        "codec_type": "video",
+        "width": 1080,
+        "height": 1920,
+        "pix_fmt": "yuv420p",
+        "color_range": "tv",
+        "r_frame_rate": "30/1",
+        "bit_rate": "51411059"
+      },
+      {
+        "codec_name": "aac",
+        "codec_type": "audio",
+        "sample_rate": "48000",
+        "channels": 2,
+        "r_frame_rate": "0/0",
+        "bit_rate": "190988"
+      }
+    ],
+    "format": {
+      "duration": "26.100000",
+      "size": "168378729"
+    }
+  },
+  "full_decode": "clean",
+  "qr": {
+    "url": "https://t.me/OneBikePlsBot/sly13",
+    "hits": [
+      {
+        "t": 21.2,
+        "decoded": [
+          "https://t.me/OneBikePlsBot/sly13"
+        ]
+      },
+      {
+        "t": 21.8,
+        "decoded": [
+          "https://t.me/OneBikePlsBot/sly13"
+        ]
+      },
+      {
+        "t": 22.4,
+        "decoded": [
+          "https://t.me/OneBikePlsBot/sly13"
+        ]
+      },
+      {
+        "t": 23.0,
+        "decoded": [
+          "https://t.me/OneBikePlsBot/sly13"
+        ]
+      }
+    ],
+    "pass": true
+  },
+  "contact_sheet": "/home/z/my-project/cartest/docs/reels/missions/20261230-sly13-text-cutout/work/sly13/qa/qa-contact-v2.png",
+  "loudness": {
+    "integrated_lufs": -14.32,
+    "lra": 3.1,
+    "true_peak_dbtp": -3.55
+  },
+  "source_correlation": {
+    "note": "aligned after AAC priming-lag cross-correlation",
+    "aac_lag_samples": 16,
+    "aac_lag_ms": 0.3,
+    "windows_s": [
+      5.0,
+      17.0
+    ],
+    "pearson": [
+      0.9996,
+      0.9996
+    ],
+    "threshold": 0.99,
+    "pass": true
+  },
+  "beat_cuts": {
+    "cuts_s": [
+      3.2960000000000065,
+      5.99466666666666,
+      9.97333333333333,
+      16.0,
+      20.010666666666665,
+      23.328000000000003
+    ],
+    "delta_to_beat_s": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "median_abs_delta_s": 0.0
+  },
+  "beat_plot": "/home/z/my-project/cartest/docs/reels/missions/20261230-sly13-text-cutout/work/sly13/qa/qa-beat-plot-v2.png",
+  "gates_pass": {
+    "container": true,
+    "full_decode": true,
+    "qr": true,
+    "lufs_target_-14": true,
+    "pearson": true,
+    "beat_median_delta_le_0.05": true
+  }
+}
