@@ -486,3 +486,13 @@ museum before inventing code. Reuse typography solver, ASS animation,
 contrast-safe cards, QR gate and hash-based cache. A feature must have a
 clear story job, measurable review criterion, low-cost fallback and owner.
 Do not add dependencies or expensive effects without a pilot and review.
+
+
+## SLY13 Lab 002 audience review — production rules (2026-12-30)
+- Source truth: never substitute landing architecture, qualification form or hard-stop FAQ for catalog, rentals, enquiries or CRM. Capture the actual active route, exact feature state and timestamp. Label unavailable/private/admin-only UI; do not stage fake data or invent shell commands. Each shot needs route, feature, proof, crop and caption.
+- Vertical series: one reel per vertical, not a shallow generic collage. Shared engine and aftercredits recipe; distinct hero/cutout, real catalog, transaction/workflow and CTA per episode. Pilot one vertical before batching. Examples: rental catalog -> availability/booking (only if enabled); service catalog -> enquiry -> work status; hospitality event catalog -> details -> verified guest action. Preserve truthful state and demo labeling.
+- Asset diversity gate: count unique foreground subjects and real UI shots. Reusing the hero cutout for intro + reveal is intentional; other scenes need different approved subjects. Never call repeated crops variety. Asset manifest with hashes, rights and source URL.
+- Caption placement: no fixed bottom coordinate. Reserve a measured safe region; avoid subject/title/QR overlap. Render candidate positions, choose by bounding-box collision and contrast, verify at phone size. Captions need readable weight and size, no tiny lab IDs/numeration in customer-facing reel. Use short natural Russian, no invented jargon. If all regions busy, use separate clean card.
+- CTA resolver: canonical public bot deep link from verified crew metadata or explicit mission override, never legacy deployment hostname by default. SLY13 candidate t.me/OneBikePlsBot/sly13; verify actual bot/app route and final QR decode. Copy candidate «Проверь сам»; human review against destination. No production claim until checked.
+- Master pre-cook: supply multiple clean cutouts with genuine alpha or solid contrasting chroma plates, distinct angle/subject per beat, edge QA on dark/light/lime. Reject baked checkerboard, invented UI, accidental logos, broken hands and alpha halos. Executive must not waste quota rematting master-supplied assets.
+- Preserve successful aftercredits surprise, cutout typography and noise texture; noise subtle, no readability damage. Track per-scene frame value and audience feedback separately from technical pass. Fresh music supplied by user; no substitution without approval.
