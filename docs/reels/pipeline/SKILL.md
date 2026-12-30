@@ -360,3 +360,102 @@ revision or documented master acceptance; technical safety failures block delive
 Record evidence links and distinguish executor claims from independently reviewed
 results. A successful mission updates the relevant rule here or in the linked
 history, and the next mission must reference that lesson.
+
+
+## Creative direction v2 — permanent mission inheritance
+
+### Visual hierarchy: one winner per beat
+Before rendering, assign each beat a PRIMARY attention target, optional
+secondary detail, and deliberately quiet background. Primary wins scale,
+contrast and placement; secondary never competes. When a face speaks,
+keep the face visible and readable; subtitles support rather than cover it.
+When text is the proof, give it a stable reading window. Review a small
+phone-sized proxy at normal speed: ask one reviewer what they noticed first.
+If the intended primary is not reliably noticed, revise layout before polish.
+Do not sacrifice factual proof or accessibility to visual minimalism.
+
+### Anticipation: prepare the reveal
+Design a visible setup before the payoff: a silhouette, partial headline,
+foreground occlusion, directional glance (only if authentic), sound cue,
+negative space or restrained motion. The reveal must answer the setup.
+Record setup → tension → release in the beat map, with exact timecodes.
+Avoid arbitrary suspense, misleading implication, or repeated fake reveals.
+Use contrast between preparation and release; do not make every beat a climax.
+
+### Intentional stillness
+Every mission must consider a deliberate motion rest: freeze or settle
+graphic layers while dialogue, proof, or a decisive image lands. Choose
+a start/end time and reason; stillness may be omitted with justification.
+Hold only long enough to comprehend the beat; avoid accidental source
+freeze, stalled loading, or dead air. Keep audio continuous and let a
+small environmental detail breathe if appropriate. Compare the proxy
+with and without the hold; keep it only if comprehension or impact improves.
+
+### Aftercredits: optional reward
+Consider a short optional post-payoff moment: visual callback, extra
+authentic detail, personality beat or truthful production note. It must
+not contain the primary CTA, price, safety detail, or necessary explanation.
+The main ending must work if viewers leave immediately. Avoid invented
+credits, fabricated backstage claims, or filler. Mark it separately in the
+timeline; test both with and without it. Omit when it weakens the ending.
+
+### Cutout choreography and spoken-word triggers
+For each hero cutout, add a machine-readable or tabular motion cue:
+asset ID, spoken phrase/beat timestamp, narrative role, entrance,
+impact, secondary action, hold, exit, typography relationship, and
+safe bounds. Mark timestamps as planned until measured against final audio.
+Use different motion verbs across adjacent characters (interrupt, reveal,
+punctuate, settle, retreat) rather than one sliding preset. Static photo
+layers are graphic animation, not evidence of real facial movement.
+No forced lip sync. At proxy review, inspect before/impact/settle frames
+and continuous playback at normal speed and half speed. Check face,
+hands, alpha edges and subtitles on phone. Motion should clarify the
+phrase, not distract from it.
+
+### Mission pre-cook contract — full package
+Master supplies:
+- four-act story, opening question, proof and payoff;
+- primary/secondary attention target per beat;
+- authentic source assets and provenance;
+- clean intro and mid-thumbnail plates, deterministic text layouts;
+- character cutouts plus motion cue table;
+- anticipation setup and payoff, optional stillness and aftercredits;
+- audio identity/rights status and planned speech/beat triggers;
+- canonical clean CTA URL, contact override if explicitly requested;
+- APPLY / ADAPT / OMIT inheritance matrix with reasons;
+- one new experiment, success criterion and risk-based QA plan.
+
+Executive supplies:
+- verified input snapshot, measured beat/speech map, proxy playback;
+- actual cutout choreography, contact atlas and targeted rerenders;
+- final encode and evidence-based QA;
+- scoreboard and reusable lesson with changed rule or explicit rejection.
+
+Keep canonical destination links clean unless master explicitly approves
+attribution. Do not append campaign parameters by default. Contact rule:
+explicit user-approved handle overrides crew-owner fallback; verify destination
+and decode the final QR. A contact label and QR target must agree.
+
+### Creative scorecard — no average hides failure
+Score each applicable dimension 0–10: hook, hierarchy, narrative,
+anticipation, proof/source truth, visual variety, character motion,
+readability, audio continuity, payoff, CTA, and optional aftercredits.
+Target >=8 on each applicable dimension; mark N/A with reason. Below 8
+requires revision or explicit master acceptance. Technical/factual safety
+failures remain blocking regardless of score. For each score record
+evidence and whether executor-reported or independently reviewed.
+One experiment per mission: state hypothesis, proxy test, result,
+and APPLY / ADAPT / OMIT decision for future missions.
+
+### Efficient execution
+1. Freeze source truth and canonical CTA before animation.
+2. Master prepares clean plates, cutouts, layouts and motion cues once.
+3. Build a low-res proxy with real audio and all key transitions.
+4. Review hierarchy, anticipation, motion, stillness and payoff together.
+5. Hash inputs; rerender only changed scenes after feedback.
+6. Reuse unchanged captures and verified invariant checks; rerun final
+   audio, encode and QR checks after any change affecting those outputs.
+7. Record one concise mission report and promote successful lessons.
+
+Do not confuse fast rendering with fast decision-making: front-load the
+creative decisions so the executive does not spend quota improvising.
