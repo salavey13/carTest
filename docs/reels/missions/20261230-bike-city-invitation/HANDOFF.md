@@ -38,3 +38,46 @@ Proxy 6–8 frames + low-res motion/audio sample. Ask: what question? midpoint c
 Full decode, 1080x1920/30fps H264 High yuv420p faststart, AAC, LUFS, no clipped audio, beat alignment against actual map, contact sheet, QR 4/4 decode, alpha edge check, safe areas, final mobile playback if available. Technical PASS separate from audience response. Report source hashes, rights state, beat map, actual timing, narrative question/payoff, asset provenance, QA results, changed scenes, unresolved issues and delivery URL. Do not claim audience retention from internal metrics.
 ## Delivery
 Private preview first. No copyrighted audio in Git. Repo docs and QA evidence only if approved; controlled storage for binaries. No real invitation sent or public post without approval.
+
+## Host footage update — 2026-12-30
+Two user-supplied clips inspected frame-by-frame. These are source assets for this private invitation edit; public use of Djorudjov's identifiable image/voice still requires his explicit permission.
+- Round Telegram clip: 480×480, 30.027 fps, 233 frames, 7.760 s.
+- Story recording: 720×1046, 30 fps, 695 frames, 23.167 s. Screen-recording UI/watermarks are present; crop/clean carefully and do not present UI as product.
+- Numbered timestamp contact sheet generated locally: `bike-city-host-frame-review/host-frame-select-contact.png` (23 samples, #01–#23). Master selects final frames after user review; do not treat contact sheet as a final cutout atlas.
+
+### Candidate frame shortlist (suggested, not locked)
+| Contact # | Source | Timestamp | Use / assessment |
+|---|---|---:|---|
+| #03 | Round clip | 1.50s | Strong direct-to-camera serious hook; best round candidate |
+| #06 | Round clip | 3.75s | Firm expression, good secondary talking pose |
+| #09 | Round clip | 6.00s | Friendly smile; emotional payoff |
+| #14 | Story | 4.00s | Clear medium close-up, speaking; useful host cutout |
+| #17 | Story | 10.00s | Animated speaking expression; possible energetic insert |
+| #19 | Story | 14.00s | Broad smile; strongest warm payoff candidate |
+| #21 | Story | 18.00s | Head back / emphatic gesture; use only if silhouette cleans well |
+| #22 | Story | 20.00s | Smile, good alternate reveal/aftercredits pose |
+
+Avoid #01 motion blur, #05 camera pan, #12 blurred recording UI, and frames where mouth/eyes are mid-transition unless a motion smear is intentional. The round clip is circular with Telegram marks baked in; use only as a circular visual insert or rebuild crop/clean mask, not a naive full-body cutout. The story recording offers better portrait extraction but includes recorder overlays and mixed background. Prefer story frames #14/#19/#22 for high-quality host cutouts.
+
+### Host-as-character treatment
+Prepare a second 4×4 atlas from user-approved selected frames, not from arbitrary evenly spaced screenshots. Suggested cells: (1) direct invitation / neutral, (2) speaking gesture, (3) smile, (4) emphatic raised-head gesture, plus 2–3 alternates with different head angle/scale. Extract subject masks with hair/ear/denim-edge detail; manually inspect against black, white and Bike City red. Remove background and screen UI; retain jacket silhouette. Do not invent extra limbs, clothing, facial details or AI-regenerate likeness. Preserve the genuine face. Use stylization via color grade, rim light, grain, shadow and compositing—not face generation.
+
+### Use Djorudjov's actual words
+Use short verbatim fragments as voiceover or kinetic text, with pauses preserved:
+- «Может, ты приедешь на Новый год к нам в Байк-Сити?»
+- «С нами потусить? В баре оторваться? Зажечь?»
+- «Байк-Сити приветствует вас!»
+- «Я, Диджей Оружев, приглашаю вас…»
+- «Зажечь вместе с нами, отдохнуть, оторваться…»
+- «Вы потусили в других клубах… и гоу к нам, гоу!»
+- «Я поиграю для вас отличную музыку!»
+
+Do not put the entire transcript on screen. Select 3–4 phrases, let his voice lead, and leave visual breathing room. Preferred edit:
+1. Cold open on «Может, ты приедешь…?» over the direct #03 host cutout.
+2. Hold the destination back; text «НА НОВЫЙ ГОД?»
+3. Midpoint host #14 speaking + «С НАМИ ПОТУСИТЬ?»
+4. Fast venue proof: bar / stage / motorcycles under «В БАРЕ ОТОРВАТЬСЯ. ЗАЖЕЧЬ.»
+5. Reveal «BIKE CITY» with #19 smile, then phrase «ГОУ К НАМ, ГОУ!»
+6. CTA with verified date only after event listing check; do not infer 31 Dec solely from transcript.
+7. Aftercredits use #22 smile and «Я ПОИГРАЮ ДЛЯ ВАС ОТЛИЧНУЮ МУЗЫКУ!» or short «ГОУ К НАМ. ГОУ.»
+Mix authentic voice clearly above music; duck music under speech, restore groove in visual-only passages. Avoid AI voice cloning.
