@@ -81,3 +81,35 @@ Do not put the entire transcript on screen. Select 3–4 phrases, let his voice 
 6. CTA with verified date only after event listing check; do not infer 31 Dec solely from transcript.
 7. Aftercredits use #22 smile and «Я ПОИГРАЮ ДЛЯ ВАС ОТЛИЧНУЮ МУЗЫКУ!» or short «ГОУ К НАМ. ГОУ.»
 Mix authentic voice clearly above music; duck music under speech, restore groove in visual-only passages. Avoid AI voice cloning.
+
+
+## Master update — selected host poses, midnight and voice edit
+**Date lock:** the user confirms this is the New Year midnight celebration. Use “31 ДЕКАБРЯ · ПОЛНОЧЬ” as the event moment; do not confuse midnight with doors-open time. Confirm exact event title, venue address and Telegram CTA from the live event card before export.
+
+**Authentic host frame selects** (story source `az_recorder_20261230_153033_edited.mp4`):
+- #09 — 00:06.00: animated speaking profile; kinetic dialogue / opening alternative.
+- #19 — 00:14.00: warm smile; hero portrait for Bike City reveal.
+- #21 — 00:18.00: expressive head-back gesture; accent on music lift.
+- #22 — 00:20.00: broad smile; emotional payoff / aftercredits.
+Use these exact source moments, not generated replacement faces. Screen-recording UI must be removed. Master review pack includes full-resolution stills and timestamps. Local quick masks retained background fragments and were rejected. Executive must use SAM2, robust video matting or equivalent, manually refine hair/glasses/ears/hand, despill and inspect alpha on black/white/red. Stylize only through grade, rim light, grain, shadow and compositing; preserve the real person's identity.
+
+**Original speech snippets extracted** from the story source (48 kHz mono WAV, exact source offsets in filenames/manifest):
+- 01 invitation: 1.32–3.22s
+- 02 hang out / bar: 4.34–7.52s
+- 03 other clubs / “гоу”: 8.47–11.11s
+- 04 come to us: 12.38–14.16s
+- 05 party energy: 15.81–17.78s
+- 06 play music: 18.21–21.05s
+Build a dialogue-first rough cut, then compose music around phrase boundaries. Duck music under speech, retain useful room tone, short crossfades, never cut consonants, and leave visual-only breathers for beat drops. Do not pitch-shift or clone his voice. The round Telegram clip is an alternate hook source; compare intelligibility.
+
+**Cold-viewer / random-dude story review** — assume viewer doesn't know Bike City or Djorudjov:
+1. 0–2s: “Is someone asking me personally?” Face/voice + “МОЖЕТ, ТЫ ПРИЕДЕШЬ?” immediately.
+2. 2–6s: “Where and when?” Reveal New Year, hold venue name briefly; no caption overload.
+3. 6–11s: “What kind of place?” Actual bar/stage/motorcycle proof; three distinct images, no repeated hero shot.
+4. 11–17s: “Why this place over another club?” Use “Вы потусили в других клубах… и гоу к нам, гоу!” playfully, not hostile.
+5. 17–21s: “Who invites me and what's the vibe?” Host smile + “Я поиграю для вас отличную музыку!”
+6. 21–24s: “What do I do?” Verified Telegram destination, QR + short link, “ПРОВЕРЬ САМ.”
+7. Aftercredits: host smile / “ГОУ К НАМ, ГОУ!” Essential date and destination must appear before aftercredits.
+Failure tests: first 2s feel like an ad = hook fail; venue unclear by midpoint = explanation fail; midnight mistaken for doors-open = date-card fail; QR points to Vercel = CTA fail.
+
+**Prepared package:** master review pack contains authentic numbered stills, six WAV snippets and manifest. These are source assets, not final transparent cutouts; executive owns proper segmentation and final alpha QA.
