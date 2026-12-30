@@ -2492,3 +2492,10 @@ Work Log:
 
 Stage Summary:
 - Лид-лист v2: 12 золотых в порядке обзвона, каждая строка — с грейдом сайта и готовой зацепкой. Сильнейший питч-кейс — электромото-подгруппа МСК («я сам электромото-прокат, вот моя живая витрина»). Точки роста витрины: НН-сегмент «карты/VK без сайта» (3 hot-лида на одной Зайцева улице).
+
+## 2026-12-30 — reels/SLY13 LAB 002: master-side cutout prep (iteration 2)
+- Extracted all 16 objects from the user's 4x4 prebaked collage (chroma-blue field) + the dedicated blue-screen laptop+hand hero into verified RGBA cutouts: distance-ramp alpha, dust removal, genuine-pocket transparency (cart mesh, rocket fins), near-BG inpaint, dark-edge-band despill, 0.6px feather. No checkerboard (chroma source). Every asset previewed on #0b0b0b/#ffffff/#c8ff2e; hero/rocket/cart/helmet edge-checked at 200-300%.
+- Classified: 14 floating cutouts, 2 full-bleed closeups (02-hand-trackpad, 06-moto-wheel -> use as scenes/cards, not overlays), 1 signature hero 924x655. Collage cutouts ~250-330px: scale <=1.6x rule.
+- CTA precomputed per feedback: label candidate «ПРОВЕРЬ САМ.», QR to https://t.me/OneBikePlsBot/sly13, decode-verified (cv2) for qr-cta-light + qr-cta-card over dark composite; inverted QR variants rejected as scanner-weak. Route metadata check stays a pre-release gate.
+- Shipped under docs/reels/missions/20261230-sly13-text-cutout/assets/ (cutouts/, qr/, previews/, manifest.json with alpha stats + SHA-256 prefixes, ASSETS.md usage contract). HANDOFF.md marked the pre-cook contract item DONE.
+- Still blocking final render: user music (pending), real screenshot capture with route provenance, 3s FLAT/OCCLUDED proxy + master review, then full QA chain.

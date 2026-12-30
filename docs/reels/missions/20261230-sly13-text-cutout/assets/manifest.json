@@ -1,0 +1,402 @@
+{
+ "generated": "2026-12-30",
+ "generator": "master-side chroma prep (scripts/sly13_grid_split.py + scripts/sly13_extract.py in local sandbox)",
+ "method": "chroma-blue distance ramp (t0=30,t1=90) + dust removal + enclosed-pocket pass (genuine blue pockets >=25px -> transparent; specks inpainted) + iterative neighborhood inpaint of near-BG opaque pixels + 2px dark-edge-band despill + 0.6px feather; no checkerboard ever present (chroma source), alpha verified true transparency",
+ "sources": {
+  "collage_4x4": "upload f4567ea4-a9f8-4f58-9d05-8085cf1e31a9.png (1254x1254, 16 prebaked objects on chroma blue)",
+  "hero_bluescreen": "upload d2f7f567-c8ee-40d0-b349-d6336fcb2253.png (941x1672, laptop+hand on chroma blue)"
+ },
+ "qa": "every asset previewed on #0b0b0b / #ffffff / #c8ff2e; hero + rocket + cart + helmet edge-inspected at 200-300% after despill; no blue speckle, no halo, no baked checkerboard",
+ "notes": [
+  "collage cutouts are ~250-330px: scale <=1.6x in 1080x1920 scenes or use as mid-ground layers",
+  "hero 924x655 is the text-cutout signature asset; hero reuse allowed only intro+reveal callback",
+  "02/06 are full-bleed rectangular scenes: frame as cards/scenes, never claim they are cutouts",
+  "11-cart mesh holes are genuinely transparent; do not scale below ~300px (aliasing)",
+  "CTA QR decode-verified with cv2 on final composites; inverted QR variants rejected (scanner-weak)"
+ ],
+ "assets": [
+  {
+   "name": "01-laptop",
+   "cls": "cutout",
+   "size": [
+    302,
+    225
+   ],
+   "alpha_min": 0,
+   "alpha_max": 255,
+   "semi_pct": 2.38,
+   "transparent_pct": 39.4,
+   "dust_removed": 0,
+   "pockets_transparent": 0,
+   "pockets_protected": 0,
+   "inpainted_px": 0,
+   "bg_at_border": true,
+   "despilled_px": 2246,
+   "file": "assets/cutouts/01-laptop.png",
+   "sha256": "dbe826821876c249",
+   "usage": "intro/midpoint floating cutout (small, use <=1.6x scale)"
+  },
+  {
+   "name": "02-hand-trackpad",
+   "cls": "fullbleed",
+   "size": [
+    326,
+    246
+   ],
+   "alpha_min": 0,
+   "alpha_max": 255,
+   "semi_pct": 3.12,
+   "transparent_pct": 44.7,
+   "dust_removed": 0,
+   "pockets_transparent": 1,
+   "pockets_protected": 0,
+   "inpainted_px": 0,
+   "bg_at_border": true,
+   "despilled_px": 3430,
+   "file": "assets/cutouts/02-hand-trackpad.png",
+   "sha256": "9745dda879390a94",
+   "usage": "FULL-BLEED closeup: rectangular full-frame scene, not a floating overlay"
+  },
+  {
+   "name": "03-smartphone",
+   "cls": "cutout",
+   "size": [
+    143,
+    284
+   ],
+   "alpha_min": 0,
+   "alpha_max": 255,
+   "semi_pct": 2.76,
+   "transparent_pct": 14.6,
+   "dust_removed": 0,
+   "pockets_transparent": 0,
+   "pockets_protected": 1,
+   "inpainted_px": 1,
+   "bg_at_border": true,
+   "despilled_px": 1785,
+   "file": "assets/cutouts/03-smartphone.png",
+   "sha256": "ba9324870694afa4",
+   "usage": "mobile/catalog act floating cutout"
+  },
+  {
+   "name": "04-camera-dslr",
+   "cls": "cutout",
+   "size": [
+    231,
+    291
+   ],
+   "alpha_min": 0,
+   "alpha_max": 255,
+   "semi_pct": 2.32,
+   "transparent_pct": 50.7,
+   "dust_removed": 0,
+   "pockets_transparent": 0,
+   "pockets_protected": 0,
+   "inpainted_px": 0,
+   "bg_at_border": true,
+   "despilled_px": 2272,
+   "file": "assets/cutouts/04-camera-dslr.png",
+   "sha256": "0024349abcb18056",
+   "usage": "content/production act floating cutout"
+  },
+  {
+   "name": "05-moto",
+   "cls": "cutout",
+   "size": [
+    314,
+    236
+   ],
+   "alpha_min": 0,
+   "alpha_max": 255,
+   "semi_pct": 6.63,
+   "transparent_pct": 51.4,
+   "dust_removed": 1,
+   "pockets_transparent": 18,
+   "pockets_protected": 16,
+   "inpainted_px": 95,
+   "bg_at_border": true,
+   "despilled_px": 6597,
+   "file": "assets/cutouts/05-moto.png",
+   "sha256": "e2979a8e9960ed0e",
+   "usage": "rental vertical hero candidate (floating cutout)"
+  },
+  {
+   "name": "06-moto-wheel",
+   "cls": "fullbleed",
+   "size": [
+    293,
+    326
+   ],
+   "alpha_min": 0,
+   "alpha_max": 255,
+   "semi_pct": 4.1,
+   "transparent_pct": 25.7,
+   "dust_removed": 0,
+   "pockets_transparent": 9,
+   "pockets_protected": 18,
+   "inpainted_px": 47,
+   "bg_at_border": true,
+   "despilled_px": 5139,
+   "file": "assets/cutouts/06-moto-wheel.png",
+   "sha256": "8703e706fe80d4bb",
+   "usage": "FULL-BLEED closeup: texture/motion accent, not a floating overlay"
+  },
+  {
+   "name": "07-helmet",
+   "cls": "cutout",
+   "size": [
+    263,
+    273
+   ],
+   "alpha_min": 0,
+   "alpha_max": 255,
+   "semi_pct": 3.53,
+   "transparent_pct": 24.8,
+   "dust_removed": 0,
+   "pockets_transparent": 0,
+   "pockets_protected": 7,
+   "inpainted_px": 21,
+   "bg_at_border": true,
+   "despilled_px": 3140,
+   "file": "assets/cutouts/07-helmet.png",
+   "sha256": "135cba5c584f5570",
+   "usage": "rental safety/service act floating cutout"
+  },
+  {
+   "name": "08-car-key",
+   "cls": "cutout",
+   "size": [
+    247,
+    244
+   ],
+   "alpha_min": 0,
+   "alpha_max": 255,
+   "semi_pct": 1.7,
+   "transparent_pct": 75.7,
+   "dust_removed": 0,
+   "pockets_transparent": 1,
+   "pockets_protected": 2,
+   "inpainted_px": 2,
+   "bg_at_border": true,
+   "despilled_px": 1400,
+   "file": "assets/cutouts/08-car-key.png",
+   "sha256": "338556e240b084d2",
+   "usage": "handover/ownership act floating cutout"
+  },
+  {
+   "name": "09-tablet",
+   "cls": "cutout",
+   "size": [
+    271,
+    264
+   ],
+   "alpha_min": 0,
+   "alpha_max": 255,
+   "semi_pct": 2.11,
+   "transparent_pct": 30.6,
+   "dust_removed": 0,
+   "pockets_transparent": 0,
+   "pockets_protected": 1,
+   "inpainted_px": 1,
+   "bg_at_border": true,
+   "despilled_px": 2144,
+   "file": "assets/cutouts/09-tablet.png",
+   "sha256": "8a5a24511787fe03",
+   "usage": "catalog browsing act floating cutout"
+  },
+  {
+   "name": "10-monitor",
+   "cls": "cutout",
+   "size": [
+    271,
+    255
+   ],
+   "alpha_min": 0,
+   "alpha_max": 255,
+   "semi_pct": 2.31,
+   "transparent_pct": 30.8,
+   "dust_removed": 0,
+   "pockets_transparent": 0,
+   "pockets_protected": 2,
+   "inpainted_px": 5,
+   "bg_at_border": true,
+   "despilled_px": 2069,
+   "file": "assets/cutouts/10-monitor.png",
+   "sha256": "3126185f7ef9d150",
+   "usage": "platform/dashboard act floating cutout"
+  },
+  {
+   "name": "11-cart",
+   "cls": "cutout",
+   "size": [
+    254,
+    271
+   ],
+   "alpha_min": 0,
+   "alpha_max": 255,
+   "semi_pct": 14.79,
+   "transparent_pct": 56.6,
+   "dust_removed": 1,
+   "pockets_transparent": 66,
+   "pockets_protected": 21,
+   "inpainted_px": 53,
+   "bg_at_border": true,
+   "despilled_px": 14965,
+   "file": "assets/cutouts/11-cart.png",
+   "sha256": "06065461ea183858",
+   "usage": "commerce act floating cutout; mesh holes genuinely transparent, avoid <300px scale"
+  },
+  {
+   "name": "12-box-open",
+   "cls": "cutout",
+   "size": [
+    276,
+    266
+   ],
+   "alpha_min": 0,
+   "alpha_max": 255,
+   "semi_pct": 1.87,
+   "transparent_pct": 29.2,
+   "dust_removed": 0,
+   "pockets_transparent": 0,
+   "pockets_protected": 0,
+   "inpainted_px": 0,
+   "bg_at_border": true,
+   "despilled_px": 1829,
+   "file": "assets/cutouts/12-box-open.png",
+   "sha256": "5beb9a61be6f49a2",
+   "usage": "delivery/unboxing act floating cutout"
+  },
+  {
+   "name": "13-clapperboard",
+   "cls": "cutout",
+   "size": [
+    250,
+    266
+   ],
+   "alpha_min": 0,
+   "alpha_max": 255,
+   "semi_pct": 2.65,
+   "transparent_pct": 25.1,
+   "dust_removed": 0,
+   "pockets_transparent": 0,
+   "pockets_protected": 1,
+   "inpainted_px": 0,
+   "bg_at_border": true,
+   "despilled_px": 2484,
+   "file": "assets/cutouts/13-clapperboard.png",
+   "sha256": "f0d998f9fdb116cd",
+   "usage": "AFTERCREDITS dedicated foreground (production reveal)"
+  },
+  {
+   "name": "14-microphone",
+   "cls": "cutout",
+   "size": [
+    168,
+    284
+   ],
+   "alpha_min": 0,
+   "alpha_max": 255,
+   "semi_pct": 3.99,
+   "transparent_pct": 48.4,
+   "dust_removed": 0,
+   "pockets_transparent": 6,
+   "pockets_protected": 1,
+   "inpainted_px": 1,
+   "bg_at_border": true,
+   "despilled_px": 2589,
+   "file": "assets/cutouts/14-microphone.png",
+   "sha256": "6a047e7edb47550d",
+   "usage": "audio/narration act floating cutout"
+  },
+  {
+   "name": "15-headphones",
+   "cls": "cutout",
+   "size": [
+    241,
+    275
+   ],
+   "alpha_min": 0,
+   "alpha_max": 255,
+   "semi_pct": 4.31,
+   "transparent_pct": 39.6,
+   "dust_removed": 0,
+   "pockets_transparent": 3,
+   "pockets_protected": 8,
+   "inpainted_px": 11,
+   "bg_at_border": true,
+   "despilled_px": 3751,
+   "file": "assets/cutouts/15-headphones.png",
+   "sha256": "95475994d4d86218",
+   "usage": "audio act floating cutout"
+  },
+  {
+   "name": "16-rocket",
+   "cls": "cutout",
+   "size": [
+    171,
+    283
+   ],
+   "alpha_min": 0,
+   "alpha_max": 255,
+   "semi_pct": 5.42,
+   "transparent_pct": 53.4,
+   "dust_removed": 0,
+   "pockets_transparent": 0,
+   "pockets_protected": 2,
+   "inpainted_px": 1,
+   "bg_at_border": true,
+   "despilled_px": 2960,
+   "file": "assets/cutouts/16-rocket.png",
+   "sha256": "1e4b1be27d045bd4",
+   "usage": "launch/growth act floating cutout"
+  },
+  {
+   "name": "17-laptop-hero",
+   "cls": "cutout",
+   "size": [
+    924,
+    655
+   ],
+   "alpha_min": 0,
+   "alpha_max": 255,
+   "semi_pct": 0.44,
+   "transparent_pct": 39.0,
+   "dust_removed": 0,
+   "pockets_transparent": 1,
+   "pockets_protected": 0,
+   "inpainted_px": 0,
+   "bg_at_border": true,
+   "despilled_px": 3678,
+   "file": "assets/cutouts/17-laptop-hero.png",
+   "sha256": "e87362b39187d5c9",
+   "usage": "SIGNATURE text-cutout scene hero (924x655, verified clean edges + lime rim light)"
+  }
+ ],
+ "qr": {
+  "url": "https://t.me/OneBikePlsBot/sly13",
+  "status": "decode-verified (cv2 QRCodeDetector on light + card-over-dark composites)",
+  "caveat": "bot route still requires final crew-metadata verification before public release per mission gate",
+  "cta_label": "ПРОВЕРЬ САМ.",
+  "assets": [
+   {
+    "file": "assets/qr/qr-cta-light.png",
+    "sha256": "fa848b1502e8aa71",
+    "size": [
+     370,
+     370
+    ],
+    "desc": "canonical black-on-white QR, always decodable; place inside the white card variant on dark scenes"
+   },
+   {
+    "file": "assets/qr/qr-cta-card.png",
+    "sha256": "47522d55eb115b79",
+    "size": [
+     458,
+     458
+    ],
+    "desc": "white rounded card + QR, decode-verified over dark composite; drop-in for dark CTA scene"
+   }
+  ]
+ }
+}

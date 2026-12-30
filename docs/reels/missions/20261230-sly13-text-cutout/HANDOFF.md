@@ -134,3 +134,30 @@ operational workflow and CTA. Capture actual active subpages/features with
 route provenance. No private customer data or unverified production state.
 Pilot first; batch only after viewer acceptance. This is a new creative
 decision, not a claim that existing captures or routes have been verified.
+
+## Iteration 2 — master asset prep complete (2026-12-30, this commit)
+
+The «Pre-cook distinct foregrounds» contract item is DONE. Executive must
+consume `assets/` instead of doing its own transparency work:
+
+- `assets/cutouts/01..16` — all 16 prebaked collage objects extracted and
+  chroma-keyed to verified RGBA (true transparency, no checkerboard ever,
+  pockets genuinely transparent: cart mesh, rocket fin gaps; blue speckle
+  inpainted; 2px edge-band despill; previews on dark/white/lime in
+  `assets/previews/`, per-asset alpha stats + SHA-256 in `assets/manifest.json`).
+- `assets/cutouts/17-laptop-hero.png` (924×655) — signature text-cutout hero
+  from the dedicated blue-screen original; edges verified at 200–300%,
+  authentic lime rim light preserved, no spill.
+- `02-hand-trackpad` and `06-moto-wheel` are FULL-BLEED closeups: use as
+  rectangular scenes/cards, never as floating cutouts.
+- Collage cutouts are ~250–330px: scale ≤1.6x or use as mid-ground; hero
+  reuse only as intro→reveal callback; all other acts get distinct subjects.
+- CTA precomputed: label candidate «ПРОВЕРЬ САМ.», destination candidate
+  `https://t.me/OneBikePlsBot/sly13`, QR decode-verified on final composites
+  (`assets/qr/qr-cta-card.png` for dark scenes). Route metadata check still
+  required before public release (gate unchanged).
+- Read `assets/ASSETS.md` for the full usage contract before scene layout.
+
+Still blocking final render: user-supplied music (pending), real screenshot
+capture with route provenance per claimed feature, 3s FLAT/OCCLUDED proxy
+with these assets + master review, then full QA chain.
