@@ -73,7 +73,7 @@
 /* Hero stats float in the open lower-left zone; the cockroach artwork remains readable behind/alongside them. */
 .toxic-shell .toxic-stats{
   position:absolute;z-index:5;left:max(24px,calc((100vw - 1450px)/2 + 24px));bottom:22px;transform:none;
-  width:min(62vw,790px);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+  width:min(48vw,650px);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
   background:var(--stats-glass);color:var(--ink);border:1px solid var(--stats-line);border-radius:16px;
   backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);box-shadow:0 10px 28px #0002;overflow:hidden;
 }
