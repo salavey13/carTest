@@ -556,3 +556,7 @@
 @media(prefers-reduced-motion:reduce){
   .toxic-shell .toxic-roach-button[data-phase="squashing"] .toxic-roach__sprite{animation:none!important;opacity:1;transform:scale(1,.16)}
 }
+
+/* Absolute mascot stains use the full page shell as their document coordinate space. */
+.toxic-shell{position:relative}
+@media(max-width:850px){.toxic-shell .toxic-landing:before{height:clamp(1450px,260vw,2050px)}}
