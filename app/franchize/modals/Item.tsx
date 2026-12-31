@@ -1,5 +1,7 @@
 "use client";
 
+import "@/app/desinfection/toxic.css";
+
 import {
   ArrowUpRight,
   AlertTriangle,
