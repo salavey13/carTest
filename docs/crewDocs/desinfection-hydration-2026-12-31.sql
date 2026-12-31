@@ -72,7 +72,9 @@ insert into public.cars
   (id, crew_id, make, model, description, image_url, daily_price, rent_link, type, specs, availability_rules, is_test_result, quantity)
 -- Required by the original cars schema: daily_price=0 is neutral storage (UI label is "Стоимость после оценки"); image_url is the real uploaded hero asset; rent_link is a valid catalog route.
 select
-  s.id, c.id, '', s.model, s.description,\n  'https://inmctohsodgdohamhzag.supabase.co/storage/v1/object/public/carpix/desinfection/hero.png',\n  0, '/franchize/desinfection?mode=service&vehicle=' || s.id, 'service',
+  s.id, c.id, '', s.model, s.description,
+  'https://inmctohsodgdohamhzag.supabase.co/storage/v1/object/public/carpix/desinfection/hero.png',
+  0, '/franchize/desinfection?mode=service&vehicle=' || s.id, 'service',
   jsonb_build_object('service',true,'subtype','service','rent_price_label','Стоимость после оценки','subtitle',s.subtitle,'service_code',s.code,'booking_mode','consultation'),
   '{}'::jsonb, false, 1
 from public.crews c
@@ -84,11 +86,14 @@ cross join (values
 where c.slug = 'desinfection'
 on conflict (id) do nothing;
 
--- Calculator contract: set specs.price_per_m2_rub and optionally specs.minimum_price_rub\n-- only after operator confirmation. Leave absent until verified; the modal then offers consultation.\n-- Verify exactly one crew, three expected services, null prices and theme.
+-- Calculator contract: set specs.price_per_m2_rub and optionally specs.minimum_price_rub
+-- only after operator confirmation. Leave absent until verified; the modal then offers consultation.
+-- Verify exactly one crew, three expected services, null prices and theme.
 select slug, metadata->'franchize'->'version' as version,
        metadata->'franchize'->'theme'->'palettes' as palettes
 from public.crews where slug = 'desinfection';
-select id, model, type, daily_price, specs->>'booking_mode' as booking_mode,\n       specs->>'price_per_m2_rub' as price_per_m2_rub, specs->>'minimum_price_rub' as minimum_price_rub
+select id, model, type, daily_price, specs->>'booking_mode' as booking_mode,
+       specs->>'price_per_m2_rub' as price_per_m2_rub, specs->>'minimum_price_rub' as minimum_price_rub
 from public.cars
 where crew_id = (select id from public.crews where slug = 'desinfection')
   and id in ('desinfection-svc-insects','desinfection-svc-rodents','desinfection-svc-sanitation')
