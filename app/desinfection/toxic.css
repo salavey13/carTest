@@ -1,7 +1,7 @@
 /* Desinfection standalone: industrial hazard system, not garden green. */
 .toxic-shell{--bg:#0b0e0b;--panel:#151a12;--panel2:#1d2116;--ink:#f2f4e8;--muted:#a9ae9d;--acid:#d8ff00;--acid-ink:#111600;--line:#343c24;--danger:#ff5939;--paper:#e9e9d8;--paper-ink:#191d11;background:var(--bg);color:var(--ink);color-scheme:dark;isolation:isolate;overflow:clip;transition:background .3s,color .3s}
-.toxic-shell[data-theme="light"]{--bg:#eeeee3;--panel:#fffef4;--panel2:#e4e6d4;--ink:#171b10;--muted:#505746;--acid:#647500;--acid-ink:#fff;--line:#c8ccb5;--danger:#b43d26;--paper:#202518;--paper-ink:#f2f4e8;color-scheme:light}
-@media(prefers-color-scheme:light){.toxic-shell[data-theme="auto"]{--bg:#eeeee3;--panel:#fffef4;--panel2:#e4e6d4;--ink:#171b10;--muted:#505746;--acid:#647500;--acid-ink:#fff;--line:#c8ccb5;--danger:#b43d26;--paper:#202518;--paper-ink:#f2f4e8;color-scheme:light}}
+.toxic-shell[data-theme="light"]{--bg:#eeeee3;--panel:#fffef4;--panel2:#e4e6d4;--ink:#171b10;--muted:#505746;--acid:#4b5a00;--acid-ink:#fff;--line:#c8ccb5;--danger:#b43d26;--paper:#202518;--paper-ink:#f2f4e8;color-scheme:light}
+@media(prefers-color-scheme:light){.toxic-shell[data-theme="auto"]{--bg:#eeeee3;--panel:#fffef4;--panel2:#e4e6d4;--ink:#171b10;--muted:#505746;--acid:#4b5a00;--acid-ink:#fff;--line:#c8ccb5;--danger:#b43d26;--paper:#202518;--paper-ink:#f2f4e8;color-scheme:light}}
 .toxic-shell *{box-sizing:border-box}
 .toxic-shell a:focus-visible,.toxic-shell button:focus-visible,.toxic-shell summary:focus-visible{outline:2px solid var(--acid);outline-offset:5px}
 .toxic-shell a:hover{color:var(--acid)}
