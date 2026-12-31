@@ -26,7 +26,7 @@ export default async function DesinfectionPage() {
         <p className="toxic-kicker">☣ Нижний Новгород / операция ЧИСТО</p>
         <h1>Проблема<br/>есть<span>.</span><em>Понятное<br/>решение — тоже.</em></h1>
         <p className="toxic-copy">Профессиональные санитарные услуги для дома и бизнеса. От насекомых и грызунов до комплексной обработки помещений.</p>
-        <div className="toxic-actions"><a href="#services" className="toxic-btn">Выбрать услугу <ArrowDown size={18}/></a><a href="https://t.me/oneBikePlsBot/desinfection" className="toxic-btn secondary">Открыть в Telegram <ArrowUpRight size={18}/></a></div>
+        <div className="toxic-actions"><a href="#services" className="toxic-btn">Выбрать услугу <ArrowDown size={18}/></a><a href="https://t.me/oneBikePlsBot/app?startapp=desinfection" className="toxic-btn secondary">Открыть в Telegram <ArrowUpRight size={18}/></a></div>
       </div>
       <aside className="toxic-annotation"><span>PRESSURE / 120</span><small>РЕЖИМ КАДРА • X-36<br/>Визуальный код кампании</small></aside>
       <ToxicStats stats={stats} />
