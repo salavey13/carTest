@@ -195,3 +195,92 @@
 .toxic-calculator-modal .toxic-calc__result>span,.toxic-calculator-modal .toxic-calc__note{color:var(--muted)}
 .toxic-calculator-modal .toxic-calc__result p{color:var(--ink)}
 .toxic-calculator-modal .toxic-calc__close{color:var(--ink);border-color:var(--calc-line)}
+
+
+/* Scroll easter egg: a viewport-aware cockroach with a two-hit achievement loop. */
+.toxic-roach-anchor{
+  position:fixed;left:52%;top:52%;z-index:44;width:180px;
+  opacity:0;pointer-events:none;transform:translate(-50%,-50%);
+  transition:left .72s cubic-bezier(.2,.8,.2,1),top .72s cubic-bezier(.2,.8,.2,1),opacity .35s ease;
+  will-change:left,top;
+}
+.toxic-roach-anchor.is-visible{opacity:1}
+.toxic-roach-anchor.is-visible:not(.is-entering){animation:toxic-roach-reveal .52s cubic-bezier(.16,1,.3,1) both}
+.toxic-roach-anchor.is-entering{animation:toxic-roach-drop .76s cubic-bezier(.16,1,.3,1) both}
+.toxic-roach-button{
+  position:relative;display:grid;justify-items:center;gap:0;width:100%;padding:0;border:0;
+  background:transparent;color:var(--ink);cursor:pointer;pointer-events:auto;touch-action:manipulation;
+  filter:drop-shadow(0 14px 14px #000a) drop-shadow(0 0 15px color-mix(in srgb,var(--acid) 18%,transparent));
+  isolation:isolate;
+}
+.toxic-roach-button:before{
+  content:"";position:absolute;inset:14px 4px 28px;z-index:-1;border-radius:50%;
+  background:radial-gradient(ellipse at center,rgba(3,5,2,.72),rgba(3,5,2,.32) 52%,transparent 78%);
+  -webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);
+}
+.toxic-roach-button:focus-visible{outline:2px solid var(--acid);outline-offset:5px;border-radius:42%}
+.toxic-roach__sprite{display:block;width:100%;transform-origin:53% 74%;animation:toxic-roach-scuttle 2.5s ease-in-out infinite}
+.toxic-roach__sprite svg{display:block;width:100%;height:auto;overflow:visible}
+.toxic-roach-button[data-phase="squashing"] .toxic-roach__sprite{animation:toxic-roach-splat .47s cubic-bezier(.2,.85,.25,1) both}
+.toxic-roach__hint{
+  display:inline-block;margin-top:-8px;padding:5px 9px;border:1px solid color-mix(in srgb,var(--acid) 55%,transparent);
+  border-radius:999px;background:color-mix(in srgb,var(--bg) 78%,transparent);color:var(--acid);
+  font:900 9px/1 ui-monospace,SFMono-Regular,monospace;letter-spacing:.13em;white-space:nowrap;
+  box-shadow:0 5px 18px #0007;backdrop-filter:blur(6px);
+}
+.toxic-roach-button:hover .toxic-roach__hint{background:var(--acid);color:var(--acid-ink)}
+.toxic-roach-button:disabled{cursor:default}
+.toxic-achievement-toast{
+  position:fixed;right:clamp(16px,3vw,34px);bottom:calc(22px + env(safe-area-inset-bottom));z-index:80;
+  display:grid;grid-template-columns:38px minmax(0,1fr) 24px;align-items:center;gap:14px;
+  width:min(430px,calc(100vw - 32px));padding:18px 18px 17px;
+  border:1px solid color-mix(in srgb,var(--acid) 68%,var(--line));border-radius:16px;
+  background:color-mix(in srgb,var(--panel) 94%,#050700);color:var(--ink);
+  box-shadow:0 24px 70px #000a,0 0 34px color-mix(in srgb,var(--acid) 12%,transparent);
+  -webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);
+  animation:toxic-achievement-enter .45s cubic-bezier(.16,1,.3,1) both;
+}
+.toxic-achievement-toast__mark{
+  display:grid;place-items:center;width:38px;height:38px;border-radius:11px;
+  background:var(--acid);color:var(--acid-ink);font-size:22px;font-weight:1000;
+  box-shadow:0 0 22px color-mix(in srgb,var(--acid) 30%,transparent);
+}
+.toxic-achievement-toast__eyebrow{margin:0;color:var(--acid);font:900 .62rem/1.3 ui-monospace,SFMono-Regular,monospace;letter-spacing:.14em}
+.toxic-achievement-toast h2{margin:4px 0 0;color:var(--ink);font-size:1.55rem;line-height:1;font-weight:1000;letter-spacing:-.055em}
+.toxic-achievement-toast__description{margin:7px 0 0;color:var(--muted);font-size:.82rem;line-height:1.45}
+.toxic-achievement-toast__close{display:grid;place-items:center;width:24px;height:24px;border:1px solid var(--line);border-radius:50%;color:var(--acid);font-size:12px}
+@keyframes toxic-roach-reveal{
+  from{opacity:0;transform:translate(-50%,-50%) translateY(26px) scale(.82)}
+  to{opacity:1;transform:translate(-50%,-50%) translateY(0) scale(1)}
+}
+@keyframes toxic-roach-scuttle{
+  0%,100%{transform:translate3d(0,0,0) rotate(-2deg)}
+  24%{transform:translate3d(-3px,-5px,0) rotate(1.5deg)}
+  52%{transform:translate3d(2px,1px,0) rotate(2.4deg)}
+  76%{transform:translate3d(3px,-4px,0) rotate(-1deg)}
+}
+@keyframes toxic-roach-splat{
+  0%{transform:scale(1) rotate(0)}
+  48%{transform:scale(1.2,.2) rotate(7deg);filter:brightness(1.45)}
+  72%{transform:scale(1.28,.11) rotate(-3deg);filter:brightness(.76)}
+  100%{transform:scale(1.35,.08) rotate(0);opacity:0;filter:brightness(.6)}
+}
+@keyframes toxic-roach-drop{
+  0%{transform:translate(-50%,-50%) translateY(-115vh) rotate(38deg) scale(.78);opacity:.15}
+  72%{transform:translate(-50%,-50%) translateY(8px) rotate(-5deg) scale(1.04);opacity:1}
+  100%{transform:translate(-50%,-50%) translateY(0) rotate(0) scale(1);opacity:1}
+}
+@keyframes toxic-achievement-enter{
+  from{opacity:0;transform:translate3d(0,24px,0) scale(.96)}
+  to{opacity:1;transform:translate3d(0,0,0) scale(1)}
+}
+@media(max-width:600px){
+  .toxic-roach-anchor{width:148px}
+  .toxic-roach__hint{font-size:8px;padding:5px 8px}
+  .toxic-achievement-toast{right:12px;bottom:calc(14px + env(safe-area-inset-bottom));grid-template-columns:34px minmax(0,1fr) 20px;gap:10px;padding:15px 13px}
+  .toxic-achievement-toast__mark{width:34px;height:34px}
+  .toxic-achievement-toast h2{font-size:1.35rem}
+}
+@media(prefers-reduced-motion:reduce){
+  .toxic-roach-anchor,.toxic-roach__sprite,.toxic-achievement-toast{animation:none!important;transition:none!important}
+}

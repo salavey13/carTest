@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { ToxicShell, ToxicStats } from "./ToxicMotion";
+import { ToxicCockroach } from "./ToxicCockroach";
 import { services, steps, faq } from "./content";
 import "./toxic.css";
 import { ToxicClosingCTA } from "./ToxicClosingCTA";
@@ -36,5 +37,5 @@ export default async function DesinfectionPage() {
     <section id="faq" className="toxic-section toxic-faq mx-auto max-w-7xl px-5"><p className="toxic-acid text-sm font-bold">04 / FAQ</p><h2 className="mt-3 text-4xl font-black tracking-tight">Вопросы до выезда</h2><div className="mt-8">{faq.map(([q,a])=><details key={q}><summary>{q}</summary><p>{a}</p></details>)}</div></section>
     <ToxicClosingCTA title="Проблема есть?" description="Выберите услугу, рассчитайте ориентир при наличии тарифов или обсудите детали в приложении."/>
     <footer className="border-t"><div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-5 py-8"><span className="font-black">ЧИСТО.</span><p className="text-sm">Санитарные услуги · Нижний Новгород · Условия и время согласовываются отдельно.</p><a href="#top" className="text-sm font-semibold">Наверх ↑</a></div></footer>
-  </main></ToxicShell>;
+  </main><ToxicCockroach /></ToxicShell>;
 }

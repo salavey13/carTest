@@ -56,3 +56,12 @@ Campaign-first industrial editorial. The uploaded hero artwork (cockroach / oper
 10. Use actual browser screenshots, not generated concept art presented as production proof.
 11. Record discovered bugs and fixes here; don't repeat previous regressions.
 12. Do not execute hydration until the target crew, ownership, IDs, image and operator pricing are verified.
+
+## Scroll easter egg — Debugger achievement
+
+- A compact illustrated cockroach appears only after the visitor has fully scrolled past the hero.
+- The insect moves between deliberate viewport focus points as the active page section changes. It overlays content visually, but only the insect itself accepts pointer events; links and controls around it remain usable.
+- First squash triggers the second cockroach to drop in from above. Second squash ends the sequence and awards desinfection_debugger through the existing CyberFitness feature-achievement pipeline for signed-in users.
+- Anonymous or temporarily offline visitors receive a browser-local fallback reward; no account or backend mutation is created for them.
+- Keep the interaction accessible by keyboard, respect reduced-motion preferences, throttle scroll work with requestAnimationFrame, and keep the sticky navigation above the insect.
+- QA: scroll through every section on desktop and mobile; confirm hero threshold, viewport relocation, top-entry replacement, two-hit completion, account unlock, guest fallback, no click-through dead zones, and reduced-motion behavior.
