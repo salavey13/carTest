@@ -49,6 +49,31 @@ export const REELS_DAILY_DEFAULT_TITLE =
 /** Сколько ежедневок в день на человека по умолчанию (metadata.league.daily_count). */
 export const REELS_DAILY_DEFAULT_COUNT = 1;
 
+/** Input for resolving operational leads notified after a verified daily task. */
+export interface ReelsDailyLeadershipRecipientsInput {
+  authorId: string;
+  facultyOwnerId?: string | null;
+  parentOwnerId?: string | null;
+  facultyLeadUserIds?: readonly (string | null | undefined)[];
+}
+
+/** Stable, deduplicated lead recipients; the task author gets only the personal confirmation. */
+export function resolveReelsDailyLeadershipRecipients(
+  input: ReelsDailyLeadershipRecipientsInput,
+): string[] {
+  const authorId = input.authorId.trim();
+  const recipients = new Set<string>();
+  const add = (candidate: string | null | undefined) => {
+    const userId = candidate?.trim();
+    if (userId && userId !== authorId) recipients.add(userId);
+  };
+
+  add(input.facultyOwnerId);
+  add(input.parentOwnerId);
+  for (const userId of input.facultyLeadUserIds ?? []) add(userId);
+  return [...recipients];
+}
+
 /** Описание маркера-доказательства: максимум символов в description после склейки. */
 const PROOF_DESC_CAP = 20_000;
 

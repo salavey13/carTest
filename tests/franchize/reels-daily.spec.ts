@@ -13,6 +13,7 @@ import {
   mskDateWindowUtc,
   mskDayWindowUtc,
   pickDailyTodo,
+  resolveReelsDailyLeadershipRecipients,
   REELS_DAILY_CATEGORY,
   type ReelsDailyCandidateRow,
 } from "@/app/franchize/lib/reels-daily";
@@ -89,6 +90,26 @@ describe("pickDailyTodo", () => {
   });
 });
 
+describe("resolveReelsDailyLeadershipRecipients", () => {
+  it("deduplicates faculty/parent leads and excludes the task author", () => {
+    expect(resolveReelsDailyLeadershipRecipients({
+      authorId: "author-1",
+      facultyOwnerId: "faculty-owner",
+      parentOwnerId: "shared-owner",
+      facultyLeadUserIds: ["faculty-admin", "shared-owner", "author-1", null, "  "],
+    })).toEqual(["faculty-owner", "shared-owner", "faculty-admin"]);
+  });
+
+  it("trims recipient IDs and ignores blank or author-only entries", () => {
+    expect(resolveReelsDailyLeadershipRecipients({
+      authorId: " author-1 ",
+      facultyOwnerId: " author-1 ",
+      parentOwnerId: "   ",
+      facultyLeadUserIds: [null, undefined, ""],
+    })).toEqual([]);
+  });
+});
+
 describe("proof marker", () => {
   it("marker carries post id and readable UTC stamp", () => {
     const m = buildProofMarker("post-uuid-1", new Date("2026-12-18T13:45:00Z"));
@@ -141,6 +162,22 @@ describe("source contracts", () => {
     expect(src).toContain(".maybeSingle()");
     expect(src).toContain("if (!claimed)");
     expect(src).toContain("claimAttempt < 9");
+  });
+
+  it("notifies active faculty and parent leads only after the compare-and-set winner", () => {
+    const src = readFileSync("app/franchize/lib/reels-daily-verify.ts", "utf8");
+    const casGuard = src.indexOf("if (!claimed)");
+    const recipientResolution = src.indexOf("const recipients = resolveReelsDailyLeadershipRecipients(");
+    expect(casGuard).toBeGreaterThanOrEqual(0);
+    expect(recipientResolution).toBeGreaterThan(casGuard);
+    expect(src).toContain('from("crews").select("id, slug, name, owner_id")');
+    expect(src).toContain('from("crews").select("owner_id").eq("slug", "reels-league")');
+    expect(src).toContain('from("crew_members").select("user_id, role")');
+    expect(src).toContain('.eq("membership_status", "active")');
+    expect(src).toContain('.in("role", ["owner", "admin", "co_owner"])');
+    expect(src).toContain("facultyLeadUserIds:");
+    expect(src).toContain("Promise.allSettled(recipients.map");
+    expect(src).toContain("completion notification failed (task remains done)");
   });
 
   it("verify query uses the same (start, end] due-window as pickDailyTodo", () => {
