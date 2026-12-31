@@ -63,7 +63,7 @@ export function ToxicAreaCalculator({ itemTitle, description, pricePerSqm, minim
           </>
         )}
       </div>
-      <a href="https://t.me/oneBikePlsBot/desinfection" className="toxic-calc__cta">
+      <a href="https://t.me/oneBikePlsBot/app?startapp=desinfection" className="toxic-calc__cta">
         Обсудить в Telegram <ArrowUpRight size={18}/>
       </a>
       <p className="toxic-calc__note">Расчёт предварительный и не является записью или гарантией цены.</p>
