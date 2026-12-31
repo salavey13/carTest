@@ -560,3 +560,104 @@
 /* Absolute mascot stains use the full page shell as their document coordinate space. */
 .toxic-shell{position:relative}
 @media(max-width:850px){.toxic-shell .toxic-landing:before{height:clamp(1450px,260vw,2050px)}}
+
+
+/* Mid-hero / first-section wash: one low-contrast field with a long, soft falloff. */
+.toxic-shell .toxic-landing:before{
+  top:0;
+  height:clamp(1450px,165vw,2050px);
+  background:
+    radial-gradient(ellipse 112% 620px at 74% 420px,
+      color-mix(in srgb,var(--glow) 22%,transparent) 0%,
+      color-mix(in srgb,var(--glow) 10%,transparent) 48%,
+      transparent 100%),
+    radial-gradient(ellipse 92% 520px at 18% 760px,
+      color-mix(in srgb,var(--glow) 9%,transparent) 0%,
+      transparent 100%),
+    linear-gradient(180deg,transparent 0%,color-mix(in srgb,var(--bg) 0%,transparent) 60%,transparent 100%);
+}
+.toxic-shell .toxic-hero:before{
+  background:
+    linear-gradient(90deg,color-mix(in srgb,var(--bg) 64%,transparent),transparent 66%),
+    linear-gradient(0deg,transparent 0%,color-mix(in srgb,var(--bg) 12%,transparent) 34%,transparent 78%);
+  opacity:.58;
+}
+
+/* Stats are a calm glass instrument panel, not a second glowing light source. */
+.toxic-shell{
+  --stats-glass:rgba(8,12,5,.78);
+  --stats-line:rgba(216,255,0,.24);
+}
+.toxic-shell[data-theme="light"]{
+  --stats-glass:rgba(250,250,242,.91);
+  --stats-line:rgba(57,72,0,.22);
+}
+@media(prefers-color-scheme:light){
+  .toxic-shell[data-theme="auto"]{
+    --stats-glass:rgba(250,250,242,.91);
+    --stats-line:rgba(57,72,0,.22);
+  }
+}
+.toxic-shell .toxic-stats{
+  background:var(--stats-glass)!important;
+  border:1px solid var(--stats-line);
+  box-shadow:0 12px 30px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.045);
+  backdrop-filter:blur(14px) saturate(.9);
+  -webkit-backdrop-filter:blur(14px) saturate(.9);
+}
+.toxic-shell .toxic-stat strong,
+.toxic-shell .toxic-stat>span:not(.sr-only),
+.toxic-shell .toxic-stat small{
+  text-shadow:none!important;
+  filter:none!important;
+}
+.toxic-shell .toxic-stat strong{letter-spacing:-.055em}
+
+/* A permanent biohazard smear remains where the first bug was caught. */
+.toxic-shell .toxic-roach-impact-stain{
+  position:absolute;display:block;width:112px;height:auto;aspect-ratio:120/78;
+  transform:translate(-50%,-50%) rotate(var(--stain-rotation,0deg));
+  filter:drop-shadow(0 8px 7px rgba(0,0,0,.82)) drop-shadow(0 0 9px rgba(216,255,0,.24));
+  animation:toxic-impact-land .42s cubic-bezier(.16,1,.3,1) both;
+}
+.toxic-shell .toxic-roach-impact-stain svg{display:block;width:100%;height:auto;overflow:visible}
+@keyframes toxic-impact-land{
+  0%{opacity:0;transform:translate(-50%,-50%) rotate(var(--stain-rotation,0deg)) scale(.35)}
+  72%{opacity:1;transform:translate(-50%,-50%) rotate(var(--stain-rotation,0deg)) scale(1.13)}
+  100%{opacity:1;transform:translate(-50%,-50%) rotate(var(--stain-rotation,0deg)) scale(1)}
+}
+
+/* The second roach waits, then scuttles in from beyond the left viewport edge. */
+.toxic-shell .toxic-roach-anchor.is-second-entering{
+  animation:toxic-roach-run-in 1.2s cubic-bezier(.18,.76,.2,1) both;
+}
+@keyframes toxic-roach-run-in{
+  0%{opacity:0;transform:translate(-50%,-50%) translate3d(-138vw,16px,0) rotate(-28deg) scale(.78)}
+  28%{opacity:1;transform:translate(-50%,-50%) translate3d(-82vw,-8px,0) rotate(-17deg) scale(.9)}
+  46%{opacity:1;transform:translate(-50%,-50%) translate3d(-48vw,5px,0) rotate(12deg) scale(.96)}
+  61%{opacity:1;transform:translate(-50%,-50%) translate3d(-27vw,-7px,0) rotate(-9deg) scale(.98)}
+  76%{opacity:1;transform:translate(-50%,-50%) translate3d(-11vw,3px,0) rotate(7deg) scale(1)}
+  88%{opacity:1;transform:translate(-50%,-50%) translate3d(-3vw,-2px,0) rotate(-3deg) scale(1)}
+  100%{opacity:1;transform:translate(-50%,-50%) translate3d(0,0,0) rotate(0) scale(1)}
+}
+
+/* Squash becomes a quick tumble/dissolve; the permanent stain takes over the spot. */
+.toxic-roach-button[data-phase="squashing"] .toxic-roach__sprite{
+  animation:toxic-roach-splat .62s cubic-bezier(.2,.85,.25,1) both;
+}
+@keyframes toxic-roach-splat{
+  0%{transform:translateY(0) rotate(0) scale(1);opacity:1;filter:brightness(1)}
+  28%{transform:translateY(5px) rotate(-13deg) scale(1.08);opacity:1;filter:brightness(1.35)}
+  62%{transform:translateY(14px) rotate(25deg) scale(.78);opacity:.62;filter:brightness(1.55)}
+  100%{transform:translateY(24px) rotate(52deg) scale(.48);opacity:0;filter:brightness(.72) blur(2px)}
+}
+@media(max-width:600px){
+  .toxic-shell .toxic-roach-impact-stain{width:88px}
+}
+@media(prefers-reduced-motion:reduce){
+  .toxic-shell .toxic-roach-anchor.is-second-entering,
+  .toxic-shell .toxic-roach-impact-stain{animation:none!important}
+  .toxic-shell .toxic-roach-button[data-phase="squashing"] .toxic-roach__sprite{
+    animation:none!important;opacity:0;transform:none;filter:none;
+  }
+}

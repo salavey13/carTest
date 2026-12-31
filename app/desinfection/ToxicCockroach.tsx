@@ -4,9 +4,10 @@ import { useEffect, useRef, useState, type CSSProperties, type AnimationEvent } 
 import { useAppContext } from "@/contexts/AppContext";
 import { checkAndUnlockFeatureAchievement } from "@/hooks/cyberFitnessSupabase";
 
-type Phase = "idle" | "squashing" | "entering" | "complete";
+type Phase = "idle" | "squashing" | "second-wait" | "second-entering" | "complete";
 type Position = { x: number; y: number };
 type DocumentPoint = { x: number; y: number };
+type PermanentStain = DocumentPoint & { id: number; rotation: number };
 type TrailMark = { id: number; x: number; y: number; size: number; rotation: number; variant: number };
 type AchievementNotice = {
   eyebrow: string;
@@ -22,6 +23,14 @@ const POSITION_SLOTS: Position[] = [
   { x: 63, y: 63 },
   { x: 27, y: 44 },
 ];
+
+// The second pest deliberately enters from off-canvas and targets a remote zone.
+const SECOND_POSITION_SLOTS: Position[] = [
+  { x: 76, y: 30 },
+  { x: 24, y: 70 },
+  { x: 78, y: 70 },
+  { x: 24, y: 28 },
+];
 const LOCAL_ACHIEVEMENT_KEY = "desinfection:achievement:debugger:v1";
 
 export function ToxicCockroach() {
@@ -32,11 +41,15 @@ export function ToxicCockroach() {
   const [squashCount, setSquashCount] = useState(0);
   const [notice, setNotice] = useState<AchievementNotice | null>(null);
   const [trailMarks, setTrailMarks] = useState<TrailMark[]>([]);
+  const [permanentStains, setPermanentStains] = useState<PermanentStain[]>([]);
 
   const phaseRef = useRef<Phase>("idle");
   const squashCountRef = useRef(0);
   const lastFocusIndexRef = useRef(-1);
   const lastRoachPositionRef = useRef<DocumentPoint | null>(null);
+  const firstSquashPositionRef = useRef<Position | null>(null);
+  const squashDocumentPointRef = useRef<DocumentPoint | null>(null);
+  const permanentStainIdRef = useRef(0);
   const trailIdRef = useRef(0);
   const trailTimersRef = useRef<number[]>([]);
   const localAchievementRef = useRef(false);
@@ -211,20 +224,52 @@ export function ToxicCockroach() {
       squashTimerRef.current = null;
     }
 
+    const stainPoint = squashDocumentPointRef.current;
+    if (stainPoint) {
+      setPermanentStains((current) => [
+        ...current,
+        {
+          ...stainPoint,
+          id: ++permanentStainIdRef.current,
+          rotation: (permanentStainIdRef.current * 29) % 18 - 9,
+        },
+      ]);
+    }
+
     const nextCount = squashCountRef.current + 1;
     squashCountRef.current = nextCount;
     setSquashCount(nextCount);
 
     if (nextCount === 1) {
-      phaseRef.current = "entering";
-      setPhase("entering");
+      // Leave the first toxic mark behind. The next bug does not respawn here.
+      phaseRef.current = "second-wait";
+      setPhase("second-wait");
       if (entryTimerRef.current !== null) window.clearTimeout(entryTimerRef.current);
       entryTimerRef.current = window.setTimeout(() => {
-        if (phaseRef.current === "entering") {
-          phaseRef.current = "idle";
-          setPhase("idle");
-        }
-      }, window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 760);
+        if (phaseRef.current !== "second-wait") return;
+
+        const first = firstSquashPositionRef.current ?? position;
+        const second = SECOND_POSITION_SLOTS.reduce((best, candidate) => {
+          const distance = Math.hypot(candidate.x - first.x, candidate.y - first.y);
+          const bestDistance = Math.hypot(best.x - first.x, best.y - first.y);
+          return distance > bestDistance ? candidate : best;
+        }, SECOND_POSITION_SLOTS[0]);
+
+        setPosition(second);
+        phaseRef.current = "second-entering";
+        setPhase("second-entering");
+
+        // The run-in animation normally ends this phase. Keep a fallback for
+        // reduced-motion settings or browsers that suppress animation events.
+        const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        if (entryTimerRef.current !== null) window.clearTimeout(entryTimerRef.current);
+        entryTimerRef.current = window.setTimeout(() => {
+          if (phaseRef.current === "second-entering") {
+            phaseRef.current = "idle";
+            setPhase("idle");
+          }
+        }, reducedMotion ? 0 : 1450);
+      }, 2200);
       return;
     }
 
@@ -237,14 +282,35 @@ export function ToxicCockroach() {
     if (event.animationName === "toxic-roach-splat") finishSquash();
   };
 
+  const handleSecondEntryAnimationEnd = (event: AnimationEvent<HTMLDivElement>) => {
+    if (event.target !== event.currentTarget || event.animationName !== "toxic-roach-run-in") return;
+    if (entryTimerRef.current !== null) {
+      window.clearTimeout(entryTimerRef.current);
+      entryTimerRef.current = null;
+    }
+    if (phaseRef.current === "second-entering") {
+      phaseRef.current = "idle";
+      setPhase("idle");
+    }
+  };
+
   const handleSquash = () => {
     if (phaseRef.current !== "idle") return;
+
+    const documentPoint = {
+      x: window.innerWidth * position.x / 100,
+      y: window.scrollY + window.innerHeight * position.y / 100,
+    };
+    squashDocumentPointRef.current = documentPoint;
+    if (squashCountRef.current === 0) {
+      firstSquashPositionRef.current = { ...position };
+    }
 
     phaseRef.current = "squashing";
     setPhase("squashing");
     if (squashTimerRef.current !== null) window.clearTimeout(squashTimerRef.current);
 
-    // animationend finishes the hit; watchdog covers browsers suppressing CSS events.
+    // animationend finishes the hit; watchdog covers suppressed CSS events.
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     squashTimerRef.current = window.setTimeout(finishSquash, reducedMotion ? 0 : 900);
   };
@@ -256,8 +322,27 @@ export function ToxicCockroach() {
 
   return (
     <>
-      {trailMarks.length > 0 ? (
+      {trailMarks.length > 0 || permanentStains.length > 0 ? (
         <div className="toxic-roach-trail" aria-hidden="true">
+          {permanentStains.map((stain) => (
+            <span
+              key={stain.id}
+              className="toxic-roach-impact-stain"
+              style={{
+                left: stain.x + "px",
+                top: stain.y + "px",
+                "--stain-rotation": stain.rotation + "deg",
+              } as CSSProperties}
+            >
+              <svg viewBox="0 0 120 78" focusable="false">
+                <path d="M8 43c-7-9 2-21 15-19 2-14 20-20 29-9 9-15 30-11 33 3 16-1 24 13 16 24 10 12-1 26-15 25-10 13-28 11-34 1-14 10-29 1-28-11-11 1-20-5-16-14Z" fill="#080b04" stroke="#9bbd00" strokeWidth="3"/>
+                <path d="M20 43c-2-8 7-13 15-9 2-10 16-13 22-5 7-8 20-5 22 5 12-1 17 9 10 16-7 9-19 8-26 1-11 8-24 3-24-5-8 4-17 3-19-3Z" fill="#526600"/>
+                <path d="M31 42c7-8 15-9 23-4 7-7 17-7 24-1M28 51c14 4 34 4 49-1" fill="none" stroke="#d8ff00" strokeWidth="3.5" strokeLinecap="round" opacity=".82"/>
+                <path d="m17 29-7-8m88 8 9-7M28 63l-5 8m60-8 5 9" fill="none" stroke="#9dbb00" strokeWidth="4" strokeLinecap="round"/>
+                <circle cx="56" cy="38" r="3" fill="#e6ff73"/><circle cx="71" cy="48" r="2.2" fill="#e6ff73"/>
+              </svg>
+            </span>
+          ))}
           {trailMarks.map((mark) => (
             <span
               key={mark.id}
@@ -299,10 +384,11 @@ export function ToxicCockroach() {
         </div>
       ) : null}
 
-      {visible && phase !== "complete" ? (
+      {visible && phase !== "complete" && phase !== "second-wait" ? (
         <div
-          className={"toxic-roach-anchor is-visible" + (phase === "entering" ? " is-entering" : "") + (squashCount > 0 ? " has-been-entering" : "")}
+          className={"toxic-roach-anchor is-visible" + (phase === "second-entering" ? " is-second-entering" : "") + (squashCount > 0 ? " has-been-entering" : "")}
           style={actorStyle}
+          onAnimationEnd={handleSecondEntryAnimationEnd}
         >
           <button
             key={squashCount}
@@ -376,7 +462,7 @@ export function ToxicCockroach() {
                 <path d="M16 125 7 129 M45 138 36 143 M169 138 181 143 M195 124 207 127" stroke="#2a1a13" strokeWidth="5" strokeLinecap="round" />
               </svg>
             </span>
-            {phase === "entering" && <span className="toxic-roach__hint">ROUND 2 · READY?</span>}
+            {phase === "second-entering" && <span className="toxic-roach__hint">ROUND 2 · HERE I COME</span>}
           </button>
         </div>
       ) : null}
