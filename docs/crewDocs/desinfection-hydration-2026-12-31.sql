@@ -8,13 +8,23 @@
 -- address, phone, or payment method are invented.
 -- daily_price=0 and the hero image URL satisfy legacy public.cars constraints;
 -- rent_price_label controls the visible price text. No real quote is stored.
+-- Existing logo, custom Telegram contact URLs and explicit calculator rates survive replay.
+-- Existing owner mismatch aborts; transfer ownership separately and explicitly.
 
 begin;
 
-do $$
+-- Serialize hydration for this crew only.
+select pg_advisory_xact_lock(hashtextextended('oneSitePls:crew:desinfection', 0));
+
+do $
 begin
   if not exists (select 1 from public.users where user_id = '413553377') then
     raise exception 'Owner user 413553377 does not exist; refusing crew hydration';
+  end if;
+
+  -- Ownership transfer must be explicit, never an upsert side effect.
+  if exists (select 1 from public.crews where slug = 'desinfection' and owner_id is distinct from '413553377') then
+    raise exception 'Desinfection crew already has a different owner; refusing automatic transfer';
   end if;
 
   if exists (
@@ -50,7 +60,9 @@ values (
     'contacts', jsonb_build_object(
       'city', 'Нижний Новгород',
       'telegram', 'oneBikePlsBot',
-      'telegramBotUsername', 'oneBikePlsBot'
+      'telegramBotUsername', 'oneBikePlsBot',
+      'telegramMiniAppUrl', 'https://t.me/oneBikePlsBot/desinfection',
+      'telegramShareUrl', 'https://t.me/oneBikePlsBot/desinfection'
     ),
     'franchize', $desinfection_franchize${
   "version": "2026-12-31-desinfection-toxic-v2",
@@ -262,13 +274,15 @@ values (
     "city": "Нижний Новгород",
     "serviceArea": "Нижний Новгород",
     "telegram": "oneBikePlsBot",
-    "telegramBotUsername": "oneBikePlsBot"
+    "telegramBotUsername": "oneBikePlsBot",
+    "telegramMiniAppUrl": "https://t.me/oneBikePlsBot/desinfection",
+    "telegramShareUrl": "https://t.me/oneBikePlsBot/desinfection"
   },
   "cta": {
     "title": "Проблема есть?",
     "description": "Выберите направление и опишите ситуацию. Стоимость, метод обработки и время согласуются после уточнения объекта и объёма работ.",
     "buttonLabel": "Обсудить задачу",
-    "buttonHref": "https://t.me/oneBikePlsBot/app?startapp=desinfection"
+    "buttonHref": "https://t.me/oneBikePlsBot/desinfection"
   },
   "contentBlocks": {
     "aboutCapabilities": [
@@ -410,16 +424,18 @@ on conflict (slug) do update
 set
   name = excluded.name,
   description = excluded.description,
-  logo_url = excluded.logo_url,
+  logo_url = coalesce(public.crews.logo_url, excluded.logo_url),
   owner_id = excluded.owner_id,
   hq_location = excluded.hq_location,
-  metadata =
-    coalesce(public.crews.metadata, '{}'::jsonb)
-    || (excluded.metadata - 'franchize')
+  -- Preserve custom contact keys and URLs on reruns; refresh managed defaults.
+  metadata = coalesce(public.crews.metadata, '{}'::jsonb)
+    || (excluded.metadata - 'franchize' - 'contacts')
     || jsonb_build_object(
-      'franchize',
-      coalesce(public.crews.metadata->'franchize', '{}'::jsonb)
-      || coalesce(excluded.metadata->'franchize', '{}'::jsonb)
+      'contacts', coalesce(excluded.metadata->'contacts', '{}'::jsonb) || coalesce(public.crews.metadata->'contacts', '{}'::jsonb),
+      'franchize', coalesce(public.crews.metadata->'franchize', '{}'::jsonb)
+        || coalesce(excluded.metadata->'franchize', '{}'::jsonb)
+        || jsonb_build_object('contacts', coalesce(excluded.metadata->'franchize'->'contacts', '{}'::jsonb)
+          || coalesce(public.crews.metadata->'franchize'->'contacts', '{}'::jsonb))
     ),
   updated_at = now();
 
@@ -430,8 +446,7 @@ from public.crews c
 where c.slug = 'desinfection'
 on conflict (crew_id, user_id) do update
 set role = 'owner',
-    membership_status = 'active',
-    live_status = 'offline';
+    membership_status = 'active'; -- Preserve current presence on replay.
 
 -- Service catalogue: consultation first, no fake price or instant-booking promise.
 insert into public.cars (
@@ -554,13 +569,29 @@ begin
     raise exception 'Expected 3 consultation service rows, found %', v_services;
   end if;
 
+  if (select count(distinct specs->>'service_code') from public.cars
+      where crew_id = v_crew_id and id in ('desinfection-svc-insects','desinfection-svc-rodents','desinfection-svc-sanitation')
+        and specs->>'service_code' in ('insects','rodents','sanitation')) <> 3 then
+    raise exception 'Expected three distinct canonical service codes';
+  end if;
+
+  if (select metadata->'franchize'->'order'->>'enabled' from public.crews where id = v_crew_id) is distinct from 'false'
+     or (select metadata->'franchize'->'order'->>'requiresOperatorConfirmation' from public.crews where id = v_crew_id) is distinct from 'true'
+     or (select metadata->'franchize'->'catalog'->>'showPrices' from public.crews where id = v_crew_id) is distinct from 'false' then
+    raise exception 'Crew consultation/payment guard is missing';
+  end if;
+
   if exists (
     select 1 from public.cars
     where crew_id = v_crew_id
       and id in ('desinfection-svc-insects','desinfection-svc-rodents','desinfection-svc-sanitation')
       and (
-        coalesce(specs->>'booking_enabled','false') <> 'false'
-        or nullif(specs->>'rent_price_label','') is null
+        specs->>'booking_enabled' is distinct from 'false'
+        or specs->>'booking_mode' is distinct from 'consultation'
+        or availability_rules->>'requires_operator_confirmation' is distinct from 'true'
+        or availability_rules->>'mode' is distinct from 'consultation'
+        or nullif(trim(specs->>'rent_price_label'),'') is null
+        or daily_price is distinct from 0
       )
   ) then
     raise exception 'Consultation-only service guard is missing';
