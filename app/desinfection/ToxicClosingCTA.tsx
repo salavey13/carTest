@@ -16,6 +16,6 @@ export function ToxicClosingCTA({ title="Проблема есть?", descriptio
         </div>
       </div>
     </section>
-    <CrewLeadModal slug="desinfection" name="ЧИСТО." accent="#e2fa00" accentSoft="#f1ff77" landingPath="/desinfection" copy={{eyebrow:"ОПЕРАЦИЯ ЧИСТО",title:"Обсудить обработку",description:"Оставьте контакты — команда уточнит детали.",successTitle:"Обращение принято",successMessage:"Детали можно уточнить с командой.",submitLabel:"Отправить",consentLabel:"Соглашаюсь на обработку персональных данных для ответа на обращение",telegramHint:"Открыть приложение в Telegram"}}/>
+    <CrewLeadModal slug="desinfection" name="ЧИСТО." accent="#e2fa00" accentSoft="#f1ff77" landingPath="/desinfection" copy={{eyebrow:"ОПЕРАЦИЯ ЧИСТО",title:"Обсудить обработку",description:"Оставьте контакты — команда уточнит детали.",successTitle:"Обращение принято",successMessage:"Детали можно уточнить с командой.",submitLabel:"Отправить",consentLabel:"Соглашаюсь на обработку персональных данных для ответа на обращение",telegramHint:"После отправки специалист уточнит детали обращения."}}/>
   </>;
 }
