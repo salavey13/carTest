@@ -90,3 +90,50 @@
 .toxic-hero .toxic-actions{animation:toxic-enter .7s .24s both}
 .toxic-hero .toxic-annotation{animation:toxic-enter .7s .32s both}
 @media(prefers-reduced-motion:reduce){.toxic-hero .toxic-art,.toxic-hero h1,.toxic-hero .toxic-kicker,.toxic-hero .toxic-copy,.toxic-hero .toxic-actions,.toxic-hero .toxic-annotation{animation:none!important}}
+
+/* Operation Toxic Clean / reference-driven pass 02. Semantic foregrounds beat global text utilities. */
+.toxic-shell{--hero-title:#f8f8ed;--hero-muted:#e0e0cb;--hazard:#e2fa00;--hazard-ink:#111400;--asset:url("https://inmctohsodgdohamhzag.supabase.co/storage/v1/object/public/carpix/desinfection/grime_all.png")}
+.toxic-shell[data-theme="light"]{--hero-title:#181b10;--hero-muted:#34382a}
+@media(prefers-color-scheme:light){.toxic-shell[data-theme="auto"]{--hero-title:#181b10;--hero-muted:#34382a}}
+.toxic-shell h1,.toxic-shell h2,.toxic-shell h3{color:var(--ink)}
+.toxic-shell .toxic-hero h1{color:var(--hero-title);font-style:italic;line-height:.89;letter-spacing:-.065em;font-weight:1000;max-width:760px;text-wrap:initial}
+.toxic-shell .toxic-hero h1 em{color:var(--hazard);font-style:italic}
+.toxic-shell .toxic-hero{min-height: min(940px,100svh);align-items:start;background:radial-gradient(ellipse at 75% 38%,#505800 0%,#242900 24%,#10140a 49%,var(--bg) 78%);overflow:clip}
+.toxic-hero .toxic-hero-inner{z-index:3;padding:clamp(70px,9vw,135px) 28px 230px;pointer-events:none}
+.toxic-hero-inner a{pointer-events:auto}
+.toxic-shell .toxic-art{opacity:1;z-index:2;right:max(0px,calc((100vw - 1500px)/2));width:min(65vw,850px);height:94%;filter:drop-shadow(0 20px 35px #000b);animation:toxic-float 7s ease-in-out infinite}
+.toxic-art img{mask-image:none;opacity:1;object-position:bottom right}
+.toxic-hero .toxic-copy{color:var(--hero-muted);max-width:390px;background:#0b0e0be8;padding:12px 16px;margin-left:-16px;text-shadow:none}
+.toxic-hero .toxic-kicker{color:var(--hazard)}
+.toxic-hero .toxic-annotation{top:38%;right:3%;z-index:4;border:1px solid #e2fa00;background:#0b0e0be8;color:#f8f8ed;transform:rotate(-5deg)}
+.toxic-annotation small{color:#d8d8c0}
+.toxic-hero .toxic-btn{background:var(--hazard);color:var(--hazard-ink);border-color:var(--hazard);border-radius:999px}
+.toxic-hero .toxic-btn:hover{color:var(--hazard-ink)}
+.toxic-shell .toxic-hero .toxic-btn.secondary{background:#10130ddd;color:#fff;border-color:#e2fa00}
+.toxic-stats{width:min(calc(100% - 32px),1250px);background:#0b0e0bed;color:#f8f8ed;border-color:#e2fa0066}
+.toxic-stat strong{color:var(--hazard)}
+.toxic-stat small{color:#c7c9b5}
+.toxic-shell .toxic-seam{height:clamp(70px,12vw,160px);margin:-30px 0;overflow:visible;background:transparent;z-index:5;pointer-events:none}
+.toxic-seam:before{inset:0;background:var(--panel);clip-path:polygon(0 28%,10% 12%,20% 39%,30% 16%,40% 42%,51% 17%,62% 44%,74% 14%,86% 36%,100% 10%,100% 80%,88% 64%,76% 88%,62% 62%,51% 90%,40% 63%,29% 87%,16% 61%,0 84%)}
+.toxic-seam:after{inset:-25% 0;background-image:var(--asset);background-size:100% 100%;background-position:center;opacity:.72;filter:none;mix-blend-mode:normal;mask-image:none;clip-path:inset(0)}
+.toxic-seam .toxic-grime{display:none}
+.toxic-shell .toxic-card{position:relative;isolation:isolate;border:0;background:var(--panel);clip-path:polygon(0 5%,6% 2%,17% 4%,29% 0,42% 3%,56% 1%,68% 4%,83% 0,95% 3%,100% 8%,99% 95%,91% 98%,79% 96%,67% 100%,52% 97%,40% 99%,26% 96%,12% 100%,0 96%);padding:30px}
+.toxic-card:before{content:"";position:absolute;inset:0;z-index:-1;background-image:var(--asset);background-size:300% 200%;background-repeat:no-repeat;background-position:0 0;opacity:.38;pointer-events:none}
+.toxic-card:nth-child(2):before{background-position:50% 0}
+.toxic-card:nth-child(3):before{background-position:100% 100%}
+.toxic-shell .toxic-card>*{position:relative}
+.toxic-shell .toxic-section,.toxic-shell .toxic-business{max-width:none;padding-inline:max(24px,calc((100vw - 1250px)/2))}
+.toxic-shell .toxic-business{padding-top:120px;padding-bottom:120px}
+.toxic-shell .toxic-process{padding-top:120px;padding-bottom:120px}
+.toxic-shell .toxic-cta{padding:80px max(24px,calc((100vw - 1250px)/2));background:var(--panel);color:var(--ink)}
+.toxic-cta-inner{border:2px solid var(--acid);border-radius:48px;padding:clamp(24px,4vw,48px);background:var(--bg)}
+.toxic-shell .toxic-cta h2{color:var(--ink)}
+.toxic-shell .toxic-cta p{color:var(--muted)}
+.toxic-shell .toxic-cta .toxic-btn{border-radius:999px}
+.toxic-hole{position:relative;min-height:360px;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 70% 40%,#dfff00 0%,#596000 18%,#15190d 42%,#060805 70%);display:grid;place-items:end start;padding:32px}
+.toxic-hole:before{content:"";position:absolute;inset:0;z-index:-1;background-image:var(--asset);background-size:300% 200%;background-position:100% 100%;background-repeat:no-repeat;filter:contrast(1.1);pointer-events:none}
+.toxic-hole:after{content:"";position:absolute;inset:12% 15%;z-index:-2;background:repeating-linear-gradient(90deg,#090b06 0 24px,#202312 25px 26px,#0b0e07 27px 55px);clip-path:polygon(4% 12%,91% 3%,100% 80%,5% 100%);box-shadow:inset 0 0 45px #e2fa0066}
+.toxic-hole p{background:#0b0e0be8;color:#f8f8ed;padding:12px;max-width:220px}
+.toxic-hole strong{color:var(--hazard)}
+@media(max-width:850px){.toxic-shell .toxic-hero{min-height:0;display:block;padding-bottom:0}.toxic-hero .toxic-hero-inner{padding:48px 20px 0;z-index:3}.toxic-shell .toxic-hero h1{font-size:clamp(3rem,12vw,5.5rem);max-width:100%;overflow-wrap:normal;line-height:.96}.toxic-shell .toxic-art{position:relative;right:auto;bottom:auto;width:100%;height:auto;aspect-ratio:4/5;margin:-15px 0 0;z-index:2}.toxic-art img{object-fit:contain;object-position:bottom center}.toxic-hero .toxic-annotation{display:none}.toxic-hero .toxic-copy{max-width:100%;font-size:1rem}.toxic-stats{position:relative;left:auto;bottom:auto;transform:none;width:100%;margin:0}.toxic-stat{padding:14px 10px}.toxic-stat strong{font-size:2rem}.toxic-stat span{font-size:.85rem}.toxic-stat small{display:none}.toxic-shell .toxic-seam{height:90px;margin:-20px 0}.toxic-shell .toxic-section,.toxic-shell .toxic-business{padding-inline:20px}.toxic-shell .toxic-cta{padding:60px 20px}.toxic-hole{min-height:300px}}
+@media(prefers-reduced-motion:reduce){.toxic-shell .toxic-art{animation:none}}
