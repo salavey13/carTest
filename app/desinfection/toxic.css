@@ -137,3 +137,34 @@
 .toxic-hole strong{color:var(--hazard)}
 @media(max-width:850px){.toxic-shell .toxic-hero{min-height:0;display:block;padding-bottom:0}.toxic-hero .toxic-hero-inner{padding:48px 20px 0;z-index:3}.toxic-shell .toxic-hero h1{font-size:clamp(3rem,12vw,5.5rem);max-width:100%;overflow-wrap:normal;line-height:.96}.toxic-shell .toxic-art{position:relative;right:auto;bottom:auto;width:100%;height:auto;aspect-ratio:4/5;margin:-15px 0 0;z-index:2}.toxic-art img{object-fit:contain;object-position:bottom center}.toxic-hero .toxic-annotation{display:none}.toxic-hero .toxic-copy{max-width:100%;font-size:1rem}.toxic-stats{position:relative;left:auto;bottom:auto;transform:none;width:100%;margin:0}.toxic-stat{padding:14px 10px}.toxic-stat strong{font-size:2rem}.toxic-stat span{font-size:.85rem}.toxic-stat small{display:none}.toxic-shell .toxic-seam{height:90px;margin:-20px 0}.toxic-shell .toxic-section,.toxic-shell .toxic-business{padding-inline:20px}.toxic-shell .toxic-cta{padding:60px 20px}.toxic-hole{min-height:300px}}
 @media(prefers-reduced-motion:reduce){.toxic-shell .toxic-art{animation:none}}
+
+/* Theme-complete campaign surface: never place dark text on a dark hero in light mode. */
+.toxic-shell[data-theme="light"] .toxic-hero{background:radial-gradient(ellipse at 75% 38%,#cbd356 0%,#dfe2a8 24%,#eceede 49%,var(--bg) 78%)}
+.toxic-shell[data-theme="light"] .toxic-hero h1{color:#15190c;text-shadow:0 2px 18px #eeeee3}
+.toxic-shell[data-theme="light"] .toxic-hero h1 em{color:#394500}
+.toxic-shell[data-theme="light"] .toxic-hero .toxic-copy{background:#eeeee3ed;color:#262b1a}
+.toxic-shell[data-theme="light"] .toxic-hero .toxic-kicker{color:#394500}
+.toxic-shell[data-theme="light"] .toxic-stats{background:#eeeee3f2;color:#15190c;border-color:#536000}
+.toxic-shell[data-theme="light"] .toxic-stat strong{color:#394500}
+.toxic-shell[data-theme="light"] .toxic-stat small{color:#3f4631}
+.toxic-shell[data-theme="light"] .toxic-seam:after{opacity:.42}
+.toxic-shell[data-theme="light"] .toxic-card:before{opacity:.18}
+@media(prefers-color-scheme:light){
+.toxic-shell[data-theme="auto"] .toxic-hero{background:radial-gradient(ellipse at 75% 38%,#cbd356 0%,#dfe2a8 24%,#eceede 49%,var(--bg) 78%)}
+.toxic-shell[data-theme="auto"] .toxic-hero h1{color:#15190c;text-shadow:0 2px 18px #eeeee3}
+.toxic-shell[data-theme="auto"] .toxic-hero h1 em,.toxic-shell[data-theme="auto"] .toxic-hero .toxic-kicker{color:#394500}
+.toxic-shell[data-theme="auto"] .toxic-hero .toxic-copy{background:#eeeee3ed;color:#262b1a}
+.toxic-shell[data-theme="auto"] .toxic-stats{background:#eeeee3f2;color:#15190c;border-color:#536000}
+.toxic-shell[data-theme="auto"] .toxic-stat strong{color:#394500}
+.toxic-shell[data-theme="auto"] .toxic-stat small{color:#3f4631}
+.toxic-shell[data-theme="auto"] .toxic-seam:after{opacity:.42}
+.toxic-shell[data-theme="auto"] .toxic-card:before{opacity:.18}
+}
+/* Distinct atlas crops, never stretch the entire sheet into a seam. */
+.toxic-seam:after{background-size:150% 200%;background-position:0 100%;background-repeat:no-repeat;opacity:.72}
+.toxic-seam:nth-of-type(4n):after{background-position:50% 100%}
+.toxic-seam:nth-of-type(6n):after{background-position:100% 0}
+.toxic-shell .toxic-cta .toxic-btn.secondary{background:var(--panel);color:var(--ink);border-color:var(--line)}
+.toxic-shell .toxic-cta .toxic-btn.secondary:hover{color:var(--acid);border-color:var(--acid)}
+.toxic-shell button[data-lead-modal-open]{cursor:pointer}
+.toxic-shell .toxic-stat .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
