@@ -167,7 +167,7 @@ describe("source contracts", () => {
   it("notifies active faculty and parent leads only after the compare-and-set winner", () => {
     const src = readFileSync("app/franchize/lib/reels-daily-verify.ts", "utf8");
     const casGuard = src.indexOf("if (!claimed)");
-    const recipientResolution = src.indexOf("resolveReelsDailyLeadershipRecipients");
+    const recipientResolution = src.indexOf("const recipients = resolveReelsDailyLeadershipRecipients(");
     expect(casGuard).toBeGreaterThanOrEqual(0);
     expect(recipientResolution).toBeGreaterThan(casGuard);
     expect(src).toContain('from("crews").select("id, slug, name, owner_id")');
