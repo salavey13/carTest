@@ -1,42 +1,33 @@
 # DESINFECTION / OPERATION TOXIC CLEAN — design DNA
 
 ## Visual north star
-Campaign-first industrial editorial, not a generic service template. Keep the campaign's dark concrete / acid-lime palette, the full-colour cockroach operator artwork and the bold cinematic composition. The art is the protagonist. The interface must not hide it behind opaque panels.
+Campaign-first industrial editorial. The uploaded hero artwork (cockroach / operator character) is the protagonist. Let it dominate the hero instead of covering it with textures or opaque UI.
 
 ## Hero composition
-- The operator/cockroach PNG stays fully opaque: no CSS opacity, no edge fade mask, no multiply blend on the subject.
-- Desktop: oversized editorial headline at left; operator at right; enough open area for the subject to read.
-- Mobile: headline and copy first, then a large uncropped/contained operator image; compact stats float over the image with a translucent glass treatment.
-- Stats must not become an opaque horizontal slab. Keep the subject legible beneath them.
-- Keep hero foreground, headline, controls, stats on separate z-layers.
-- Use local dark backplates only behind text, not across the artwork.
+- The hero PNG remains fully opaque: no CSS opacity, no edge fade mask, no multiply blend, no filter that reduces subject clarity.
+- Desktop: oversized editorial headline at left; large operator artwork at right; stats float in the lower-left open zone.
+- Mobile: headline and supporting copy first, then a large contained operator image; stats overlap only slightly with a translucent glass panel.
+- Stats panel must remain visibly transparent. It must never become a solid full-width slab over the subject.
+- Use restrained radial illumination and local text backplates only where reading contrast requires them.
 
-## Surface language — no grime
-- Do not use `grime_all.png`, sprite atlases, grit overlays, distressed PNG textures, or pseudo-grime filters.
-- Avoid repeated torn-paper seams and fake concrete noise.
-- Use clean industrial surfaces: dark charcoal panels, hairline olive borders, measured acid-lime edge light, soft radial illumination, crisp rectangular geometry with restrained corner cuts.
-- The wall-opening frame is CSS geometry and shadow only; hero artwork is the real image behind it.
-- Cards stay readable and clean. Visual tension comes from composition, light, type and the artwork itself.
+## Surface language — explicitly no grime
+- Do not use `grime_all.png`, sprite atlases, grit overlays, distressed PNG textures or pseudo-grime filters.
+- Do not add torn-paper seams or repeated distressed textures.
+- Use clean industrial surfaces: dark charcoal panels, thin olive borders, measured acid-lime edge light and clean rectangular geometry.
+- Keep the CSS-only wall opening if desired, but it must not depend on a texture image.
+- Cards stay readable and clean. Visual energy comes from layout, light, typography and the cockroach artwork.
 
-## Stats
-- Stats belong inside the hero.
-- Desktop: compact floating glass panel aligned to the text-side lower zone, not full-width over the subject.
-- Panel background should remain visibly translucent; use subtle blur and a thin border, not an opaque fill.
-- Mobile: stats follow the full-width operator image with a translucent overlap, compact three-column layout, no clipping at 320px.
-- Counters are explicitly creative campaign indices, never real operational KPIs, treatment guarantees, pressure specifications or certifications.
+## Hero stats
+- Keep the stats inside the hero.
+- Desktop: compact glass panel aligned to the lower-left open zone, not across the whole image.
+- Use a low-alpha panel background, subtle blur and hairline border. The cockroach must stay clearly visible behind/alongside the panel.
+- Mobile: stats follow the full-width operator image with only a small translucent overlap.
+- Use defensible facts (current service count, process steps and city). No invented pressure, certification or performance metrics.
 
 ## Theme contract
-- Dark, light and auto must each resolve complete semantic surfaces: background, heading, body, muted, accent, borders, controls, hero reading zone and overlays.
+- Dark, light and auto must each resolve complete semantic surfaces: background, heading, body, muted, accent, borders, controls, hero reading zone, stats and overlays.
 - Never solve light theme by flipping only H1. Test computed contrast of H1, H2, body, CTA, FAQ, navigation, stats and modal.
-- Light theme uses dark type on light reading zones and preserves the acid-lime identity.
-- Do not depend on global Tailwind dark/light utilities inside the scoped campaign without checking selector precedence.
 - Theme persistence must not cause unreadable first paint; validate dark → light → auto and reload.
-
-## Reels grammar
-- Hook immediately, one dominant protagonist, strong scale and rhythm.
-- Slow floating motion and restrained staggered entrance are optional; reduced-motion gets a static equivalent.
-- No fake technical data, fake service results or unsupported guarantees.
-- Direct copy. Qualifications belong in pricing/availability notes, not every headline.
 
 ## Conversion architecture
 - Service cards resolve actual item IDs from the live crew catalog by `service_code`.
@@ -44,19 +35,24 @@ Campaign-first industrial editorial, not a generic service template. Keep the ca
 - Use the existing `data-lead-modal-open` trigger and callback lead endpoint; no parallel lead form.
 - Telegram entry: `https://t.me/oneBikePlsBot/desinfection`.
 - Calculator lives in the actual catalog item modal. It uses operator-supplied `price_per_m2_rub` and optional `minimum_price_rub` only. With no verified rate, it collects area and offers consultation. Never fabricate a quote.
-- Keep service interactions classified as service, not rental.
+- Keep service interactions classified as service, not rent.
 - Reuse the same closing CTA on landing and service subpages.
 
-## Mandatory visual QA / failure museum
+## Hydration/schema contract
+- The legacy `cars` table's original migration declares `daily_price`, `image_url` and `rent_link` NOT NULL.
+- The current production schema has since relaxed `daily_price` and `rent_link`, but `image_url` remains NOT NULL. The draft must satisfy both schemas: `daily_price=0` (presentation is overridden by `rent_price_label`), a real hero image URL, and a valid service catalog deep link in `rent_link`.
+- Keep the draft transaction rolled back by default. Never execute production hydration without explicit approval and a real crew owner.
+
+## Mandatory visual QA
 1. Capture desktop and mobile at 320, 360, 390, 768, 1024 and 1440px.
-2. Inspect actual hero image in dark and light themes; verify cockroach visibility, no clipping, no mask and no opacity loss.
+2. Inspect the actual hero image: cockroach visibility, no clipping, no mask and no opacity loss.
 3. Verify stats translucency over the operator image and text legibility in both themes.
-4. Check no texture/grime asset is requested or referenced in markup/CSS.
-5. Check every headline and CTA contrast in dark/light/auto.
+4. Confirm no grime/atlas texture asset is requested or referenced by app CSS or markup.
+5. Check dark/light/auto contrast for headings, body, CTA, stats and modal.
 6. Verify keyboard focus, Escape, reduced motion and focus restoration for all modals.
-7. Click service card → live crew catalog → matching item modal → calculator. Test with and without verified rate fields.
+7. Click service card → live crew catalog → matching item modal → calculator. Test configured and unconfigured rates.
 8. Verify Telegram and shared lead CTA without creating a real lead.
 9. Confirm no default platform chrome, duplicate footer, or unrelated floating controls.
 10. Use actual browser screenshots, not generated concept art presented as production proof.
-11. Record each discovered bug and fix here; don't repeat previous regressions.
-12. No production hydration execution without verifying target crew, IDs, image and pricing fields, ownership and explicit approval.
+11. Record discovered bugs and fixes here; don't repeat previous regressions.
+12. Do not execute hydration until the target crew, ownership, IDs, image and operator pricing are verified.
