@@ -3,7 +3,7 @@
 import type { ReactNode } from "react";
 import { useAppContext } from "@/contexts/AppContext";
 
-const TELEGRAM_ENTRY = "https://t.me/oneBikePlsBot/app?startapp=desinfection";
+const TELEGRAM_ENTRY = "https://t.me/oneBikePlsBot/desinfection";
 
 type Props = {
   children: ReactNode;

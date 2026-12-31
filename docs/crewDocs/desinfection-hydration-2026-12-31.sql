@@ -6,7 +6,7 @@
 -- canonical franchize metadata. Existing unrelated users/crews are untouched.
 -- No contract defaults, bank data, price, staff roster, certifications, schedule,
 -- address, phone, or payment method are invented.
--- daily_price=0 and the hero image URL satisfy legacy public.cars constraints;
+-- daily_price=0 and service-specific Storage image URLs satisfy legacy public.cars constraints;
 -- rent_price_label controls the visible price text. No real quote is stored.
 -- Existing logo, custom Telegram contact URLs and explicit calculator rates survive replay.
 -- Existing owner mismatch aborts; transfer ownership separately and explicitly.
@@ -102,13 +102,13 @@ values (
         "borderSoft": "#343C24"
       },
       "light": {
-        "bgBase": "#EEEEE3",
-        "bgCard": "#FFFEF4",
-        "accentMain": "#4B5A00",
-        "accentMainHover": "#3D4B00",
-        "textPrimary": "#171B10",
-        "textSecondary": "#505746",
-        "borderSoft": "#C8CCB5"
+        "bgBase": "#FAFAF2",
+        "bgCard": "#FFFFFF",
+        "accentMain": "#394800",
+        "accentMainHover": "#2E3B00",
+        "textPrimary": "#10150B",
+        "textSecondary": "#35402A",
+        "borderSoft": "#B8C1A6"
       }
     },
     "radius": {
@@ -458,7 +458,7 @@ select
   'ЧИСТО.',
   s.title,
   s.details,
-  'https://inmctohsodgdohamhzag.supabase.co/storage/v1/object/public/carpix/desinfection/hero.png',
+  s.image_url,
   0,
   '/franchize/desinfection?mode=service&vehicle=' || s.id,
   'service',
@@ -487,7 +487,8 @@ cross join (
       'Насекомые',
       'Тараканы, клопы и другие насекомые. Опишите, где и когда вы их заметили.',
       'Укажите вид насекомых, места появления, примерную площадь и когда проблема началась. Метод, стоимость и время работ согласовываются после уточнения задачи.',
-      'Тип помещения, площадь, где замечены насекомые, когда проблема началась.'
+      'Тип помещения, площадь, где замечены насекомые, когда проблема началась.',
+      'https://inmctohsodgdohamhzag.supabase.co/storage/v1/object/public/carpix/desinfection/svc-insects.png'
     ),
     (
       'desinfection-svc-rodents',
@@ -495,7 +496,8 @@ cross join (
       'Грызуны',
       'Поможем разобраться, какая услуга нужна и какие данные подготовить для специалиста.',
       'Опишите признаки присутствия грызунов, тип объекта и зоны, где они замечены. Специалист уточняет объём работ и условия до начала.',
-      'Тип объекта, площадь, признаки присутствия, доступ к помещениям.'
+      'Тип объекта, площадь, признаки присутствия, доступ к помещениям.',
+      'https://inmctohsodgdohamhzag.supabase.co/storage/v1/object/public/carpix/desinfection/svc-rodents.png'
     ),
     (
       'desinfection-svc-sanitation',
@@ -503,9 +505,10 @@ cross join (
       'Дезинфекция',
       'Уточните тип помещения и задачу. Состав работ согласовывается индивидуально.',
       'Укажите назначение помещения, площадь и причину обращения. Состав работ, применимость метода и условия согласовываются отдельно.',
-      'Назначение помещения, площадь, причина обращения, желаемые сроки.'
+      'Назначение помещения, площадь, причина обращения, желаемые сроки.',
+      'https://inmctohsodgdohamhzag.supabase.co/storage/v1/object/public/carpix/desinfection/svc-sanitation.png'
     )
-) as s(id, code, title, summary, details, preparation)
+) as s(id, code, title, summary, details, preparation, image_url)
 where c.slug = 'desinfection'
 on conflict (id) do update
 set
