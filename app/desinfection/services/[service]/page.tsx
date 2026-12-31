@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeft, ArrowUpRight } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { notFound } from "next/navigation";
 import { ToxicShell } from "../../ToxicMotion";
+import { ToxicClosingCTA } from "../../ToxicClosingCTA";
 import { services, steps } from "../../content";
 import "../../toxic.css";
 
@@ -20,6 +21,6 @@ export default async function ServicePage({ params }: Props) {
   return <ToxicShell><main className="min-h-screen">
     <header className="toxic-header"><div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4"><Link href="/desinfection" className="toxic-brand">ЧИСТО<span>.</span></Link><Link href="/desinfection#services" className="text-sm">Все услуги</Link></div></header>
     <section className="toxic-section mx-auto max-w-5xl px-5"><Link href="/desinfection#services" className="toxic-acid inline-flex items-center gap-2"><ArrowLeft size={16}/> К услугам</Link><p className="toxic-acid mt-8 text-sm font-bold">{item.n} / НАПРАВЛЕНИЕ</p><h1 className="mt-4 text-5xl font-black tracking-tight sm:text-7xl">{item.title}</h1><p className="toxic-muted mt-6 max-w-2xl text-lg leading-relaxed">{item.details}</p><div className="toxic-card mt-10 p-6"><h2 className="text-2xl font-black">Что подготовить</h2><p className="mt-4">{item.prep}</p></div><div className="mt-10"><h2 className="text-2xl font-black">Как проходит обращение</h2><ol className="mt-5 space-y-4">{steps.map(([n,t,d])=><li key={n} className="toxic-card p-5"><span className="toxic-acid font-black">{n}</span><h3 className="mt-2 font-bold">{t}</h3><p className="mt-2">{d}</p></li>)}</ol></div></section>
-    <section className="toxic-cta"><div className="toxic-cta-inner"><div><h2>Проблема есть?</h2><p>Запись и контакты пока не подключены. Дата и стоимость согласовываются отдельно.</p></div><Link href="/desinfection#services" className="toxic-btn">К услугам <ArrowUpRight size={20}/></Link></div></section>
+    <ToxicClosingCTA title="Обсудим обработку?" description="Выберите услугу в каталоге, укажите площадь и обсудите детали с командой."/>
   </main></ToxicShell>;
 }
