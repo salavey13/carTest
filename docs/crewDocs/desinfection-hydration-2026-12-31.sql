@@ -49,16 +49,16 @@ set metadata = coalesce(c.metadata, '{}'::jsonb) || jsonb_build_object(
     {
       "template":"crew-public-v1",
       "sections":[
-        {"type":"hero","enabled":true,"variant":"cinematic","eyebrow":"Нижний Новгород · концепция сервиса","title":"Проблема есть. Решение тоже.","subtitle":"Насекомые, грызуны, дезинфекция. Состав работ, стоимость и время визита согласовываются отдельно.","heroImage":"https://inmctohsodgdohamhzag.supabase.co/storage/v1/object/public/carpix/desinfection/hero.png","heroImageAlt":"Концептуальная иллюстрация специалиста в защитном костюме с распылителем","primaryCtaLabel":"Выбрать услугу","primaryCtaHref":"/desinfection#services"},
+        {"type":"hero","enabled":true,"variant":"cinematic","eyebrow":"☣ Нижний Новгород / операция ЧИСТО","title":"Проблема есть. Понятное решение — тоже.","subtitle":"Профессиональные санитарные услуги для дома и бизнеса. От насекомых и грызунов до комплексной обработки помещений.","heroImage":"https://inmctohsodgdohamhzag.supabase.co/storage/v1/object/public/carpix/desinfection/hero.png","heroImageAlt":"Концептуальная иллюстрация специалиста в защитном костюме с распылителем","primaryCtaLabel":"Выбрать услугу","primaryCtaHref":"/desinfection#services"},
         {"type":"services","enabled":true,"eyebrow":"01 / УСЛУГИ","title":"Что вас беспокоит?","subtitle":"Выберите направление. Состав и стоимость работ определяются после уточнения деталей.","limit":3},
         {"type":"process","enabled":true,"eyebrow":"02 / ПРОЦЕСС","title":"Три понятных шага","subtitle":"Дата и время визита подтверждаются отдельно."},
         {"type":"faq","enabled":true,"eyebrow":"04 / FAQ","title":"Вопросы до выезда","items":[
           {"question":"Сколько стоит обработка?","answer":"Стоимость зависит от типа помещения, площади и задачи. Точную цену нужно согласовать со специалистом до начала работ."},
           {"question":"Как быстро можно записаться?","answer":"Дата в заявке — пожелание. Доступность и время визита подтверждаются оператором отдельно."},
-          {"question":"Какие документы и средства используются?","answer":"Сведения о средствах, регламентах и документах необходимо запросить у оператора. Сертификаты и характеристики оборудования не опубликованы."},
-          {"question":"Есть ли гарантия?","answer":"Условия гарантии и повторной обработки необходимо согласовать письменно до начала работ. На этой концепции гарантия не заявлена."}
+          {"question":"Какие документы и средства используются?","answer":"Запросите у специалиста сведения о средствах, регламентах и документах для конкретной обработки."},
+          {"question":"Есть ли гарантия?","answer":"Условия гарантии и повторной обработки согласовываются письменно до начала работ."}
         ]},
-        {"type":"cta","enabled":true,"eyebrow":"05 / ПЕРВЫЙ ШАГ","title":"Проблема есть?","subtitle":"Выберите направление и подготовьте детали. Запись и контакты пока не подключены.","buttonLabel":"Выбрать услугу","buttonHref":"/desinfection#services"}
+        {"type":"cta","enabled":true,"eyebrow":"05 / ПЕРВЫЙ ШАГ","title":"Проблема есть?","subtitle":"Выберите услугу, уточните детали и обсудите удобное время.","buttonLabel":"Открыть Telegram","buttonHref":"https://t.me/oneBikePlsBot/desinfection"}
       ]
     }
     $json$::jsonb
@@ -83,11 +83,11 @@ cross join (values
 where c.slug = 'desinfection'
 on conflict (id) do nothing;
 
--- Verify exactly one crew, three expected services, null prices and theme.
+-- Calculator contract: set specs.price_per_m2_rub and optionally specs.minimum_price_rub\n-- only after operator confirmation. Leave absent until verified; the modal then offers consultation.\n-- Verify exactly one crew, three expected services, null prices and theme.
 select slug, metadata->'franchize'->'version' as version,
        metadata->'franchize'->'theme'->'palettes' as palettes
 from public.crews where slug = 'desinfection';
-select id, model, type, daily_price, specs->>'booking_mode' as booking_mode
+select id, model, type, daily_price, specs->>'booking_mode' as booking_mode,\n       specs->>'price_per_m2_rub' as price_per_m2_rub, specs->>'minimum_price_rub' as minimum_price_rub
 from public.cars
 where crew_id = (select id from public.crews where slug = 'desinfection')
   and id in ('desinfection-svc-insects','desinfection-svc-rodents','desinfection-svc-sanitation')
