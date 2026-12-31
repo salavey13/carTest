@@ -200,7 +200,7 @@ export function ToxicCockroach() {
     <>
       {visible && phase !== "complete" ? (
         <div
-          className={"toxic-roach-anchor is-visible" + (phase === "entering" ? " is-entering" : "")}
+          className={"toxic-roach-anchor is-visible" + (phase === "entering" ? " is-entering" : "") + (squashCount > 0 ? " has-been-entering" : "")}
           style={actorStyle}
         >
           <button

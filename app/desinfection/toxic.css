@@ -205,7 +205,7 @@
   will-change:left,top;
 }
 .toxic-roach-anchor.is-visible{opacity:1}
-.toxic-roach-anchor.is-visible:not(.is-entering){animation:toxic-roach-reveal .52s cubic-bezier(.16,1,.3,1) both}
+.toxic-roach-anchor.is-visible:not(.is-entering):not(.has-been-entering){animation:toxic-roach-reveal .52s cubic-bezier(.16,1,.3,1) both}
 .toxic-roach-anchor.is-entering{animation:toxic-roach-drop .76s cubic-bezier(.16,1,.3,1) both}
 .toxic-roach-button{
   position:relative;display:grid;justify-items:center;gap:0;width:100%;padding:0;border:0;
