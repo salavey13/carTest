@@ -70,6 +70,7 @@ where c.slug = 'desinfection';
 -- guaranteed outcomes, actual booking, or contact details are fabricated.
 insert into public.cars
   (id, crew_id, make, model, description, image_url, daily_price, rent_link, type, specs, availability_rules, is_test_result, quantity)
+-- Required by the original cars schema: daily_price=0 is neutral storage (UI label is "Стоимость после оценки"); image_url is the real uploaded hero asset; rent_link is a valid catalog route.
 select
   s.id, c.id, '', s.model, s.description,\n  'https://inmctohsodgdohamhzag.supabase.co/storage/v1/object/public/carpix/desinfection/hero.png',\n  0, '/franchize/desinfection?mode=service&vehicle=' || s.id, 'service',
   jsonb_build_object('service',true,'subtype','service','rent_price_label','Стоимость после оценки','subtitle',s.subtitle,'service_code',s.code,'booking_mode','consultation'),
