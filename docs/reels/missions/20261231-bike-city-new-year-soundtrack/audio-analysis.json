@@ -1,0 +1,46 @@
+{
+  "mission": "20261231-bike-city-new-year-soundtrack",
+  "source_file": "input/soundtrack.mp3",
+  "uploaded_filename": "_hollywoodmovies_________dekho.mp3",
+  "sha256": "79f1f581b970466d821474af9d762bd310e0d86ecf5c93bffb9c9685eb38f3f1",
+  "bytes": 1368511,
+  "decoded": {
+    "duration_seconds": 60.13968254,
+    "sample_rate_hz": 44100,
+    "channels": 2,
+    "mp3_bitrate_bps_approx": 181870,
+    "id3_title_artist_tags": "not present"
+  },
+  "tempo": {
+    "librosa_beat_track_bpm": 123.046875,
+    "stable_run_bpm_regression": 122.73865082,
+    "stable_beat_period_seconds": 0.488843568,
+    "working_four_beat_bar_seconds": 1.955374272,
+    "first_detected_transient_seconds": 0.18576,
+    "steady_grid_start_seconds": 2.39166,
+    "grid_residual_max_seconds_after_steady_start": 0.02171
+  },
+  "energy_structure": {
+    "relative_rms_scale": "librosa RMS, not LUFS",
+    "troughs": [
+      { "start": 12.0, "end": 14.0, "note": "clear energy reduction before strong accent at 14.095 s" },
+      { "start": 46.0, "end": 50.0, "note": "second lower-energy passage suitable for a controlled hold" }
+    ],
+    "strong_onset_peaks_seconds": [
+      14.095, 18.019, 25.844, 28.770, 29.257, 33.646, 41.471, 44.420, 44.907, 58.607
+    ]
+  },
+  "audio_processing": {
+    "source_window_seconds": [0.0, 60.13968254],
+    "continuous_single_window": true,
+    "loop_or_splice": false,
+    "time_stretch_or_pitch_shift": false,
+    "output_target": "measure first; aim -14 LUFS integrated +/-1 LU, true peak <= -1 dBTP; do not over-compress",
+    "tail": "inspect natural ending; add only a minimal 0.15-0.25 s fade if needed to prevent a click"
+  },
+  "rights": {
+    "source_supplied_by_user": true,
+    "public_distribution_rights_verified": false,
+    "status": "private creative review only"
+  }
+}

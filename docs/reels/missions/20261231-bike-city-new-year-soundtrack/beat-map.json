@@ -1,0 +1,45 @@
+{
+  "mission": "20261231-bike-city-new-year-soundtrack",
+  "fps": 30,
+  "tempo_bpm_approx": 122.74,
+  "beat_period_seconds": 0.488843568,
+  "working_bar_seconds": 1.955374272,
+  "steady_grid_origin_seconds": 2.39166,
+  "candidate_cut_anchors_seconds": [
+    0.186,
+    2.392,
+    6.302,
+    10.210,
+    14.095,
+    18.019,
+    21.920,
+    25.844,
+    31.708,
+    37.571,
+    43.434,
+    44.907,
+    50.779,
+    53.206
+  ],
+  "energy_troughs_seconds": [
+    [12.0, 14.0],
+    [46.0, 50.0]
+  ],
+  "timeline": [
+    { "start": 0.000, "end": 2.392, "id": "intro-hook", "anchor": 0.186 },
+    { "start": 2.392, "end": 6.302, "id": "venue-stage", "anchor": 6.302 },
+    { "start": 6.302, "end": 10.210, "id": "location", "anchor": 10.210 },
+    { "start": 10.210, "end": 14.095, "id": "poster-anticipation", "anchor": 14.095 },
+    { "start": 14.095, "end": 18.019, "id": "event-reveal", "anchor": 18.019 },
+    { "start": 18.019, "end": 21.920, "id": "venue-atmosphere", "anchor": 21.920 },
+    { "start": 21.920, "end": 25.844, "id": "free-entry-chip", "anchor": 25.844 },
+    { "start": 25.844, "end": 31.708, "id": "table-booking-chip", "anchor": 31.708 },
+    { "start": 31.708, "end": 37.571, "id": "address-proof", "anchor": 37.571 },
+    { "start": 37.571, "end": 43.434, "id": "hero-montage", "anchor": 43.434 },
+    { "start": 43.434, "end": 50.779, "id": "poster-stillness", "anchor": 50.779 },
+    { "start": 50.779, "end": 53.206, "id": "cta-setup", "anchor": 53.206 },
+    { "start": 53.206, "end": 60.140, "id": "qr-endcard", "anchor": null }
+  ],
+  "snap_rule": "These are planning anchors. Executor must snap cut boundaries to actual onset/beat peaks within +/-80 ms after confirming by listening. Do not force cuts to the numeric grid when the musical accent says otherwise.",
+  "qr_hold_seconds": 6.934
+}

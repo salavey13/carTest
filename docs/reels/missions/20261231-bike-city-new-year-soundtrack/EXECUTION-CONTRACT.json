@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "mission": "20261231-bike-city-new-year-soundtrack",
+  "status": "private-pre-cook",
+  "format": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "duration_target_seconds": 60.14,
+    "codec": "H.264 High 8-bit yuv420p bt709 faststart + AAC"
+  },
+  "audio": {
+    "file_in_bundle": "input/soundtrack.mp3",
+    "sha256": "79f1f581b970466d821474af9d762bd310e0d86ecf5c93bffb9c9685eb38f3f1",
+    "continuous_full_track": true,
+    "public_rights_verified": false
+  },
+  "story": ["intrigue", "partial-explanation", "explanation", "satisfactory-reveal"],
+  "source_gate": {
+    "event_id": "bike-city-new-year-rock",
+    "fresh_snapshot_required": true,
+    "poster_recheck_required": true,
+    "only_show_date_if_official_poster_confirms": "01.01.2027",
+    "omit_if_unverified": ["start_time", "programme", "performers", "capacity"],
+    "free_entry_requires_current_ticket_price_rub_zero": true,
+    "booking_claim_requires_current_booking_enabled_true": true
+  },
+  "destination": {
+    "primary": "https://t.me/oneBikePlsBot/bikecity",
+    "verify_before_render": true,
+    "qr_decode_from_final_mp4": true,
+    "caption_must_match_qr": true
+  },
+  "creative_gates": {
+    "two_independent_thumbnails": true,
+    "center_message_upper_teaser_lower_fact_chip": true,
+    "intentional_stillness_at_energy_troughs": true,
+    "no_fake_people_or_performers": true,
+    "no_reused_scene_photo_except_poster_bookend": true,
+    "no_logo_watermark_without_owner_approval": true
+  },
+  "qa": {
+    "required": [
+      "input_hash",
+      "fresh_source_snapshot",
+      "poster_hash",
+      "audio_continuity",
+      "measured_loudness_true_peak",
+      "beat_alignment",
+      "full_decode",
+      "qr_decode",
+      "phone_contact_sheet",
+      "proxy_playback_normal_and_half_speed"
+    ],
+    "unperformed_checks_must_not_be_marked_pass": true
+  },
+  "release_gate": {
+    "private_review_allowed": true,
+    "public_release_requires_music_rights_venue_approval_and_media_permissions": true
+  }
+}
