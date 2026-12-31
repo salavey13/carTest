@@ -493,3 +493,66 @@
 }
 @media(max-width:360px){.toxic-card-image{margin:-24px -24px 18px;height:164px}}
 @media(prefers-reduced-motion:reduce){.toxic-card-image img{transition:none}}
+
+
+/* One shared glow field behind the hero and the complete services section. */
+.toxic-shell .toxic-landing{position:relative;isolation:isolate}
+.toxic-shell .toxic-landing:before{
+  content:"";position:absolute;z-index:-1;top:68px;left:0;right:0;height:clamp(1120px,132vw,1760px);
+  pointer-events:none;
+  background:
+    radial-gradient(ellipse 84% 38% at 75% 27%,color-mix(in srgb,var(--glow) 28%,transparent) 0%,transparent 100%),
+    radial-gradient(ellipse 78% 30% at 15% 44%,color-mix(in srgb,var(--glow) 11%,transparent) 0%,transparent 100%);
+}
+.toxic-shell .toxic-landing>.toxic-hero,
+.toxic-shell .toxic-landing>#services{background:transparent!important}
+.toxic-shell .toxic-hero{z-index:1;border-bottom:0}
+.toxic-shell .toxic-hero:before{
+  background:
+    linear-gradient(90deg,color-mix(in srgb,var(--bg) 70%,transparent),transparent 62%),
+    linear-gradient(0deg,transparent 0%,color-mix(in srgb,var(--bg) 24%,transparent) 27%,transparent 68%);
+  opacity:.72;
+}
+.toxic-shell #services:before{content:none!important}
+
+/* Keep service subjects anchored to the bottom edge of each image frame. */
+.toxic-shell .toxic-card-image img,
+.toxic-shell .toxic-service-image img{object-position:center bottom!important}
+
+/* Separate the roach's ground shadow from its animated body; push it down for depth. */
+.toxic-roach-button{overflow:visible}
+.toxic-roach-button:before{z-index:-2;inset:13px 4px 22px}
+.toxic-roach-button:after{
+  content:"";position:absolute;z-index:-1;left:13%;right:8%;bottom:-7px;height:17px;border-radius:50%;
+  background:radial-gradient(ellipse at 50% 48%,rgba(0,0,0,.9) 0%,rgba(0,0,0,.62) 38%,rgba(0,0,0,.18) 65%,transparent 80%);
+  filter:blur(5px);transform:translateY(8px) scaleX(.9);pointer-events:none;
+}
+.toxic-roach__sprite{transform-origin:53% 84%;will-change:transform,opacity,filter}
+.toxic-roach-button[data-phase="squashing"] .toxic-roach__sprite{
+  animation:toxic-roach-splat .58s cubic-bezier(.2,.85,.25,1) both;
+}
+@keyframes toxic-roach-splat{
+  0%{transform:translateY(0) scale(1,1) rotate(0);opacity:1;filter:brightness(1)}
+  24%{transform:translateY(5px) scale(1.16,.72) rotate(3deg);opacity:1;filter:brightness(1.35)}
+  48%{transform:translateY(10px) scale(1.34,.17) rotate(-7deg);opacity:1;filter:brightness(1.48)}
+  74%{transform:translateY(11px) scale(1.42,.08) rotate(3deg);opacity:.86;filter:brightness(.82)}
+  100%{transform:translateY(12px) scale(1.48,.04) rotate(0);opacity:0;filter:brightness(.6) blur(1px)}
+}
+
+/* Droppings are absolute document marks, not viewport-fixed companions to the bug. */
+.toxic-shell .toxic-roach-trail{position:absolute;inset:0;z-index:43;pointer-events:none;overflow:visible}
+.toxic-shell .toxic-roach-poop{
+  transform:translate(-50%,-50%);
+  filter:drop-shadow(0 3px 3px rgba(0,0,0,.72)) drop-shadow(0 0 5px rgba(116,68,32,.18));
+}
+.toxic-shell .toxic-roach-poop--1{filter:drop-shadow(0 2px 3px rgba(0,0,0,.72))}
+.toxic-shell .toxic-roach-poop--2{filter:drop-shadow(0 4px 4px rgba(0,0,0,.8))}
+.toxic-shell .toxic-roach-poop svg{overflow:visible}
+.toxic-shell .toxic-roach-poop path{vector-effect:non-scaling-stroke}
+@media(max-width:850px){
+  .toxic-shell .toxic-landing:before{top:60px;height:clamp(1050px,205vw,1540px)}
+  .toxic-shell .toxic-card-image img,.toxic-shell .toxic-service-image img{object-position:center bottom!important}
+}
+@media(prefers-reduced-motion:reduce){
+  .toxic-shell .toxic-roach-button[data-phase="squashing"] .toxic-roach__sprite{animation:none!important;opacity:1;transform:scale(1,.16)}
+}

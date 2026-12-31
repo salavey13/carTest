@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type AnimationEvent } from "react";
 import { useAppContext } from "@/contexts/AppContext";
 import { checkAndUnlockFeatureAchievement } from "@/hooks/cyberFitnessSupabase";
 
 type Phase = "idle" | "squashing" | "entering" | "complete";
 type Position = { x: number; y: number };
+type DocumentPoint = { x: number; y: number };
 type TrailMark = { id: number; x: number; y: number; size: number; rotation: number; variant: number };
 type AchievementNotice = {
   eyebrow: string;
@@ -35,7 +36,7 @@ export function ToxicCockroach() {
   const phaseRef = useRef<Phase>("idle");
   const squashCountRef = useRef(0);
   const lastFocusIndexRef = useRef(-1);
-  const lastRoachPositionRef = useRef<Position | null>(null);
+  const lastRoachPositionRef = useRef<DocumentPoint | null>(null);
   const trailIdRef = useRef(0);
   const trailTimersRef = useRef<number[]>([]);
   const localAchievementRef = useRef(false);
@@ -62,9 +63,6 @@ export function ToxicCockroach() {
         if (!pastHero) {
           lastFocusIndexRef.current = -1;
           lastRoachPositionRef.current = null;
-          trailTimersRef.current.forEach((timer) => window.clearTimeout(timer));
-          trailTimersRef.current = [];
-          setTrailMarks([]);
           return;
         }
 
@@ -92,24 +90,27 @@ export function ToxicCockroach() {
         if (focusIndex !== lastFocusIndexRef.current) {
           lastFocusIndexRef.current = focusIndex;
           const nextPosition = POSITION_SLOTS[focusIndex % POSITION_SLOTS.length];
+          const nextDocumentPosition: DocumentPoint = {
+            x: window.innerWidth * nextPosition.x / 100,
+            y: window.scrollY + window.innerHeight * nextPosition.y / 100,
+          };
           const previousPosition = lastRoachPositionRef.current;
 
-          // Leave a tiny cartoon trail along the route between reading zones.
-          // The marks are decorative and never intercept clicks or scrolling.
+          // These stains belong to the document, not the moving viewport sprite.
           if (
             previousPosition &&
             phaseRef.current !== "squashing" &&
             phaseRef.current !== "complete" &&
-            (previousPosition.x !== nextPosition.x || previousPosition.y !== nextPosition.y)
+            (previousPosition.x !== nextDocumentPosition.x || previousPosition.y !== nextDocumentPosition.y)
           ) {
-            const sizes = [17, 13, 20, 15, 18];
+            const sizes = [28, 22, 31, 24, 29];
             const marks = Array.from({ length: 5 }, (_, index) => {
               const t = (index + 1) / 6;
-              const jitter = ((focusIndex * 11 + index * 7) % 7) - 3;
+              const jitter = (((focusIndex * 11 + index * 7) % 7) - 3) * 3.2;
               return {
                 id: ++trailIdRef.current,
-                x: previousPosition.x + (nextPosition.x - previousPosition.x) * t + jitter,
-                y: previousPosition.y + (nextPosition.y - previousPosition.y) * t - jitter * 0.45,
+                x: previousPosition.x + (nextDocumentPosition.x - previousPosition.x) * t + jitter,
+                y: previousPosition.y + (nextDocumentPosition.y - previousPosition.y) * t - jitter * 0.42,
                 size: sizes[index],
                 rotation: (focusIndex * 23 + index * 41) % 360,
                 variant: index % 3,
@@ -123,7 +124,7 @@ export function ToxicCockroach() {
             trailTimersRef.current.push(timer);
           }
 
-          lastRoachPositionRef.current = nextPosition;
+          lastRoachPositionRef.current = nextDocumentPosition;
           setPosition(nextPosition);
         }
       });
@@ -203,39 +204,49 @@ export function ToxicCockroach() {
     });
   };
 
+  const finishSquash = () => {
+    if (phaseRef.current !== "squashing") return;
+    if (squashTimerRef.current !== null) {
+      window.clearTimeout(squashTimerRef.current);
+      squashTimerRef.current = null;
+    }
+
+    const nextCount = squashCountRef.current + 1;
+    squashCountRef.current = nextCount;
+    setSquashCount(nextCount);
+
+    if (nextCount === 1) {
+      phaseRef.current = "entering";
+      setPhase("entering");
+      if (entryTimerRef.current !== null) window.clearTimeout(entryTimerRef.current);
+      entryTimerRef.current = window.setTimeout(() => {
+        if (phaseRef.current === "entering") {
+          phaseRef.current = "idle";
+          setPhase("idle");
+        }
+      }, window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 760);
+      return;
+    }
+
+    phaseRef.current = "complete";
+    setPhase("complete");
+    void awardDebugger();
+  };
+
+  const handleSquashAnimationEnd = (event: AnimationEvent<HTMLSpanElement>) => {
+    if (event.animationName === "toxic-roach-splat") finishSquash();
+  };
+
   const handleSquash = () => {
     if (phaseRef.current !== "idle") return;
 
     phaseRef.current = "squashing";
     setPhase("squashing");
-    trailTimersRef.current.forEach((timer) => window.clearTimeout(timer));
-    trailTimersRef.current = [];
-    setTrailMarks([]);
-    lastRoachPositionRef.current = position;
-
     if (squashTimerRef.current !== null) window.clearTimeout(squashTimerRef.current);
+
+    // animationend finishes the hit; watchdog covers browsers suppressing CSS events.
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    squashTimerRef.current = window.setTimeout(() => {
-      const nextCount = squashCountRef.current + 1;
-      squashCountRef.current = nextCount;
-      setSquashCount(nextCount);
-
-      if (nextCount === 1) {
-        phaseRef.current = "entering";
-        setPhase("entering");
-        entryTimerRef.current = window.setTimeout(() => {
-          if (phaseRef.current === "entering") {
-            phaseRef.current = "idle";
-            setPhase("idle");
-          }
-        }, reducedMotion ? 0 : 760);
-        return;
-      }
-
-      phaseRef.current = "complete";
-      setPhase("complete");
-      void awardDebugger();
-    }, reducedMotion ? 0 : 470);
+    squashTimerRef.current = window.setTimeout(finishSquash, reducedMotion ? 0 : 900);
   };
 
   const actorStyle = {
@@ -245,27 +256,44 @@ export function ToxicCockroach() {
 
   return (
     <>
-      {visible && trailMarks.length > 0 ? (
+      {trailMarks.length > 0 ? (
         <div className="toxic-roach-trail" aria-hidden="true">
           {trailMarks.map((mark) => (
             <span
               key={mark.id}
               className={"toxic-roach-poop toxic-roach-poop--" + mark.variant}
               style={{
-                left: mark.x + "%",
-                top: mark.y + "%",
+                left: mark.x + "px",
+                top: mark.y + "px",
                 width: mark.size + "px",
                 "--poop-rotation": mark.rotation + "deg",
               } as CSSProperties}
             >
-              <svg viewBox="0 0 54 42" focusable="false">
-                <path d="M7 29c-4-4-2-10 4-12 0-7 7-11 13-7 4-8 17-7 19 2 7 1 9 7 6 12 4 5 1 11-6 12H15c-5 0-9-2-8-7Z" fill="#3f2114"/>
-                <path d="M16 25c-2-5 3-9 7-6-1-6 7-9 10-4 5-4 11 1 8 6 5 2 5 8 0 9H19c-4 0-6-2-3-5Z" fill="#87502e"/>
-                <path d="M24 27c-4-4-1-8 3-8 0-3 5-4 7-1 3 2 2 6-1 7 3 2 2 5-1 5h-6c-3 0-4-2-2-3Z" fill="#b27a4b"/>
-                <circle cx="7" cy="11" r="2.2" fill="#704126"/>
-                <circle cx="46" cy="7" r="1.8" fill="#704126"/>
-                <circle cx="49" cy="31" r="2" fill="#704126"/>
-              </svg>
+{mark.variant === 0 ? (
+                <svg viewBox="0 0 72 54" focusable="false">
+                  <path d="M8 35C3 29 7 20 16 19c-1-9 9-16 18-10 7-9 22-4 22 7 9 1 13 10 7 17 2 8-5 14-13 13H20C10 46 5 42 8 35Z" fill="#28150d" stroke="#160b07" strokeWidth="2.3"/>
+                  <path d="M13 34c-2-7 3-11 10-11-1-8 9-11 14-5 5-7 16-3 15 5 7 2 9 8 4 13H19c-4 0-7-1-6-2Z" fill="#70401f"/>
+                  <path d="M23 33c-2-7 3-10 9-8 0-5 8-7 11-2 5-2 10 2 8 7 4 3 2 7-3 8H30c-5 0-8-2-7-5Z" fill="#a56837"/>
+                  <path d="M27 27c5-4 11-4 15-1M24 36c8 3 17 2 23-1" fill="none" stroke="#d19a60" strokeWidth="2" strokeLinecap="round" opacity=".72"/>
+                  <circle cx="8" cy="12" r="2.8" fill="#754326"/><circle cx="61" cy="12" r="2" fill="#754326"/><circle cx="67" cy="38" r="2.5" fill="#754326"/>
+                </svg>
+              ) : mark.variant === 1 ? (
+                <svg viewBox="0 0 72 54" focusable="false">
+                  <path d="m8 32 6-8-2-8 11 2 7-10 8 8 11-3 3 11 12 5-8 8-2 10-13-3-10 6-5-9-14 1Z" fill="#29140c" stroke="#140a06" strokeWidth="2.4" strokeLinejoin="round"/>
+                  <path d="M16 31c2-8 11-12 18-7 4-8 17-6 18 2 8 1 10 8 4 12H22c-6 0-9-3-6-7Z" fill="#70401f"/>
+                  <path d="M27 31c0-6 8-9 12-4 5-4 12 0 11 6H29c-2 0-3-1-2-2Z" fill="#b17842"/>
+                  <path d="m17 12-5-5m46 7 6-5m-3 35 7 3M12 43l-6 5" stroke="#87512c" strokeWidth="3" strokeLinecap="round"/>
+                  <path d="M30 27c4-3 8-3 11-1" fill="none" stroke="#dfaa70" strokeWidth="1.8" strokeLinecap="round"/>
+                </svg>
+              ) : (
+                <svg viewBox="0 0 72 54" focusable="false">
+                  <path d="M12 37c-5-6-1-14 7-15 0-8 9-12 15-6 5-6 16-3 17 4 9-1 15 8 9 15-1 7-8 11-16 9l-22 2c-8 0-13-3-10-9Z" fill="#251209" stroke="#130905" strokeWidth="2.4"/>
+                  <path d="M18 34c-1-7 5-10 11-8-1-6 7-9 11-4 6-3 12 2 10 8 7 3 4 9-3 10H24c-5 0-7-2-6-6Z" fill="#80502c"/>
+                  <path d="M28 35c0-5 6-8 10-4 5-3 10 1 8 6H30Z" fill="#bc8049"/>
+                  <path d="M23 29c4-3 7-3 10-1m9 8 7-2" fill="none" stroke="#e1ae72" strokeWidth="2" strokeLinecap="round" opacity=".72"/>
+                  <circle cx="8" cy="20" r="2.2" fill="#754326"/><circle cx="64" cy="37" r="2.4" fill="#754326"/>
+                </svg>
+              )}
             </span>
           ))}
         </div>
@@ -286,7 +314,7 @@ export function ToxicCockroach() {
             aria-label={squashCount === 0 ? "Прихлопнуть первого таракана" : "Прихлопнуть второго таракана"}
             title="Поймать таракана"
           >
-            <span className="toxic-roach__sprite" aria-hidden="true">
+            <span className="toxic-roach__sprite" aria-hidden="true" onAnimationEnd={handleSquashAnimationEnd}>
               <svg viewBox="0 0 240 150" role="presentation">
                 <defs>
                   <linearGradient id="toxic-roach-shell" x1="0" y1="0" x2="1" y2="1">
@@ -307,7 +335,6 @@ export function ToxicCockroach() {
                   </linearGradient>
                 </defs>
 
-                <ellipse cx="117" cy="126" rx="83" ry="9" fill="#000" opacity=".42" />
                 <g fill="none" stroke="#21140f" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M76 79 51 94 32 119 16 125" />
                   <path d="M91 93 72 111 61 133 45 138" />
