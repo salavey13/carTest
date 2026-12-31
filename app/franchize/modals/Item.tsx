@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  ArrowUpRight,
   AlertTriangle,
   BarChart3,
   Bike,
