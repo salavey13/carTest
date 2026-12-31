@@ -14,7 +14,7 @@ const grimeUrl = process.env.NEXT_PUBLIC_SUPABASE_URL ? `${process.env.NEXT_PUBL
 function ToxicSeam() { return <div className="toxic-seam" aria-hidden="true">{grimeUrl && <Image src={grimeUrl} alt="" width={2172} height={724} unoptimized className="toxic-grime" />}</div>; }
 const stats = [
   { value: 100, suffix: "%", label: "Уровень драмы", detail: "Режим кадра / визуальный код" },
-  { value: 120, label: "Пульс операции", detail: "Игровой индекс кампании" },
+  { value: 120, suffix: " BAR", label: "Режим кадра", detail: "Игровой визуальный индекс" },
   { value: 36, label: "Код протокола", detail: "Визуальная серия / X-36" },
 ];
 export default async function DesinfectionPage() {
