@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ToxicShell, ToxicStats } from "./ToxicMotion";
 import { ToxicCockroach } from "./ToxicCockroach";
+import { ToxicHeroArt } from "./ToxicHeroArt";
 import { DesinfectionTelegramCta } from "./DesinfectionTelegramCta";
 import { DesinfectionShare } from "./DesinfectionShare";
 import { services, steps, faq } from "./content";
@@ -14,6 +15,7 @@ import { ArrowDown, ArrowUpRight, Building2, CalendarDays, ClipboardList, Shield
 export const metadata: Metadata = { title: "Дезинфекция в Нижнем Новгороде — ЧИСТО.", description: "Санитарные услуги для дома и бизнеса: насекомые, грызуны, дезинфекция.", robots: { index: false, follow: false } };
 const storageBaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL ? `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/carpix/desinfection` : "";
 const heroUrl = storageBaseUrl ? `${storageBaseUrl}/hero.png` : "";
+const heroHdUrl = storageBaseUrl ? `${storageBaseUrl}/hero_big.png` : "";
 const serviceImageUrl = (fileName: string) => storageBaseUrl ? `${storageBaseUrl}/${fileName}` : "";
 const stats = [
   { value: services.length, label: "Направления", detail: "Дом и организация" },
@@ -27,7 +29,7 @@ export default async function DesinfectionPage() {
   return <ToxicShell><main className="min-h-screen toxic-landing">
     <header className="toxic-header"><div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4"><a href="#top" className="toxic-brand">ЧИСТО<span>.</span></a><nav aria-label="Навигация" className="toxic-menu"><a href="#services">Услуги</a><Link href="/desinfection/services/insects">Насекомые</Link><Link href="/desinfection/services/rodents">Грызуны</Link><Link href="/desinfection/services/sanitation">Дезинфекция</Link><a href="#process">Как это работает</a><a href="#business">Для бизнеса</a><a href="#faq">FAQ</a></nav><details className="toxic-mobile-menu"><summary>Меню</summary><nav aria-label="Мобильная навигация"><a href="#services">Услуги</a><Link href="/desinfection/services/insects">Насекомые</Link><Link href="/desinfection/services/rodents">Грызуны</Link><Link href="/desinfection/services/sanitation">Дезинфекция</Link><a href="#process">Как это работает</a><a href="#business">Для бизнеса</a><a href="#faq">FAQ</a></nav></details><a href="#services" className="inline-flex items-center gap-1 text-sm font-semibold">Выбрать услугу <ArrowUpRight size={16}/></a></div></header>
     <section id="top" className="toxic-hero">
-      {heroUrl && <div className="toxic-art" aria-hidden="true"><Image src={heroUrl} alt="" width={1024} height={1536} priority unoptimized /></div>}
+      {(heroUrl || heroHdUrl) && <div className="toxic-art" aria-hidden="true"><ToxicHeroArt src={heroUrl || heroHdUrl} hdSrc={heroHdUrl || heroUrl} /></div>}
       <div className="toxic-hero-inner">
         <p className="toxic-kicker">☣ Нижний Новгород / операция ЧИСТО</p>
         <h1><span className="toxic-title-main">Проблема<br/>есть<span>.</span></span><em>Понятное<br/><span className="toxic-title-overlap">решение — тоже.</span></em></h1>
