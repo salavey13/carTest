@@ -1,20 +1,20 @@
-/* DESINFECTION / TOXIC CLEAN — clean industrial campaign skin, no grime textures. */
+/* DESINFECTION / OPERATION TOXIC CLEAN — clean industrial campaign skin. No grime textures. */
 .toxic-shell{
   --bg:#0b0e0b;--panel:#151a12;--panel2:#1d2116;--ink:#f2f4e8;--muted:#a9ae9d;
-  --acid:#d8ff00;--acid-ink:#111600;--line:#343c24;--danger:#ff5939;--paper:#e9e9d8;--paper-ink:#191d11;
-  --hero-title:#f8f8ed;--hero-copy:#e0e0cb;--stats-glass:rgba(8,12,5,.24);--stats-line:rgba(226,250,0,.46);
+  --acid:#d8ff00;--acid-ink:#111600;--line:#343c24;--paper:#e9e9d8;--paper-ink:#191d11;
+  --hero-title:#f8f8ed;--hero-copy:#e0e0cb;--stats-glass:rgba(8,12,5,.22);--stats-line:rgba(226,250,0,.46);
   background:var(--bg);color:var(--ink);color-scheme:dark;isolation:isolate;overflow-x:clip;transition:background .3s,color .3s;
 }
 .toxic-shell[data-theme="light"]{
   --bg:#eeeee3;--panel:#fffef4;--panel2:#e4e6d4;--ink:#171b10;--muted:#505746;--acid:#4b5a00;--acid-ink:#fff;
-  --line:#c8ccb5;--danger:#b43d26;--paper:#202518;--paper-ink:#f2f4e8;--hero-title:#15190c;--hero-copy:#34382a;
-  --stats-glass:rgba(238,238,227,.36);--stats-line:rgba(57,69,0,.38);color-scheme:light;
+  --line:#c8ccb5;--paper:#202518;--paper-ink:#f2f4e8;--hero-title:#15190c;--hero-copy:#34382a;
+  --stats-glass:rgba(238,238,227,.34);--stats-line:rgba(57,69,0,.38);color-scheme:light;
 }
 @media(prefers-color-scheme:light){
   .toxic-shell[data-theme="auto"]{
     --bg:#eeeee3;--panel:#fffef4;--panel2:#e4e6d4;--ink:#171b10;--muted:#505746;--acid:#4b5a00;--acid-ink:#fff;
-    --line:#c8ccb5;--danger:#b43d26;--paper:#202518;--paper-ink:#f2f4e8;--hero-title:#15190c;--hero-copy:#34382a;
-    --stats-glass:rgba(238,238,227,.36);--stats-line:rgba(57,69,0,.38);color-scheme:light;
+    --line:#c8ccb5;--paper:#202518;--paper-ink:#f2f4e8;--hero-title:#15190c;--hero-copy:#34382a;
+    --stats-glass:rgba(238,238,227,.34);--stats-line:rgba(57,69,0,.38);color-scheme:light;
   }
 }
 .toxic-shell *{box-sizing:border-box}
@@ -70,6 +70,7 @@
 .toxic-shell .toxic-btn.secondary:hover{color:var(--acid);border-color:var(--acid)}
 .toxic-hero .toxic-annotation{position:absolute;z-index:4;right:max(24px,calc((100vw - 1450px)/2));top:25%;max-width:200px;padding:12px;border-left:2px solid var(--acid);background:color-mix(in srgb,var(--bg) 70%,transparent);backdrop-filter:blur(8px);color:var(--ink);font:700 .72rem/1.4 ui-monospace,monospace}
 .toxic-annotation small{display:block;color:var(--muted);font-weight:400}
+/* Hero stats float in the open lower-left zone; the cockroach artwork remains readable behind/alongside them. */
 .toxic-shell .toxic-stats{
   position:absolute;z-index:5;left:max(24px,calc((100vw - 1450px)/2 + 24px));bottom:22px;transform:none;
   width:min(62vw,790px);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
@@ -107,13 +108,13 @@
 .toxic-shell footer{border-color:var(--line);color:var(--ink)}
 .toxic-shell footer p{color:var(--muted)}
 .toxic-shell ::selection{background:var(--acid);color:var(--acid-ink)}
+/* CSS-only wall opening: a clean industrial frame, no texture atlas. */
 .toxic-hole{position:relative;min-height:330px;isolation:isolate;overflow:hidden;border-radius:12px;background:radial-gradient(ellipse at 72% 38%,color-mix(in srgb,var(--acid) 18%,transparent),transparent 42%),linear-gradient(120deg,var(--panel2),var(--bg) 70%);display:grid;place-items:end start;padding:32px}
 .toxic-hole:before{content:"";position:absolute;inset:12% 14%;z-index:-1;border:14px solid color-mix(in srgb,var(--line) 78%,transparent);border-bottom-width:26px;border-radius:4px;transform:skewY(-3deg);box-shadow:inset 0 0 55px #0009,0 18px 32px #0007;background:linear-gradient(145deg,#080b05,#171d0d 55%,#070905)}
 .toxic-hole:after{content:"";position:absolute;inset:8% 9%;z-index:-2;background:linear-gradient(90deg,transparent 49%,color-mix(in srgb,var(--acid) 12%,transparent));clip-path:polygon(0 8%,100% 0,96% 92%,5% 100%);pointer-events:none}
 .toxic-hole p{position:relative;z-index:2;max-width:260px;padding:12px 15px;background:color-mix(in srgb,var(--bg) 72%,transparent);color:var(--ink);border-left:3px solid var(--acid);backdrop-filter:blur(4px)}
 .toxic-hole strong{color:var(--acid)}
 .toxic-shell [id]{scroll-margin-top:96px}
-.toxic-header>div{gap:16px}
 @keyframes toxic-enter{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
 @keyframes toxic-float{0%,100%{transform:translate3d(0,0,0) rotate(-.5deg)}50%{transform:translate3d(0,-12px,0) rotate(.5deg)}}
 .toxic-hero .toxic-kicker{animation:toxic-enter .55s both}
