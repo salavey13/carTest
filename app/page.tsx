@@ -15,6 +15,7 @@ import { useTheme } from "next-themes";
 import FeedbackModal from "@/app/moto-selection/FeedbackModal";
 import PartnerLogoGrid from "@/components/landing/PartnerLogoGrid";
 import { WinterSale, IrbisDrop, FogBand } from "@/components/landing/vip-bike";
+import { RiderGuide } from "@/components/landing/vip-bike/RiderGuide";
 import { RestBreak } from "@/components/landings/RestBreak";
 import { GhostWordmark } from "@/components/landings/GhostWordmark";
 
@@ -1123,6 +1124,7 @@ export default function Home() {
 
         <main className="flex-1 vip-snap-container">
           <CinematicHero />
+          <RiderGuide />
 
           {/* ─── WINTER STOCK SALE — direct product deep-links ─── */}
           <WinterSale />
