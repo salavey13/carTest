@@ -7,7 +7,7 @@ import "./toxic.css";
 import { ToxicClosingCTA } from "./ToxicClosingCTA";
 import { ArrowDown, ArrowUpRight, Building2, CalendarDays, ClipboardList, ShieldCheck } from "lucide-react";
 
-export const metadata: Metadata = { title: "Дезинфекция в Нижнем Новгороде — концепция", description: "Понятный выбор санитарных услуг для дома и бизнеса. Демонстрационная концепция без действующей записи.", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Дезинфекция в Нижнем Новгороде — ЧИСТО.", description: "Санитарные услуги для дома и бизнеса: насекомые, грызуны, дезинфекция.", robots: { index: false, follow: false } };
 const heroUrl = process.env.NEXT_PUBLIC_SUPABASE_URL ? `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/carpix/desinfection/hero.png` : "";
 const grimeUrl = process.env.NEXT_PUBLIC_SUPABASE_URL ? `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/carpix/desinfection/grime_all.png` : "";
 function ToxicSeam() { return <div className="toxic-seam" aria-hidden="true">{grimeUrl && <Image src={grimeUrl} alt="" width={2172} height={724} unoptimized className="toxic-grime" />}</div>; }
@@ -40,6 +40,6 @@ export default function DesinfectionPage() {
     <section id="faq" className="toxic-section toxic-faq mx-auto max-w-7xl px-5"><p className="toxic-acid text-sm font-bold">04 / FAQ</p><h2 className="mt-3 text-4xl font-black tracking-tight">Вопросы до выезда</h2><div className="mt-8">{faq.map(([q,a])=><details key={q}><summary>{q}</summary><p>{a}</p></details>)}</div></section>
     <ToxicSeam />
     <ToxicClosingCTA title="Проблема есть?" description="Выберите услугу, рассчитайте ориентир при наличии тарифов или обсудите детали в приложении."/>
-    <footer className="border-t"><div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-5 py-8"><span className="font-black">ЧИСТО.</span><p className="text-sm">Концепция · не действующая служба · контакты и запись не опубликованы.</p><a href="#top" className="text-sm font-semibold">Наверх ↑</a></div></footer>
+    <footer className="border-t"><div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-5 py-8"><span className="font-black">ЧИСТО.</span><p className="text-sm">Санитарные услуги · Нижний Новгород · Условия и время согласовываются отдельно.</p><a href="#top" className="text-sm font-semibold">Наверх ↑</a></div></footer>
   </main></ToxicShell>;
 }
