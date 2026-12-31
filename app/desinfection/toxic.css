@@ -186,3 +186,12 @@
   background:color-mix(in srgb,currentColor 5%,transparent);color:var(--ink,inherit);cursor:pointer}
 .toxic-calc__close:hover{border-color:var(--acid,#d8ff00);color:var(--acid,#d8ff00)}
 @media(max-width:600px){.toxic-calc{margin:24px 0;padding:20px 16px;border-radius:16px}.toxic-calc__result{padding:16px}.toxic-calc__heading{padding-right:36px}}
+
+/* The catalogue modal is outside ToxicShell; pass its active franchise tokens
+   through a self-contained calculator surface rather than inheriting defaults. */
+.toxic-calculator-modal{width:min(100%,800px);margin:auto;--calc-line:color-mix(in srgb,currentColor 22%,transparent)}
+.toxic-calculator-modal .toxic-calc{width:100%;max-width:760px;margin:0 auto;border-color:var(--calc-line);background:var(--calc-surface);color:var(--ink);box-shadow:0 24px 72px #0005}
+.toxic-calculator-modal .toxic-calc__result{background:color-mix(in srgb,var(--acid) 8%,var(--calc-surface));border-color:color-mix(in srgb,var(--acid) 44%,var(--calc-line))}
+.toxic-calculator-modal .toxic-calc__result>span,.toxic-calculator-modal .toxic-calc__note{color:var(--muted)}
+.toxic-calculator-modal .toxic-calc__result p{color:var(--ink)}
+.toxic-calculator-modal .toxic-calc__close{color:var(--ink);border-color:var(--calc-line)}
