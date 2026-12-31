@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
+import { DesinfectionTelegramCta } from "./DesinfectionTelegramCta";
 import CrewLeadModal from "../franchize/components/CrewLeadModal";
 
 /** Same lead capture engine used by the crew landings; no parallel contact form. */
@@ -11,7 +12,7 @@ export function ToxicClosingCTA({ title="Проблема есть?", descriptio
         <div className="flex flex-wrap gap-3">
           <button type="button" data-lead-modal-open className="toxic-btn">Оставить заявку <ArrowUpRight size={20}/></button>
           <Link href="/franchize/desinfection?mode=service" className="toxic-btn secondary">Каталог и расчёт <ArrowUpRight size={20}/></Link>
-          <a href="https://t.me/oneBikePlsBot/app?startapp=desinfection" className="toxic-acid inline-flex items-center gap-2">Открыть Telegram <ArrowUpRight size={18}/></a>
+          <DesinfectionTelegramCta className="toxic-acid inline-flex items-center gap-2">Открыть Telegram <ArrowUpRight size={18}/></DesinfectionTelegramCta>
         </div>
       </div>
     </section>

@@ -1,109 +1,596 @@
--- DESINFECTION / CHISTO — DRAFT ONLY. No production execution performed.
--- Prerequisites: approve prospect/crew, confirm slug ownership, contacts, scope,
--- operator permissions and the exact public hero URL. This script deliberately
--- does not create a crew or assign an owner. Replace the hero URL below only if
--- the asset is hosted on another project. Default transaction ROLLS BACK.
--- Run in a staging branch first; inspect verification queries before an approved commit.
+-- docs/crewDocs/desinfection-hydration-2026-12-31.sql
+-- CHISTO / desinfection — production hydration, VIP_BIKE metadata-quality pattern.
+-- Owner requested by operator: users.user_id = 413553377.
+-- Repeatable: unique slug + stable service IDs + ON CONFLICT upserts.
+-- Scope: crew, active owner membership, three consultation-only service rows,
+-- canonical franchize metadata. Existing unrelated users/crews are untouched.
+-- No contract defaults, bank data, price, staff roster, certifications, schedule,
+-- address, phone, or payment method are invented.
+-- daily_price=0 and the hero image URL satisfy legacy public.cars constraints;
+-- rent_price_label controls the visible price text. No real quote is stored.
 
 begin;
+
 do $$
 begin
-  if (select count(*) from public.crews where slug = 'desinfection') <> 1 then
-    raise exception 'Expected exactly one existing desinfection crew; aborting';
+  if not exists (select 1 from public.users where user_id = '413553377') then
+    raise exception 'Owner user 413553377 does not exist; refusing crew hydration';
   end if;
-end $$;
 
-update public.crews c
-set metadata = coalesce(c.metadata, '{}'::jsonb) || jsonb_build_object(
-  'franchize',
-  coalesce(c.metadata->'franchize', '{}'::jsonb) || jsonb_build_object(
-    'version', '2026-12-31-desinfection-toxic-v1',
-    'theme', $json$
-    {
-      "mode":"dark",
-      "isAuto":true,
-      "palette":{"bgBase":"#0B0E0B","bgCard":"#151A12","accentMain":"#D8FF00","accentMainHover":"#E5FF5A","textPrimary":"#F2F4E8","textSecondary":"#A9AE9D","borderSoft":"#343C24"},
-      "palettes":{
-        "dark":{"bgBase":"#0B0E0B","bgCard":"#151A12","accentMain":"#D8FF00","accentMainHover":"#E5FF5A","textPrimary":"#F2F4E8","textSecondary":"#A9AE9D","borderSoft":"#343C24"},
-        "light":{"bgBase":"#EEEEE3","bgCard":"#FFFEF4","accentMain":"#4B5A00","accentMainHover":"#3D4B00","textPrimary":"#171B10","textSecondary":"#505746","borderSoft":"#C8CCB5"}
+  if exists (
+    select 1
+    from public.cars ca
+    left join public.crews existing_crew on existing_crew.id = ca.crew_id
+    where ca.id in (
+      'desinfection-svc-insects',
+      'desinfection-svc-rodents',
+      'desinfection-svc-sanitation'
+    )
+      and (existing_crew.slug is distinct from 'desinfection')
+  ) then
+    raise exception 'A reserved desinfection service ID is already used by another crew; refusing to reassign it';
+  end if;
+end
+$$;
+
+insert into public.crews (
+  name, description, logo_url, owner_id, slug, hq_location, metadata, created_at, updated_at
+)
+values (
+  'ЧИСТО.',
+  'Санитарные услуги в Нижнем Новгороде: обращения по насекомым, грызунам и дезинфекции помещений. Состав, метод, стоимость и время согласуются после уточнения объекта и задачи.',
+  null,
+  '413553377',
+  'desinfection',
+  'Нижний Новгород',
+  jsonb_build_object(
+    'slug', 'desinfection',
+    'is_provider', true,
+    'provider_type', 'sanitary_services',
+    'contacts', jsonb_build_object(
+      'city', 'Нижний Новгород',
+      'telegram', 'oneBikePlsBot',
+      'telegramBotUsername', 'oneBikePlsBot'
+    ),
+    'franchize', $desinfection_franchize${
+  "version": "2026-12-31-desinfection-toxic-v2",
+  "enabled": true,
+  "slug": "desinfection",
+  "ui": {
+    "showCreateButton": false
+  },
+  "branding": {
+    "name": "ЧИСТО.",
+    "shortName": "ЧИСТО.",
+    "tagline": "Санитарные услуги для частных и коммерческих объектов · Нижний Новгород",
+    "heroImageUrl": "https://inmctohsodgdohamhzag.supabase.co/storage/v1/object/public/carpix/desinfection/hero.png",
+    "centerLogoInHeader": false
+  },
+  "theme": {
+    "mode": "auto",
+    "isAuto": true,
+    "displayName": "ЧИСТО. — Toxic Clean / Acid Olive",
+    "palette": {
+      "bgBase": "#0B0E0B",
+      "bgCard": "#151A12",
+      "accentMain": "#D8FF00",
+      "accentMainHover": "#E5FF5A",
+      "textPrimary": "#F2F4E8",
+      "textSecondary": "#A9AE9D",
+      "borderSoft": "#343C24"
+    },
+    "palettes": {
+      "dark": {
+        "bgBase": "#0B0E0B",
+        "bgCard": "#151A12",
+        "accentMain": "#D8FF00",
+        "accentMainHover": "#E5FF5A",
+        "textPrimary": "#F2F4E8",
+        "textSecondary": "#A9AE9D",
+        "borderSoft": "#343C24"
+      },
+      "light": {
+        "bgBase": "#EEEEE3",
+        "bgCard": "#FFFEF4",
+        "accentMain": "#4B5A00",
+        "accentMainHover": "#3D4B00",
+        "textPrimary": "#171B10",
+        "textSecondary": "#505746",
+        "borderSoft": "#C8CCB5"
       }
+    },
+    "radius": {
+      "card": 12,
+      "button": 999,
+      "pill": 999,
+      "sm": 10,
+      "md": 14,
+      "lg": 16,
+      "hero": 24
+    },
+    "spacing": {
+      "section": 24,
+      "card": 16,
+      "stackSm": 12,
+      "stackMd": 16,
+      "stackLg": 24
+    },
+    "effects": {
+      "accentGlow": true,
+      "cardLift": true
     }
-    $json$::jsonb,
-    'header', $json$
-    {
-      "brandName":"ЧИСТО.",
-      "tagline":"Санитарные услуги · Нижний Новгород",
-      "logoHref":"/desinfection",
-      "menuLinks":[
-        {"label":"Услуги","href":"/desinfection#services"},
-        {"label":"Насекомые","href":"/desinfection/services/insects"},
-        {"label":"Грызуны","href":"/desinfection/services/rodents"},
-        {"label":"Дезинфекция","href":"/desinfection/services/sanitation"},
-        {"label":"Как это работает","href":"/desinfection#process"},
-        {"label":"Для бизнеса","href":"/desinfection#business"},
-        {"label":"FAQ","href":"/desinfection#faq"}
-      ]
+  },
+  "header": {
+    "showBackButton": false,
+    "title": "ЧИСТО.",
+    "subtitle": "Санитарные услуги · Нижний Новгород",
+    "logoHref": "/desinfection",
+    "menuLinks": [
+      {
+        "label": "Услуги",
+        "href": "/desinfection#services"
+      },
+      {
+        "label": "Насекомые",
+        "href": "/desinfection/services/insects"
+      },
+      {
+        "label": "Грызуны",
+        "href": "/desinfection/services/rodents"
+      },
+      {
+        "label": "Дезинфекция",
+        "href": "/desinfection/services/sanitation"
+      },
+      {
+        "label": "Как это работает",
+        "href": "/desinfection#process"
+      },
+      {
+        "label": "Для бизнеса",
+        "href": "/desinfection#business"
+      },
+      {
+        "label": "FAQ",
+        "href": "/desinfection#faq"
+      },
+      {
+        "label": "Контакты",
+        "href": "/desinfection#contacts"
+      }
+    ],
+    "quickActions": [
+      {
+        "label": "Выбрать услугу",
+        "href": "/desinfection#services",
+        "icon": "FaShieldAlt"
+      }
+    ]
+  },
+  "footer": {
+    "columns": [
+      {
+        "title": "ЧИСТО.",
+        "items": [
+          {
+            "type": "text",
+            "value": "Насекомые, грызуны и дезинфекция помещений. Стоимость и дата подтверждаются после уточнения задачи."
+          }
+        ]
+      },
+      {
+        "title": "НАПРАВЛЕНИЯ",
+        "items": [
+          {
+            "type": "link",
+            "label": "Насекомые",
+            "href": "/desinfection/services/insects"
+          },
+          {
+            "type": "link",
+            "label": "Грызуны",
+            "href": "/desinfection/services/rodents"
+          },
+          {
+            "type": "link",
+            "label": "Дезинфекция",
+            "href": "/desinfection/services/sanitation"
+          },
+          {
+            "type": "link",
+            "label": "Для бизнеса",
+            "href": "/desinfection#business"
+          }
+        ]
+      },
+      {
+        "title": "СВЯЗЬ",
+        "items": [
+          {
+            "type": "external",
+            "label": "Telegram-бот",
+            "href": "https://t.me/oneBikePlsBot",
+            "icon": "FaTelegram"
+          }
+        ]
+      }
+    ],
+    "copyrightTemplate": "© {{year}} ЧИСТО. · Нижний Новгород",
+    "poweredBy": {
+      "label": "oneSitePls",
+      "href": "https://t.me/oneSitePlsBot",
+      "signature": "@SALAVEY13"
     }
-    $json$::jsonb,
-    'landing', $json$
-    {
-      "template":"crew-public-v1",
-      "sections":[
-        {"type":"hero","enabled":true,"variant":"cinematic","eyebrow":"☣ Нижний Новгород / операция ЧИСТО","title":"Проблема есть. Понятное решение — тоже.","subtitle":"Профессиональные санитарные услуги для дома и бизнеса. От насекомых и грызунов до комплексной обработки помещений.","heroImage":"https://inmctohsodgdohamhzag.supabase.co/storage/v1/object/public/carpix/desinfection/hero.png","heroImageAlt":"Концептуальная иллюстрация специалиста в защитном костюме с распылителем","primaryCtaLabel":"Выбрать услугу","primaryCtaHref":"/desinfection#services"},
-        {"type":"services","enabled":true,"eyebrow":"01 / УСЛУГИ","title":"Что вас беспокоит?","subtitle":"Выберите направление. Состав и стоимость работ определяются после уточнения деталей.","limit":3},
-        {"type":"process","enabled":true,"eyebrow":"02 / ПРОЦЕСС","title":"Три понятных шага","subtitle":"Дата и время визита подтверждаются отдельно."},
-        {"type":"faq","enabled":true,"eyebrow":"04 / FAQ","title":"Вопросы до выезда","items":[
-          {"question":"Сколько стоит обработка?","answer":"Стоимость зависит от типа помещения, площади и задачи. Точную цену нужно согласовать со специалистом до начала работ."},
-          {"question":"Как быстро можно записаться?","answer":"Дата в заявке — пожелание. Доступность и время визита подтверждаются оператором отдельно."},
-          {"question":"Какие документы и средства используются?","answer":"Запросите у специалиста сведения о средствах, регламентах и документах для конкретной обработки."},
-          {"question":"Есть ли гарантия?","answer":"Условия гарантии и повторной обработки согласовываются письменно до начала работ."}
-        ]},
-        {"type":"cta","enabled":true,"eyebrow":"05 / ПЕРВЫЙ ШАГ","title":"Проблема есть?","subtitle":"Выберите услугу, уточните детали и обсудите удобное время.","buttonLabel":"Открыть Telegram","buttonHref":"https://t.me/oneBikePlsBot/desinfection"}
-      ]
-    }
-    $json$::jsonb
-  )
-), updated_at = now()
+  },
+  "about": {
+    "heroTitle": "Проблема есть. Понятное решение — тоже.",
+    "heroSubtitle": "Насекомые, грызуны и дезинфекция помещений в Нижнем Новгороде. Сначала уточняем задачу и объём — затем согласуем метод, стоимость и дату.",
+    "features": [
+      "Обработка от насекомых",
+      "Работа с обращениями о грызунах",
+      "Дезинфекция помещений",
+      "Частные и коммерческие объекты"
+    ],
+    "faq": [
+      {
+        "q": "Сколько стоит обработка?",
+        "a": "Стоимость зависит от типа помещения, площади и задачи. Точную цену нужно согласовать со специалистом до начала работ."
+      },
+      {
+        "q": "Как быстро можно записаться?",
+        "a": "Дата в заявке — пожелание. Доступность и время визита подтверждаются оператором отдельно."
+      },
+      {
+        "q": "Что нужно подготовить?",
+        "a": "Опишите задачу, тип помещения, примерную площадь и район. Дополнительные требования к подготовке уточняет специалист."
+      },
+      {
+        "q": "Какие документы и средства используются?",
+        "a": "Запросите у специалиста сведения о средствах, регламентах и документах для конкретной обработки."
+      },
+      {
+        "q": "Есть ли гарантия?",
+        "a": "Условия гарантии и повторной обработки согласовываются письменно до начала работ."
+      },
+      {
+        "q": "Можно ли обслуживать организацию регулярно?",
+        "a": "Регулярное обслуживание обсуждается отдельно после подтверждения оператором доступности такой услуги."
+      }
+    ]
+  },
+  "contacts": {
+    "city": "Нижний Новгород",
+    "serviceArea": "Нижний Новгород",
+    "telegram": "oneBikePlsBot",
+    "telegramBotUsername": "oneBikePlsBot"
+  },
+  "cta": {
+    "title": "Проблема есть?",
+    "description": "Выберите направление и опишите ситуацию. Стоимость, метод обработки и время согласуются после уточнения объекта и объёма работ.",
+    "buttonLabel": "Обсудить задачу",
+    "buttonHref": "https://t.me/oneBikePlsBot/app?startapp=desinfection"
+  },
+  "contentBlocks": {
+    "aboutCapabilities": [
+      {
+        "title": "Насекомые",
+        "text": "Тараканы, клопы и другие насекомые. Опишите, где и когда вы их заметили; метод, стоимость и время согласуются после уточнения.",
+        "icon": "bug"
+      },
+      {
+        "title": "Грызуны",
+        "text": "Опишите признаки присутствия грызунов, тип объекта и зоны. Специалист уточнит объём работ и условия до начала.",
+        "icon": "shield"
+      },
+      {
+        "title": "Дезинфекция",
+        "text": "Укажите назначение помещения, площадь и причину обращения. Состав работ, применимость метода и условия согласуются отдельно.",
+        "icon": "spray-can"
+      }
+    ],
+    "aboutWorkSteps": [
+      {
+        "title": "Опишите ситуацию",
+        "text": "Выберите услугу, укажите тип помещения и район."
+      },
+      {
+        "title": "Согласуйте условия",
+        "text": "Уточните задачу, объём работ и стоимость до начала работ."
+      },
+      {
+        "title": "Выберите удобную дату",
+        "text": "Дата в заявке — пожелание. Время визита подтверждается отдельно."
+      }
+    ],
+    "serviceModel": "consultation",
+    "serviceDisclaimer": "Заявка не является подтверждённой записью или гарантией доступности."
+  },
+  "landing": {
+    "template": "crew-public-v1",
+    "sections": [
+      {
+        "type": "hero",
+        "enabled": true,
+        "variant": "cinematic",
+        "eyebrow": "☣ Нижний Новгород / операция ЧИСТО",
+        "title": "Проблема есть. Понятное решение — тоже.",
+        "subtitle": "Насекомые, грызуны и дезинфекция помещений в Нижнем Новгороде. Сначала уточняем задачу и объём — затем согласуем метод, стоимость и дату.",
+        "heroImage": "https://inmctohsodgdohamhzag.supabase.co/storage/v1/object/public/carpix/desinfection/hero.png",
+        "heroImageAlt": "Концептуальная иллюстрация санитарного оператора"
+      },
+      {
+        "type": "story",
+        "enabled": true,
+        "eyebrow": "ПОНЯТНЫЙ ПЛАН",
+        "title": "От ситуации к согласованному решению",
+        "subtitle": "Сначала специалист уточняет тип объекта, признаки проблемы и площадь. Объём, применимый метод, стоимость и дату подтверждают до начала работ."
+      },
+      {
+        "type": "capabilities",
+        "enabled": true,
+        "eyebrow": "01 / НАПРАВЛЕНИЯ",
+        "title": "Три направления помощи",
+        "subtitle": "Насекомые, грызуны и дезинфекция помещений."
+      },
+      {
+        "type": "process",
+        "enabled": true,
+        "eyebrow": "02 / ПРОЦЕСС",
+        "title": "Три понятных шага",
+        "subtitle": "Заявка фиксирует пожелания; доступность, метод и условия подтверждаются отдельно."
+      },
+      {
+        "type": "services",
+        "enabled": true,
+        "eyebrow": "03 / УСЛУГИ",
+        "title": "Что вас беспокоит?",
+        "subtitle": "Выберите направление. Стоимость и состав работ согласуются после уточнения.",
+        "limit": 3
+      },
+      {
+        "type": "faq",
+        "enabled": true,
+        "eyebrow": "04 / FAQ",
+        "title": "Вопросы до выезда"
+      },
+      {
+        "type": "contacts",
+        "enabled": true,
+        "eyebrow": "05 / КОНТАКТЫ",
+        "title": "ЧИСТО. · Нижний Новгород",
+        "subtitle": "Свяжитесь через Telegram-бота или оставьте заявку на сайте. Телефон и график работы уточняются."
+      },
+      {
+        "type": "cta",
+        "enabled": true,
+        "eyebrow": "06 / ПЕРВЫЙ ШАГ",
+        "title": "Проблема есть?",
+        "subtitle": "Опишите ситуацию — специалист уточнит детали и согласует следующий шаг.",
+        "buttonLabel": "Обсудить задачу"
+      }
+    ]
+  },
+  "catalog": {
+    "groupOrder": [
+      "Насекомые",
+      "Грызуны",
+      "Дезинфекция"
+    ],
+    "quickLinks": [
+      "Насекомые",
+      "Грызуны",
+      "Дезинфекция"
+    ],
+    "showTwoColumnsMobile": false,
+    "useModalDetails": true,
+    "adCards": [],
+    "promoBanners": [],
+    "floatingCart": {
+      "showOn": [],
+      "showScrollTopButton": true
+    },
+    "consultationOnly": true,
+    "showPrices": false
+  },
+  "order": {
+    "enabled": false,
+    "mode": "consultation",
+    "defaultMode": "consultation",
+    "allowPromo": false,
+    "paymentOptions": [],
+    "deliveryModes": [],
+    "requiresOperatorConfirmation": true,
+    "consentText": "Соглашаюсь на обработку персональных данных для ответа на обращение."
+  }
+}$desinfection_franchize$::jsonb
+  ),
+  now(), now()
+)
+on conflict (slug) do update
+set
+  name = excluded.name,
+  description = excluded.description,
+  logo_url = excluded.logo_url,
+  owner_id = excluded.owner_id,
+  hq_location = excluded.hq_location,
+  metadata =
+    coalesce(public.crews.metadata, '{}'::jsonb)
+    || (excluded.metadata - 'franchize')
+    || jsonb_build_object(
+      'franchize',
+      coalesce(public.crews.metadata->'franchize', '{}'::jsonb)
+      || coalesce(excluded.metadata->'franchize', '{}'::jsonb)
+    ),
+  updated_at = now();
+
+-- Operator 413553377 is the active crew owner, and also the crew.owner_id.
+insert into public.crew_members (crew_id, user_id, role, membership_status, live_status)
+select c.id, '413553377', 'owner', 'active', 'offline'
+from public.crews c
+where c.slug = 'desinfection'
+on conflict (crew_id, user_id) do update
+set role = 'owner',
+    membership_status = 'active',
+    live_status = 'offline';
+
+-- Service catalogue: consultation first, no fake price or instant-booking promise.
+insert into public.cars (
+  id, make, model, description, image_url, daily_price, rent_link, type,
+  specs, owner_id, crew_id, availability_rules, is_test_result, quantity
+)
+select
+  s.id,
+  'ЧИСТО.',
+  s.title,
+  s.details,
+  'https://inmctohsodgdohamhzag.supabase.co/storage/v1/object/public/carpix/desinfection/hero.png',
+  0,
+  '/franchize/desinfection?mode=service&vehicle=' || s.id,
+  'service',
+  jsonb_build_object(
+    'service', true,
+    'subtype', 'service',
+    'service_code', s.code,
+    'subtitle', s.summary,
+    'details', s.details,
+    'preparation', s.preparation,
+    'booking_mode', 'consultation',
+    'booking_enabled', false,
+    'rent_price_label', 'Стоимость после оценки'
+  ),
+  '413553377',
+  c.id,
+  jsonb_build_object('mode', 'consultation', 'requires_operator_confirmation', true),
+  false,
+  1
+from public.crews c
+cross join (
+  values
+    (
+      'desinfection-svc-insects',
+      'insects',
+      'Насекомые',
+      'Тараканы, клопы и другие насекомые. Опишите, где и когда вы их заметили.',
+      'Укажите вид насекомых, места появления, примерную площадь и когда проблема началась. Метод, стоимость и время работ согласовываются после уточнения задачи.',
+      'Тип помещения, площадь, где замечены насекомые, когда проблема началась.'
+    ),
+    (
+      'desinfection-svc-rodents',
+      'rodents',
+      'Грызуны',
+      'Поможем разобраться, какая услуга нужна и какие данные подготовить для специалиста.',
+      'Опишите признаки присутствия грызунов, тип объекта и зоны, где они замечены. Специалист уточняет объём работ и условия до начала.',
+      'Тип объекта, площадь, признаки присутствия, доступ к помещениям.'
+    ),
+    (
+      'desinfection-svc-sanitation',
+      'sanitation',
+      'Дезинфекция',
+      'Уточните тип помещения и задачу. Состав работ согласовывается индивидуально.',
+      'Укажите назначение помещения, площадь и причину обращения. Состав работ, применимость метода и условия согласовываются отдельно.',
+      'Назначение помещения, площадь, причина обращения, желаемые сроки.'
+    )
+) as s(id, code, title, summary, details, preparation)
+where c.slug = 'desinfection'
+on conflict (id) do update
+set
+  crew_id = excluded.crew_id,
+  make = excluded.make,
+  model = excluded.model,
+  description = excluded.description,
+  image_url = excluded.image_url,
+  daily_price = 0,
+  rent_link = excluded.rent_link,
+  type = 'service',
+  specs = (
+    coalesce(public.cars.specs, '{}'::jsonb)
+    || (excluded.specs - 'price_per_m2_rub' - 'minimum_price_rub')
+    || jsonb_strip_nulls(jsonb_build_object(
+      'price_per_m2_rub', public.cars.specs->'price_per_m2_rub',
+      'minimum_price_rub', public.cars.specs->'minimum_price_rub'
+    ))
+  ),
+  owner_id = '413553377',
+  availability_rules = excluded.availability_rules,
+  is_test_result = false,
+  quantity = 1;
+
+-- Fail closed if the final ownership/catalogue shape differs from the intent.
+do $$
+declare
+  v_crew_id uuid;
+  v_services integer;
+begin
+  select id into v_crew_id from public.crews where slug = 'desinfection';
+  if v_crew_id is null then
+    raise exception 'Desinfection crew was not created';
+  end if;
+
+  if (select owner_id from public.crews where id = v_crew_id) <> '413553377' then
+    raise exception 'Desinfection owner_id does not match requested owner';
+  end if;
+
+  if not exists (
+    select 1 from public.crew_members
+    where crew_id = v_crew_id
+      and user_id = '413553377'
+      and role = 'owner'
+      and membership_status = 'active'
+  ) then
+    raise exception 'Requested owner membership was not activated';
+  end if;
+
+  select count(*) into v_services
+  from public.cars
+  where crew_id = v_crew_id
+    and type = 'service'
+    and id in (
+      'desinfection-svc-insects',
+      'desinfection-svc-rodents',
+      'desinfection-svc-sanitation'
+    );
+
+  if v_services <> 3 then
+    raise exception 'Expected 3 consultation service rows, found %', v_services;
+  end if;
+
+  if exists (
+    select 1 from public.cars
+    where crew_id = v_crew_id
+      and id in ('desinfection-svc-insects','desinfection-svc-rodents','desinfection-svc-sanitation')
+      and (
+        coalesce(specs->>'booking_enabled','false') <> 'false'
+        or nullif(specs->>'rent_price_label','') is null
+      )
+  ) then
+    raise exception 'Consultation-only service guard is missing';
+  end if;
+end
+$$;
+
+commit;
+
+-- Post-commit verification:
+select c.id, c.slug, c.name, c.owner_id, c.hq_location,
+       c.metadata->'franchize'->>'version' as metadata_version,
+       c.metadata->'franchize'->'theme'->>'mode' as theme_mode,
+       c.metadata->'franchize'->'contacts' as contacts
+from public.crews c
 where c.slug = 'desinfection';
 
--- Consultation catalogue only: no advertised price, availability promise, credentials,
--- guaranteed outcome, actual booking, or contact detail is fabricated.
--- daily_price=0 is only a NOT NULL schema compatibility value; the public
--- rent_price_label is explicitly "Стоимость после оценки". image_url is a real
--- uploaded asset, and rent_link is the item's service-mode catalogue route.
-insert into public.cars
-  (id, crew_id, make, model, description, image_url, daily_price, rent_link, type, specs, availability_rules, is_test_result, quantity)
--- Required by the original cars schema: daily_price=0 is neutral storage (UI label is "Стоимость после оценки"); image_url is the real uploaded hero asset; rent_link is a valid catalog route.
-select
-  s.id, c.id, '', s.model, s.description,
-  'https://inmctohsodgdohamhzag.supabase.co/storage/v1/object/public/carpix/desinfection/hero.png',
-  0, '/franchize/desinfection?mode=service&vehicle=' || s.id, 'service',
-  jsonb_build_object('service',true,'subtype','service','rent_price_label','Стоимость после оценки','subtitle',s.subtitle,'service_code',s.code,'booking_mode','consultation'),
-  '{}'::jsonb, false, 1
-from public.crews c
-cross join (values
-  ('desinfection-svc-insects','Насекомые','Опишите вид насекомых, места появления, площадь и сроки. Метод и стоимость согласовываются после уточнения задачи.','Насекомые','insects'),
-  ('desinfection-svc-rodents','Грызуны','Опишите признаки присутствия грызунов, тип объекта и зоны. Объём и условия работ согласовываются отдельно.','Грызуны','rodents'),
-  ('desinfection-svc-sanitation','Дезинфекция','Укажите назначение помещения, площадь и причину обращения. Состав работ согласовывается индивидуально.','Дезинфекция','sanitation')
-) as s(id,model,description,subtitle,code)
+select cm.user_id, cm.role, cm.membership_status, cm.live_status
+from public.crew_members cm
+join public.crews c on c.id = cm.crew_id
 where c.slug = 'desinfection'
-on conflict (id) do nothing;
+order by cm.role, cm.user_id;
 
--- Calculator contract: set specs.price_per_m2_rub and optionally specs.minimum_price_rub
--- only after operator confirmation. Leave absent until verified; the modal then offers consultation.
--- Verify exactly one crew, three expected services, null prices and theme.
-select slug, metadata->'franchize'->'version' as version,
-       metadata->'franchize'->'theme'->'palettes' as palettes
-from public.crews where slug = 'desinfection';
-select id, model, type, daily_price, image_url is not null as has_image_url,
-       rent_link is not null as has_rent_link, specs->>'booking_mode' as booking_mode,
+select id, model, type, daily_price, owner_id,
+       specs->>'service_code' as service_code,
+       specs->>'booking_mode' as booking_mode,
+       specs->>'booking_enabled' as booking_enabled,
        specs->>'rent_price_label' as public_price_label,
-       specs->>'price_per_m2_rub' as price_per_m2_rub, specs->>'minimum_price_rub' as minimum_price_rub
+       specs->>'price_per_m2_rub' as price_per_m2_rub,
+       specs->>'minimum_price_rub' as minimum_price_rub
 from public.cars
 where crew_id = (select id from public.crews where slug = 'desinfection')
-  and id in ('desinfection-svc-insects','desinfection-svc-rodents','desinfection-svc-sanitation')
 order by id;
-
--- SAFE DEFAULT: inspect results, then obtain explicit approval before replacing
--- this ROLLBACK with COMMIT in a reviewed production execution.
-rollback;

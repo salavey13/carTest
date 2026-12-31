@@ -2,6 +2,7 @@
 
 import { useId, useState } from "react";
 import { ArrowUpRight, Calculator, X } from "lucide-react";
+import { DesinfectionTelegramCta } from "./DesinfectionTelegramCta";
 
 type Props = {
   itemTitle: string;
@@ -63,9 +64,9 @@ export function ToxicAreaCalculator({ itemTitle, description, pricePerSqm, minim
           </>
         )}
       </div>
-      <a href="https://t.me/oneBikePlsBot/app?startapp=desinfection" className="toxic-calc__cta">
+      <DesinfectionTelegramCta className="toxic-calc__cta">
         Обсудить в Telegram <ArrowUpRight size={18}/>
-      </a>
+      </DesinfectionTelegramCta>
       <p className="toxic-calc__note">Расчёт предварительный и не является записью или гарантией цены.</p>
     </section>
   );

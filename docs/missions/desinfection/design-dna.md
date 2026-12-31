@@ -65,3 +65,22 @@ Campaign-first industrial editorial. The uploaded hero artwork (cockroach / oper
 - Anonymous or temporarily offline visitors receive a browser-local fallback reward; no account or backend mutation is created for them.
 - Keep the interaction accessible by keyboard, respect reduced-motion preferences, throttle scroll work with requestAnimationFrame, and keep the sticky navigation above the insect.
 - QA: scroll through every section on desktop and mobile; confirm hero threshold, viewport relocation, top-entry replacement, two-hit completion, account unlock, guest fallback, no click-through dead zones, and reduced-motion behavior.
+
+## Telegram-aware conversion
+
+- Public browser visitors see the optional Telegram app entry. Once Telegram initData has been verified, `isAuthenticated` is true and `dbUser.user_id` is present, the redundant app-opening CTA is removed.
+- During Telegram authentication, do not show a button that asks the visitor to open Telegram from inside Telegram. On an auth failure, offer a retry link.
+
+## Production crew hydration — 2026-12-31
+
+- The Desinfection crew is hydrated as a consultation-first service provider with three canonical service rows: insects, rodents and sanitation.
+- Crew owner: Telegram user ID `413553377`; owner membership is active.
+- Metadata follows the VIP Bike structure where relevant: `enabled`, UI, branding, dark/light theme, header, footer, about/FAQ, contacts, CTA, content blocks, landing sections, catalog and explicitly disabled order/payment configuration.
+- No price, phone, working hours, business address, certification, contract defaults, payment method or confirmed booking is invented. Set rates only from operator-confirmed `price_per_m2_rub` and optional `minimum_price_rub`.
+- Public copy and metadata share the same three service summaries, three-step consultation process, FAQ and Нижний Новгород service area.
+
+## Cockroach trail polish
+
+- When the live cockroach moves between viewport reading zones, it leaves a short-lived trail of small stylized brown cartoon marks.
+- Trail marks are decorative, fade automatically, stay beneath the insect, and never intercept pointer input. They are cleared when the insect is squashed or when the visitor returns above the hero.
+- Reduced-motion users still get a static, low-contrast trace instead of an animated trail.

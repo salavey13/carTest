@@ -284,3 +284,25 @@
 @media(prefers-reduced-motion:reduce){
   .toxic-roach-anchor,.toxic-roach__sprite,.toxic-achievement-toast{animation:none!important;transition:none!important}
 }
+
+
+/* Little evidence left behind by the roaming pest — purely decorative. */
+.toxic-roach-trail{position:fixed;inset:0;z-index:43;pointer-events:none;overflow:hidden}
+.toxic-roach-poop{
+  position:absolute;display:block;height:auto;aspect-ratio:54/42;opacity:0;
+  transform:translate(-50%,-50%);filter:drop-shadow(0 2px 3px #0008);
+  animation:toxic-poop-fade 7.6s cubic-bezier(.2,.65,.35,1) both;
+}
+.toxic-roach-poop svg{display:block;width:100%;height:100%;overflow:visible}
+.toxic-roach-poop--1{filter:drop-shadow(0 1px 2px #0008) blur(.15px)}
+.toxic-roach-poop--2{filter:drop-shadow(0 2px 4px #0008)}
+@keyframes toxic-poop-fade{
+  0%{opacity:0;transform:translate(-50%,-50%) rotate(var(--poop-rotation)) scale(.3)}
+  12%{opacity:.92;transform:translate(-50%,-50%) rotate(var(--poop-rotation)) scale(1.08)}
+  20%{opacity:.86;transform:translate(-50%,-50%) rotate(var(--poop-rotation)) scale(1)}
+  82%{opacity:.72;transform:translate(-50%,-50%) rotate(var(--poop-rotation)) scale(1)}
+  100%{opacity:0;transform:translate(-50%,-50%) rotate(var(--poop-rotation)) scale(.84)}
+}
+@media(prefers-reduced-motion:reduce){
+  .toxic-roach-poop{animation:none!important;opacity:.55}
+}
