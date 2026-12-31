@@ -18,7 +18,7 @@ export function ToxicAreaCalculator({ itemTitle, description, pricePerSqm, minim
   const inputId = useId();
   const [area, setArea] = useState("");
   const sqm = Number(area);
-  const validArea = Number.isFinite(sqm) && sqm > 0 && sqm <= 100000;
+  const validArea = Number.isFinite(sqm) && sqm >= 1 && sqm <= 100000;
   const hasRate = typeof pricePerSqm === "number" && Number.isFinite(pricePerSqm) && pricePerSqm > 0;
   const min = typeof minimumPrice === "number" && Number.isFinite(minimumPrice) && minimumPrice > 0 ? minimumPrice : 0;
   const total = hasRate && validArea ? Math.max(sqm * pricePerSqm, min) : null;
