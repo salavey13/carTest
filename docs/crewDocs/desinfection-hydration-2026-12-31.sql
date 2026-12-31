@@ -71,7 +71,7 @@ where c.slug = 'desinfection';
 insert into public.cars
   (id, crew_id, make, model, description, image_url, daily_price, rent_link, type, specs, availability_rules, is_test_result, quantity)
 select
-  s.id, c.id, '', s.model, s.description, null, null, null, 'service',
+  s.id, c.id, '', s.model, s.description,\n  'https://inmctohsodgdohamhzag.supabase.co/storage/v1/object/public/carpix/desinfection/hero.png',\n  0, '/franchize/desinfection?mode=service&vehicle=' || s.id, 'service',
   jsonb_build_object('service',true,'subtype','service','rent_price_label','Стоимость после оценки','subtitle',s.subtitle,'service_code',s.code,'booking_mode','consultation'),
   '{}'::jsonb, false, 1
 from public.crews c
