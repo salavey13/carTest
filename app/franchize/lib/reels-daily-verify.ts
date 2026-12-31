@@ -102,7 +102,7 @@ export async function autoVerifyReelsDaily(
       // A failed personal DM must not suppress the operational notifications.
       try {
         const personal = await telegramDeliver("sendMessage", authorId, {
-          text: `✅ <b>Ежедневка выполнена!</b>\\n\\n${escapeTelegramHtml(name)}, публикация с Instagram-ссылкой принята как доказательство.\\n+3 очка в зачёт REELS LEAGUE.\\n\\nПродолжай — следующий шаг уже рядом 🚀`,
+          text: `✅ <b>Ежедневка выполнена!</b>\n\n${escapeTelegramHtml(name)}, публикация с Instagram-ссылкой принята как доказательство.\n+3 очка в зачёт REELS LEAGUE.\n\nПродолжай — следующий шаг уже рядом 🚀`,
           parse_mode: "HTML",
           disable_web_page_preview: true,
         });
@@ -130,7 +130,7 @@ export async function autoVerifyReelsDaily(
         });
         if (recipients.length > 0) {
           const wallUrl = `https://v0-car-test.vercel.app/franchize/${encodeURIComponent(faculty.slug)}/community?post=${encodeURIComponent(postId)}`;
-          const message = `🎯 <b>Ежедневка закрыта</b>\\n\\nФакультет: <b>${escapeTelegramHtml(faculty.name || faculty.slug)}</b>\\nУчастник: ${escapeTelegramHtml(name)}\\nНачислено: <b>+3 очка</b>\\n\\n<a href="${wallUrl}">Открыть публикацию</a>`;
+          const message = `🎯 <b>Ежедневка закрыта</b>\n\nФакультет: <b>${escapeTelegramHtml(faculty.name || faculty.slug)}</b>\nУчастник: ${escapeTelegramHtml(name)}\nНачислено: <b>+3 очка</b>\n\n<a href="${wallUrl}">Открыть публикацию</a>`;
           const deliveries = await Promise.allSettled(recipients.map((chatId) =>
             telegramDeliver("sendMessage", chatId, {
               text: message,
