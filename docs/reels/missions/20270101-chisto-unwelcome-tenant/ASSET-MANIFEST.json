@@ -1,0 +1,59 @@
+{
+  "mission": "20270101-chisto-unwelcome-tenant",
+  "title": "ЧИСТО. — Незваный жилец",
+  "status": "private-review-rendered",
+  "runtime_seconds": 45.685,
+  "encoded_duration_seconds": 45.7,
+  "canvas": "1080x1920",
+  "fps": 30,
+  "video": "H.264 High / yuv420p",
+  "audio": "AAC-LC / 48kHz / stereo",
+  "cta_url": "https://t.me/oneBikePlsBot/desinfection",
+  "soundtrack": {
+    "filename": "_hollywoodmovies_________dekho(1).mp3",
+    "sha256": "79f1f581b970466d821474af9d762bd310e0d86ecf5c93bffb9c9685eb38f3f1",
+    "duration_seconds": 60.14,
+    "cut_start_seconds": 0.163,
+    "cut_end_seconds": 45.848,
+    "estimated_pulse_bpm": 123.05,
+    "rights": "unverified; private review only; binary excluded"
+  },
+  "assets": [
+    {
+      "file": "worker_scene_fullbleed.png",
+      "sha256": "750a64f5982850027684865e2fdc9e929f9a2edf7cb2d8e8c8bf59b5074f4414",
+      "source": "library item a_dramatic_cinematic_high_contrast_neon_green_b.png; file_id file_00000000ea7892468484f6fd88326ccf",
+      "kind": "existing campaign art"
+    },
+    {
+      "file": "worker_roach_cutout.png",
+      "sha256": "c0e827e61493c6dc390267651472b2a5dda6b7d7c047d03a02c2317ab61e3886",
+      "source": "library item Неоновый дезинфектор против таракана.png; file_id file_00000000aa24924395a6e4225defc395",
+      "kind": "existing transparent campaign cutout"
+    },
+    {
+      "file": "tenant-roach-crop.png",
+      "sha256": "2b6477774dc8c5ca12fce3c35b7bed21956665a59dd0a5e86d11358a48b25305",
+      "source": "derived crop from worker_roach_cutout.png; no generative fill/redraw",
+      "kind": "derived crop"
+    },
+    {
+      "file": "toxic_roach_existing.svg",
+      "sha256": "84419b94b7ab2caeacb3375ea26d436af820c0ec0b1aee67b62257c826ed1f4a",
+      "source": "inline SVG from app/desinfection/ToxicCockroach.tsx",
+      "kind": "existing app artwork"
+    },
+    {
+      "file": "toxic_roach_existing.png",
+      "sha256": "6b57efdef3defa767498c38ebed5ac8a0f8c103614def5abf01e3868fd775ad8",
+      "source": "rasterized from the existing SVG for renderer",
+      "kind": "derived raster"
+    }
+  ],
+  "output_sha256": "7fb193e7ce5f50fd2aab3884db5f9333a6235fc2c4e426b4616ebb4ddc40c77a",
+  "video_only_sha256": "e5ff32899796d0fbe432f7793e6716b021419040a20694b4d737e83ea97cf84b",
+  "cover_sha256": "b3d95324ffe572c870884e74cd201ab069216d18ab217536c834394640f0502f",
+  "contact_sheet_sha256": "47266eb391afd0962ecf722f065793452ee98d22be857448f651b8b9acc50cee",
+  "new_picture_generation": false,
+  "qr_check": "6/6 exact zbar decode on final MP4: 41.5, 42.2, 43.0, 43.8, 44.5, 45.1 seconds"
+}

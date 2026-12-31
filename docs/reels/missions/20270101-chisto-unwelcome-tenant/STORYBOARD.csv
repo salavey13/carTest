@@ -1,0 +1,17 @@
+shot,start_in_reel_s,end_in_reel_s,duration_s,mode,on_screen_copy,story_function
+cold-open,0.000,2.542,2.542,photo,"ОН УЖЕ / НА ПМЖ.",Trouble-first hook
+rent,2.542,5.096,2.554,bug,"АРЕНДУ / НЕ ПЛАТИТ.",Comic escalation
+rules,5.096,7.546,2.450,photo-crop,"И ПРАВИЛА / НЕ ЧИТАЕТ.",Rule-breaking gag
+open-loop,7.546,9.996,2.450,bug-dark,"КАК ЕГО / ВЫСЕЛИТЬ?",Open question
+inspect,9.996,12.445,2.449,scan,"СНАЧАЛА — / РАЗОБРАТЬСЯ.",Inspection reveal
+hold,12.445,14.268,1.823,pause,СПОКОЙНО.,Intentional breathing beat
+operator-reveal,14.268,17.322,3.054,operator,ЧИСТО.,Real campaign hero reveal
+plan-input,17.322,20.131,2.809,operator-plan,"СНАЧАЛА / УТОЧНИМ ЗАДАЧУ.",Clarification inputs
+insects,20.131,22.941,2.810,service-insects,НАСЕКОМЫЕ,First service direction
+rodents,22.941,25.878,2.937,service-rodents,ГРЫЗУНЫ,Second service direction / rat graphic
+sanitation,25.878,29.048,3.170,service-sanitation,ДЕЗИНФЕКЦИЯ,Third service direction / shield spray
+before,29.048,31.985,2.937,before,ДО УТОЧНЕНИЯ,Unresolved questions
+after,31.985,34.922,2.937,after,ПОСЛЕ УТОЧНЕНИЯ,Method cost date agreed
+location,34.922,37.848,2.926,location,"НИЖНИЙ / НОВГОРОД.",Geographic callback
+payoff,37.848,40.785,2.937,payoff,"ДОМ — ВАШ. / ПРАВИЛА — ТОЖЕ.",Tenant payoff
+cta,40.785,45.685,4.900,cta,"ОПИШИТЕ / СИТУАЦИЮ.",Single Telegram action

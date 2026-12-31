@@ -1,0 +1,17 @@
+cut_index,source_track_time_s,reel_time_s,next_scene
+1,0.163,0.000,cold-open
+2,2.705,2.542,rent
+3,5.259,5.096,rules
+4,7.709,7.546,open-loop
+5,10.159,9.996,inspect
+6,12.608,12.445,hold
+7,14.431,14.268,operator-reveal
+8,17.485,17.322,plan-input
+9,20.294,20.131,insects
+10,23.104,22.941,rodents
+11,26.041,25.878,sanitation
+12,29.211,29.048,before
+13,32.148,31.985,after
+14,35.085,34.922,location
+15,38.011,37.848,payoff
+16,40.948,40.785,cta
