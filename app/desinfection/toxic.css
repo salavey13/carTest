@@ -379,15 +379,15 @@
 .toxic-shell[data-theme="light"]{
   --bg:#fafaf2;--panel:#fff;--panel2:#eef0df;--ink:#10150b;--heading:#10150b;--body:#26301d;--muted:#3e4930;
   --acid:#394800;--acid-ink:#fff;--line:#b8c1a6;--paper:#10150b;--paper-ink:#f7f8ed;
-  --hero-title:#f7f8ed;--hero-copy:#f0f2e3;--glow:#d1e96b;
-  --stats-glass:rgba(9,13,4,.72);--stats-line:rgba(209,233,107,.72);color-scheme:light;
+  --hero-title:#10150b;--hero-copy:#26301d;--glow:#bddb48;
+  --stats-glass:rgba(250,250,242,.92);--stats-line:rgba(57,72,0,.34);color-scheme:light;
 }
 @media(prefers-color-scheme:light){
   .toxic-shell[data-theme="auto"]{
     --bg:#fafaf2;--panel:#fff;--panel2:#eef0df;--ink:#10150b;--heading:#10150b;--body:#26301d;--muted:#3e4930;
     --acid:#394800;--acid-ink:#fff;--line:#b8c1a6;--paper:#10150b;--paper-ink:#f7f8ed;
-    --hero-title:#f7f8ed;--hero-copy:#f0f2e3;--glow:#d1e96b;
-    --stats-glass:rgba(9,13,4,.72);--stats-line:rgba(209,233,107,.72);color-scheme:light;
+    --hero-title:#10150b;--hero-copy:#26301d;--glow:#bddb48;
+    --stats-glass:rgba(250,250,242,.92);--stats-line:rgba(57,72,0,.34);color-scheme:light;
   }
 }
 .toxic-shell h2,.toxic-shell h3,.toxic-shell h4,.toxic-shell .toxic-faq summary,
