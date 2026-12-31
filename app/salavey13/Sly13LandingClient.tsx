@@ -2698,11 +2698,11 @@ export default function Sly13LandingClient({ palette: p }: { palette: Palette })
               <p className="mt-8 text-center text-sm" style={{ color: p.textSecondary }}>
                 Не нашёл свой вопрос? Один разговор на 15 минут закроет остальные —{" "}
                 <Link
-                  href="/franchize/sly13"
+                  href="#qualification"
                   className="underline decoration-dotted underline-offset-4"
                   style={{ color: p.accentMain }}
                 >
-                  Подключить экипаж
+                  Проверить задачу
                 </Link>
               </p>
             </Reveal>
