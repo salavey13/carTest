@@ -1,0 +1,35 @@
+{
+ "faststart_moov_first": true,
+ "full_decode_errors": "NONE",
+ "loudness": {
+  "input_i": "-14.19",
+  "input_tp": "-2.32",
+  "input_lra": "2.60"
+ },
+ "audio_lag_samples": 0,
+ "audio_pearson_windows": [
+  0.99992,
+  0.9995,
+  0.99949,
+  0.99981
+ ],
+ "audio_pearson_min": 0.9994909732781746,
+ "qr_decodes": [
+  {
+   "frame": "qr_t54",
+   "data": "https://t.me/oneBikePlsBot/bikecity"
+  },
+  {
+   "frame": "qr_t565",
+   "data": "https://t.me/oneBikePlsBot/bikecity"
+  },
+  {
+   "frame": "qr_t588",
+   "data": "https://t.me/oneBikePlsBot/bikecity"
+  },
+  {
+   "frame": "qr_t599",
+   "data": "https://t.me/oneBikePlsBot/bikecity"
+  }
+ ]
+}

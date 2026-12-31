@@ -1,0 +1,49 @@
+{
+  "mission": "20261231-bike-city-new-year-soundtrack",
+  "generated": "2026-12-31",
+  "audio_identity": {
+    "file": "input/soundtrack.mp3 (bundle; NOT committed to git)",
+    "sha256": "79f1f581b970466d821474af9d762bd310e0d86ecf5c93bffb9c9685eb38f3f1",
+    "decoded_duration_s": 60.13968254,
+    "sample_rate": 44100,
+    "channels": 2,
+    "tempo_librosa_bpm": 123.047,
+    "stable_run": "36 beats, period 0.487619s",
+    "note": "mission grid (122.74 BPM, origin 2.39166) confirmed within drift; cuts snapped to measured onsets"
+  },
+  "snap_evidence": {
+    "mission_accents_confirmed": {
+      "14.095": "onset 14.048 (-47ms)",
+      "18.019": "onset 17.972 (-47ms)",
+      "25.844": "onset 25.786 (-58ms)",
+      "44.907": "onset 44.849 (-58ms)",
+      "58.607": "onset 58.549 (-58ms)"
+    },
+    "troughs_rms_confirmed": [[12.0, 14.0, "0.1202 vs 0.1815 baseline"], [46.0, 50.0, "0.1473"]],
+    "final_two_cuts": {
+      "50.779": "snapped to local onset-strength peak 50.736 (-43ms)",
+      "53.206": "snapped to beat continuation 53.138 = 44.849 + 17 x 0.4876 (-68ms)"
+    }
+  },
+  "segments": [
+    {"id": "s01-intro", "start": 0.0, "end": 2.403, "frames": 72, "visual": "intro thumbnail: intro-stage plate, light reveal", "copy": ["НОВЫЙ ГОД", "БУДЕТ ГРОМЧЕ."]},
+    {"id": "s02-stage", "start": 2.403, "end": 6.304, "frames": 117, "visual": "mid-stage push with warm bar pulse", "copy": ["BIKE CITY", "НОВОГОДНЯЯ РОК-НОЧЬ (chip)", "01.01.2027 (chip)"]},
+    {"id": "s03-loc", "start": 6.304, "end": 10.205, "frames": 117, "visual": "bar.webp directional pan", "copy": ["НИЖНИЙ НОВГОРОД", "БОЛЬШАЯ ПОКРОВСКАЯ, 20 (chip)", "BIKE CITY (chip)"]},
+    {"id": "s04-poster", "start": 10.205, "end": 14.106, "frames": 117, "visual": "official poster emerges; MOTION FROZEN 12.17-14.10; date chip hold", "copy": ["НОВОГОДНЯЯ РОК-НОЧЬ", "01.01.2027 (chip, poster-verified)"]},
+    {"id": "s05-reveal", "start": 14.106, "end": 18.007, "frames": 117, "visual": "mid thumbnail, charcoal + red glow", "copy": ["РОК.", "НОВЫЙ ГОД.", "BIKE CITY (chip)", "01.01.2027 (chip)"]},
+    {"id": "s06-atmos", "start": 18.007, "end": 21.908, "frames": 117, "visual": "stage.webp cinematic band + blurfill", "copy": ["BIKE CITY", "НОВОГОДНЯЯ РОК-НОЧЬ (chip)", "НИЖНИЙ НОВГОРОД (chip)"]},
+    {"id": "s07-free", "start": 21.908, "end": 25.786, "frames": 116, "visual": "fact card on dimmed intro-stage", "copy": ["ВХОД СВОБОДНЫЙ (ticket_price_rub=0, live)", "01.01.2027 (chip)", "НОВОГОДНЯЯ РОК-НОЧЬ · BIKE CITY (chip)"]},
+    {"id": "s08-book", "start": 25.786, "end": 31.66, "frames": 176, "visual": "hero.webp restrained push", "copy": ["БРОНЬ СТОЛОВ ОТКРЫТА (booking_enabled=true, live)", "01.01.2027 (chip)", "БОЛЬШАЯ ПОКРОВСКАЯ, 20 (chip)"]},
+    {"id": "s09-addr", "start": 31.66, "end": 37.523, "frames": 176, "visual": "intro-stage new angle (top tilt-down)", "copy": ["БОЛЬШАЯ ПОКРОВСКАЯ, 20", "BIKE CITY (chip)", "ВХОД СВОБОДНЫЙ (chip)"]},
+    {"id": "s10-mont", "start": 37.523, "end": 43.386, "frames": 176, "visual": "crowd.webp band montage; internal beat cut 41.425 to poster punch", "copy": ["БУДЕТ ГРОМЧЕ (chip)", "01.01.2027 · BIKE CITY (chip)"]},
+    {"id": "s11-still", "start": 43.386, "end": 50.736, "frames": 220, "visual": "poster hold, camera locked (poster card continuous with s10B via global-time geometry)", "copy": ["ПОДРОБНОСТИ — В TELEGRAM (chip)"]},
+    {"id": "s12-cta", "start": 50.736, "end": 53.138, "frames": 72, "visual": "type impact then frame simplification", "copy": ["УВИДИМСЯ", "В BIKE CITY?"]},
+    {"id": "s13-qr", "start": 53.138, "end": 60.13968, "frames": 226, "visual": "static QR endcard, zero texture under code", "copy": ["УЗНАТЬ ПОДРОБНОСТИ", "t.me/oneBikePlsBot/bikecity", "01.01.2027", "ВХОД СВОБОДНЫЙ · БРОНЬ СТОЛОВ ОТКРЫТА"]}
+  ],
+  "concat_boundaries_frames": [72, 189, 306, 423, 540, 657, 773, 949, 1125, 1301, 1521, 1593],
+  "internal_cut_frames": [1242],
+  "max_abs_cut_delta_s": 0.038,
+  "snap_rule": "<=0.08s to verified onsets — PASS",
+  "qr_hold_s": 7.04,
+  "omitted_by_design": ["snow", "character cutouts", "aftercredits", "logo watermark", "start time / programme / performers (none published)"]
+}

@@ -1,0 +1,6 @@
+{
+ "motion_energy_A_hold": 0.0,
+ "motion_energy_B_push": 0.27388,
+ "interpretation": "A frozen solid (only film grain moves in the shipped 1080p render); B keeps ~0.4px/frame poster creep",
+ "decision": "A shipped \u2014 date chip stays readable, 14.095 impact lands stronger; matches HANDOFF stillness contract"
+}

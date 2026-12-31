@@ -1,0 +1,48 @@
+{
+  "mission": "20261231-bike-city-new-year-soundtrack",
+  "snapshot_time_utc": "2026-12-31",
+  "event_row": {
+    "source": "Supabase REST public.cars id=eq.bike-city-new-year-rock (fresh fetch at execution time)",
+    "id": "bike-city-new-year-rock",
+    "type": "event",
+    "specs.title": "НОВОГОДНИЙ РОК · BIKE CITY",
+    "specs.location": "Большая Покровская, 20, Нижний Новгород",
+    "specs.event_status": "published",
+    "specs.booking_enabled": true,
+    "specs.ticket_price_rub": 0,
+    "occurrences": "none (no start time shown in the reel)"
+  },
+  "poster": {
+    "url": "https://inmctohsodgdohamhzag.supabase.co/storage/v1/object/public/carpix/bike-city/image_13.jpg",
+    "sha256_fresh": "0ba3cd21c726de890e10a118b21f9ddca5b580bc0a78ffc8491381cd8f448f4f",
+    "bytes": 201434,
+    "size_px": [471, 836],
+    "visual_recheck": "PASSED — «BIKE CITY» / «НОВЫЙ ГОД РОК-НОЧЬ» / «01.01.2027» confirmed on fresh official poster",
+    "date_chip_allowed": true
+  },
+  "conditional_claims": {
+    "ВХОД СВОБОДНЫЙ": "ALLOWED — ticket_price_rub=0 in fresh row",
+    "БРОНЬ СТОЛОВ ОТКРЫТА": "ALLOWED — booking_enabled=true in fresh row",
+    "01.01.2027": "ALLOWED — fresh poster confirms"
+  },
+  "media_fresh_hashes": {
+    "hero.webp": "d33cc22acba3baa8... (180550 bytes)",
+    "stage.webp": "ff8dd15ba734858b... (104932 bytes)",
+    "bar.webp": "3bf0455897dffe50... (92624 bytes)",
+    "crowd.webp": "7bf3185ac0b0a561... (39538 bytes)"
+  },
+  "prior_plates_reused": {
+    "docs/reels/missions/20261229-bike-city-new-year/assets/intro-stage.webp": "b51d08a4013dfa18ec8b15f2080891355ce87bae46cd22ddc657ed16ad3022cb (matches recorded checksum)",
+    "docs/reels/missions/20261229-bike-city-new-year/assets/mid-stage-v2.webp": "47730a6f5bffcb2b29162f18360cf8f2d4169f1522a1193775884636bb0b9d4e (matches recorded checksum)"
+  },
+  "destination": {
+    "qr_payload": "https://t.me/oneBikePlsBot/bikecity",
+    "printed_caption": "t.me/oneBikePlsBot/bikecity",
+    "source_check": "hardcoded telegramHref in app/franchize/[slug]/landing/BikeCityLanding.tsx line 52 (fresh grep at execution)",
+    "live_probe": "HTTP 200, resolves to Telegram launch page @oneBikePlsBot",
+    "qr_decoded_from_final_mp4": ["t54", "t56.5", "t58.8", "t59.9 all decode to https://t.me/oneBikePlsBot/bikecity"],
+    "caption_matches_qr": true
+  },
+  "no_db_mutations": true,
+  "not_committed_to_git": ["input/soundtrack.mp3", "final MP4 (contains the user-supplied commercial mix)"]
+}

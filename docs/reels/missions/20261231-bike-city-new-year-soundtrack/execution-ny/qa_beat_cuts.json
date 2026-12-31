@@ -1,0 +1,84 @@
+{
+ "cuts": [
+  {
+   "frame": 72,
+   "actual": 2.4,
+   "anchor": 2.403,
+   "delta": -0.003
+  },
+  {
+   "frame": 189,
+   "actual": 6.3,
+   "anchor": 6.304,
+   "delta": -0.004
+  },
+  {
+   "frame": 306,
+   "actual": 10.2,
+   "anchor": 10.205,
+   "delta": -0.005
+  },
+  {
+   "frame": 423,
+   "actual": 14.1,
+   "anchor": 14.106,
+   "delta": -0.006
+  },
+  {
+   "frame": 540,
+   "actual": 18.0,
+   "anchor": 18.007,
+   "delta": -0.007
+  },
+  {
+   "frame": 657,
+   "actual": 21.9,
+   "anchor": 21.908,
+   "delta": -0.008
+  },
+  {
+   "frame": 773,
+   "actual": 25.7667,
+   "anchor": 25.786,
+   "delta": -0.0193
+  },
+  {
+   "frame": 949,
+   "actual": 31.6333,
+   "anchor": 31.66,
+   "delta": -0.0267
+  },
+  {
+   "frame": 1125,
+   "actual": 37.5,
+   "anchor": 37.523,
+   "delta": -0.023
+  },
+  {
+   "frame": 1301,
+   "actual": 43.3667,
+   "anchor": 43.386,
+   "delta": -0.0193
+  },
+  {
+   "frame": 1521,
+   "actual": 50.7,
+   "anchor": 50.736,
+   "delta": -0.036
+  },
+  {
+   "frame": 1593,
+   "actual": 53.1,
+   "anchor": 53.138,
+   "delta": -0.038
+  },
+  {
+   "frame": 1242,
+   "actual": 41.4,
+   "anchor": 41.425,
+   "delta": -0.025,
+   "internal": true
+  }
+ ],
+ "max_abs_delta": 0.038
+}
