@@ -184,3 +184,14 @@
 .toxic-shell .toxic-actions{margin-top:24px}
 }
 @media(max-width:360px){.toxic-shell .toxic-header>div{grid-template-columns:auto auto 1fr;gap:7px}.toxic-header .toxic-brand{font-size:1.15rem}.toxic-mobile-menu summary{font-size:.72rem;padding:8px}.toxic-header>div>a:last-child{font-size:.68rem}.toxic-shell .toxic-hero h1{font-size:2.6rem}}
+
+/* Keep theme control out of the stats/CTA zone on small screens. */
+.toxic-shell .toxic-theme{position:fixed;right:16px;top:84px;bottom:auto;z-index:60}
+@media(max-width:850px){
+.toxic-shell .toxic-theme{top:12px;right:12px;bottom:auto}
+.toxic-shell .toxic-theme button{min-width:42px;min-height:42px;justify-content:center;padding:8px 10px}
+.toxic-shell .toxic-theme button span{display:none}
+.toxic-shell .toxic-header>div{grid-template-columns:auto auto 1fr}
+.toxic-shell .toxic-header>div>a:last-child{display:none}
+.toxic-shell .toxic-mobile-menu{justify-self:end;margin-right:52px}
+}
