@@ -68,3 +68,15 @@
 .toxic-shell ::selection{background:var(--acid);color:var(--acid-ink)}
 @media(max-width:850px){.toxic-hero{min-height:760px}.toxic-hero .toxic-art{width:90%;height:65%;right:-18%;opacity:.55}.toxic-hero .toxic-hero-inner{padding:85px 20px 210px}.toxic-hero h1{font-size:clamp(3rem,11vw,6rem)}.toxic-hero .toxic-annotation{display:none}.toxic-stats{grid-template-columns:repeat(3,1fr)}.toxic-stat{padding:12px 8px}.toxic-stat strong{font-size:2rem}.toxic-stat span{font-size:.78rem}.toxic-stat small{display:none}.toxic-header .toxic-menu{display:none}.toxic-shell .toxic-section{padding-top:70px;padding-bottom:70px}}
 @media(prefers-reduced-motion:reduce){.toxic-shell *, .toxic-shell *:before,.toxic-shell *:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* Optional real-alpha grime asset, uploaded separately to Supabase. */
+.toxic-seam .toxic-grime{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.22;filter:invert(1);mix-blend-mode:screen;pointer-events:none}
+.toxic-shell[data-theme="light"] .toxic-grime{filter:none;mix-blend-mode:multiply;opacity:.2}
+@media(prefers-color-scheme:light){.toxic-shell[data-theme="auto"] .toxic-grime{filter:none;mix-blend-mode:multiply;opacity:.2}}
+.toxic-mobile-menu{display:none;position:relative}
+.toxic-mobile-menu summary{cursor:pointer;list-style:none;padding:10px;border:1px solid var(--line);font-size:.8rem;font-weight:800}
+.toxic-mobile-menu summary::-webkit-details-marker{display:none}
+.toxic-mobile-menu nav{position:absolute;right:0;top:calc(100% + 8px);min-width:190px;display:grid;gap:0;padding:8px;background:var(--panel);border:1px solid var(--line);box-shadow:0 12px 30px #0005}
+.toxic-mobile-menu nav a{padding:10px;color:var(--ink);text-decoration:none;font-size:.85rem}
+.toxic-mobile-menu nav a:hover{color:var(--acid);background:var(--panel2)}
+@media(max-width:850px){.toxic-mobile-menu{display:block}}
