@@ -350,7 +350,7 @@ export function ToxicCockroach() {
               </svg>
             </span>
             <span className="toxic-roach__hint">
-              {phase === "entering" ? "ROUND 2 · READY?" : "TAP TO DEBUG"}
+              {phase === "entering" ? "ROUND 2 · READY?" : ""}
             </span>
           </button>
         </div>
