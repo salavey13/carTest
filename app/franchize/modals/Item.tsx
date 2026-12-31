@@ -1977,13 +1977,25 @@ export function ItemModal({
         aria-label={`Расчёт услуги: ${item.title}`}
         tabIndex={-1}
       >
-        <ToxicAreaCalculator
-          itemTitle={item.title}
-          description={item.description}
-          pricePerSqm={Number.isFinite(pricePerSqm) ? pricePerSqm : undefined}
-          minimumPrice={Number.isFinite(minimumPrice) ? minimumPrice : undefined}
-          onClose={onClose}
-        />
+        <div
+          className="toxic-calculator-modal"
+          style={{
+            "--ink": T.text,
+            "--muted": T.textMuted,
+            "--acid": T.accent,
+            "--acid-ink": T.accentContrast,
+            "--calc-surface": T.bgElevated,
+            "--calc-line": T.borderSoft,
+          } as React.CSSProperties}
+        >
+          <ToxicAreaCalculator
+            itemTitle={item.title}
+            description={item.description}
+            pricePerSqm={Number.isFinite(pricePerSqm) ? pricePerSqm : undefined}
+            minimumPrice={Number.isFinite(minimumPrice) ? minimumPrice : undefined}
+            onClose={onClose}
+          />
+        </div>
       </div>
     );
   }
