@@ -275,6 +275,15 @@ const THEME_CONFIG = {
     isTransparent: false,
     hideStickyChat: true,
   },
+  // Desinfection owns its navigation, theme and footer, including service subpages.
+  desinfection: {
+    paths: ["/desinfection"],
+    Header: null,
+    Footer: null,
+    BottomNav: null,
+    isTransparent: false,
+    hideStickyChat: true,
+  },
   // Partner CRM is a full-screen operational workspace; suppress platform chrome.
   partnerCrm: {
     paths: ["/partner-crm"],
@@ -365,6 +374,9 @@ const getThemeForPath = (pathname: string) => {
   }
   if (pathname === "/technoliga" || pathname.startsWith("/technoliga/")) {
     return THEME_CONFIG.technoliga;
+  }
+  if (pathname === "/desinfection" || pathname.startsWith("/desinfection/")) {
+    return THEME_CONFIG.desinfection;
   }
   if (pathname === "/partner-crm" || pathname.startsWith("/partner-crm/")) {
     return THEME_CONFIG.partnerCrm;

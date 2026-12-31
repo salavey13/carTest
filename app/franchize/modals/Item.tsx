@@ -1,6 +1,9 @@
 "use client";
 
+import "@/app/desinfection/toxic.css";
+
 import {
+  ArrowUpRight,
   AlertTriangle,
   BarChart3,
   Bike,
@@ -36,6 +39,7 @@ import {
 } from "@/app/franchize/lib/catalog-propulsion";
 import { ItemGallery } from "../components/ItemGallery";
 import { FranchizeEventModal } from "./FranchizeEventModal";
+import { ToxicAreaCalculator } from "@/app/desinfection/ToxicAreaCalculator";
 import { buildCatalogRentalStrip } from "../lib/catalog-rental-strip";
 import { readableTextOnColor, withAlpha } from "../lib/theme";
 import { FRANCHIZE_MODAL_CLOSE_SAFE_AREA_STYLE } from "../lib/route-cta-policy";
@@ -1957,6 +1961,43 @@ export function ItemModal({
     // FranchizeEventModal; the booking flow renders inside it. This branch
     // still fires BEFORE any bike-specific logic below.
     return <FranchizeEventModal item={item} onClose={onClose} />;
+  }
+
+  // Crew-specific consultation calculator; reuse this modal's focus trap and scroll lock.
+  if (slug === "desinfection" && isServiceItem) {
+    const serviceSpecs = (item.rawSpecs ?? {}) as Record<string, unknown>;
+    const pricePerSqm = Number(serviceSpecs.price_per_m2_rub);
+    const minimumPrice = Number(serviceSpecs.minimum_price_rub);
+    return (
+      <div
+        ref={modalRef}
+        className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-black/70 p-3"
+        role="dialog"
+        aria-modal="true"
+        aria-label={`Расчёт услуги: ${item.title}`}
+        tabIndex={-1}
+      >
+        <div
+          className="toxic-calculator-modal"
+          style={{
+            "--ink": T.text,
+            "--muted": T.textMuted,
+            "--acid": T.accent,
+            "--acid-ink": T.accentContrast,
+            "--calc-surface": T.bgElevated,
+            "--calc-line": T.borderSoft,
+          } as React.CSSProperties}
+        >
+          <ToxicAreaCalculator
+            itemTitle={item.title}
+            description={item.description}
+            pricePerSqm={Number.isFinite(pricePerSqm) ? pricePerSqm : undefined}
+            minimumPrice={Number.isFinite(minimumPrice) ? minimumPrice : undefined}
+            onClose={onClose}
+          />
+        </div>
+      </div>
+    );
   }
 
   // Generalized fallback specs — rental vs order
