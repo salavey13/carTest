@@ -195,3 +195,7 @@
 .toxic-shell .toxic-header>div>a:last-child{display:none}
 .toxic-shell .toxic-mobile-menu{justify-self:end;margin-right:52px}
 }
+
+/* Actual cutout artwork behind the wall-break frame, not an empty gradient. */
+.toxic-hole:after{background-image:radial-gradient(ellipse at 68% 42%,#dfff0033 0%,#10140a44 38%,#050704 75%),url("https://inmctohsodgdohamhzag.supabase.co/storage/v1/object/public/carpix/desinfection/hero.png");background-size:cover,contain;background-position:center,70% 45%;background-repeat:no-repeat;clip-path:polygon(4% 12%,91% 3%,100% 80%,5% 100%);box-shadow:inset 0 0 45px #e2fa0066}
+.toxic-hole p{position:relative;z-index:2;border-left:3px solid var(--hazard);backdrop-filter:blur(8px)}
