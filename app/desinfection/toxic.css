@@ -521,16 +521,6 @@
   filter:blur(5px);transform:translateY(8px) scaleX(.9);pointer-events:none;
 }
 .toxic-roach__sprite{transform-origin:53% 84%;will-change:transform,opacity,filter}
-.toxic-roach-button[data-phase="squashing"] .toxic-roach__sprite{
-  animation:toxic-roach-splat .58s cubic-bezier(.2,.85,.25,1) both;
-}
-@keyframes toxic-roach-splat{
-  0%{transform:translateY(0) scale(1,1) rotate(0);opacity:1;filter:brightness(1)}
-  24%{transform:translateY(5px) scale(1.16,.72) rotate(3deg);opacity:1;filter:brightness(1.35)}
-  48%{transform:translateY(10px) scale(1.34,.17) rotate(-7deg);opacity:1;filter:brightness(1.48)}
-  74%{transform:translateY(11px) scale(1.42,.08) rotate(3deg);opacity:.86;filter:brightness(.82)}
-  100%{transform:translateY(12px) scale(1.48,.04) rotate(0);opacity:0;filter:brightness(.6) blur(1px)}
-}
 
 /* Droppings are absolute document marks, not viewport-fixed companions to the bug. */
 .toxic-shell .toxic-roach-trail{position:absolute;inset:0;z-index:43;pointer-events:none;overflow:visible}
