@@ -229,6 +229,7 @@ export interface FranchizeCrewVM {
     address: string;
     telegram: string;
     telegramBotUsername: string;
+    telegramShareUrl?: string;
     workingHours: string;
     map: {
       id?: string;
@@ -1120,6 +1121,7 @@ export async function getFranchizeBySlug(slug: string): Promise<FranchizeBySlugR
         ),
         telegram: readPath(franchize, ["contacts", "telegram"], ""),
         telegramBotUsername: readPath(franchize, ["contacts", "telegramBotUsername"], ""),
+        telegramShareUrl: readPath(franchize, ["contacts", "telegramShareUrl"], readPath(metadata, ["contacts", "telegramShareUrl"], "")),
         workingHours: readPath(
           franchize,
           ["contacts", "workingHours"],
