@@ -172,7 +172,7 @@
 .toxic-calc__heading p,.toxic-calc__note{margin:10px 0 0;color:var(--muted,color-mix(in srgb,currentColor 68%,transparent));font-size:.92rem;line-height:1.6}
 .toxic-calc>label{display:block;margin-top:8px;color:var(--ink,inherit);font-size:.9rem;font-weight:850}
 .toxic-calc>input{display:block;width:100%;min-height:56px;padding:14px 16px;border:1px solid color-mix(in srgb,currentColor 32%,transparent);border-radius:12px;
-  background:color-mix(in srgb,currentColor 5%,transparent);color:var(--ink,inherit);font:700 1.1rem/1.2 inherit;appearance:textfield;}
+  background:color-mix(in srgb,currentColor 5%,transparent);color:var(--ink,inherit);font:700 1.1rem/1.2 ui-sans-serif,system-ui,sans-serif;appearance:textfield;}
 .toxic-calc>input::-webkit-outer-spin-button,.toxic-calc>input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 .toxic-calc>input::placeholder{color:color-mix(in srgb,currentColor 48%,transparent);font-weight:500}
 .toxic-calc>input:focus-visible{outline:2px solid var(--acid,#d8ff00);outline-offset:3px;border-color:var(--acid,#d8ff00)}
