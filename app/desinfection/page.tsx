@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ToxicShell, ToxicStats } from "./ToxicMotion";
 import { ToxicCockroach } from "./ToxicCockroach";
 import { DesinfectionTelegramCta } from "./DesinfectionTelegramCta";
+import { DesinfectionShare } from "./DesinfectionShare";
 import { services, steps, faq } from "./content";
 import "./toxic.css";
 import { ToxicClosingCTA } from "./ToxicClosingCTA";
@@ -20,15 +21,16 @@ const stats = [
 export default async function DesinfectionPage() {
   const catalog = await getFranchizeBySlug("desinfection").catch(() => null);
   const catalogItems = catalog?.crew?.isFound ? catalog.items : [];
+  const telegramShareUrl = catalog?.crew?.contacts?.telegramShareUrl;
   return <ToxicShell><main className="min-h-screen">
     <header className="toxic-header"><div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4"><a href="#top" className="toxic-brand">ЧИСТО<span>.</span></a><nav aria-label="Навигация" className="toxic-menu"><a href="#services">Услуги</a><Link href="/desinfection/services/insects">Насекомые</Link><Link href="/desinfection/services/rodents">Грызуны</Link><Link href="/desinfection/services/sanitation">Дезинфекция</Link><a href="#process">Как это работает</a><a href="#business">Для бизнеса</a><a href="#faq">FAQ</a></nav><details className="toxic-mobile-menu"><summary>Меню</summary><nav aria-label="Мобильная навигация"><a href="#services">Услуги</a><Link href="/desinfection/services/insects">Насекомые</Link><Link href="/desinfection/services/rodents">Грызуны</Link><Link href="/desinfection/services/sanitation">Дезинфекция</Link><a href="#process">Как это работает</a><a href="#business">Для бизнеса</a><a href="#faq">FAQ</a></nav></details><a href="#services" className="inline-flex items-center gap-1 text-sm font-semibold">Выбрать услугу <ArrowUpRight size={16}/></a></div></header>
     <section id="top" className="toxic-hero">
       {heroUrl && <div className="toxic-art" aria-hidden="true"><Image src={heroUrl} alt="" width={1024} height={1536} priority unoptimized /></div>}
       <div className="toxic-hero-inner">
         <p className="toxic-kicker">☣ Нижний Новгород / операция ЧИСТО</p>
-        <h1>Проблема<br/>есть<span>.</span><em>Понятное<br/>решение — тоже.</em></h1>
+        <h1><span className="toxic-title-main">Проблема<br/>есть<span>.</span></span><em>Понятное<br/><span className="toxic-title-overlap">решение — тоже.</span></em></h1>
         <p className="toxic-copy">Насекомые, грызуны и дезинфекция помещений в Нижнем Новгороде. Сначала уточняем задачу и объём — затем согласуем метод, стоимость и дату.</p>
-        <div className="toxic-actions"><a href="#services" className="toxic-btn">Выбрать услугу <ArrowDown size={18}/></a><DesinfectionTelegramCta className="toxic-btn secondary">Открыть в Telegram <ArrowUpRight size={18}/></DesinfectionTelegramCta></div>
+        <div className="toxic-actions"><a href="#services" className="toxic-btn">Выбрать услугу <ArrowDown size={18}/></a><DesinfectionTelegramCta className="toxic-btn secondary">Открыть в Telegram <ArrowUpRight size={18}/></DesinfectionTelegramCta><DesinfectionShare url={telegramShareUrl}/></div>
       </div>
       <ToxicStats stats={stats} />
     </section>
