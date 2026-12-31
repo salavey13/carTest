@@ -11,9 +11,9 @@ import { ArrowDown, ArrowUpRight, Building2, CalendarDays, ClipboardList, Shield
 export const metadata: Metadata = { title: "Дезинфекция в Нижнем Новгороде — ЧИСТО.", description: "Санитарные услуги для дома и бизнеса: насекомые, грызуны, дезинфекция.", robots: { index: false, follow: false } };
 const heroUrl = process.env.NEXT_PUBLIC_SUPABASE_URL ? `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/carpix/desinfection/hero.png` : "";
 const stats = [
-  { value: 100, suffix: "%", label: "Уровень драмы", detail: "Режим кадра / визуальный код" },
-  { value: 120, suffix: " BAR", label: "Режим кадра", detail: "Игровой визуальный индекс" },
-  { value: 36, label: "Код протокола", detail: "Визуальная серия / X-36" },
+  { value: services.length, label: "Направления", detail: "Дом и организация" },
+  { value: steps.length, label: "Шага", detail: "До согласования работ" },
+  { value: 1, label: "Город", detail: "Нижний Новгород" },
 ];
 export default async function DesinfectionPage() {
   const catalog = await getFranchizeBySlug("desinfection").catch(() => null);
