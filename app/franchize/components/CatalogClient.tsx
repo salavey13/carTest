@@ -1024,7 +1024,7 @@ export function CatalogClient({ crew, slug, items, mode = "rental", ctaPolicy }:
   }, [slug, crew.slug, categorizedItems, itemsByCategory, displayMode]);
 
   const recordRentIntent = useCallback((item: CatalogItemVM, stage: "viewed" | "configured", metadata: Record<string, unknown> = {}) => {
-    const isServiceItem = hasServicePrice(item);
+    const isServiceItem = item.type === "service" || hasServicePrice(item);
     const strip = buildCatalogRentalStrip(item, crew);
     const attribution = getBrowserMarketingAttribution();
     if (stage === "configured" && isVipBikeRentalTracking) {
@@ -1150,6 +1150,7 @@ export function CatalogClient({ crew, slug, items, mode = "rental", ctaPolicy }:
     // Resolve event deep links from the full catalog, not the current mode-filtered
     // view: the mode provider hydrates independently and can briefly still be in rent.
     const target = items.find((item) => item.id.toLowerCase() === focusedVehicle && isPublishedEvent(item))
+      ?? (resolvedSlug === "desinfection" ? items.find((item) => item.id.toLowerCase() === focusedVehicle && item.type === "service") : undefined)
       ?? displayItems.find((item) => item.id.toLowerCase() === focusedVehicle);
     if (target && lastQueryViewedVehicleRef.current !== target.id) {
       lastQueryViewedVehicleRef.current = target.id;
@@ -1171,7 +1172,7 @@ export function CatalogClient({ crew, slug, items, mode = "rental", ctaPolicy }:
       setSelectedOptions(defaultOptions);
       void recordRentIntentRef.current?.(target, "viewed", { trigger: "vehicle_query", options: defaultOptions });
     }
-  }, [auctionTickOptions, displayItems, items, searchParams]);
+  }, [auctionTickOptions, displayItems, items, searchParams, resolvedSlug]);
 
   /**
    * Handle deep-link from Telegram bot (startapp state payload).
