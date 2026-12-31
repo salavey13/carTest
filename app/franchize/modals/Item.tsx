@@ -1959,6 +1959,11 @@ export function ItemModal({
     return <FranchizeEventModal item={item} onClose={onClose} />;
   }
 
+  // Crew-specific consultation calculator; reuse this modal's focus trap and scroll lock.
+  if (slug === "desinfection" && isServiceItem) {
+    return <div ref={modalRef} className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-black/70 p-3" role="dialog" aria-modal="true" aria-labelledby={`item-modal-title-${item.id}`} aria-describedby={`item-modal-description-${item.id}`} tabIndex={-1}><DesinfectionEstimate item={item} onClose={onClose}/></div>;
+  }
+
   // Generalized fallback specs — rental vs order
   // Use dynamic pricing when dates are selected, otherwise fallback to rentPriceLabel
   // Only show prices that are explicitly enabled via rent=1/sale=1 specs
@@ -2889,4 +2894,29 @@ export function ItemModal({
       </div>
     </div>
   );
+}
+
+
+/** Consultation-only: calculate only from explicit operator-supplied rates. Never infer a rate from a display label. */
+function DesinfectionEstimate({item,onClose}:{item:CatalogItemVM;onClose:()=>void}) {
+  const [area,setArea]=useState("");
+  const specs=(item.rawSpecs??{}) as Record<string,unknown>;
+  const rate=Number(specs.price_per_m2_rub);
+  const minimum=Number(specs.minimum_price_rub);
+  const sqm=Number(area);
+  const hasRate=Number.isFinite(rate)&&rate>0;
+  const valid=Number.isFinite(sqm)&&sqm>0&&sqm<=100000;
+  const total=hasRate&&valid?Math.max(sqm*rate,Number.isFinite(minimum)&&minimum>0?minimum:0):null;
+  const fmt=(n:number)=>Math.round(n).toLocaleString("ru-RU")+" ₽";
+  return <section className="w-full max-w-xl rounded-2xl border border-[#d8ff00]/50 bg-[#10130d] p-6 text-[#f5f5e8] shadow-2xl" aria-label="Расчёт услуги">
+    <div className="flex items-start justify-between gap-4"><div><p className="text-xs font-bold tracking-widest text-[#d8ff00]">ЧИСТО. / РАСЧЁТ</p><h2 id={`item-modal-title-${item.id}`} className="mt-2 text-3xl font-black">{item.title}</h2></div><button type="button" onClick={onClose} aria-label="Закрыть" className="rounded-full border border-white/30 p-2"><X size={24}/></button></div>
+    <p id={`item-modal-description-${item.id}`} className="mt-4 text-sm leading-6 text-[#d3d5c7]">{item.description}</p>
+    <label className="mt-6 block text-sm font-bold" htmlFor={`desinfection-area-${item.id}`}>Площадь помещения, м²</label>
+    <input id={`desinfection-area-${item.id}`} type="number" inputMode="decimal" min="1" max="100000" value={area} onChange={e=>setArea(e.target.value)} placeholder="Например, 45" className="mt-2 w-full rounded-lg border border-white/30 bg-black/30 px-4 py-3 text-white focus:border-[#d8ff00]" />
+    <div className="mt-4 rounded-lg border border-[#d8ff00]/30 p-4" aria-live="polite">
+      {total!==null?<><p className="text-xs uppercase tracking-widest text-[#d8ff00]">Предварительный расчёт</p><p className="mt-2 text-3xl font-black">{fmt(total)}</p><p className="mt-2 text-sm text-[#d3d5c7]">Окончательная стоимость зависит от осмотра и согласования.</p></>:<><p className="font-bold text-[#d8ff00]">{valid?"Стоимость по согласованию":"Укажите площадь"}</p><p className="mt-2 text-sm text-[#d3d5c7]">{valid?"Тариф для автоматического расчёта не указан. Обсудите стоимость со специалистом.":"Площадь поможет уточнить объём работ. Введите значение от 1 до 100 000 м²."}</p></>}
+    </div>
+    <a href="https://t.me/oneBikePlsBot/desinfection" className="mt-5 flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#d8ff00] px-5 font-black text-[#111600]">Обсудить в Telegram <ArrowUpRight size={18}/></a>
+    <p className="mt-3 text-xs text-[#b8bca9]">Расчёт не является записью или гарантией цены.</p>
+  </section>;
 }
