@@ -35,7 +35,7 @@ export function ToxicStats({ stats }: { stats: Stat[] }) {
     const node = ref.current;
     if (!node) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { setProgress(1); return; }
-    const observer = new IntersectionObserver(([entry]) => { if (entry.isIntersecting) { setActive(true); observer.disconnect(); } }, { threshold: .25 });
+    const observer = new IntersectionObserver(([entry]) => { if (entry?.isIntersecting) { setActive(true); observer.disconnect(); } }, { threshold: .25 });
     observer.observe(node);
     return () => observer.disconnect();
   }, []);
