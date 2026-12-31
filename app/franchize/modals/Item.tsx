@@ -2909,7 +2909,7 @@ function DesinfectionEstimate({item,onClose}:{item:CatalogItemVM;onClose:()=>voi
   const total=hasRate&&valid?Math.max(sqm*rate,Number.isFinite(minimum)&&minimum>0?minimum:0):null;
   const fmt=(n:number)=>Math.round(n).toLocaleString("ru-RU")+" ₽";
   return <section className="w-full max-w-xl rounded-2xl border border-[#d8ff00]/50 bg-[#10130d] p-6 text-[#f5f5e8] shadow-2xl" aria-label="Расчёт услуги">
-    <div className="flex items-start justify-between gap-4"><div><p className="text-xs font-bold tracking-widest text-[#d8ff00]">ЧИСТО. / РАСЧЁТ</p><h2 id={`item-modal-title-${item.id}`} className="mt-2 text-3xl font-black">{item.title}</h2></div><button type="button" onClick={onClose} aria-label="Закрыть" className="rounded-full border border-white/30 p-2"><X size={24}/></button></div>
+    <div className="flex items-start justify-between gap-4"><div><p className="text-xs font-bold tracking-widest text-[#d8ff00]">ЧИСТО. / РАСЧЁТ</p><h2 id={`item-modal-title-${item.id}`} className="mt-2 text-3xl font-black">{item.title}</h2></div><button type="button" data-modal-close="true" onClick={onClose} aria-label="Закрыть" className="rounded-full border border-white/30 p-2"><X size={24}/></button></div>
     <p id={`item-modal-description-${item.id}`} className="mt-4 text-sm leading-6 text-[#d3d5c7]">{item.description}</p>
     <label className="mt-6 block text-sm font-bold" htmlFor={`desinfection-area-${item.id}`}>Площадь помещения, м²</label>
     <input id={`desinfection-area-${item.id}`} type="number" inputMode="decimal" min="1" max="100000" value={area} onChange={e=>setArea(e.target.value)} placeholder="Например, 45" className="mt-2 w-full rounded-lg border border-white/30 bg-black/30 px-4 py-3 text-white focus:border-[#d8ff00]" />
