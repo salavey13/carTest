@@ -10,13 +10,18 @@
 -- rent_price_label controls the visible price text. No real quote is stored.
 -- Existing logo, custom Telegram contact URLs and explicit calculator rates survive replay.
 -- Existing owner mismatch aborts; transfer ownership separately and explicitly.
+-- 2027-01-01 fix: DO block opened with single "$" → syntax error 42601; now proper "$$"
+-- dollar quoting. Light palette realigned to the shipped toxic.css skin
+-- (#EEEEE3/#FFFEF4/#4B5A00/#171B10/#505746/#C8CCB5). Header menu dropped the dead
+-- "Контакты" → /desinfection#contacts link (landing has no #contacts id; real ids:
+-- top/services/process/business/faq). Metadata version bumped to toxic-v3.
 
 begin;
 
 -- Serialize hydration for this crew only.
 select pg_advisory_xact_lock(hashtextextended('oneSitePls:crew:desinfection', 0));
 
-do $
+do $$
 begin
   if not exists (select 1 from public.users where user_id = '413553377') then
     raise exception 'Owner user 413553377 does not exist; refusing crew hydration';
@@ -65,7 +70,7 @@ values (
       'telegramShareUrl', 'https://t.me/oneBikePlsBot/desinfection'
     ),
     'franchize', $desinfection_franchize${
-  "version": "2026-12-31-desinfection-toxic-v2",
+  "version": "2027-01-01-desinfection-toxic-v3",
   "enabled": true,
   "slug": "desinfection",
   "ui": {
@@ -102,13 +107,13 @@ values (
         "borderSoft": "#343C24"
       },
       "light": {
-        "bgBase": "#FAFAF2",
-        "bgCard": "#FFFFFF",
-        "accentMain": "#394800",
+        "bgBase": "#EEEEE3",
+        "bgCard": "#FFFEF4",
+        "accentMain": "#4B5A00",
         "accentMainHover": "#2E3B00",
-        "textPrimary": "#10150B",
-        "textSecondary": "#35402A",
-        "borderSoft": "#B8C1A6"
+        "textPrimary": "#171B10",
+        "textSecondary": "#505746",
+        "borderSoft": "#C8CCB5"
       }
     },
     "radius": {
@@ -165,10 +170,6 @@ values (
       {
         "label": "FAQ",
         "href": "/desinfection#faq"
-      },
-      {
-        "label": "Контакты",
-        "href": "/desinfection#contacts"
       }
     ],
     "quickActions": [
