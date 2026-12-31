@@ -21,7 +21,7 @@ Campaign-first industrial editorial. The uploaded hero artwork (cockroach / oper
 - Keep the stats inside the hero.
 - Desktop: compact glass panel aligned to the lower-left open zone, not across the whole image.
 - Use a low-alpha panel background, subtle blur and hairline border. The cockroach must stay clearly visible behind/alongside the panel.
-- Mobile: stats follow the full-width operator image with only a small translucent overlap.
+- Mobile: stats follow the full-width operator image with no overlap.
 - Use defensible facts (current service count, process steps and city). No invented pressure, certification or performance metrics.
 
 ## Theme contract
