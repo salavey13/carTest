@@ -66,8 +66,11 @@ set metadata = coalesce(c.metadata, '{}'::jsonb) || jsonb_build_object(
 ), updated_at = now()
 where c.slug = 'desinfection';
 
--- Consultation catalogue only: no prices, availability promises, credentials,
--- guaranteed outcomes, actual booking, or contact details are fabricated.
+-- Consultation catalogue only: no advertised price, availability promise, credentials,
+-- guaranteed outcome, actual booking, or contact detail is fabricated.
+-- daily_price=0 is only a NOT NULL schema compatibility value; the public
+-- rent_price_label is explicitly "Стоимость после оценки". image_url is a real
+-- uploaded asset, and rent_link is the item's service-mode catalogue route.
 insert into public.cars
   (id, crew_id, make, model, description, image_url, daily_price, rent_link, type, specs, availability_rules, is_test_result, quantity)
 -- Required by the original cars schema: daily_price=0 is neutral storage (UI label is "Стоимость после оценки"); image_url is the real uploaded hero asset; rent_link is a valid catalog route.
@@ -92,7 +95,9 @@ on conflict (id) do nothing;
 select slug, metadata->'franchize'->'version' as version,
        metadata->'franchize'->'theme'->'palettes' as palettes
 from public.crews where slug = 'desinfection';
-select id, model, type, daily_price, specs->>'booking_mode' as booking_mode,
+select id, model, type, daily_price, image_url is not null as has_image_url,
+       rent_link is not null as has_rent_link, specs->>'booking_mode' as booking_mode,
+       specs->>'rent_price_label' as public_price_label,
        specs->>'price_per_m2_rub' as price_per_m2_rub, specs->>'minimum_price_rub' as minimum_price_rub
 from public.cars
 where crew_id = (select id from public.crews where slug = 'desinfection')
