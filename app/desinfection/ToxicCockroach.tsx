@@ -349,9 +349,7 @@ export function ToxicCockroach() {
                 <path d="M16 125 7 129 M45 138 36 143 M169 138 181 143 M195 124 207 127" stroke="#2a1a13" strokeWidth="5" strokeLinecap="round" />
               </svg>
             </span>
-            <span className="toxic-roach__hint">
-              {phase === "entering" ? "ROUND 2 · READY?" : ""}
-            </span>
+            {phase === "entering" && <span className="toxic-roach__hint">ROUND 2 · READY?</span>}
           </button>
         </div>
       ) : null}
