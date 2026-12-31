@@ -68,8 +68,6 @@
 .toxic-shell .toxic-btn:hover{color:var(--acid-ink);transform:translateY(-3px);box-shadow:0 10px 32px color-mix(in srgb,var(--acid) 35%,transparent)}
 .toxic-shell .toxic-btn.secondary{background:color-mix(in srgb,var(--bg) 62%,transparent);color:var(--ink);border-color:var(--acid)}
 .toxic-shell .toxic-btn.secondary:hover{color:var(--acid);border-color:var(--acid)}
-.toxic-hero .toxic-annotation{position:absolute;z-index:4;right:max(24px,calc((100vw - 1450px)/2));top:25%;max-width:200px;padding:12px;border-left:2px solid var(--acid);background:color-mix(in srgb,var(--bg) 70%,transparent);backdrop-filter:blur(8px);color:var(--ink);font:700 .72rem/1.4 ui-monospace,monospace}
-.toxic-annotation small{display:block;color:var(--muted);font-weight:400}
 /* Hero stats float in the open lower-left zone; the cockroach artwork remains readable behind/alongside them. */
 .toxic-shell .toxic-stats{
   position:absolute;z-index:5;left:max(24px,calc((100vw - 1450px)/2 + 24px));bottom:22px;transform:none;
@@ -121,7 +119,6 @@
 .toxic-hero h1{animation:toxic-enter .7s .08s both}
 .toxic-hero .toxic-copy{animation:toxic-enter .7s .16s both}
 .toxic-hero .toxic-actions{animation:toxic-enter .7s .24s both}
-.toxic-hero .toxic-annotation{animation:toxic-enter .7s .32s both}
 @media(max-width:850px){
   .toxic-shell .toxic-theme{top:12px;right:12px;bottom:auto}
   .toxic-shell .toxic-theme button{min-width:42px;min-height:42px;justify-content:center;padding:8px 10px}
@@ -137,7 +134,6 @@
   .toxic-shell .toxic-hero h1{font-size:clamp(3rem,12vw,5.5rem);max-width:100%;overflow-wrap:normal;line-height:.96}
   .toxic-shell .toxic-art{position:relative;right:auto;bottom:auto;width:100%;height:auto;aspect-ratio:4/5;margin:0;z-index:2}
   .toxic-art img{object-fit:contain;object-position:center bottom}
-  .toxic-hero .toxic-annotation{display:none}
   .toxic-hero .toxic-copy{max-width:100%;font-size:1rem}
   .toxic-stats{position:relative;left:auto;bottom:auto;transform:none;width:calc(100% - 24px);margin:8px 12px 16px;background:var(--stats-glass);backdrop-filter:blur(1px);-webkit-backdrop-filter:blur(1px);grid-template-columns:repeat(3,minmax(0,1fr))}
   .toxic-stat{padding:12px 9px}
