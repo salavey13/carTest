@@ -680,3 +680,74 @@
     radial-gradient(ellipse 58% 46% at 84% 4%,color-mix(in srgb,var(--glow) 7%,transparent),transparent 74%),
     linear-gradient(145deg,#080b05,#171d0d 55%,#070905);
 }
+
+
+/* 2027-01-01: center the complete Desinfection header group on every viewport.
+   Keep the brand, navigation and primary action in one balanced composition;
+   mobile stacks the available controls on a single center axis. */
+.toxic-shell .toxic-header>div{
+  display:flex!important;
+  align-items:center;
+  justify-content:center!important;
+  flex-wrap:wrap;
+  gap:12px clamp(14px,1.65vw,26px);
+  padding-inline:clamp(16px,3vw,40px);
+}
+.toxic-shell .toxic-header .toxic-menu{
+  display:flex;
+  flex:0 1 auto;
+  align-items:center;
+  justify-content:center;
+  flex-wrap:wrap;
+  gap:8px clamp(12px,1.35vw,22px);
+  min-width:0;
+}
+.toxic-shell .toxic-header>div>a:last-child{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  margin:0;
+  white-space:nowrap;
+}
+@media(max-width:850px){
+  .toxic-shell .toxic-header>div{
+    display:flex!important;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center!important;
+    gap:10px;
+    min-height:0;
+    padding:12px 16px 14px;
+  }
+  .toxic-shell .toxic-header .toxic-brand{
+    align-self:center;
+    font-size:1.65rem;
+  }
+  .toxic-shell .toxic-header .toxic-menu{display:none!important}
+  .toxic-shell .toxic-header .toxic-mobile-menu{
+    display:block!important;
+    align-self:center;
+    justify-self:auto;
+    margin:0!important;
+  }
+  .toxic-shell .toxic-header .toxic-mobile-menu nav{
+    left:50%;
+    right:auto;
+    transform:translateX(-50%);
+  }
+  .toxic-shell .toxic-header>div>a:last-child{
+    display:inline-flex!important;
+    align-self:center;
+    justify-content:center;
+    min-height:38px;
+    margin:0;
+    padding:9px 14px;
+    border:1px solid var(--line);
+    border-radius:999px;
+    font-size:.8rem;
+  }
+}
+@media(max-width:360px){
+  .toxic-shell .toxic-header>div{gap:8px;padding-block:10px 12px}
+  .toxic-shell .toxic-header .toxic-brand{font-size:1.5rem}
+}
