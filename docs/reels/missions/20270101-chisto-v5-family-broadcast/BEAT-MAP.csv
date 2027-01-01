@@ -1,0 +1,20 @@
+scene,source_start_s,source_end_s,reel_start_s,duration_s,anchor
+mascot-eye,0.163,2.705,0.000,2.542,opening transient
+family,2.705,5.016,2.542,2.311,story cut
+president,5.016,7.221,4.853,2.205,story cut
+parents-react,7.221,9.660,7.058,2.439,story cut
+positions,9.660,12.109,9.497,2.449,story cut
+empire-promise,12.109,14.060,11.946,1.951,energy dip into reveal
+operator-reveal,14.060,17.485,13.897,3.425,DETECTED STRONG ACCENT 10.064
+operator-action,17.485,20.294,17.322,2.809,DETECTED ACCENT 8.451
+catalog,20.294,23.104,20.131,2.810,shot cut
+insects,23.104,26.157,22.941,3.053,shot cut
+rodents,26.157,29.211,25.994,3.054,verify local waveform
+sanitation,29.211,32.392,29.048,3.181,shot cut
+calculator,32.392,35.085,32.229,2.693,shot cut
+preferred-date,35.085,38.255,34.922,3.170,shot cut
+lead-handoff,38.255,40.948,38.092,2.693,shot cut
+rehook,40.948,43.386,40.785,2.438,shot cut
+family-exit,43.386,45.349,43.223,1.963,quiet-breakdown transition
+quiet-breakdown,45.349,54.393,45.186,9.044,DETECTED LOW-ENERGY SECTION
+cta,54.393,60.13968,54.230,5.74668,DETECTED SECTION RETURN

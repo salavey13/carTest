@@ -1,0 +1,41 @@
+{
+  "no_new_images": true,
+  "sources": [
+    {
+      "role": "canonical mascot",
+      "path": "assets/roach-mascot-base.svg",
+      "origin": "exact SVG from app/desinfection/ToxicCockroach.tsx"
+    },
+    {
+      "role": "operator hero",
+      "url": "https://inmctohsodgdohamhzag.supabase.co/storage/v1/object/public/carpix/desinfection/hero.png",
+      "first_use_source_s": 14.06
+    },
+    {
+      "role": "operator HD hero",
+      "url": "https://inmctohsodgdohamhzag.supabase.co/storage/v1/object/public/carpix/desinfection/hero_big.png",
+      "first_use_source_s": 14.06
+    },
+    {
+      "role": "service insects",
+      "url": "https://inmctohsodgdohamhzag.supabase.co/storage/v1/object/public/carpix/desinfection/svc-insects.png"
+    },
+    {
+      "role": "service rodents",
+      "url": "https://inmctohsodgdohamhzag.supabase.co/storage/v1/object/public/carpix/desinfection/svc-rodents.png"
+    },
+    {
+      "role": "service sanitation",
+      "url": "https://inmctohsodgdohamhzag.supabase.co/storage/v1/object/public/carpix/desinfection/svc-sanitation.png"
+    },
+    {
+      "role": "CTA QR destination",
+      "url": "https://t.me/oneBikePlsBot/desinfection"
+    }
+  ],
+  "external_audio": {
+    "filename": "_hollywoodmovies_________dekho(1).mp3",
+    "sha256": "79f1f581b970466d821474af9d762bd310e0d86ecf5c93bffb9c9685eb38f3f1",
+    "commit": false
+  }
+}
