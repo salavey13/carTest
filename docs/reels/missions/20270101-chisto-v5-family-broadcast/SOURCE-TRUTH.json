@@ -1,0 +1,54 @@
+{
+  "checked_on": "2027-01-01",
+  "crew": {
+    "slug": "desinfection",
+    "brand": "ЧИСТО.",
+    "city": "Нижний Новгород"
+  },
+  "cta": "https://t.me/oneBikePlsBot/desinfection",
+  "services": [
+    {
+      "id": "desinfection-svc-insects",
+      "service_code": "insects",
+      "title": "Насекомые",
+      "type": "service",
+      "booking_mode": "consultation",
+      "booking_enabled": false,
+      "daily_price": 0,
+      "price_per_m2_rub": null,
+      "minimum_price_rub": null
+    },
+    {
+      "id": "desinfection-svc-rodents",
+      "service_code": "rodents",
+      "title": "Грызуны",
+      "type": "service",
+      "booking_mode": "consultation",
+      "booking_enabled": false,
+      "daily_price": 0,
+      "price_per_m2_rub": null,
+      "minimum_price_rub": null
+    },
+    {
+      "id": "desinfection-svc-sanitation",
+      "service_code": "sanitation",
+      "title": "Дезинфекция",
+      "type": "service",
+      "booking_mode": "consultation",
+      "booking_enabled": false,
+      "daily_price": 0,
+      "price_per_m2_rub": null,
+      "minimum_price_rub": null
+    }
+  ],
+  "calculator": {
+    "component": "app/desinfection/ToxicAreaCalculator.tsx",
+    "fields": [
+      "price_per_m2_rub",
+      "minimum_price_rub"
+    ],
+    "current_output": "No approved rate; actual UI says cost by agreement."
+  },
+  "date_picker_issue": "Item.tsx Desinfection special branch returns calculator before generic service-date picker; date input is unreachable.",
+  "capture_policy": "No real lead, booking, payment or Telegram notification."
+}

@@ -1,0 +1,65 @@
+{
+  "track": {
+    "filename": "_hollywoodmovies_________dekho(1).mp3",
+    "sha256": "79f1f581b970466d821474af9d762bd310e0d86ecf5c93bffb9c9685eb38f3f1",
+    "decoded_duration_s": 60.1396825397,
+    "container_duration_s": 60.186122,
+    "start_time_s": 0.025057,
+    "sample_rate_hz": 44100,
+    "channels": 2
+  },
+  "analysis": {
+    "method": "librosa onset_strength + onset_detect",
+    "estimated_bpm": 123.046875,
+    "onset_count": 156,
+    "hop_length_samples": 512,
+    "source_window_start_s": 0.163,
+    "source_window_end_s": 60.1396825397,
+    "continuous_duration_s": 59.9766825397,
+    "loop": false,
+    "pitch_shift": false
+  },
+  "cues": [
+    {
+      "time_s": 0.163,
+      "strength": 20.347,
+      "role": "opening transient"
+    },
+    {
+      "time_s": 12.109,
+      "strength": 6.3674,
+      "role": "energy dip / promise"
+    },
+    {
+      "time_s": 14.06,
+      "strength": 10.0644,
+      "role": "LOCKED operator reveal"
+    },
+    {
+      "time_s": 17.485,
+      "strength": 8.4505,
+      "role": "second action accent"
+    },
+    {
+      "time_s": 17.728,
+      "strength": 8.7397,
+      "role": "nearby accent"
+    },
+    {
+      "time_s": 45.349,
+      "strength": 4.0303,
+      "role": "quiet breakdown"
+    },
+    {
+      "time_s": 54.393,
+      "strength": 2.67,
+      "role": "LOCKED CTA return"
+    },
+    {
+      "time_s": 57.818,
+      "strength": 3.019,
+      "role": "final sting"
+    }
+  ],
+  "rights": "Public sync/distribution rights unverified; private review only."
+}
