@@ -277,3 +277,18 @@ Read `skills/hyperframes-reels/SKILL.md` and `ATTACHMENTS.md`. Preserve the exis
 The first benchmark must compare the same brief, verified facts, source assets, approximate duration and CTA across existing FFmpeg, HyperFrames and (if useful) hybrid. Record exact versions, commands, setup/render/iteration time, visual defects, mobile readability, factual integrity and maintenance cost in `docs/reels/hyperframes-evaluation.md`. No superiority claim without measured evidence.
 
 For every attempt save intake → inventory → hook selection → shot plan → capture/generation → spec → rough cut → QA → fixes → delivery → lessons. Do not commit raw private attachments. Promote only demonstrated reusable lessons; retain failed attempts and exact recovery in the job report.
+
+
+## CHISTO v5 → v6 owner review — 2027-01-01
+
+The family-broadcast concept and the operator reveal at the measured source 14.060s hit were explicitly praised by the owner. Preserve that creative lock; v6 is a pacing/copy refinement, not a new concept.
+
+Demonstrated owner feedback:
+- A catalogue list repeated across three separate ~3s item scenes feels like a slow menu, especially when the options return again near the ending. Show all real options once in one continuous, readable catalogue sweep; then move to one genuine calculator/enquiry proof. Never repeat the service menu in the payoff or CTA.
+- A quiet music breakdown is not permission for a static hold. Use motivated character business (look, gesture, pack, retreat, last antenna) so the comedy remains alive while the edit breathes.
+- End jokes must land immediately at phone speed. Prefer the clean two-beat «ДВА ТАРАКАНА? / ЭТО УЖЕ КОЛОНИЯ.» over a double-negative explanation.
+- Keep the exact musical climax when the owner praises it. A measured reveal cue is a story invariant; only flex adjacent scene durations and re-snap internal cuts to measured onsets.
+- Keep the first act visually pure: mascot/family/TV only, operator absent until the reveal. The true product proof follows the reveal.
+- Re-run the complete fake-door audit: any control-looking graphic needs a real working action; QR must pass both OpenCV and zbar; real app state must be captured after deployment; never fabricate a date picker, rate, booking, chat or customer reply.
+
+This is evidence-backed owner direction for future service Reels, not a universal mandate to compress every catalogue. Keep titles large, show real item photos, and preserve enough dwell for phone readability.
