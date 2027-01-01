@@ -17,7 +17,7 @@ Owner trigger stays: **execute reels mission about desinfection**
 - Shows each service once. No second service list or recap at the end.
 - Moves straight from catalogue → genuine calculator → preferred date (only if wired) → real enquiry handoff.
 - Gives the quiet music breakdown actual character action instead of a long static hold.
-- Replaces the awkward end-card count line with the two-beat punchline: **«ДВА ТАРАКАНА — ЭТО УЖЕ НЕ ДВА. ЭТО КОЛОНИЯ.»**
+- Replaces the awkward end-card count line with the two-beat punchline: **«ДВА ТАРАКАНА? ЭТО УЖЕ КОЛОНИЯ.»**
 - Keeps the final QR reveal on the soundtrack return at 54.393s; ends at 58.450s source time (58.287s runtime).
 
 ## Read in this order
