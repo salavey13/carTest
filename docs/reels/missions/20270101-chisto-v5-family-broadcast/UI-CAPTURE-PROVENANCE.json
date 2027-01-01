@@ -1,0 +1,51 @@
+{
+ "base": "https://v0-car-test.vercel.app",
+ "viewport": "390x844",
+ "theme": "dark-forced+asserted",
+ "clapper": "#D8FF00 8x8 @ (4,820)",
+ "clips": [
+  {
+   "scene": "catalog",
+   "file": "s_catalog.webm",
+   "route": "https://v0-car-test.vercel.app/franchize/desinfection?mode=service"
+  },
+  {
+   "scene": "insects",
+   "file": "s_insects.webm",
+   "route": "https://v0-car-test.vercel.app/franchize/desinfection?mode=service&vehicle=desinfection-svc-insects"
+  },
+  {
+   "scene": "rodents",
+   "file": "s_rodents.webm",
+   "route": "https://v0-car-test.vercel.app/franchize/desinfection?mode=service&vehicle=desinfection-svc-rodents"
+  },
+  {
+   "scene": "sanitation",
+   "file": "s_sanitation.webm",
+   "route": "https://v0-car-test.vercel.app/franchize/desinfection?mode=service&vehicle=desinfection-svc-sanitation"
+  },
+  {
+   "scene": "calculator",
+   "file": "s_calculator.webm",
+   "route": "https://v0-car-test.vercel.app/franchize/desinfection?mode=service"
+  },
+  {
+   "scene": "preferred-date",
+   "file": "s_date.webm",
+   "route": "https://v0-car-test.vercel.app/franchize/desinfection?mode=service"
+  },
+  {
+   "scene": "lead-handoff",
+   "file": "s_lead.webm",
+   "route": "https://v0-car-test.vercel.app/franchize/desinfection?mode=service"
+  }
+ ],
+ "payload_test": {
+  "desired_date": "2027-01-09",
+  "found_in_body": true,
+  "request_aborted_before_submit": true,
+  "body_len": 407,
+  "PASS": true
+ },
+ "note": "Service scenes re-recorded via ?vehicle= deep-link auto-modal (deterministic); catalogue route for others. Date captured 2027-01-09; payload test aborted before submission (PASS). Dark gate: root .dark + brightness < 60 (catalogue route uses root class; .toxic-shell applies to the public landing)."
+}
