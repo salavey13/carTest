@@ -30,8 +30,8 @@ The three service names are not repeated after the catalogue sweep. No end-of-vi
 ## Family callback / payoff / CTA
 - ПЛАНЫ НА РАСШИРЕНИЕ — ОТМЕНЕНЫ.
 - НОВЫЕ ТЕРРИТОРИИ ПОДОЖДУТ.
-- ДВА ТАРАКАНА — ЭТО УЖЕ НЕ ДВА.
-- ЭТО КОЛОНИЯ.
+- ДВА ТАРАКАНА?
+- ЭТО УЖЕ КОЛОНИЯ.
 - ОПИШИТЕ СИТУАЦИЮ В TELEGRAM.
 
 ## Timing and typography
