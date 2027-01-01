@@ -7,7 +7,7 @@
 - Service options are shown once in one 5.521s catalogue pass; no three slow modal openings and no second list at the end.
 - Calculator/date/enquiry shows only real deployed app state; date shot is blocked until payload wiring passes.
 - Quiet breakdown has visible motivated family action, not a static board/hold.
-- Punchline reads in two legible beats: «ДВА ТАРАКАНА — ЭТО УЖЕ НЕ ДВА. / ЭТО КОЛОНИЯ.»
+- Punchline reads in two legible beats: «ДВА ТАРАКАНА? / ЭТО УЖЕ КОЛОНИЯ.»
 - One CTA at 54.393s; no fake in-video button, no service recap.
 
 ## Fake-door / trust audit
