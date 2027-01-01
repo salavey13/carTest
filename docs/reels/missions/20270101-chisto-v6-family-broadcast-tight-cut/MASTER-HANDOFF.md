@@ -115,8 +115,8 @@ The music drops at 45.349s source. Use this quiet section for deliberate physica
 Use the exact quiet texture; restrained movement is funnier than a fast montage here.
 
 At 51.850s begin the two-beat punchline:
-**«ДВА ТАРАКАНА — ЭТО УЖЕ НЕ ДВА.»**
-**«ЭТО КОЛОНИЯ.»**
+**«ДВА ТАРАКАНА?»**
+**«ЭТО УЖЕ КОЛОНИЯ.»**
 Make the visual support the joke (two parents, then a few tiny antennae / SVG silhouettes emerging from the crack). The line is comedic hyperbole, not a literal infestation diagnosis.
 
 At source **54.393s**, cut to one static, scanner-safe QR endcard. Exact destination:
