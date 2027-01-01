@@ -682,15 +682,14 @@
 }
 
 
-/* 2027-01-01: center the complete Desinfection header group on every viewport.
-   Keep the brand, navigation and primary action in one balanced composition;
-   mobile stacks the available controls on a single center axis. */
+/* 2027-01-02: centered horizontal header controls; no duplicate CTA.
+   Mobile order: menu | centered brand | theme switch. */
 .toxic-shell .toxic-header>div{
   display:flex!important;
   align-items:center;
   justify-content:center!important;
-  flex-wrap:wrap;
-  gap:12px clamp(14px,1.65vw,26px);
+  flex-wrap:nowrap;
+  gap:clamp(14px,1.65vw,26px);
   padding-inline:clamp(16px,3vw,40px);
 }
 .toxic-shell .toxic-header .toxic-menu{
@@ -702,52 +701,68 @@
   gap:8px clamp(12px,1.35vw,22px);
   min-width:0;
 }
-.toxic-shell .toxic-header>div>a:last-child{
-  display:inline-flex;
-  align-items:center;
-  justify-content:center;
-  margin:0;
-  white-space:nowrap;
+.toxic-shell .toxic-theme{
+  position:fixed;
+  top:12px;
+  right:16px;
+  z-index:60;
 }
 @media(max-width:850px){
   .toxic-shell .toxic-header>div{
-    display:flex!important;
-    flex-direction:column;
+    display:grid!important;
+    grid-template-columns:1fr auto 1fr;
     align-items:center;
-    justify-content:center!important;
-    gap:10px;
-    min-height:0;
-    padding:12px 16px 14px;
+    justify-content:stretch!important;
+    gap:8px;
+    min-height:60px;
+    padding:9px 64px 10px 12px;
   }
   .toxic-shell .toxic-header .toxic-brand{
+    grid-column:2;
+    grid-row:1;
+    justify-self:center;
     align-self:center;
-    font-size:1.65rem;
+    font-size:1.55rem;
+    white-space:nowrap;
   }
   .toxic-shell .toxic-header .toxic-menu{display:none!important}
   .toxic-shell .toxic-header .toxic-mobile-menu{
     display:block!important;
+    grid-column:1;
+    grid-row:1;
+    justify-self:start;
     align-self:center;
-    justify-self:auto;
     margin:0!important;
   }
-  .toxic-shell .toxic-header .toxic-mobile-menu nav{
-    left:50%;
-    right:auto;
-    transform:translateX(-50%);
+  .toxic-shell .toxic-header .toxic-mobile-menu summary{
+    min-height:40px;
+    display:grid;
+    place-items:center;
+    padding:8px 11px;
+    border-radius:2px;
   }
-  .toxic-shell .toxic-header>div>a:last-child{
-    display:inline-flex!important;
-    align-self:center;
-    justify-content:center;
-    min-height:38px;
-    margin:0;
-    padding:9px 14px;
-    border:1px solid var(--line);
-    border-radius:999px;
-    font-size:.8rem;
+  .toxic-shell .toxic-header .toxic-mobile-menu nav{
+    left:0;
+    right:auto;
+    transform:none;
+  }
+  .toxic-shell .toxic-theme{
+    top:9px;
+    right:12px;
+  }
+  .toxic-shell .toxic-theme button{
+    width:42px;
+    height:42px;
+    min-width:42px;
+    min-height:42px;
+    display:grid;
+    place-items:center;
+    padding:0;
+    box-shadow:none;
   }
 }
 @media(max-width:360px){
-  .toxic-shell .toxic-header>div{gap:8px;padding-block:10px 12px}
-  .toxic-shell .toxic-header .toxic-brand{font-size:1.5rem}
+  .toxic-shell .toxic-header>div{gap:6px;padding-left:8px;padding-right:58px}
+  .toxic-shell .toxic-header .toxic-brand{font-size:1.4rem}
+  .toxic-shell .toxic-header .toxic-mobile-menu summary{font-size:.72rem;padding-inline:8px}
 }
