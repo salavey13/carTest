@@ -1,0 +1,19 @@
+scene,source_start_s,source_end_s,reel_start_s,duration_s,anchor_or_rule
+mascot-eye,0.163,2.705,0.000,2.542,opening transient 0.163
+family-tv,2.705,5.016,2.542,2.311,story cut; snap to nearest measured local onset
+president,5.016,7.221,4.853,2.205,story cut; snap to nearest measured local onset
+best-year,7.221,9.660,7.058,2.439,story cut; snap to nearest measured local onset
+positions,9.660,12.109,9.497,2.449,measured energy dip begins at source 12.109
+empire-promise,12.109,14.060,11.946,1.951,locked buildup into reveal
+operator-reveal,14.060,17.485,13.897,3.425,LOCKED detected hit 10.0644
+operator-accent,17.485,20.294,17.322,2.809,LOCKED detected accent 8.4505
+catalogue-sweep,20.294,25.815,20.131,5.521,flexible cuts inside clip snap to locally detected onsets
+calculator,25.815,28.750,25.652,2.935,flexible; preserve 45m2 and actual output readability
+preferred-date,28.750,31.400,28.587,2.650,conditional on real date fix
+enquiry,31.400,34.150,31.237,2.750,flexible, actual enquiry surface
+mid-rehook,34.150,37.500,33.987,3.350,flexible, short human re-hook
+family-reaction,37.500,41.400,37.337,3.900,character action
+family-retreat,41.400,45.349,41.237,3.949,resolve exactly before quiet cue
+quiet-breakdown,45.349,51.850,45.186,6.501,LOCKED low-energy section begins 45.349
+colony-punchline,51.850,54.393,51.687,2.543,flexible buildup to CTA return
+cta,54.393,58.450,54.230,4.057,LOCKED section return 54.393; final sting 57.818; QR static
