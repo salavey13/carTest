@@ -5,8 +5,19 @@ RU-субтитры, эпичная BGM) из живых страниц сайт
 производится пайплайном `skills/reel-from-scrolls/` (recipe.json →
 cards.py / record.sh / endcard.py / epic_music.py → mux.py → verify_subs.py).
 
-Эталонный пример: `docs/reels/bike-city-new-year-v4/` (рецепт + сторборд;
-v3 остался рядом для сравнения подходов переходов).
+Эталонные примеры:
+- **★ GOLD STANDARD (story reel): `docs/reels/missions/20270101-chisto-tenant-v3-story-reel/`**
+  — новый эталон, обязательный минимум для новых рилсов: 5 глав
+  story-wise (hook → intrigue → details → climax → afterreel bonus) +
+  mid re-hook, плашки из кода по hero-арту кампании, тёмная тема с
+  ассертом ПЕРЕД каждой записью, сабы по центру кадра (Alignment 5)
+  только над UI-сценами, склейки глав d=0.000s по замеренным онсетам
+  трека, 2-pass loudnorm −14 LUFS, QR-гейт, полный decode + contact
+  sheet QA. Выстраданные движковые уроки (settb на обоих входах xfade,
+  инвариант сборки filter_complex, `cur = out` внутри цикла переходов)
+  — в его EXECUTION-REPORT.md.
+- Scroll-pipeline «4-я стена»: `docs/reels/bike-city-new-year-v4/`
+  (рецепт + сторборд; v3 остался рядом для сравнения подходов переходов).
 
 ---
 
@@ -235,7 +246,7 @@ docs/reels/<vertical>-<feature>/
 
 Правила megacook:
 - «recipe IS the product»: новый ролл = копия шаблона, swap URL/сабов/акцента,
-  re-run. Один акцент на вертикаль (цвет экипажа), сабы ≤24 символов.
+  re-run. Один акцент на вертикаль (цвет экипажа), сабы ≤24 символа.
 - Слоу-мо всегда пре-рендером (bug #20); хук-карточки — cards.py/zoompan_clip.
 - Гейт контента ПЕРЕД записью: цифры/цены/наличие сверены с БД (для
   vip-bike winter sale — guide §2.1: инвентарь-снапшот, никаких точных
