@@ -8,7 +8,7 @@
 
 ## One-line film
 
-A cockroach hires an outrageously confident lawyer to defend the family's right to occupy a kitchen; the human owner answers with one call to CHISTO.
+A cockroach hires an outrageously confident lawyer to defend the family's right to occupy a kitchen. The lawyer boasts that he has one unbeatable argument — but he has no idea who is about to walk into the courtroom. The human owner answers with one call to CHISTO.
 
 ## Why this concept
 
@@ -27,19 +27,19 @@ This is not a real legal explainer or a claim about insect rights. It is absurdi
 
 ## Story / approved copy
 
-1. **Cold open:** “ОН ПОДАЛ В СУД… НА ХОЗЯИНА КВАРТИРЫ.” Start mid-action: a summons slams into frame; cockroach lawyer is already entering.
+1. **Cold open:** “ОН ПОДАЛ В СУД… НА ХОЗЯИНА КВАРТИРЫ.” Then: “АДВОКАТ УВЕРЕН, ЧТО ВЫИГРАЕТ. НО КТО БУДЕТ СУДЬЁЙ?” Start mid-action: a summons slams into frame; cockroach lawyer is already entering. This is the open loop; the CHISTO operator reveal pays it off as the absurdly intimidating “judge”.
 2. **The defendant:** “ОБВИНЯЕМЫЙ: ЧЕЛОВЕК.” Then reveal the cockroach family in a tiny courtroom gallery.
 3. **Evidence A:** “МЫ ЗДЕСЬ ДАВНО.” Lawyer presents a ridiculous family portrait / occupancy chart. Treat it as fictional evidence, not a factual species timeline.
 4. **Evidence B:** “АРЕНДУ НЕ ПЛАТИМ.” A crumb lands like a gold bar; the word “НАТУРОЙ” gets stamped.
 5. **Objection:** “ВОЗРАЖАЮ!” A giant stamp hits; the word itself squashes, splashes ink and rebounds into a readable settled state.
 6. **The counter-move:** hard silence / human thumb taps the CHISTO contact. The case file flips from “ЗАЩИТА” to “ВЫЗОВ СПЕЦИАЛИСТОВ”.
-7. **Verdict / reveal:** CHISTO operator/hero visual takes over the frame. Lawyer's papers fly out of frame; the cockroach family freezes. Keep the service imagery real and sourced from approved CHISTO assets.
+7. **Verdict / reveal:** CHISTO operator/hero visual takes over the frame as the “judge”. Lawyer's papers fly out of frame; the cockroach family freezes. Include one explicit before/after pair using approved real CHISTO imagery: same kitchen/problem framing before, clean result after. Do not imply a guaranteed outcome beyond what the actual service evidence supports.
 8. **CTA:** “С КЕМ ОСТАНЕТСЯ КУХНЯ?” then CHISTO mark, readable Telegram CTA and QR. Let the QR breathe; no moving overlays across its quiet zone.
 
 ## Non-negotiable craft
 
 - The opening frame is already moving and contains the problem. No logo intro.
-- Use the existing retention grammar: trouble, honest open loop with payoff, in-medias-res start, one clear before/after contrast, and a visible struggle/attempt beat. See `docs/reels/RETENTION-GRAMMAR.md`.
+- Use the existing retention grammar: trouble, honest open loop with payoff, in-medias-res start, exactly one clear before/after contrast, and a visible struggle/attempt beat. See `docs/reels/RETENTION-GRAMMAR.md`.
 - Use the external technique adaptation guide: `docs/reels/skills/EXTERNAL-MOTION-SKILLS-ADAPTATION.md`.
 - Every selected hype trick must be recorded in `hype-tricks.json` and reach `visible-pass` on the final encoded MP4. See `docs/reels/HYPE-TRICK-LEDGER.md`.
 - Use only mission-root-relative paths or one explicit config. No v9 extraction paths or hardcoded workstation paths.
@@ -59,4 +59,4 @@ This is not a real legal explainer or a claim about insect rights. It is absurdi
 
 ## Acceptance
 
-No full master until all trick proof clips and low-res animatic are reviewed. No “implemented” substituted for “visible-pass”. Do not invent missing CHISTO service facts. If approved roach/operator assets or CTA brand assets cannot be located, report exact missing files and proceed only with a clearly labelled request for those assets.
+No full master until all trick proof clips and low-res animatic are reviewed. Before animation, produce a 6-frame style-frame strip (hook, lawyer, evidence, objection, operator reveal, CTA) and a 1-page beat animatic; do not ask the owner to approve every tiny decision. No “implemented” substituted for “visible-pass”. Do not invent missing CHISTO service facts. If approved roach/operator assets or CTA brand assets cannot be located, report exact missing files and proceed only with a clearly labelled request for those assets.
