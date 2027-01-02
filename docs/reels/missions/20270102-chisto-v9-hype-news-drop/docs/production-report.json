@@ -70,9 +70,10 @@
   ]
  },
  "sha256_16": {
-  "master": "05f13e615c1215ca",
-  "proxy": "539e718c045779b1",
-  "contact_sheet": "2de76b16b8610d3c"
+  "master": "49cef504fa4dcc1e",
+  "proxy": "7c2bad52832d73c3",
+  "contact_sheet": "ec23118a9a87681e"
  },
- "rights": "audio owner-supplied, public licensing unverified - keep private"
+ "rights": "audio owner-supplied, public licensing unverified - keep private",
+ "build_note": "re-render after sandbox recycle; frames deterministic (same code/assets/fonts), container bytes differ from first build due to x264/aac thread scheduling; hashes reflect shipped files"
 }
