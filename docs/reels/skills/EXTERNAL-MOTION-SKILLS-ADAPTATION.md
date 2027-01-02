@@ -1,6 +1,6 @@
 # External motion-design skill mining — v10 adaptation
 
-Research date: 2027-01-02. Goal: import practical craft into the existing CHISTO renderer, not replace the pipeline or its deterministic frame model.
+Research date: 2027-01-02. Goal: import practical craft into the existing deterministic reels renderer, not replace the pipeline or its frame model.
 
 ## Sources inspected
 
@@ -40,7 +40,7 @@ Every shot specifies subject, framing, depth, camera, light, action, duration an
 
 ## Adaptation boundary
 
-The CHISTO pipeline remains the renderer of record. Reimplement techniques in its existing renderer using deterministic frame/time functions. Do not add GSAP, Remotion, browser capture, or a second rendering stack just to imitate an upstream demo. No hardcoded machine paths; no prior-mission hidden dependencies. The v10 hype ledger is authoritative: a technique is not complete until visible in the final encoded file with timestamped proof.
+The existing deterministic reels pipeline remains the renderer of record. Reimplement techniques in its existing renderer using deterministic frame/time functions. Do not add GSAP, Remotion, browser capture, or a second rendering stack just to imitate an upstream demo. No hardcoded machine paths; no prior-mission hidden dependencies. The v10 hype ledger is authoritative: a technique is not complete until visible in the final encoded file with timestamped proof.
 
 ## v10 techniques selected — oneBikePls pit stop
 
