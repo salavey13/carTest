@@ -1,0 +1,14 @@
+scene,start_frame,end_frame_exclusive,start_s,end_s,duration_s,chapter,visual_action,on_screen_copy,emotional_mode
+01-hook,0,60,0.000,2.000,2.000,HOOK,Extreme macro of the living canonical roach; reticle already active.,ОН УЖЕ ДОМА.,Tension / intrusion
+02-family,60,132,2.000,4.400,2.400,INTRIGUE,Two parents in a cramped warm room; the father guards his crumb cup.,,Domestic warmth / intimacy
+03-president,132,192,4.400,6.400,2.000,INTRIGUE,A pompous fictional President addresses the roach nation through an old television.,ВСЁ ПОД КОНТРОЛЕМ.,Deadpan propaganda parody
+04-mom-reaction,192,240,6.400,8.000,1.600,INTRIGUE,"Mother turns toward the hall; one dry, suspicious look.",,Emotional close-up
+05-dad-cup,240,294,8.000,9.800,1.800,INTRIGUE,The father loses his composure; the cup slips into the foreground.,,Small physical-comedy beat
+06-door-light,294,354,9.800,11.800,2.000,SUSPENSE,A line of acid light appears under the closed door. No operator is visible yet.,,Hold / dread
+07-reticle-lock,354,424,11.800,14.133,2.333,SUSPENSE,The living roach eye fills the frame; reticle closes before the soundtrack hit.,,Final pre-reveal tension
+08-operator-reveal,424,468,14.133,15.600,1.467,CLIMAX,"Hard reveal of a sculpted graphic operator silhouette, with two-frame acid exposure hit.",НЕ В ЭТОМ ДОМЕ.,Impact / intervention
+09-insects,468,495,15.600,16.500,0.900,SERVICE-FLASH,Fast editorial macro of the canonical roach.,НАСЕКОМЫЕ.,Category flash
+10-rodents,495,522,16.500,17.400,0.900,SERVICE-FLASH,"Abstract rodent silhouette, explicitly illustrative rather than documentary.",ГРЫЗУНЫ.,Category flash
+11-disinfection,522,549,17.400,18.300,0.900,SERVICE-FLASH,Architectural light-beam / clean-room metaphor; no chemical or efficacy claim.,ДЕЗИНФЕКЦИЯ.,Category flash
+12-family-payoff,549,585,18.300,19.500,1.200,PAYOFF,The family retreats toward the baseboard crack; the tiny empire is over.,ИМПЕРИЯ ОТМЕНЯЕТСЯ.,Dark-comedy release
+13-qr-endcard,585,683,19.500,22.767,3.267,CTA,Single static scanner-safe QR and one direct Telegram action.,ОПИШИТЕ СИТУАЦИЮ В TELEGRAM.,Still hold / action
