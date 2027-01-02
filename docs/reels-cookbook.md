@@ -292,3 +292,16 @@ Demonstrated owner feedback:
 - Re-run the complete fake-door audit: any control-looking graphic needs a real working action; QR must pass both OpenCV and zbar; real app state must be captured after deployment; never fabricate a date picker, rate, booking, chat or customer reply.
 
 This is evidence-backed owner direction for future service Reels, not a universal mandate to compress every catalogue. Keep titles large, show real item photos, and preserve enough dwell for phone readability.
+
+
+## CHISTO v7 cinematic recook — 2027-01-02
+
+Owner direction: “overhoul in every way possible, hollywoodify, less info more emotions”. This is a demonstrated alternative mode for a service promo, not a replacement for real product proof in every product reel.
+
+- When the brief is emotional awareness rather than a detailed product walkthrough, don't force a long catalogue/calculator/date-picker tour. A family-led 22.77s dark-comedy story held attention through facial close-ups, domestic gestures, a door-light suspense cue and an eye-centred target lock; product categories appeared once as three quick flashes.
+- Treat a supplied reference video as **REFERENCE_ONLY** unless the owner explicitly supplies it as usable footage. Borrow a broad grammar (shot scale, anticipation, acceleration), never its game frames, creator captions or identity.
+- Re-analyse the exact supplied soundtrack on every mission. Do not reuse another cut's cue map. In v7, the new track's reveal transient was ≈14.12s and the cut landed at frame 424 / 14.133s (+13.3ms).
+- Motion needs motivated story actions, not only Ken Burns: eye reticle closure, CRT scan, eye glint, dropped cup/crumbs, pulsing door seam and family retreat. Audit the actual contact atlas after each animation pass.
+- Keep the scanner end-card static. Verify exact destination with both OpenCV and zbar on multiple frames; isolate the white QR plate for strict OpenCV decode when the full composition obscures detection.
+- Rights and provenance are production gates: user-supplied audio is not automatically cleared for public sync; a vector stand-in must never be described as the real campaign photograph. Make substitutions explicit in the manifest and QA.
+- Technical PASS is not a creative verdict. Watch the story and inspect key frames; retain full decode, actual motion review, audio metering and dual-decoder QR checks as separate gates.
