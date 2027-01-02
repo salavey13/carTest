@@ -51,3 +51,12 @@ Master accepts only specific requests. "Better visuals" is not sufficient: ident
 
 ## Done definition
 A mission is complete when the final export is inspectable, actual QA and blockers are reported, rights status is explicit, and the next Master request is concrete. A mission can be technically complete while private-review-only.
+
+
+## Hype-trick acceptance (mandatory from v10)
+
+Use [HYPE-TRICK-LEDGER.md](./HYPE-TRICK-LEDGER.md). Every requested trick needs a shot, implementation, target frame/time, final-video proof and explicit status. Code presence is not proof; a 2-frame flash is not a whip-pan; a blurred background behind a static card is not parallax. Render 0.5–1s proof clips and a low-res animatic before the full master. Do not start the full render while any requested trick lacks a visible-pass.
+
+## Reproducible mission input
+
+The renderer must be mission-root-relative or config-driven. Hardcoded machine paths and hidden dependencies on prior mission extraction folders are preflight failures. Resolve and hash all assets/fonts/audio once, freeze the scenario and beat map, then render. A clean checkout must have enough declared inputs to reproduce the cut.
