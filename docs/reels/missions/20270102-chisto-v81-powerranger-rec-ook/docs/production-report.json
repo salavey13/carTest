@@ -1,0 +1,38 @@
+{
+  "title": "CHИСТО. / POWERRANGER v8.1 RECOOK",
+  "based_on": "chisto-v8-powerranger package (beat map, audio windows and CTA unchanged)",
+  "duration_s": 23.8,
+  "fps": 30,
+  "frames": 714,
+  "resolution_native": [1080, 1920],
+  "rec_changed_vs_v8": [
+    "Native 1080x1920 per-frame render (v8 rendered 720 and upscaled).",
+    "Subject-smart crops: family couple+popcorn window (TV excluded), TV screen close-up instead of full body strip, rodent head without burned-in label and lime frame line, sanitation now uses the operator_spray plate (the 160x115 teal sanitation_macro was too small and clashed with the palette).",
+    "True 3-plane layering per frame: BG (blurred/darkened plate, slow drift) / MID (sharp feathered subject card, counter-drift + push = parallax) / FG (typography pop-in, QR tile, targeting ring).",
+    "Targeting ring lands exactly on the bow-roach eye (white-blob centroid measured at plate fraction 0.528/0.300).",
+    "All RGBA plates flattened onto a dark matte at load: the tenant plate stores garbage RGB under 46% transparent holes which leaked red/black blocks through LANCZOS resizing.",
+    "Tenant gag now uses the verified 3D toxic-fog roach plate (tenant-roach-crop.png) instead of the flat cartoon toxic_roach_existing.png.",
+    "Hero shot: native full-bleed cover of hero_big (largest plate), title clear of the operator's head.",
+    "Auto shrink-to-fit typography: no headline clips at frame edge (v8 had clipped lines in hold/sanitation/cta)."
+  ],
+  "music": {
+    "track1": "_hollywoodmovies_________dekho.mp3",
+    "track1_sha256": "79f1f581b970466d821474af9d762bd310e0d86ecf5c93bffb9c9685eb38f3f1",
+    "track1_window_s": [0.163, 14.15],
+    "track2": "money4nothing.mp3",
+    "track2_sha256": "f886c71d1cfdca696cb6e01eb45ce7f31e5dd8b2b11244c844204770feed7ee5",
+    "track2_window_s": [12.817, 22.755],
+    "crossfade_s": 0.12,
+    "handoff_reveal_track1_hit_s": 14.071,
+    "measured": { "input_i": -13.85, "input_tp": -0.05, "input_lra": 1.7 },
+    "note": "Same single-pass loudnorm as v8 (target I=-14 TP=-1.5). Measured TP sits near 0 dBTP; apply platform normalization or a 2-pass loudnorm before public posting."
+  },
+  "cta": "https://t.me/oneBikePlsBot/desinfection",
+  "qa": {
+    "decode_1080_frames": 714,
+    "decode_720_frames": 714,
+    "qr_scans": "libzbar/pyzbar decoded the exact CTA URL on 14/14 sampled frames across both masters; OpenCV detector does not read the styled tile (known quirk).",
+    "visual": "12-frame contact sheet reviewed: no clipped headlines, no plate edge artifacts, ring on eye."
+  },
+  "rights_and_limits": "Audio supplied by user, public-use rights unverified: keep private until cleared. Generated atlas art is illustrative, not documentary proof. No invented prices, guarantees, testimonials or efficacy claims."
+}
