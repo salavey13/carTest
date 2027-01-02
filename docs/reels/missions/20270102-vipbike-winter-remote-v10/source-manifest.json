@@ -16,19 +16,31 @@
       "responsibility": "14-item IRBIS sale showcase; categories, retail price, source display status, image_916 URLs and per-item Telegram deep-link builder."
     },
     "docs/crewDocs/VIP_BIKE_WINTER_GARAGE_SALE_REELS_AGENT_GUIDE.md": {
-      "sha": "559faa22899e9c07561b24b274d9c7cf05615b63",
+      "sha": "2ec7c20e115449a025b6df23dc5b7d05dd39424c",
       "responsibility": "Production data-truth warning: static WinterSale quantities conflict with inventory; use current sale cards and inventory for product/stock claims."
     }
   },
-  "root_page_order": ["#winter-sale", "#irbis", "#catalog"],
+  "root_page_order": [
+    "#winter-sale",
+    "#irbis",
+    "#catalog"
+  ],
   "landing_copy": {
     "winter_sale_heading": "Забери свой байк зимой. К весне уже будешь готов.",
     "winter_sale_campaign": "VIP BIKE · WINTER GARAGE SALE",
     "irbis_heading": "Зимняя техника IRBIS. Снегоходы, квадро, кросс.",
     "irbis_intro": "Свежее поступление в витрину продаж: 14 моделей IRBIS — от детского кросса до флагманского снегохода. Это покупка, не аренда: цены розничные, по прайсу IRBIS. Наличие по цветам и комплектацию подтвердит менеджер.",
-    "irbis_categories": {"snowmobiles": 9, "quads": 3, "cross_bikes": 2},
+    "irbis_categories": {
+      "snowmobiles": 9,
+      "quads": 3,
+      "cross_bikes": 2
+    },
     "irbis_displayed_from_price": "170 000 ₽",
-    "irbis_snapshot_status_counts": {"in_stock": 11, "preorder": 2, "sold_out": 1}
+    "irbis_snapshot_status_counts": {
+      "in_stock": 11,
+      "preorder": 2,
+      "sold_out": 1
+    }
   },
   "campaign_assets": {
     "winter_campaign_banner": "https://inmctohsodgdohamhzag.supabase.co/storage/v1/object/public/carpix/campaigns/vip-bike-winter-garage-sale.webp",
