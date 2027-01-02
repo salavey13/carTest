@@ -1,0 +1,12 @@
+shot,start_s,end_s,duration_s,visual,copy,music
+breaking,0.000,2.786,2.786,"TV screen card + leader-face spotlight circle + LIVE chip + СРОЧНО lower third + ticker","ИРАН СНОВА БОМБЯТ. / СРОЧНО: ПОСЛЕ ПРОВАЛА ПЕРЕГОВОРОВ",intro 0-6
+talks,2.786,5.573,2.787,"Leader macro card (TV zoom look) + white chip","ПЕРЕГОВОРЫ ПРОВАЛЕНЫ. / ОПЯТЬ?!",6-12
+homefront,5.573,8.359,2.786,"Split-stack: face-L card + hands-R card, staggered pop","А ДОМА — СВОЯ БИТВА. / И У НАС",12-18
+tenant,8.359,11.146,2.787,"Full dramatic tenant card (bright lift) + eye-macro circle bottom-left","ОН ЗАНЯЛ КУХНЮ. / ОККУПАЦИЯ",18-24
+hold,11.146,14.861,3.715,"Face card, targeting ring on the eye, scanner sweep","ХВАТИТ ТЕРПЕТЬ.",24-32 (build to drop)
+hero,14.861,17.183,2.322,"Operator cutout full-frame on drop flash + camera shake + headline pop","ЧИСТО. / ДЕЗИНФЕКЦИЯ И ОБРАБОТКА / service ticker",DROP 32-37
+insects,17.183,18.112,0.929,"Circle spotlight crop + lime ring, whip punch on entry","НАСЕКОМЫЕ",37-39
+rodents,18.112,19.040,0.928,"Circle spotlight crop + lime ring, whip punch on entry","ГРЫЗУНЫ",39-41
+sanitation,19.040,19.969,0.929,"Circle spotlight on ЧИСТО. badge + nozzle, whip punch on entry","ДЕЗИНФЕКЦИЯ",41-43
+payoff,19.969,21.363,1.394,"Flee card + polaroid collage with baked captions ПОПКОРН / ПАНИКА","ДОМ СНОВА ВАШ. / ГОТОВО.",43-46
+cta,21.363,23.800,2.437,"Headline + ЧИСТО. + chips 24/7 ВЫЕЗД ГАРАНТИЯ + QR tile + ticker, punch + shake on entry","ОПИШИТЕ СИТУАЦИЮ. / НАПИШИТЕ НАМ В TELEGRAM / РАЗБЕРЁМСЯ.",46-51.25

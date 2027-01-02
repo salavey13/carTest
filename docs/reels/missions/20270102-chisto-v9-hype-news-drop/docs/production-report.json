@@ -1,0 +1,78 @@
+{
+ "mission": "20270102-chisto-v9-hype-news-drop",
+ "lineage": "v8 beat-map -> v8.1 crops/layering recook -> v9 hype-news-drop (owner brief)",
+ "owner_directives": [
+  "more different crops, as much as possible",
+  "improve typography, text on crops is ok, hype it up",
+  "steal code from reels-creation github repos",
+  "use supplied music bbno$ - 1-800 (ft. ironmouse)",
+  "iterate scenario for hypeness",
+  "replace expired New Year speech opening with Iran bombing news twist (Jan 2)"
+ ],
+ "duration_s": 23.8,
+ "resolution": "1080x1920",
+ "fps": 30,
+ "frames": 714,
+ "audio": {
+  "track": "bbno$ - 1-800 ft. ironmouse (owner-supplied)",
+  "window": "0.000-23.800",
+  "tempo_bpm": 129.2,
+  "reveal_at_s": 14.861,
+  "reveal_on": "track drop transient",
+  "loudnorm": {
+   "target_i": -14,
+   "measured_i": -14.09,
+   "measured_tp": -4.01,
+   "lra": 6.6,
+   "mode": "2-pass linear"
+  }
+ },
+ "crops": {
+  "parallax_bg": 11,
+  "subject_cards": 8,
+  "spotlight_circles": 5,
+  "polaroids": 2,
+  "whip_punch_inserts": 6,
+  "total_distinct_windows": 32
+ },
+ "typography": {
+  "display_font": "Oswald VF Bold (full Cyrillic)",
+  "rejected": "Anton (missing Ё/Й)",
+  "stolen_pattern": "word-tile pop captions w/ accent cross-fade (Manuel0516/animated-figures)",
+  "text_on_crops": [
+   "ПОПКОРН",
+   "ПАНИКА"
+  ],
+  "chips": [
+   "LIVE",
+   "ОПЯТЬ?!",
+   "И У НАС",
+   "ОККУПАЦИЯ",
+   "НАСЕКОМЫЕ",
+   "ГРЫЗУНЫ",
+   "ДЕЗИНФЕКЦИЯ",
+   "ГОТОВО.",
+   "24/7",
+   "ВЫЕЗД",
+   "ГАРАНТИЯ"
+  ],
+  "lower_third": "СРОЧНО + ПОСЛЕ ПРОВАЛА ПЕРЕГОВОРОВ (auto-fit)",
+  "tickers": 3
+ },
+ "qa": {
+  "decode_errors": 0,
+  "qr_url": "https://t.me/oneBikePlsBot/desinfection",
+  "qr_scan": "3/4 sampled frames (21.8s sample is mid pop-in)",
+  "near_black_frames": 0,
+  "brightness_range": [
+   27.0,
+   74.4
+  ]
+ },
+ "sha256_16": {
+  "master": "05f13e615c1215ca",
+  "proxy": "539e718c045779b1",
+  "contact_sheet": "2de76b16b8610d3c"
+ },
+ "rights": "audio owner-supplied, public licensing unverified - keep private"
+}
