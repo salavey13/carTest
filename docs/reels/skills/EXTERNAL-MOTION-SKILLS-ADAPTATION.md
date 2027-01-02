@@ -42,15 +42,17 @@ Every shot specifies subject, framing, depth, camera, light, action, duration an
 
 The CHISTO pipeline remains the renderer of record. Reimplement techniques in its existing renderer using deterministic frame/time functions. Do not add GSAP, Remotion, browser capture, or a second rendering stack just to imitate an upstream demo. No hardcoded machine paths; no prior-mission hidden dependencies. The v10 hype ledger is authoritative: a technique is not complete until visible in the final encoded file with timestamped proof.
 
-## v10 techniques selected
+## v10 techniques selected — oneBikePls pit stop
 
-1. Semantic kinetic typography: objection / evidence / verdict roles (not a repeated pop-caption preset).
-2. Stamp-impact typography with anticipation, squash, ink spread and settle.
-3. Scramble-to-legible reveal for a short legal “case number”.
-4. Evidence-card shape handoff into the next scene.
-5. Three-plane parallax with different motion vectors and foreground occlusion.
-6. Match-cut / scale-through transition from courtroom evidence to real CHISTO operator/hero.
-7. Beat hierarchy with deliberate comedy hold and a final drop/reveal.
-8. Mobile-safe captions and CTA with a clean QR quiet zone.
+The new v10 is a oneBikePls / Bike City / VIP BIKE pit-stop action comedy, not a CHISTO reel. Apply the general craft principles above to this mission:
 
-Each must have a shot ID, exact output time, implementation path and final-video proof. See sibling mission `hype-tricks.json`.
+1. Start-light impact and semantic typography: stamp / lock / stretch / draw / deadpan / result-board settle.
+2. Catalogue-to-bike match transition using the exact approved bike model and colour.
+3. UI-to-physical pit-board handoff, grounded in a verified booking/rental screen.
+4. Crew relay with continuous prop trajectory and spatial continuity.
+5. Macro rack-focus across real bike/prop details.
+6. Verified map/location UI folding into a physical route ribbon; no fake tracking.
+7. Launch speed ramp with motivated shake decay and stable hero tracking.
+8. Mobile-safe CTA using the exact verified Telegram deep link.
+
+Each must have a shot ID, exact output time, implementation path and final-video proof. See `docs/reels/missions/20270102-onebike-pit-stop-v10/hype-tricks.json`.
