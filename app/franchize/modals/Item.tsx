@@ -1994,6 +1994,7 @@ export function ItemModal({
             pricePerSqm={Number.isFinite(pricePerSqm) ? pricePerSqm : undefined}
             minimumPrice={Number.isFinite(minimumPrice) ? minimumPrice : undefined}
             onClose={onClose}
+            itemId={item.id}
           />
         </div>
       </div>

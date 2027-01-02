@@ -1421,6 +1421,17 @@ export async function getFranchizeBySlug(slug: string): Promise<FranchizeBySlugR
             "bike_engine_spec_line_1",
             "bike_engine_spec_line_2",
             "bike_engine_spec_line_3",
+            // Service-consultation keys (2027-01-02, boss: desinfection cards
+            // rendered whole sentences as balloons). These describe the flow,
+            // not the item: details/preparation are paragraphs, service_code /
+            // booking_* are routing flags. The item modal reads them from
+            // rawSpecs — hiding them here only clears the display specs.
+            "service",
+            "service_code",
+            "details",
+            "preparation",
+            "booking_mode",
+            "booking_enabled",
           ]);
           const priorityKeys = ["power", "top_speed", "engine", "range", "acceleration", "torque", "weight", "capacity", "condition"];
           // condition spec (новое/б-у) — сырые значения из JSONB → RU-лейблы.

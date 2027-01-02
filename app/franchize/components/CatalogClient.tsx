@@ -297,6 +297,14 @@ function getSaleYear(item: CatalogItemVM): string | null {
 }
 
 function getVisibleSpecChips(item: CatalogItemVM): Array<{ icon: string; text: string }> {
+  // 2027-01-02 (boss: desinfection service cards showed huge balloons): a chip
+  // is "power → 3 кВт", never a sentence. Whatever the data pipeline emits,
+  // drop anything longer than MAX_CHIP_CHARS — paragraph-shaped values are
+  // descriptions (details/preparation/summary) and must stay in the modal.
+  const MAX_CHIP_CHARS = 48;
+  const saneChips = (chips: Array<{ icon: string; text: string }>) =>
+    chips.filter((chip) => chip.text.length <= MAX_CHIP_CHARS);
+
   type ItemWithSpecs = CatalogItemVM & {
     specs?: Array<{ key?: string; label?: string; value?: string; icon?: string }>;
     rawSpecs?: Record<string, unknown>;
@@ -310,7 +318,7 @@ function getVisibleSpecChips(item: CatalogItemVM): Array<{ icon: string; text: s
 
   // 1. Pre-formatted specChips (explicit override from the data pipeline)
   if (Array.isArray(withSpecs.specChips) && withSpecs.specChips.length > 0) {
-    return withSpecs.specChips.slice(0, 3);
+    return saneChips(withSpecs.specChips.slice(0, 3));
   }
 
   const rawSpecs =
@@ -368,7 +376,7 @@ function getVisibleSpecChips(item: CatalogItemVM): Array<{ icon: string; text: s
       chips.push(...features.slice(0, 3 - chips.length).map(f => ({ icon: "", text: f })));
     }
 
-    return chips.slice(0, 3);
+    return saneChips(chips.slice(0, 3));
   }
 
   // 3. Propulsion-aware deliberate picks for bikes (power / range-or-cc / battery-or-speed)
@@ -382,18 +390,20 @@ function getVisibleSpecChips(item: CatalogItemVM): Array<{ icon: string; text: s
     });
     const defs = propulsion === "gas" ? GAS_CHIP_DEFS : ELECTRIC_CHIP_DEFS;
     const chips = buildChipsFromDefs(rawSpecs, defs);
-    if (chips.length > 0) return chips;
+    if (chips.length > 0) return saneChips(chips);
   }
 
   // 4. Last-resort fallback: structured specs array (label/value pairs)
   if (Array.isArray(withSpecs.specs) && withSpecs.specs.length > 0) {
-    return withSpecs.specs
-      .filter((s) => s.value || s.label)
-      .slice(0, 3)
-      .map((s) => ({
-        icon: ("icon" in s && typeof s.icon === "string") ? s.icon : specIconForKey(s.label ?? ""),
-        text: s.value ?? s.label ?? "",
-      }));
+    return saneChips(
+      withSpecs.specs
+        .filter((s) => s.value || s.label)
+        .slice(0, 3)
+        .map((s) => ({
+          icon: ("icon" in s && typeof s.icon === "string") ? s.icon : specIconForKey(s.label ?? ""),
+          text: s.value ?? s.label ?? "",
+        })),
+    );
   }
 
   return [];
