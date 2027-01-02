@@ -57,6 +57,17 @@ Rollback: previous toxic-v3 array is preserved in the SQL header comment.
 The `/desinfection` web landing keeps its own header (its anchors scroll the
 landing itself — correct there); run the SQL to apply (no creds in repo).
 
+**Applied + verified live (2027-01-02).** The metadata was written through the
+Supabase REST API (same merge semantics as the SQL, script:
+`scripts/apply-desinfection-menu-v4.py` outside the repo; key never stored).
+The production payload now serves the v4 burger menu: Каталог, Услуги
+(?mode=service), Насекомые/Грызуны/Дезинфекция (item-card deep-links), ⭐
+Фичи экипажа. Note: «О нас» and «Контакты» stay metadata-only until the crew
+enables the about/contacts feature-tour flags (`filterMenuLinksByFeatureTour`
+hides tour-controlled crew pages while `flags[key] !== true`) — that is the
+existing grow-the-menu quest behavior, not a bug. All five rendered hrefs
+return HTTP 200.
+
 ## 3. Codereview — franchize modal recent fixes (`4a3425f`, `dff953e`)
 
 **Verified good**
