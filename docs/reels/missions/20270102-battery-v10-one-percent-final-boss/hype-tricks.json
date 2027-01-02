@@ -1,0 +1,12 @@
+[
+ {"id":"heartbeat-numeric-type","technique":"1% pulses with heartbeat curve; numeric flicker approaches 0 then recovers; settles legibly.","shot_ids":["S01_ONE_PERCENT","S04_SURVIVAL_RUN","S08_FINAL"],"proof_times_s":[0.2,0.8,10.0,10.5,21.3],"status":"planned"},
+ {"id":"notification-projectile-swarm","technique":"Call and photo notifications travel as distinct physical projectiles with depth, collision and readable labels.","shot_ids":["S02_ATTACKS"],"proof_times_s":[2.8,3.5,4.4,5.4],"status":"planned"},
+ {"id":"three-plane-parallax","technique":"Foreground, phone/cable subject and background move independently with measurable vectors.","shot_ids":["S01_ONE_PERCENT","S02_ATTACKS","S03_CABLE_HOPE"],"proof_times_s":[0.5,1.2,3.2,7.0,8.0],"status":"planned"},
+ {"id":"cable-hero-entry","technique":"Cable enters with anticipation and heroic slow motion; continuous silhouette.","shot_ids":["S03_CABLE_HOPE"],"proof_times_s":[6.4,7.2,8.4],"status":"planned"},
+ {"id":"cable-run-speed-ramp","technique":"Phone chase and cable swing use motivated speed ramp and directional camera tracking.","shot_ids":["S04_SURVIVAL_RUN"],"proof_times_s":[9.4,10.2,11.0,11.8],"status":"planned"},
+ {"id":"heroic-light-travel","technique":"Connector insertion triggers travelling light along cable and controlled reveal.","shot_ids":["S05_RESCUE"],"proof_times_s":[12.6,13.4,14.2],"status":"planned"},
+ {"id":"usb-flip-match-continuity","technique":"Connector rotates with spatial continuity and beat-locked repeated attempts.","shot_ids":["S06_USB_BOSS"],"proof_times_s":[15.3,16.0,16.8,17.5],"status":"planned"},
+ {"id":"motivated-shake-decay","technique":"Impacts trigger camera shake with measurable decay and stable hold.","shot_ids":["S02_ATTACKS","S05_RESCUE"],"proof_times_s":[3.2,3.3,3.6,13.0,13.2,13.5],"status":"planned"},
+ {"id":"rack-focus-final-reversal","technique":"Focus transfers from connector to OFF power-strip switch, paying off reversal.","shot_ids":["S07_POWER_OFF"],"proof_times_s":[18.4,19.1,20.0],"status":"planned"},
+ {"id":"silence-punchline","technique":"Music drops before switch reveal; hard cut to black and one deadpan 1% hold.","shot_ids":["S07_POWER_OFF","S08_FINAL"],"proof_times_s":[20.0,20.5,21.2,22.0],"status":"planned"}
+]
