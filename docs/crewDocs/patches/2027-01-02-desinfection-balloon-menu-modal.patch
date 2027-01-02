@@ -1,0 +1,122 @@
+# Patch: desinfection spec balloons + franchize-native menu + modal itemId fix (2027-01-02)
+#
+# Apply from a clean checkout of main (base 40abdeb or any tree matching the
+# index blobs below), then commit and push:
+#   git apply --check 2027-01-02-desinfection-balloon-menu-modal.patch
+#   git apply 2027-01-02-desinfection-balloon-menu-modal.patch
+#   git commit -am "fix(desinfection): spec balloons + franchize-native menu (toxic-v4) + modal review"
+# Full rationale: docs/crewDocs/2027-01-02-desinfection-fixes-codereview.md
+diff --git a/app/franchize/actions-runtime.ts b/app/franchize/actions-runtime.ts
+index e8822a0..f8ce261 100644
+--- a/app/franchize/actions-runtime.ts
++++ b/app/franchize/actions-runtime.ts
+@@ -1421,6 +1421,17 @@ export async function getFranchizeBySlug(slug: string): Promise<FranchizeBySlugR
+             "bike_engine_spec_line_1",
+             "bike_engine_spec_line_2",
+             "bike_engine_spec_line_3",
++            // Service-consultation keys (2027-01-02, boss: desinfection cards
++            // rendered whole sentences as balloons). These describe the flow,
++            // not the item: details/preparation are paragraphs, service_code /
++            // booking_* are routing flags. The item modal reads them from
++            // rawSpecs — hiding them here only clears the display specs.
++            "service",
++            "service_code",
++            "details",
++            "preparation",
++            "booking_mode",
++            "booking_enabled",
+           ]);
+           const priorityKeys = ["power", "top_speed", "engine", "range", "acceleration", "torque", "weight", "capacity", "condition"];
+           // condition spec (новое/б-у) — сырые значения из JSONB → RU-лейблы.
+diff --git a/app/franchize/components/CatalogClient.tsx b/app/franchize/components/CatalogClient.tsx
+index d382b73..3eddf76 100644
+--- a/app/franchize/components/CatalogClient.tsx
++++ b/app/franchize/components/CatalogClient.tsx
+@@ -297,6 +297,14 @@ function getSaleYear(item: CatalogItemVM): string | null {
+ }
+ 
+ function getVisibleSpecChips(item: CatalogItemVM): Array<{ icon: string; text: string }> {
++  // 2027-01-02 (boss: desinfection service cards showed huge balloons): a chip
++  // is "power → 3 кВт", never a sentence. Whatever the data pipeline emits,
++  // drop anything longer than MAX_CHIP_CHARS — paragraph-shaped values are
++  // descriptions (details/preparation/summary) and must stay in the modal.
++  const MAX_CHIP_CHARS = 48;
++  const saneChips = (chips: Array<{ icon: string; text: string }>) =>
++    chips.filter((chip) => chip.text.length <= MAX_CHIP_CHARS);
++
+   type ItemWithSpecs = CatalogItemVM & {
+     specs?: Array<{ key?: string; label?: string; value?: string; icon?: string }>;
+     rawSpecs?: Record<string, unknown>;
+@@ -310,7 +318,7 @@ function getVisibleSpecChips(item: CatalogItemVM): Array<{ icon: string; text: s
+ 
+   // 1. Pre-formatted specChips (explicit override from the data pipeline)
+   if (Array.isArray(withSpecs.specChips) && withSpecs.specChips.length > 0) {
+-    return withSpecs.specChips.slice(0, 3);
++    return saneChips(withSpecs.specChips.slice(0, 3));
+   }
+ 
+   const rawSpecs =
+@@ -368,7 +376,7 @@ function getVisibleSpecChips(item: CatalogItemVM): Array<{ icon: string; text: s
+       chips.push(...features.slice(0, 3 - chips.length).map(f => ({ icon: "", text: f })));
+     }
+ 
+-    return chips.slice(0, 3);
++    return saneChips(chips.slice(0, 3));
+   }
+ 
+   // 3. Propulsion-aware deliberate picks for bikes (power / range-or-cc / battery-or-speed)
+@@ -382,18 +390,20 @@ function getVisibleSpecChips(item: CatalogItemVM): Array<{ icon: string; text: s
+     });
+     const defs = propulsion === "gas" ? GAS_CHIP_DEFS : ELECTRIC_CHIP_DEFS;
+     const chips = buildChipsFromDefs(rawSpecs, defs);
+-    if (chips.length > 0) return chips;
++    if (chips.length > 0) return saneChips(chips);
+   }
+ 
+   // 4. Last-resort fallback: structured specs array (label/value pairs)
+   if (Array.isArray(withSpecs.specs) && withSpecs.specs.length > 0) {
+-    return withSpecs.specs
+-      .filter((s) => s.value || s.label)
+-      .slice(0, 3)
+-      .map((s) => ({
+-        icon: ("icon" in s && typeof s.icon === "string") ? s.icon : specIconForKey(s.label ?? ""),
+-        text: s.value ?? s.label ?? "",
+-      }));
++    return saneChips(
++      withSpecs.specs
++        .filter((s) => s.value || s.label)
++        .slice(0, 3)
++        .map((s) => ({
++          icon: ("icon" in s && typeof s.icon === "string") ? s.icon : specIconForKey(s.label ?? ""),
++          text: s.value ?? s.label ?? "",
++        })),
++    );
+   }
+ 
+   return [];
+diff --git a/app/franchize/modals/Item.tsx b/app/franchize/modals/Item.tsx
+index ee66ac6..4e70cd4 100644
+--- a/app/franchize/modals/Item.tsx
++++ b/app/franchize/modals/Item.tsx
+@@ -1994,6 +1994,7 @@ export function ItemModal({
+             pricePerSqm={Number.isFinite(pricePerSqm) ? pricePerSqm : undefined}
+             minimumPrice={Number.isFinite(minimumPrice) ? minimumPrice : undefined}
+             onClose={onClose}
++            itemId={item.id}
+           />
+         </div>
+       </div>
+diff --git a/worklog.md b/worklog.md
+index 8664275..63bff92 100755
+--- a/worklog.md
++++ b/worklog.md
+@@ -2499,3 +2499,9 @@ Stage Summary:
+ - CTA precomputed per feedback: label candidate «ПРОВЕРЬ САМ.», QR to https://t.me/OneBikePlsBot/sly13, decode-verified (cv2) for qr-cta-light + qr-cta-card over dark composite; inverted QR variants rejected as scanner-weak. Route metadata check stays a pre-release gate.
+ - Shipped under docs/reels/missions/20261230-sly13-text-cutout/assets/ (cutouts/, qr/, previews/, manifest.json with alpha stats + SHA-256 prefixes, ASSETS.md usage contract). HANDOFF.md marked the pre-cook contract item DONE.
+ - Still blocking final render: user music (pending), real screenshot capture with route provenance, 3s FLAT/OCCLUDED proxy + master review, then full QA chain.
++
++## 2027-01-02 — desinfection: spec balloons fix + franchize-native menu (toxic-v4) + modal codereview
++- Root-caused the boss's «specs look too huge»: desinfection service rows carry consultation keys (details/preparation — full sentences) which the VM specs builder didn't hide → rendered as catalog-spec-chip balloons on 220px cards. Fix: +6 service keys in actions-runtime hiddenSpecKeys + 48-char saneChips guard on all four getVisibleSpecChips paths (CatalogClient).
++- Menu audit vs live (v0-car-test): burger menu (DB toxic-v3) mixed 4 `/desinfection#…` landing anchors into the crew menu; boss wants franchize subpages. Shipped docs/crewDocs/desinfection-menuLinks-v4.sql — idempotent metadata patch: menu = Каталог/Услуги(?mode=service)/3 service item-card deep-links/О нас/Контакты, quickAction → ?mode=service, version toxic-v4, fail-closed anchor check + rollback comment. Landing's own header keeps its anchors (correct on the landing itself).
++- Codereview of franchize modal recent fixes (4a3425f PR #1449 + dff953e): focus trap/Escape/scroll-lock verified covering the new early-return ToxicAreaCalculator block via shared modalRef; price keys Number.isFinite-guarded + hasRate fallback correct; toxic.css global import audited — all selectors .toxic-scoped, only toxic-* keyframes leak. BUG FOUND+FIXED: calculator got no itemId → lead enrichment lost the exact service row (bikeId undefined); now passes item.id. Review doc: docs/crewDocs/2027-01-02-desinfection-fixes-codereview.md.
++- Verify: typecheck:franchize strict slice PASS, eslint 0 on touched files. SQL patch needs manual run (creds stay out of repo).
