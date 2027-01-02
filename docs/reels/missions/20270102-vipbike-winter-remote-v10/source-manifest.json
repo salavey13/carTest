@@ -1,0 +1,49 @@
+{
+  "project": "VIP BIKE — root landing Winter Sale + IRBIS",
+  "snapshot_date": "2027-01-02",
+  "source_branch": "main",
+  "source_files": {
+    "app/page.tsx": {
+      "sha": "e549ed0e15d53c486195c5fcf7e18dd3b9cdf122",
+      "responsibility": "Root page mounts <WinterSale /> followed by <IrbisDrop />; navigation exposes #winter-sale and #irbis."
+    },
+    "components/landing/vip-bike/WinterSale.tsx": {
+      "sha": "7f0905ed0062cae0e7bf122ee8fcdcdf97b161df",
+      "responsibility": "Five-card Winter Garage Sale section; campaign image, exact displayed card names/prices, copy and per-item sale deep-link builder."
+    },
+    "components/landing/vip-bike/IrbisDrop.tsx": {
+      "sha": "9e0c35e7f6b5d64e2497b6df5a6f57627f58e30b",
+      "responsibility": "14-item IRBIS sale showcase; categories, retail price, source display status, image_916 URLs and per-item Telegram deep-link builder."
+    },
+    "docs/crewDocs/VIP_BIKE_WINTER_GARAGE_SALE_REELS_AGENT_GUIDE.md": {
+      "sha": "559faa22899e9c07561b24b274d9c7cf05615b63",
+      "responsibility": "Production data-truth warning: static WinterSale quantities conflict with inventory; use current sale cards and inventory for product/stock claims."
+    }
+  },
+  "root_page_order": ["#winter-sale", "#irbis", "#catalog"],
+  "landing_copy": {
+    "winter_sale_heading": "Забери свой байк зимой. К весне уже будешь готов.",
+    "winter_sale_campaign": "VIP BIKE · WINTER GARAGE SALE",
+    "irbis_heading": "Зимняя техника IRBIS. Снегоходы, квадро, кросс.",
+    "irbis_intro": "Свежее поступление в витрину продаж: 14 моделей IRBIS — от детского кросса до флагманского снегохода. Это покупка, не аренда: цены розничные, по прайсу IRBIS. Наличие по цветам и комплектацию подтвердит менеджер.",
+    "irbis_categories": {"snowmobiles": 9, "quads": 3, "cross_bikes": 2},
+    "irbis_displayed_from_price": "170 000 ₽",
+    "irbis_snapshot_status_counts": {"in_stock": 11, "preorder": 2, "sold_out": 1}
+  },
+  "campaign_assets": {
+    "winter_campaign_banner": "https://inmctohsodgdohamhzag.supabase.co/storage/v1/object/public/carpix/campaigns/vip-bike-winter-garage-sale.webp",
+    "winter_sale_image_pattern": "https://inmctohsodgdohamhzag.supabase.co/storage/v1/object/public/carpix/<product-id>/image_1.jpg",
+    "irbis_image_pattern": "https://inmctohsodgdohamhzag.supabase.co/storage/v1/object/public/carpix/<product-id>/image_916.jpg"
+  },
+  "cta_candidates": {
+    "general_catalogue": "https://t.me/oneBikePlsBot/app?startapp=crew_vip-bike",
+    "per_item_pattern": "https://t.me/oneBikePlsBot/app?startapp=sale_<product-id>",
+    "choice_help": "https://t.me/I_O_S_NN"
+  },
+  "integrity_warnings": [
+    "WinterSale.tsx has static quantity strings. Historical production notes document a mismatch between those quantities and Supabase inventory. Do not show aggregate stock or quantity claims; re-check all prices and availability on current sale cards before render.",
+    "IRBIS source snapshot has 14 entries, including irbis-sf300-pro-2026 marked sold out and two marked preorder. Exclude the sold-out item; never label preorder stock as in stock.",
+    "The 14-model count and category split describe the IRBIS section as currently authored; refresh source and production page before final output.",
+    "No rental content, BikeShowcase cards, rental pricing, rental counts or rental CTAs are permitted in this mission."
+  ]
+}
