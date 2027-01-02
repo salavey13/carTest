@@ -1,0 +1,306 @@
+{
+  "snapshot_date": "2027-01-02",
+  "source_files": {
+    "winter_sale": "components/landing/vip-bike/WinterSale.tsx",
+    "irbis": "components/landing/vip-bike/IrbisDrop.tsx"
+  },
+  "winter_sale": [
+    {
+      "id": "sequence-zero",
+      "name": "Sequence Zero",
+      "subtitle": "Премиальный электрический спорт",
+      "landing_price": "800 000 ₽",
+      "landing_quantity_copy": "2 красных мотоцикла в наличии",
+      "image_url": "https://inmctohsodgdohamhzag.supabase.co/storage/v1/object/public/carpix/sequence-zero/image_1.jpg",
+      "telegram_url": "https://t.me/oneBikePlsBot/app?startapp=sale_sequence-zero",
+      "status_claim": "REVERIFY",
+      "notes": "Do not use quantity claim; source static quantity is historically inconsistent with DB."
+    },
+    {
+      "id": "y-volt-surge-v",
+      "name": "Y-VOLT Surge V",
+      "subtitle": "Флагманский электрический эндуро",
+      "landing_price": "495 000 ₽",
+      "landing_quantity_copy": "1 белый экземпляр в наличии",
+      "image_url": "https://inmctohsodgdohamhzag.supabase.co/storage/v1/object/public/carpix/y-volt-surge-v/image_1.jpg",
+      "telegram_url": "https://t.me/oneBikePlsBot/app?startapp=sale_y-volt-surge-v",
+      "status_claim": "REVERIFY",
+      "notes": "Do not use quantity claim; source static quantity is historically inconsistent with DB."
+    },
+    {
+      "id": "falcon-gt-2026",
+      "name": "Falcon GT",
+      "subtitle": "Динамика и мощность",
+      "landing_price": "372 000 ₽",
+      "landing_quantity_copy": "1 экземпляр",
+      "image_url": "https://inmctohsodgdohamhzag.supabase.co/storage/v1/object/public/carpix/falcon-gt-2026/image_1.jpg",
+      "telegram_url": "https://t.me/oneBikePlsBot/app?startapp=sale_falcon-gt-2026",
+      "status_claim": "REVERIFY",
+      "notes": "Price and sale availability to be confirmed on current buy card."
+    },
+    {
+      "id": "falcon-pro-2026",
+      "name": "Falcon Pro",
+      "subtitle": "Баланс для активных маршрутов",
+      "landing_price": "310 000 ₽",
+      "landing_quantity_copy": "1 экземпляр",
+      "image_url": "https://inmctohsodgdohamhzag.supabase.co/storage/v1/object/public/carpix/falcon-pro/image_1.jpg",
+      "telegram_url": "https://t.me/oneBikePlsBot/app?startapp=sale_falcon-pro-2026",
+      "status_claim": "REVERIFY",
+      "notes": "Price and sale availability to be confirmed on current buy card."
+    },
+    {
+      "id": "falcon-lite-2026",
+      "name": "Falcon Lite",
+      "subtitle": "Лёгкий вход в мир электроэндуро",
+      "landing_price": "280 000 ₽",
+      "landing_quantity_copy": "1 экземпляр",
+      "image_url": "https://inmctohsodgdohamhzag.supabase.co/storage/v1/object/public/carpix/falcon-lite-2026/image_1.jpg",
+      "telegram_url": "https://t.me/oneBikePlsBot/app?startapp=sale_falcon-lite-2026",
+      "status_claim": "REVERIFY",
+      "notes": "Price and sale availability to be confirmed on current buy card."
+    }
+  ],
+  "irbis": [
+    {
+      "id": "irbis-sk700-pro",
+      "name": "SK700 PRO",
+      "class": "snowmobile",
+      "subtitle": "Флагман PRO · реверс-редуктор",
+      "specs": [
+        "683 см³",
+        "30 л.с.",
+        "до 60 км/ч"
+      ],
+      "colour": "Чёрный",
+      "landing_price": "583 900 ₽",
+      "landing_status": "Под предзаказ",
+      "image_url": "https://inmctohsodgdohamhzag.supabase.co/storage/v1/object/public/carpix/irbis-sk700-pro/image_916.jpg",
+      "telegram_url": "https://t.me/oneBikePlsBot/app?startapp=sale_irbis-sk700-pro",
+      "use_as_hero": true
+    },
+    {
+      "id": "irbis-sk500-efi",
+      "name": "SK500 EFI",
+      "class": "snowmobile",
+      "subtitle": "Утилитарный · впрыск EFI",
+      "specs": [
+        "460 см³",
+        "21 л.с.",
+        "до 45 км/ч"
+      ],
+      "colour": "Белый и синий",
+      "landing_price": "528 565 ₽",
+      "landing_status": "В наличии",
+      "image_url": "https://inmctohsodgdohamhzag.supabase.co/storage/v1/object/public/carpix/irbis-sk500-efi/image_916.jpg",
+      "telegram_url": "https://t.me/oneBikePlsBot/app?startapp=sale_irbis-sk500-efi",
+      "use_as_hero": true
+    },
+    {
+      "id": "irbis-sf200-superlong",
+      "name": "SF200 SUPERLONG",
+      "class": "snowmobile",
+      "subtitle": "Турист SUPERLONG · удлинённая база",
+      "specs": [
+        "177 см³",
+        "до 50 км/ч"
+      ],
+      "colour": "Белый, синий, чёрный",
+      "landing_price": "382 865 ₽",
+      "landing_status": "В наличии",
+      "image_url": "https://inmctohsodgdohamhzag.supabase.co/storage/v1/object/public/carpix/irbis-sf200-superlong/image_916.jpg",
+      "telegram_url": "https://t.me/oneBikePlsBot/app?startapp=sale_irbis-sf200-superlong"
+    },
+    {
+      "id": "irbis-sk500-2024",
+      "name": "SK500 · 2024",
+      "class": "snowmobile",
+      "subtitle": "Утилитарный · бак 9 л",
+      "specs": [
+        "460 см³",
+        "20 л.с.",
+        "до 45 км/ч"
+      ],
+      "colour": "Красный",
+      "landing_price": "477 735 ₽",
+      "landing_status": "В наличии",
+      "image_url": "https://inmctohsodgdohamhzag.supabase.co/storage/v1/object/public/carpix/irbis-sk500-2024/image_916.jpg",
+      "telegram_url": "https://t.me/oneBikePlsBot/app?startapp=sale_irbis-sk500-2024"
+    },
+    {
+      "id": "irbis-sk600-pro",
+      "name": "SK600 PRO",
+      "class": "snowmobile",
+      "subtitle": "Утилитарный PRO · реверс",
+      "specs": [
+        "622 см³",
+        "22 л.с.",
+        "до 60 км/ч"
+      ],
+      "colour": "Чёрный",
+      "landing_price": "558 900 ₽",
+      "landing_status": "В наличии",
+      "image_url": "https://inmctohsodgdohamhzag.supabase.co/storage/v1/object/public/carpix/irbis-sk600-pro/image_916.jpg",
+      "telegram_url": "https://t.me/oneBikePlsBot/app?startapp=sale_irbis-sk600-pro",
+      "use_as_hero": true
+    },
+    {
+      "id": "irbis-sf300-pro-2026",
+      "name": "SF300 PRO · 2026",
+      "class": "snowmobile",
+      "subtitle": "Турист PRO · бак 18 л",
+      "specs": [
+        "290 см³",
+        "29 л.с.",
+        "до 70 км/ч"
+      ],
+      "colour": "Белый",
+      "landing_price": "553 985 ₽",
+      "landing_status": "Распродан",
+      "image_url": "https://inmctohsodgdohamhzag.supabase.co/storage/v1/object/public/carpix/irbis-sf300-pro-2026/image_916.jpg",
+      "telegram_url": "https://t.me/oneBikePlsBot/app?startapp=sale_irbis-sf300-pro-2026",
+      "excluded": true,
+      "exclusion_reason": "Sold out on current root landing snapshot; never include as sale hero."
+    },
+    {
+      "id": "irbis-sk600-gen1",
+      "name": "SK600 GEN1",
+      "class": "snowmobile",
+      "subtitle": "Утилитарный GEN1 · длинная база",
+      "specs": [
+        "620 см³",
+        "22 л.с.",
+        "до 45 км/ч"
+      ],
+      "colour": "Белый, красный, синий",
+      "landing_price": "533 650 ₽",
+      "landing_status": "В наличии",
+      "image_url": "https://inmctohsodgdohamhzag.supabase.co/storage/v1/object/public/carpix/irbis-sk600-gen1/image_916.jpg",
+      "telegram_url": "https://t.me/oneBikePlsBot/app?startapp=sale_irbis-sk600-gen1"
+    },
+    {
+      "id": "irbis-sf300-pro-2027",
+      "name": "SF300 PRO · 2027",
+      "class": "snowmobile",
+      "subtitle": "Турист PRO нового года",
+      "specs": [
+        "290 см³",
+        "29 л.с.",
+        "до 70 км/ч"
+      ],
+      "colour": "Белый",
+      "landing_price": "564 000 ₽",
+      "landing_status": "Под предзаказ",
+      "image_url": "https://inmctohsodgdohamhzag.supabase.co/storage/v1/object/public/carpix/irbis-sf300-pro-2027/image_916.jpg",
+      "telegram_url": "https://t.me/oneBikePlsBot/app?startapp=sale_irbis-sf300-pro-2027"
+    },
+    {
+      "id": "irbis-sk500-gen1",
+      "name": "SK500 GEN1",
+      "class": "snowmobile",
+      "subtitle": "Утилитарный GEN1",
+      "specs": [
+        "460 см³",
+        "20 л.с.",
+        "до 45 км/ч"
+      ],
+      "colour": "Белый и синий",
+      "landing_price": "503 150 ₽",
+      "landing_status": "В наличии",
+      "image_url": "https://inmctohsodgdohamhzag.supabase.co/storage/v1/object/public/carpix/irbis-sk500-gen1/image_916.jpg",
+      "telegram_url": "https://t.me/oneBikePlsBot/app?startapp=sale_irbis-sk500-gen1"
+    },
+    {
+      "id": "irbis-ta-f300-efi",
+      "name": "TA-F300 EFI",
+      "class": "quad",
+      "subtitle": "Утилитарный · вариатор",
+      "specs": [
+        "287 см³",
+        "впрыск EFI",
+        "до 75 км/ч"
+      ],
+      "colour": "Жёлтый и синий",
+      "landing_price": "559 170 ₽",
+      "landing_status": "В наличии",
+      "image_url": "https://inmctohsodgdohamhzag.supabase.co/storage/v1/object/public/carpix/irbis-ta-f300-efi/image_916.jpg",
+      "telegram_url": "https://t.me/oneBikePlsBot/app?startapp=sale_irbis-ta-f300-efi"
+    },
+    {
+      "id": "irbis-atv-250",
+      "name": "ATV 250",
+      "class": "quad",
+      "subtitle": "Утилитарный",
+      "specs": [
+        "250 см³",
+        "18 л.с.",
+        "до 65 км/ч"
+      ],
+      "colour": "Синий",
+      "landing_price": "259 450 ₽",
+      "landing_status": "В наличии",
+      "image_url": "https://inmctohsodgdohamhzag.supabase.co/storage/v1/object/public/carpix/irbis-atv-250/image_916.jpg",
+      "telegram_url": "https://t.me/oneBikePlsBot/app?startapp=sale_irbis-atv-250",
+      "use_as_hero": true
+    },
+    {
+      "id": "irbis-atv-200",
+      "name": "ATV 200",
+      "class": "quad",
+      "subtitle": "Утилитарный · RWD",
+      "specs": [
+        "180 см³",
+        "12 л.с.",
+        "до 65 км/ч"
+      ],
+      "colour": "Жёлтый",
+      "landing_price": "259 450 ₽",
+      "landing_status": "В наличии",
+      "image_url": "https://inmctohsodgdohamhzag.supabase.co/storage/v1/object/public/carpix/irbis-atv-200/image_916.jpg",
+      "telegram_url": "https://t.me/oneBikePlsBot/app?startapp=sale_irbis-atv-200"
+    },
+    {
+      "id": "irbis-ktr250",
+      "name": "KTR250",
+      "class": "cross",
+      "subtitle": "Эндуро · 6-ступка",
+      "specs": [
+        "249 см³",
+        "24.5 л.с.",
+        "до 110 км/ч"
+      ],
+      "colour": "Оранжевый",
+      "landing_price": "200 000 ₽",
+      "landing_status": "В наличии",
+      "promo_badge": "Акция",
+      "image_url": "https://inmctohsodgdohamhzag.supabase.co/storage/v1/object/public/carpix/irbis-ktr250/image_916.jpg",
+      "telegram_url": "https://t.me/oneBikePlsBot/app?startapp=sale_irbis-ktr250",
+      "use_as_hero": true
+    },
+    {
+      "id": "irbis-htr250",
+      "name": "HTR250",
+      "class": "cross",
+      "subtitle": "Эндуро · лёгкий и цепкий",
+      "specs": [
+        "249 см³",
+        "24.5 л.с.",
+        "до 110 км/ч"
+      ],
+      "colour": "Многоцветный белый",
+      "landing_price": "170 000 ₽",
+      "landing_status": "В наличии",
+      "promo_badge": "Акция",
+      "image_url": "https://inmctohsodgdohamhzag.supabase.co/storage/v1/object/public/carpix/irbis-htr250/image_916.jpg",
+      "telegram_url": "https://t.me/oneBikePlsBot/app?startapp=sale_irbis-htr250",
+      "use_as_hero": true
+    }
+  ],
+  "campaign_rules": {
+    "winter_sale_count": "five root-page cards; not a stock quantity statement",
+    "irbis_count": "14 root-page card entries; includes one sold-out card in the current source snapshot",
+    "never_sum_to_19_available": true,
+    "from_price": "170 000 ₽ on IRBIS section, refresh before publication"
+  },
+  "general_catalogue_url": "https://t.me/oneBikePlsBot/app?startapp=crew_vip-bike"
+}
