@@ -319,3 +319,18 @@ Owner direction: preserve the family dark-comedy premise, improve the visual pla
 - Audio gate: measure the AAC output, not just the intermediate WAV. Keep true peak safely below −1.5dBFS; this cut measured approximately −2.6dBFS after the safer gain stage.
 - Rights gate remains unchanged: a user-supplied track is not automatically licensed for public synchronization/distribution.
 - Creative/technical gates are separate: full decode and correct timings do not make a visually weak shot acceptable. Inspect the actual final contact sheet and watch the full story before approval.
+
+
+## CHISTO v9 HYPE-NEWS-DROP — 2027-01-02
+
+Owner accepted and posted v9. It is the strongest visual/hype jump in this CHISTO run so far, but the report and contact sheet reveal process lessons:
+
+- The cold-open news grammar, split-stack reaction, macro eye crop, tenant card, drop-locked operator reveal, spotlight service circles, polaroids and animated word tiles give the cut a much stronger visual rhythm than v7/v8. Oswald VF was the right Cyrillic choice after Anton failed Ё/Й.
+- The 14.861s operator reveal lands on the measured 129.2 BPM track drop. Keep source onset, output frame and visual action in one beat map; never time a reveal by feel.
+- 32 crop windows are not automatically 32 distinct moments of motion. Some adjacent sampled frames are visually near-identical; judge movement by watching the encoded cut and proof clips, not by counting crops or effect names.
+- The source script hardcodes `/home/z/my-project/...` paths and reads visual plates from a previous v8 extraction folder. This is a portability/reproducibility defect. Future renderers must be mission-root-relative/config-driven with declared inputs and hashes.
+- Hype tricks must have a per-trick ledger: requested → implemented → visible in final → proof timestamp. A function existing in source does not prove it survived into the final render. Do not start a full render until the 0.5–1s effect proofs and low-res animatic pass.
+- News-style graphics around a real geopolitical conflict are highly attention-grabbing but risky: they can be mistaken for an actual news bulletin and can date quickly. Make satire unmistakable, avoid unverified factual claims and don't exploit real civilian suffering as a cheap visual gag.
+- Claims such as `24/7`, `ВЫЕЗД`, and `ГАРАНТИЯ` are operational promises; use them only when the business has confirmed them.
+- QR was fixed after the quiet zone overflowed. Preserve the final-frame decoder test; the in-animation pop-in frame is intentionally not counted as scannable.
+- Technical pass and owner acceptance are separate. The owner posted v9, but the renderer still needs the explicit hype ledger and self-contained mission contract before it is considered a reusable production pipeline.
