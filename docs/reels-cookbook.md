@@ -305,3 +305,17 @@ Owner direction: “overhoul in every way possible, hollywoodify, less info more
 - Keep the scanner end-card static. Verify exact destination with both OpenCV and zbar on multiple frames; isolate the white QR plate for strict OpenCV decode when the full composition obscures detection.
 - Rights and provenance are production gates: user-supplied audio is not automatically cleared for public sync; a vector stand-in must never be described as the real campaign photograph. Make substitutions explicit in the manifest and QA.
 - Technical PASS is not a creative verdict. Watch the story and inspect key frames; retain full decode, actual motion review, audio metering and dual-decoder QR checks as separate gates.
+
+
+## CHISTO v8 dual-track recook — 2027-01-02
+
+Owner direction: preserve the family dark-comedy premise, improve the visual plates/foregrounds, and combine the original Hollywood cue for act one with the supplied Money4Nothing track for act two.
+
+- **Analyse both tracks from scratch.** v8 uses the Hollywood window 0.163–14.150s and Money4Nothing 12.817–22.755s with a 120ms crossfade. The Hollywood source hit at 14.071s lands at 13.908s in the edit; operator reveal starts at 13.967s. Do not copy these timings into another cut.
+- Split generated atlases into independent scene plates in code; keep genuine campaign cutouts as transparent foregrounds. Remove green spill/background with a soft mask when the source alpha still contains the plate.
+- Give landscape plates a blurred environmental fill behind the full subject instead of cropping away the family/rat/spray. Service flashes must show the actual subject, not a title-only placeholder.
+- Separate technical delivery tiers honestly: native 720×1280 render and optional 1080×1920 upscale. Never describe an upscale as extra source detail.
+- QR gate: decode the QR from the finished encoded frame with zbar and compare the exact destination. OpenCV may detect the symbol yet fail to decode the full composite; do not call that a pass. Use a white quiet-zone plate.
+- Audio gate: measure the AAC output, not just the intermediate WAV. Keep true peak safely below −1.5dBFS; this cut measured approximately −2.6dBFS after the safer gain stage.
+- Rights gate remains unchanged: a user-supplied track is not automatically licensed for public synchronization/distribution.
+- Creative/technical gates are separate: full decode and correct timings do not make a visually weak shot acceptable. Inspect the actual final contact sheet and watch the full story before approval.
