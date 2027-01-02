@@ -1,0 +1,44 @@
+{
+  "job": "CHISTO v7 — cinematic family thriller",
+  "version": "v7",
+  "runtime_s": 22.7666667,
+  "fps": 30,
+  "resolution": [1080, 1920],
+  "music": {
+    "file": "user-supplied: money4nothing.mp3",
+    "sha256": "f886c71d1cfdca696cb6e01eb45ce7f31e5dd8b2b11244c844204770feed7ee5",
+    "decoded_duration_s": 22.7555556,
+    "sample_rate_hz": 44100,
+    "channels": 2,
+    "rights": "public sync/distribution rights unverified; private review only",
+    "measured_reveal_onset_s": 14.12,
+    "operator_reveal_frame": 424,
+    "operator_reveal_t_s": 14.1333333,
+    "reveal_offset_ms": 13.33
+  },
+  "reference_video": {
+    "file": "user-supplied: videoplayback.mp4",
+    "role": "REFERENCE_ONLY",
+    "notes": "Square gameplay montage used for close-up → anticipation → acceleration grammar only. No game frames, text, music or assets are used in the ad."
+  },
+  "assets": [
+    {"path": "assets/roach-mascot-base.svg", "class": "REAL_PRODUCT", "role": "canonical existing CHISTO mascot extracted from ToxicCockroach.tsx"},
+    {"path": "stills/*.png", "class": "MOTION_GRAPHIC", "role": "code-built editorial scenes"},
+    {"path": "overlays/**/*.png", "class": "MOTION_GRAPHIC", "role": "animated reticle, TV scan, eye glint, falling cup, door light and retreat"},
+    {"path": "output/chisto-v7-cinematic.mp4", "class": "RENDERED_OUTPUT", "role": "private-review master"}
+  ],
+  "cta": "https://t.me/oneBikePlsBot/desinfection",
+  "claims": "No efficacy, safety, guarantee, certification, availability, response-time or price claims.",
+  "operator_art_note": "Official Supabase campaign hero could not be retrieved. Operator reveal uses a custom code-built vector silhouette, not the official operator photograph.",
+  "master": {
+    "sha256": "2bd38684c7e4521bc85dafac4f6d12fb422d83867420ab3fa60668854a0919b9",
+    "bytes": 11879749,
+    "format": "MP4 / H.264 High / yuv420p / CFR 30 / AAC-LC 48kHz stereo",
+    "duration_s": 22.766667
+  },
+  "proxy": {
+    "sha256": "53eb451b0b0e00858801d48cd786732b594f241e9947e9703c935a7c914ce293",
+    "bytes": 2239454,
+    "resolution": [720, 1280]
+  }
+}
