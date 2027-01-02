@@ -19,7 +19,7 @@ The remote is the narrative device that explains why these are two distinct offe
 **Opening on-screen:** «АПРЕЛЬ. ПЕРЕМОТАТЬ.» — finger presses. The screen replies: «НЕТ СИГНАЛА».
 
 **VO (deadpan TV presenter, compact):**  
-«До апреля — без сигнала. Зато два канала. К весне — Winter Garage Sale. Зима уже здесь — IRBIS: снегоходы, квадро, кросс. Четырнадцать моделей. Цены от ста семидесяти тысяч. Выбирай свой сценарий в VIP BIKE».
+«До апреля — без сигнала. Зато два канала. К весне — Winter Garage Sale. Зима уже здесь — IRBIS: снегоходы, квадро, кросс. В каталоге — четырнадцать моделей. Цены от ста семидесяти тысяч. Наличие уточняй. Выбирай свой сценарий в VIP BIKE».
 
 The VO is a working script, not a licence to state unchecked stock. Prices and availability labels must pass Gate A below.
 
