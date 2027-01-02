@@ -42,17 +42,18 @@ Every shot specifies subject, framing, depth, camera, light, action, duration an
 
 The existing deterministic reels pipeline remains the renderer of record. Reimplement techniques in its existing renderer using deterministic frame/time functions. Do not add GSAP, Remotion, browser capture, or a second rendering stack just to imitate an upstream demo. No hardcoded machine paths; no prior-mission hidden dependencies. The v10 hype ledger is authoritative: a technique is not complete until visible in the final encoded file with timestamped proof.
 
-## v10 techniques selected — oneBikePls pit stop
+## v10 techniques selected — VIP BIKE winter remote / two-channel campaign
 
-The new v10 is a oneBikePls / Bike City / VIP BIKE pit-stop action comedy, not a CHISTO reel. Apply the general craft principles above to this mission:
+Mission: `docs/reels/missions/20270102-vipbike-winter-remote-v10/`. This is a product-sales campaign grounded in the root landing sections `#winter-sale` and `#irbis`, not a rental or operations reel.
 
-1. Start-light impact and semantic typography: stamp / lock / stretch / draw / deadpan / result-board settle.
-2. Catalogue-to-bike match transition using the exact approved bike model and colour.
-3. UI-to-physical pit-board handoff, grounded in a verified booking/rental screen.
-4. Crew relay with continuous prop trajectory and spatial continuity.
-5. Macro rack-focus across real bike/prop details.
-6. Verified map/location UI folding into a physical route ribbon; no fake tracking.
-7. Launch speed ramp with motivated shake decay and stable hero tracking.
-8. Mobile-safe CTA using the exact verified Telegram deep link.
+1. Physical remote-button impact: anticipation, squash, frost-freeze; the word «АПРЕЛЬ» stretches and physically locks.
+2. Channel-selector prop transition: the remote detent becomes a continuous transition into the TV screen.
+3. Static-to-real-world breakout: analogue TV static resolves into a cold IRBIS product world, using genuine product pixels.
+4. Authentic product-card reveal: real landing/catalogue card expands into the matching genuine product image; title, price and status remain attached.
+5. Semantic category typography: distinct action for «СНЕГОХОДЫ», «КВАДРО», «КРОСС», then a settled count/from-price hold.
+6. Warm-channel transition: the remote flips to «К ВЕСНЕ» and cold CRT light resolves into the warm Winter Garage Sale world.
+7. Two-world split-screen: distinct lighting and motion grammar for IRBIS and Winter Sale, each large enough to read.
+8. Split convergence on SELECT: two product lanes meet in one stable sale-catalogue composition without morphing or altering products.
+9. Phone-safe Telegram CTA: one dominant verified general-catalogue link, enough hold, QR only if decoded from final MP4.
 
-Each must have a shot ID, exact output time, implementation path and final-video proof. See `docs/reels/missions/20270102-onebike-pit-stop-v10/hype-tricks.json`.
+Every technique needs a shot ID, exact output timestamp, implementation path and proof from the final encoded file. See the mission's `hype-tricks.json`.
