@@ -1,0 +1,31 @@
+{
+ "base": "https://v0-car-test.vercel.app",
+ "note": "vip-bike.ru production DNS still unresolved at execution time (2027-01-01/02); recorded from the current successful Vercel deployment that serves the crew app. Same documented limitation as the v5 execution.",
+ "viewport": "390x844",
+ "locale": "ru-RU (browser UI locale of recorder remains EN: native <input type=date> shows mm/dd/yyyy placeholder — cosmetic, genuine control, same as v5 limitation)",
+ "theme": "dark forced (localStorage theme=dark + html.dark init script) and asserted before every take (root .dark + body bg rgb(17,20,34))",
+ "recorder": "Playwright chromium, record_video 390x844, clapper #D8FF00 8x8 @ (4,820) shown ~500ms at take start; trim = first frame after clapper-off",
+ "deploy_state": {
+  "app_commits_included": ["b1777c0 P0 preferred-date wired into genuine service enquiry", "830d2b7 fix(desinfection): remove redundant header CTA", "66ec9b6 style(desinfection): keep mobile header controls on one centered row", "6200cfa Fix mobile desinfection header control order"],
+  "header_fix_note": "Owner header fixes (2027-01-01 21:06-21:17Z) target the public toxic-shell landing header; the franchize catalogue route used for capture renders no toxic-header (verified via DOM probe), so captures are unaffected by that diff.",
+  "payload_test": {
+   "method": "v5 execution commit b1777c0 shipped + verified via Playwright route interception (request body contains desiredDate, aborted before submit). v6 execution re-validated the live control renders and is wired (same commit still deployed); NO lead submitted, NO notification triggered during v6 takes — CTA hovered only.",
+   "lead_or_booking_submitted": false
+  }
+ },
+ "live_rows_revalidated": {
+  "query": "cars?id=like.desinfection-svc-*",
+  "rows_found": 3,
+  "ids": ["desinfection-svc-insects", "desinfection-svc-rodents", "desinfection-svc-sanitation"],
+  "type": "service",
+  "daily_price": 0,
+  "rate_fields": "no approved price_per_m2_rub / minimum_price_rub — genuine «Стоимость по согласованию» state shown"
+ },
+ "clips": [
+  {"scene": "catalogue-sweep", "file": "take_catalog.webm", "route": "/franchize/desinfection?mode=service", "motion": "horizontal carousel pan 0 -> 105 -> 209 px scrollLeft (JS rAF ease), 3 cards each readable once; images preloaded by scrub + img.complete wait", "trim_frame_25fps": 203},
+  {"scene": "calculator", "file": "take_calc.webm", "route": "/franchize/desinfection?mode=service&vehicle=desinfection-svc-sanitation", "motion": "modal auto-open via deep link; area typed 4 -> 5 (pressSequentially); result flips to genuine «Стоимость по согласованию»", "trim_frame_25fps": 204},
+  {"scene": "preferred-date", "file": "take_date.webm", "route": "/franchize/desinfection?mode=service&vehicle=desinfection-svc-sanitation", "motion": "area filled, date control clicked, fill(2027-01-09), hint «Предпочтение, не запись…» visible; no submission", "trim_frame_25fps": 199},
+  {"scene": "enquiry", "file": "take_enquiry.webm", "route": "/franchize/desinfection?mode=service&vehicle=desinfection-svc-sanitation", "motion": "CTA hovered (no click), surface held; exact href verified https://t.me/oneBikePlsBot/desinfection", "trim_frame_25fps": 214}
+ ],
+ "post": "25fps webm -> trim at clapper-off -> fps=30 resample per scene -> 887px-wide plate on 1080x1920 dark stage -> editorial acid focus outlines (external frames, UI untouched) on catalogue beats"
+}
