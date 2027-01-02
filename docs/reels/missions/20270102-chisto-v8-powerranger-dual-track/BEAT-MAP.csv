@@ -1,0 +1,12 @@
+track,source_time_s,finished_time_s,event,visual_action
+Hollywood,0.163,0.000,source start,family opening
+Hollywood,12.121,11.958,strong pre-reveal pulse,suspense hold
+Hollywood,14.071,13.908,locked reveal transient,operator reveal starts at 13.967s
+Hollywood,14.150,13.987,old cue end / crossfade begins,music handoff
+Money4Nothing,12.817,13.867,new cue start,crossfade into second act
+Money4Nothing,13.259,14.309,accent,operator spray movement / reveal punctuation
+Money4Nothing,13.723,14.773,accent,service montage build
+Money4Nothing,15.070,16.120,accent,service montage
+Money4Nothing,18.646,19.696,strong late accent,disinfection beat / payoff approach
+Money4Nothing,20.875,21.925,accent,CTA arrives
+Money4Nothing,22.221,23.271,final sting,QR endcard hold
